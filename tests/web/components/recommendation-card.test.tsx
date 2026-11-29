@@ -16,12 +16,12 @@ vi.mock('@/web/lib/api', async (importOriginal) => {
   return {
     ...actual,
     getArtistTopTracks: vi.fn().mockResolvedValue([]),
-    getLibraryAlbumCoverage: vi.fn(),
+    getLibraryAlbumCoverageBatch: vi.fn(),
   }
 })
 
 import { type Recommendation, RecommendationCard } from '@/web/components/recommendation-card'
-import { getArtistTopTracks, getLibraryAlbumCoverage } from '@/web/lib/api'
+import { getArtistTopTracks, getLibraryAlbumCoverageBatch } from '@/web/lib/api'
 import { PreviewContext } from '@/web/lib/preview-context'
 import { createTestQueryClient } from '../helpers/query'
 
@@ -102,17 +102,22 @@ describe('RecommendationCard', () => {
   const onApprove = vi.fn()
   const onReject = vi.fn()
   const onClick = vi.fn()
-  const mockGetLibraryAlbumCoverage = vi.mocked(getLibraryAlbumCoverage)
+  const mockGetLibraryAlbumCoverageBatch = vi.mocked(getLibraryAlbumCoverageBatch)
   const mockGetArtistTopTracks = vi.mocked(getArtistTopTracks)
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockGetLibraryAlbumCoverage.mockResolvedValue({
-      artistMbid: 'mbid-001',
-      ownedCount: 3,
-      totalCount: 8,
-      owned: [{ albumMbid: 'owned-a', title: 'Owned A', releaseYear: 2001 }],
-      missing: [{ albumMbid: 'missing-b', title: 'Missing B', releaseYear: 2004 }],
+    mockGetLibraryAlbumCoverageBatch.mockResolvedValue({
+      coverage: {
+        'mbid-001': {
+          artistMbid: 'mbid-001',
+          ownedCount: 3,
+          totalCount: 8,
+          owned: [{ albumMbid: 'owned-a', title: 'Owned A', releaseYear: 2001 }],
+          missing: [{ albumMbid: 'missing-b', title: 'Missing B', releaseYear: 2004 }],
+        },
+      },
+      pending: [],
     })
     mockGetArtistTopTracks.mockResolvedValue({ tracks: [] })
   })

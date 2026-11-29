@@ -176,7 +176,10 @@ export type StoreOptions = {
   signal?: AbortSignal
   userId?: number
   subscriptionId?: number
+  warmReleaseGroupCatalogs?: (artistMbids: string[]) => void | Promise<void>
 }
+
+const MAX_WARM_ARTISTS_PER_BATCH = 50
 
 export async function store(
   artists: ScoredArtist[],
@@ -195,6 +198,12 @@ export async function store(
 
   let added = 0
   let failed = 0
+  const warm = options.warmReleaseGroupCatalogs
+  const storedMbids = new Set<string>()
+
+  function rememberStoredArtist(entry: RecommendationEntry): void {
+    if (warm && storedMbids.size < MAX_WARM_ARTISTS_PER_BATCH) storedMbids.add(entry.artist.mbid)
+  }
 
   try {
     const entries = artists.map((artist): RecommendationEntry => {
@@ -237,6 +246,7 @@ export async function store(
           await db.insertRecommendation({ ...entry.recommendation, artistId: upserted.id })
         }
         added++
+        rememberStoredArtist(entry)
       } catch (err: unknown) {
         if (err instanceof PipelineCancelledError || options.signal?.aborted) throw err
         failed++
@@ -250,6 +260,9 @@ export async function store(
         try {
           await db.saveRecommendationChunk(chunk)
           added += chunk.length
+          for (const entry of chunk) {
+            rememberStoredArtist(entry)
+          }
           continue
         } catch (err) {
           if (err instanceof PipelineCancelledError || options.signal?.aborted) throw err
@@ -265,6 +278,12 @@ export async function store(
       added,
       failed,
     })
+
+    if (warm && storedMbids.size > 0) {
+      void Promise.resolve()
+        .then(() => warm([...storedMbids]))
+        .catch((err) => console.warn('[pipeline] catalog warm-up failed:', err))
+    }
 
     return batch.id
   } catch (err) {

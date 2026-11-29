@@ -91,7 +91,9 @@ describe('POST /api/v1/recommendations/missing-albums', () => {
         { albumMbid: second, success: true },
       ],
     })
-    expect(deps.albumCoverage?.getCoverageForArtist).toHaveBeenCalledWith(7, artistMbid)
+    expect(deps.albumCoverage?.getCoverageForArtist).toHaveBeenCalledWith(7, artistMbid, {
+      requireFresh: true,
+    })
     expect(deps.getEnabledTargetsForUser).toHaveBeenCalledWith(7)
     expect(deps.getArtistById).toHaveBeenCalledWith(10)
     expect(albumTarget.addAlbum).toHaveBeenCalledWith(
@@ -211,6 +213,7 @@ describe('POST /api/v1/recommendations/missing-albums', () => {
     const { app } = makeApp({
       getEnabledTargetsForUser: vi.fn(async () => [albumTarget]),
       albumCoverage: {
+        getCoverageBatch: vi.fn(),
         getCoverageForArtist: vi.fn(async () => ({
           artistMbid,
           ownedCount: 0,
@@ -314,7 +317,10 @@ describe('POST /api/v1/recommendations/missing-albums', () => {
   it('fails closed when album coverage fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const { app, deps } = makeApp({
-      albumCoverage: { getCoverageForArtist: vi.fn().mockRejectedValue(new Error('token=secret')) },
+      albumCoverage: {
+        getCoverageBatch: vi.fn(),
+        getCoverageForArtist: vi.fn().mockRejectedValue(new Error('token=secret')),
+      },
     })
     const res = await post(app)
     expect(res.status).toBe(500)

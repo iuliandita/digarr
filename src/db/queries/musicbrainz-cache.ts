@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, sql } from 'drizzle-orm'
+import { and, eq, gt, lte, not, or, sql } from 'drizzle-orm'
 import {
   MUSICBRAINZ_CACHE_TTL_MS,
   MUSICBRAINZ_NOT_FOUND_TTL_MS,
@@ -16,25 +16,50 @@ export function createMusicBrainzCacheStore(
 ): MusicBrainzCacheStore & { prune(): Promise<void> } {
   let lastPruneAt = 0
 
+  // Honor the new retention window for catalogs written with the old 24 h TTL.
+  function retainedCatalog(at: number) {
+    return and(
+      eq(musicbrainzCache.kind, 'release-groups'),
+      eq(musicbrainzCache.status, 200),
+      gt(musicbrainzCache.fetchedAt, new Date(at - MUSICBRAINZ_CACHE_TTL_MS['release-groups'])),
+    )
+  }
+
   async function prune(): Promise<void> {
-    await db.delete(musicbrainzCache).where(lt(musicbrainzCache.expiresAt, new Date(now())))
+    const at = now()
+    const retained = retainedCatalog(at)
+    await db
+      .delete(musicbrainzCache)
+      .where(and(lte(musicbrainzCache.expiresAt, new Date(at)), retained && not(retained)))
   }
 
   return {
     async get(key) {
+      const at = now()
       const [row] = await db
         .select({
+          kind: musicbrainzCache.kind,
           status: musicbrainzCache.status,
           body: musicbrainzCache.body,
+          fetchedAt: musicbrainzCache.fetchedAt,
           expiresAt: musicbrainzCache.expiresAt,
         })
         .from(musicbrainzCache)
-        .where(and(eq(musicbrainzCache.key, key), gt(musicbrainzCache.expiresAt, new Date(now()))))
+        .where(
+          and(
+            eq(musicbrainzCache.key, key),
+            or(gt(musicbrainzCache.expiresAt, new Date(at)), retainedCatalog(at)),
+          ),
+        )
         .limit(1)
       if (!row) return null
-      const expiresAt = row.expiresAt.getTime()
-      if (row.status === 404) return { status: 404, body: null, expiresAt }
-      if (row.status === 200) return { status: 200, body: row.body, expiresAt }
+      const fetchedAt = row.fetchedAt.getTime()
+      const expiresAt =
+        row.kind === 'release-groups' && row.status === 200
+          ? fetchedAt + MUSICBRAINZ_CACHE_TTL_MS['release-groups']
+          : row.expiresAt.getTime()
+      if (row.status === 404) return { status: 404, body: null, fetchedAt, expiresAt }
+      if (row.status === 200) return { status: 200, body: row.body, fetchedAt, expiresAt }
       return null
     },
 

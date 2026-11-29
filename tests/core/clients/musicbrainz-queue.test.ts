@@ -131,6 +131,90 @@ describe('MusicBrainz shared queue timing (real p-queue)', () => {
     expect(order).toEqual(['bg-1', 'scan-1', 'scan-2', 'scan-1', 'bg-2', 'bg-3'])
   })
 
+  it.each(['cold', 'already queued'])(
+    'admits a %s badge catalog ahead of a full library refresh backlog',
+    async (scenario) => {
+      vi.resetModules()
+      const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+      const { createReleaseGroupCache } = await import('@/core/clients/release-group-cache')
+      const cache = createReleaseGroupCache()
+      const library = createMusicBrainzClient({ releaseGroupCache: cache, priority: 'background' })
+      const foreground = createMusicBrainzClient({ releaseGroupCache: cache })
+      const order: string[] = []
+      mockFetch.mockImplementation(async (url: string) => {
+        const params = new URL(url).searchParams
+        order.push(params.get('artist') ?? params.get('query') ?? '')
+        return jsonOk({ 'release-groups': [], artists: [] })
+      })
+
+      await foreground.searchArtist('prime')
+      const stale = { fetchedAt: -86_400_000, expiresAt: 86_400_000 }
+      const backlog = Array.from({ length: 100 }, (_, i) => `library-${i}`)
+      for (const mbid of backlog) cache.set(mbid, [], stale)
+      await Promise.all(backlog.map((mbid) => library.getReleaseGroups(mbid)))
+      await vi.advanceTimersByTimeAsync(0)
+
+      const waiting = scenario === 'cold' ? 'badge' : 'library-99'
+      expect(await foreground.getReleaseGroupsIfCached(waiting)).toEqual(
+        scenario === 'cold' ? null : [],
+      )
+      const interactive = foreground.searchArtist('interactive')
+      await vi.advanceTimersByTimeAsync(3300)
+      await interactive
+      expect(order).toEqual(['prime', 'interactive', waiting, 'library-0'])
+      await vi.advanceTimersByTimeAsync(120_000)
+      expect(order.filter((artist) => artist === waiting)).toHaveLength(1)
+    },
+  )
+
+  it.each(['queued', 'retrying', 'cancelled'])(
+    'adjusts a %s coalesced catalog to the highest waiting priority',
+    async (scenario) => {
+      vi.resetModules()
+      const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+      vi.spyOn(Math, 'random').mockReturnValue(0.5)
+      const order: string[] = []
+      mockFetch.mockImplementation(async (url: string) => {
+        const params = new URL(url).searchParams
+        const artist = params.get('artist') ?? params.get('query') ?? ''
+        const shouldRetry =
+          scenario === 'retrying' && artist === 'target' && !order.includes(artist)
+        order.push(artist)
+        return shouldRetry
+          ? new Response('', { status: 503 })
+          : jsonOk({ 'release-groups': [], artists: [] })
+      })
+      const library = createMusicBrainzClient({ priority: 'background' })
+      const foreground = createMusicBrainzClient()
+      await foreground.searchArtist('prime')
+      library.warmReleaseGroupCatalogs(
+        scenario === 'retrying' ? ['target', 'older', 'later'] : ['older', 'target', 'later'],
+      )
+      await vi.advanceTimersByTimeAsync(scenario === 'retrying' ? 1100 : 0)
+
+      const controller = new AbortController()
+      const shared = foreground.getReleaseGroups('target', undefined, {
+        requireFresh: scenario !== 'queued',
+        signal: controller.signal,
+      })
+      if (scenario === 'cancelled') {
+        const rejected = expect(shared).rejects.toMatchObject({ name: 'AbortError' })
+        await vi.advanceTimersByTimeAsync(0)
+        controller.abort()
+        await rejected
+      }
+      await vi.advanceTimersByTimeAsync(6000)
+      if (scenario !== 'cancelled') await expect(shared).resolves.toEqual([])
+      expect(order).toEqual(
+        {
+          queued: ['prime', 'target', 'older', 'later'],
+          retrying: ['prime', 'target', 'older', 'target', 'later'],
+          cancelled: ['prime', 'older', 'later', 'target'],
+        }[scenario],
+      )
+    },
+  )
+
   it('a retrying request does not block other queued traffic for its full backoff', async () => {
     // Fresh module load so the shared queue is constructed under fake timers.
     vi.resetModules()
@@ -170,6 +254,38 @@ describe('MusicBrainz shared queue timing (real p-queue)', () => {
     // the slot). Pre-fix, A held the slot through its in-slot sleep, so B's
     // fetch could not run until A's whole retry cycle finished -> b.t >= aRetry.t.
     expect(b?.t).toBeLessThan(aRetry?.t ?? Number.POSITIVE_INFINITY)
+  })
+
+  it.each([
+    { zone: 'global', reset: '5', retryAt: 5000 },
+    { zone: 'global', reset: '600', retryAt: 10_000 },
+    { zone: 'global', reset: 'malformed', retryAt: 1125 },
+    { zone: 'global', reset: undefined, retryAt: 1125 },
+    { zone: 'per-ip', reset: '5', retryAt: 1125 },
+  ])('uses bounded reset timestamps for 503s ($zone, $reset)', async ({ zone, reset, retryAt }) => {
+    vi.resetModules()
+    const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const times: number[] = []
+    const headers = new Headers({ 'X-RateLimit-Zone': zone, 'Retry-After': '1' })
+    if (reset) headers.set('X-RateLimit-Reset', reset)
+    mockFetch
+      .mockImplementationOnce(async () => {
+        times.push(Date.now())
+        return new Response('', { status: 503, headers })
+      })
+      .mockImplementationOnce(async () => {
+        times.push(Date.now())
+        return jsonOk({ artists: [] })
+      })
+
+    const request = createMusicBrainzClient().searchArtist('A')
+    await vi.advanceTimersByTimeAsync(10_000)
+    await request
+
+    expect(times).toEqual([0, retryAt])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`x-ratelimit-zone=${zone}`))
   })
 })
 

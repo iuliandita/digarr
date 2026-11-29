@@ -5,6 +5,7 @@ import type { DiscoveryConfigField } from '../../core/discovery-modes/types'
 import type { GenreInfo } from '../../core/genre/types'
 import { en } from '../../core/i18n/messages/en'
 import type { MessageKey } from '../../core/i18n/messages/types'
+import type { AlbumCoverage, AlbumCoverageBatch } from '../../core/library/album-coverage'
 import type { NotificationChannel } from '../../core/notifications/types'
 import type { PlaylistExportOutcome, PlaylistGenerationSummary } from '../../core/playlists/types'
 import { getLoadedMessages } from './locale-catalogs'
@@ -720,21 +721,7 @@ export type LibraryOverrideInput = {
   correctMbid: string | null
   note?: string
 }
-export type LibraryAlbumCoverage = {
-  artistMbid: string
-  ownedCount: number
-  totalCount: number
-  owned: Array<{
-    albumMbid: string
-    title: string
-    releaseYear: number | null
-  }>
-  missing: Array<{
-    albumMbid: string
-    title: string
-    releaseYear: number | null
-  }>
-}
+export type LibraryAlbumCoverage = AlbumCoverage
 export type LibraryUnreconciledAlbumRow = {
   id: number
   source: string
@@ -764,6 +751,11 @@ export const getLibraryUnreconciled = (limit = 20, offset = 0) =>
   )
 export const getLibraryAlbumCoverage = (artistMbid: string) =>
   fetchApi<LibraryAlbumCoverage>(`/library/album-coverage/${encodeURIComponent(artistMbid)}`)
+export const getLibraryAlbumCoverageBatch = (artistMbids: string[]) =>
+  fetchApi<AlbumCoverageBatch>('/library/album-coverage', {
+    method: 'POST',
+    body: JSON.stringify({ artistMbids }),
+  })
 export const getLibraryUnreconciledAlbums = (limit = 20, offset = 0) =>
   fetchApi<{ items: LibraryUnreconciledAlbumRow[]; total: number }>(
     `/library/unreconciled-albums?limit=${limit}&offset=${offset}`,

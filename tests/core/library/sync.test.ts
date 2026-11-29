@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { createReleaseGroupCache } from '@/core/clients/release-group-cache'
+import { scheduleBootLibraryMaintenance } from '@/core/library/scheduler'
 import { createSubsonicLibrarySource } from '@/core/library/sources/subsonic'
 import type { LibraryAlbum, LibrarySource } from '@/core/library/sources/types'
 import type { LibrarySyncStore } from '@/core/library/store'
@@ -226,6 +227,109 @@ describe('createSyncOrchestrator', () => {
     })
     expect((await sync.syncForUser(1)).results[0]?.status).toBe('completed')
   })
+
+  it.each<{
+    syncAgeHours: number | null
+    scanAgeHours: number | null
+    syncAttempt?: 'failed' | 'running' | 'newer start'
+    scanAttempt?: 'failed' | 'interrupted' | 'partial'
+    runsSync: boolean
+    runsScan: boolean
+  }>([
+    { syncAgeHours: 5.5, scanAgeHours: 5.5, runsSync: false, runsScan: false },
+    { syncAgeHours: 6, scanAgeHours: 5.5, runsSync: true, runsScan: false },
+    { syncAgeHours: 5.5, scanAgeHours: 6, runsSync: false, runsScan: true },
+    { syncAgeHours: null, scanAgeHours: null, runsSync: true, runsScan: true },
+    { syncAgeHours: 1, scanAgeHours: 1, syncAttempt: 'failed', runsSync: true, runsScan: false },
+    { syncAgeHours: 1, scanAgeHours: 1, syncAttempt: 'running', runsSync: true, runsScan: false },
+    {
+      syncAgeHours: 1,
+      scanAgeHours: 1,
+      syncAttempt: 'newer start',
+      runsSync: true,
+      runsScan: false,
+    },
+    { syncAgeHours: 1, scanAgeHours: 1, scanAttempt: 'failed', runsSync: false, runsScan: true },
+    {
+      syncAgeHours: 1,
+      scanAgeHours: 1,
+      scanAttempt: 'interrupted',
+      runsSync: false,
+      runsScan: true,
+    },
+    { syncAgeHours: 1, scanAgeHours: 1, scanAttempt: 'partial', runsSync: false, runsScan: false },
+  ])(
+    'runs only due maintenance at boot (case %#)',
+    async ({ syncAgeHours, scanAgeHours, syncAttempt, scanAttempt, runsSync, runsScan }) => {
+      vi.useFakeTimers()
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+      try {
+        const bootDelay = 210_000
+        const atBootRun = Date.now() + bootDelay
+        const lidarr = source('lidarr')
+        store.getLibrarySyncState = vi.fn(async () =>
+          syncAgeHours === null
+            ? null
+            : {
+                userId: null,
+                source: 'lidarr',
+                lastSyncStartedAt:
+                  syncAttempt === 'failed'
+                    ? null
+                    : new Date(atBootRun - (syncAgeHours + (syncAttempt ? -0.5 : 1)) * 3_600_000),
+                lastSyncCompletedAt: new Date(atBootRun - syncAgeHours * 3_600_000),
+                lastSyncStatus:
+                  !syncAttempt || syncAttempt === 'newer start' ? 'completed' : syncAttempt,
+                lastSyncError: null,
+                lastSyncCounts: null,
+              },
+        )
+        const sync = createSyncOrchestrator({
+          store,
+          recorder,
+          mbClient,
+          buildPerUserSources: async () => [],
+          buildGlobalSources: async () => [lidarr],
+          staleHours: 6,
+        })
+        const syncGlobal = vi.spyOn(sync, 'syncGlobal')
+        const startScan = vi.fn()
+        scheduleBootLibraryMaintenance({
+          intervalHours: 6,
+          orchestrator: sync,
+          isHealthConfigured: async () => true,
+          libraryHealth: {
+            getState: async () =>
+              scanAgeHours === null
+                ? null
+                : {
+                    lastStartedAt: new Date(
+                      atBootRun -
+                        (scanAgeHours +
+                          (scanAttempt === 'failed' || scanAttempt === 'interrupted' ? -0.5 : 1)) *
+                          3_600_000,
+                    ),
+                    lastCompletedAt: new Date(atBootRun - scanAgeHours * 3_600_000),
+                    lastError:
+                      scanAttempt === 'failed' || scanAttempt === 'partial' ? scanAttempt : null,
+                    checks: [],
+                  },
+            startScan,
+          },
+        })
+        await vi.advanceTimersByTimeAsync(bootDelay - 1)
+        expect(syncGlobal).not.toHaveBeenCalled()
+        expect(startScan).not.toHaveBeenCalled()
+        await vi.advanceTimersByTimeAsync(1)
+        expect(syncGlobal).toHaveBeenCalledTimes(Number(runsSync))
+        expect(lidarr.listArtists).toHaveBeenCalledTimes(Number(runsSync))
+        expect(startScan).toHaveBeenCalledTimes(Number(runsScan))
+      } finally {
+        vi.useRealTimers()
+        random.mockRestore()
+      }
+    },
+  )
 
   it('coalesces parallel calls to the same (user, source)', async () => {
     const a = source('a')

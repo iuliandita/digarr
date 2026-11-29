@@ -58,7 +58,8 @@ async function defaultGapFillDeps(): Promise<GapFillDeps> {
   return {
     getArtistsForGapFill: (_db, userId, limit) => gapFill.getArtistsForGapFill(db, userId, limit),
     markArtistsGapChecked: (_db, ids) => gapFill.markArtistsGapChecked(db, ids),
-    getCoverageForArtist: (userId, artistMbid) => coverage.getCoverageForArtist(userId, artistMbid),
+    getCoverageForArtist: (userId, artistMbid) =>
+      coverage.getCoverageForArtist(userId, artistMbid, { requireFresh: true }),
   }
 }
 

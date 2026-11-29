@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { ensureAdminToken, installAuthCookie } from './auth'
 
+const artistMbid = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+
 test.describe('library album coverage', () => {
   test('shows the album coverage popover from discover', async ({ page }) => {
     const token = await ensureAdminToken(page.request, { completeSetup: true })
@@ -32,7 +34,7 @@ test.describe('library album coverage', () => {
                   artist: {
                     id: 10,
                     name: 'Radiohead',
-                    mbid: 'mbid-001',
+                    mbid: artistMbid,
                     disambiguation: null,
                     genres: ['rock', 'alternative', 'art rock'],
                     tags: null,
@@ -63,16 +65,23 @@ test.describe('library album coverage', () => {
       })
     })
 
-    await page.route('**/api/v1/library/album-coverage/**', async (route) => {
+    await page.route('**/api/v1/library/album-coverage', async (route) => {
+      expect(route.request().method()).toBe('POST')
+      expect(route.request().postDataJSON()).toEqual({ artistMbids: [artistMbid] })
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          artistMbid: 'mbid-001',
-          ownedCount: 3,
-          totalCount: 8,
-          owned: [{ albumMbid: 'owned-a', title: 'Owned A', releaseYear: 2001 }],
-          missing: [{ albumMbid: 'missing-b', title: 'Missing B', releaseYear: 2004 }],
+          coverage: {
+            [artistMbid]: {
+              artistMbid,
+              ownedCount: 3,
+              totalCount: 8,
+              owned: [{ albumMbid: 'owned-a', title: 'Owned A', releaseYear: 2001 }],
+              missing: [{ albumMbid: 'missing-b', title: 'Missing B', releaseYear: 2004 }],
+            },
+          },
+          pending: [],
         }),
       })
     })

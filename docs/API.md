@@ -127,7 +127,7 @@ Personal token creation accepts `{"name":"nightly script","scope":"read","expire
 
 Creation returns `201` with `{ id, name, prefix, scope, createdAt, lastUsedAt, expiresAt, token }`. Listing returns an array of those metadata fields without `token`. Dates are ISO timestamps; `lastUsedAt` and `expiresAt` may be null. Token-management responses use `Cache-Control: no-store`. Supply a session cookie for all three operations and the normal same-origin/CSRF headers for POST and DELETE; a bearer session or personal token receives `403`.
 
-Use the returned `dga_` value as `Authorization: Bearer <token>` for other APIs. Read scope permits GET/HEAD only; write scope permits ordinary actions, while admin scope additionally requires the owner's current admin role. Ordinary per-user account and library writes accept write/admin tokens; OIDC account linking remains cookie-session-only. Expired/revoked tokens return `401` problem details; failed token auth has a 20/min client-IP limit (`429`, `Retry-After`), honoring `PROXY_AUTH_TRUSTED_PROXIES` for forwarded clients as described in [Authentication](AUTHENTICATION.md#personal-api-tokens), checked before credential lookup. Once exhausted, all personal-token attempts from that IP are blocked until the window resets; successes do not consume the budget. No CSRF header is required for personal-token requests. See [personal API tokens](AUTHENTICATION.md#personal-api-tokens) for revocation, proxy behavior, backup exclusions and native-snapshot risks, and legacy `DIGARR_AUTH_TOKEN` deprecation.
+Use the returned `dga_` value as `Authorization: Bearer <token>` for other APIs. Read scope permits GET/HEAD, the batch album coverage lookup, and read-only MCP calls. Write scope permits ordinary actions, while admin scope additionally requires the owner's current admin role. Ordinary per-user account and library writes accept write/admin tokens; OIDC account linking remains cookie-session-only. Expired/revoked tokens return `401` problem details; failed token auth has a 20/min client-IP limit (`429`, `Retry-After`), honoring `PROXY_AUTH_TRUSTED_PROXIES` for forwarded clients as described in [Authentication](AUTHENTICATION.md#personal-api-tokens), checked before credential lookup. Once exhausted, all personal-token attempts from that IP are blocked until the window resets; successes do not consume the budget. No CSRF header is required for personal-token requests. See [personal API tokens](AUTHENTICATION.md#personal-api-tokens) for revocation, proxy behavior, backup exclusions and native-snapshot risks, and legacy `DIGARR_AUTH_TOKEN` deprecation.
 
 **PATCH /api/v1/auth/me/locale** body:
 ```json
@@ -1030,7 +1030,8 @@ When one enabled source fails, Digarr still returns results from the healthy sou
 | GET | `/api/v1/library/unreconciled-albums` | Admin | List unreconciled library albums still needing a release-group match |
 | POST | `/api/v1/library/overrides/bulk-ignore` | Admin | Atomically save ignore overrides for 1-200 unique artist identities (204) |
 | POST | `/api/v1/library/album-overrides/bulk-ignore` | Admin | Atomically save ignore overrides for 1-200 unique album identities (204) |
-| GET | `/api/v1/library/album-coverage/:artistMbid` | Yes | Owned/missing album counts for an artist, used by the recommendation card coverage badge |
+| GET | `/api/v1/library/album-coverage/:artistMbid` | Yes | Owned and missing studio albums for one artist, fetching a cold catalog if needed |
+| POST | `/api/v1/library/album-coverage` | Yes | Cached studio album coverage for up to 50 artists, with pending IDs for cold catalogs |
 | POST | `/api/v1/library/overrides` | Admin | Save a manual artist MBID override or an “ignore forever” decision |
 | POST | `/api/v1/library/album-overrides` | Admin | Save a manual album release-group MBID override or an ignore decision |
 | DELETE | `/api/v1/library/overrides/:source/:sourceArtistId` | Admin | Remove a saved manual artist override |
@@ -1143,7 +1144,18 @@ Album override notes:
 - In v2.0.0, Gap-Fill waits for all queued coverage lookups; any failure fails the manual or subscription job with the original error, without advancing any selected artist's rotation cursor or submitting partial candidates. The whole slice remains eligible for retry. Subscriptions save the error and retain their previous result count. Genuine empty coverage still succeeds and advances the cursor. A persistent lookup failure can hold the selected slice; resolve the provider error and retry. v1.19.0 instead swallows failures and marks all selected artists checked ([#797](https://github.com/iuliandita/digarr/issues/797)). This adds no schema migration or repair of existing cursor values; rollback restores swallowed failures.
 - The shared pagination also applies to artist album lists, release matching, reconciliation and Release Radar. Large catalogs can take longer or fail when a later page is unavailable. No schema migration or stored-row rewrite is added; rollback restores first-page truncation.
 - An artist MusicBrainz does not know (HTTP 404) returns `200` with no MusicBrainz album groups instead of `500`; other MusicBrainz failures still return an error ([#898](https://github.com/iuliandita/digarr/issues/898))
-- Powers the coverage badge and missing-album checklist shown on recommendation cards. The response includes `missing: [{ albumMbid, title, releaseYear }]`; an empty list means no missing studio albums. Sessions and personal API tokens are accepted, including for non-admin users; legacy-token authentication is rejected.
+- Powers the missing-album checklist shown on recommendation cards. The response includes `missing: [{ albumMbid, title, releaseYear }]`; an empty list means no missing studio albums. Sessions and personal API tokens are accepted, including for non-admin users; legacy-token authentication is rejected.
+
+### Batch album coverage
+
+`POST /api/v1/library/album-coverage` accepts `{"artistMbids":["a74b1b7f-71a5-4011-9441-d0b5e4122711"]}`.
+
+- Send 1-50 valid artist MBIDs. The server normalizes the IDs to lowercase and processes duplicates once.
+- Returns `200` with `{"coverage":{...},"pending":[...]}`. Each key in `coverage` is an artist MBID and its value is the same object as the single-artist GET response. Coverage uses the caller's reconciled library and any retained MusicBrainz catalog.
+- A missing catalog is queued for lookup ahead of library sync refreshes and its artist MBID goes in `pending`. The response returns immediately. A MusicBrainz 404 resolves to empty coverage for one day. Uncacheable results leave the artist pending or preserve any retained coverage and defer refresh for one minute.
+- Poll with only the pending IDs. Discover requests coverage as badges approach the viewport and polls pending IDs every five seconds, up to 15 times per run. Remounting a badge or switching its artist starts a new run.
+- Sessions and personal tokens of any scope are accepted for admins and non-admins. The legacy deployment token is rejected. Cookie sessions use the usual CSRF header for POST requests.
+- Each user can send 60 requests per minute across sessions and tokens. An exhausted quota returns `429` with a `Retry-After` header.
 
 **GET /api/v1/library/unreconciled-albums** response notes:
 - Returns `{ "items": [...], "total": N }`. `limit` defaults to 20 (1-500), and `offset` defaults to 0 (a nonnegative safe integer). Invalid pagination returns `400`. Rows are ordered by ascending `id`; totals use the same user/global visibility and override exclusions as the page. Concurrent corrections or syncs can move offset boundaries.

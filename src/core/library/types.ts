@@ -10,6 +10,7 @@ export type HealthCheckId =
 export type HealthCheckSeverity = 'info' | 'warning' | 'error'
 
 export const LIBRARY_BULK_IGNORE_LIMIT = 200
+export const ALBUM_COVERAGE_BATCH_LIMIT = 50
 
 export type UnreconciledReason = 'no_candidate' | 'ambiguous' | 'lookup_failed' | 'override_skip'
 

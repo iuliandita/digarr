@@ -11,7 +11,13 @@ import {
   type MusicBrainzCacheKind,
   type MusicBrainzCacheStore,
 } from './musicbrainz-cache'
-import { type ReleaseGroupCache, releaseGroupCache } from './release-group-cache'
+import { isSpecialPurposeArtist } from './musicbrainz-special-purpose'
+import {
+  CATALOG_REFRESH_PRIORITY,
+  type CatalogRequestPriority,
+  type ReleaseGroupCache,
+  releaseGroupCache,
+} from './release-group-cache'
 
 const BASE_URL = envConfig.musicbrainzUrl
 const USER_AGENT = `Digarr/${VERSION} (https://github.com/iuliandita/digarr)`
@@ -149,6 +155,7 @@ const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504])
 const MAX_RETRIES = 3
 const BASE_BACKOFF_MS = 1000
 const MAX_RETRY_AFTER_MS = 30_000
+const MAX_GLOBAL_RESET_MS = 10_000
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
 const releaseGroupSearchSchema = z.object({
@@ -196,6 +203,13 @@ function parseRetryAfterMs(header: string | null): number | null {
   return null
 }
 
+function globalResetDelayMs(headers: Headers): number {
+  const reset = headers.get('x-ratelimit-reset')
+  if (!reset || !/^\d+$/.test(reset)) return 0
+  const delay = Number(reset) * 1000 - Date.now()
+  return Math.min(Math.max(0, delay), MAX_GLOBAL_RESET_MS)
+}
+
 // Single shared rate gate. MusicBrainz enforces ~1 req/s per consumer; every
 // subsystem (pipeline, library sync, discovery modes, routes) funnels through
 // this one queue so concurrent runs can't sum past the ceiling and trigger 503s.
@@ -211,10 +225,10 @@ const sharedQueue = new PQueue({
 
 const DEFAULT_RELEASE_TYPES = ['album', 'ep', 'single'] as const
 
-// p-queue runs higher numbers first. Background work (library sync and
-// reconciliation) only gets a slot when no interactive request is waiting.
+// p-queue runs higher numbers first, with badge refreshes between interactive and background work.
 export type MusicBrainzPriority = 'interactive' | 'background'
-const QUEUE_PRIORITY: Record<MusicBrainzPriority, number> = { interactive: 1, background: 0 }
+const QUEUE_PRIORITY = { ...CATALOG_REFRESH_PRIORITY, interactive: 2 }
+let nextCatalogRequestId = 0
 
 export function createMusicBrainzClient(
   options: {
@@ -296,19 +310,45 @@ export function createMusicBrainzClient(
     }
   }
 
+  async function queueFetch(
+    path: string,
+    signal: AbortSignal | undefined,
+    requestPriority: number | CatalogRequestPriority,
+  ): Promise<Response> {
+    if (typeof requestPriority === 'number') {
+      return queue.add(() => fetchOnce(path, signal), { priority: requestPriority, signal })
+    }
+    const id = `catalog-${++nextCatalogRequestId}`
+    requestPriority.onChange = (value) => {
+      if (!signal?.aborted) queue.setPriority(id, value)
+    }
+    try {
+      return await queue.add(
+        () => {
+          requestPriority.onChange = undefined
+          return fetchOnce(path, signal)
+        },
+        { id, priority: requestPriority.value, signal },
+      )
+    } finally {
+      requestPriority.onChange = undefined
+    }
+  }
+
   // Only the network round-trip is queued; the backoff sleep happens between
   // attempts OUTSIDE the rate-limited slot, and each attempt re-enqueues. This
   // stops one retrying request (e.g. during a 503 storm) from holding the single
   // concurrency slot and stalling all other MB traffic for its whole backoff.
-  async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
+  async function request<T>(
+    path: string,
+    signal?: AbortSignal,
+    requestPriority: number | CatalogRequestPriority = priority,
+  ): Promise<T> {
     let lastErr: unknown
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
       signal?.throwIfAborted()
       try {
-        const res = (await queue.add(() => fetchOnce(path, signal), {
-          priority,
-          signal,
-        })) as Response
+        const res = await queueFetch(path, signal, requestPriority)
         signal?.throwIfAborted()
 
         if (res.ok) {
@@ -334,12 +374,15 @@ export function createMusicBrainzClient(
           throw new MusicBrainzHttpError(res.status, path)
         }
         const retryAfter = parseRetryAfterMs(res.headers.get('retry-after'))
+        const zone = res.headers.get('x-ratelimit-zone')
         const backoff = Math.max(
           retryAfter ?? 0,
+          res.status === 503 && zone === 'global' ? globalResetDelayMs(res.headers) : 0,
           BASE_BACKOFF_MS * 2 ** attempt + Math.random() * 250,
         )
+        const zoneLabel = zone ? `, x-ratelimit-zone=${zone}` : ''
         console.warn(
-          `[musicbrainz] HTTP ${res.status} for ${path} (attempt ${attempt + 1}/${MAX_RETRIES + 1}); retrying in ${Math.round(backoff)}ms`,
+          `[musicbrainz] HTTP ${res.status} for ${path} (attempt ${attempt + 1}/${MAX_RETRIES + 1}${zoneLabel}); retrying in ${Math.round(backoff)}ms`,
         )
         await sleep(backoff)
         lastErr = new Error(`MusicBrainz HTTP ${res.status} for ${path}`)
@@ -414,7 +457,7 @@ export function createMusicBrainzClient(
   async function getReleaseGroups(
     artistMbid: string,
     types: readonly string[] = DEFAULT_RELEASE_TYPES,
-    options: { bypassCache?: boolean; signal?: AbortSignal } = {},
+    options: { bypassCache?: boolean; requireFresh?: boolean; signal?: AbortSignal } = {},
   ): Promise<MBReleaseGroup[]> {
     options.signal?.throwIfAborted()
     if (
@@ -424,13 +467,23 @@ export function createMusicBrainzClient(
     ) {
       return (await fetchReleaseGroups(artistMbid, types, options.signal)).groups
     }
-    const groups = options.bypassCache
-      ? await refreshReleaseGroupCatalog(artistMbid, options.signal)
-      : await cache.get(
-          artistMbid,
-          (signal) => loadReleaseGroupCatalog(artistMbid, signal),
-          options.signal,
-        )
+    const catalog = options.bypassCache ? null : await readReleaseGroupCatalog(artistMbid)
+    options.signal?.throwIfAborted()
+    const fresh = catalog !== null && cache.isFresh(catalog.fetchedAt)
+    let groups: MBReleaseGroup[]
+    if (catalog && (fresh || !options.requireFresh)) {
+      if (catalog.groups === null)
+        throw new MusicBrainzHttpError(404, `release-groups:${artistMbid}`)
+      if (!fresh) enqueueReleaseGroupCatalog(artistMbid, true)
+      groups = catalog.groups
+    } else {
+      groups = await cache.fetch(
+        artistMbid,
+        priority,
+        (signal, requestPriority) => fetchReleaseGroupCatalog(artistMbid, signal, requestPriority),
+        options.signal,
+      )
+    }
     return types === DEFAULT_RELEASE_TYPES ||
       DEFAULT_RELEASE_TYPES.every((type) => types.includes(type))
       ? groups
@@ -439,41 +492,90 @@ export function createMusicBrainzClient(
         )
   }
 
-  async function loadReleaseGroupCatalog(
-    artistMbid: string,
-    signal?: AbortSignal,
-  ): Promise<{ groups: MBReleaseGroup[]; cacheable: boolean; expiresAt?: number }> {
-    const key = `release-groups:${artistMbid}`
-    const hit = await readCache(key)
-    signal?.throwIfAborted()
-    if (hit?.status === 200 && Array.isArray(hit.body)) {
-      return { groups: hit.body as MBReleaseGroup[], cacheable: true, expiresAt: hit.expiresAt }
-    }
-    const catalog = await fetchReleaseGroups(artistMbid, DEFAULT_RELEASE_TYPES, signal)
-    if (catalog.cacheable)
-      await writeCache(key, 'release-groups', { status: 200, body: catalog.groups })
-    return catalog
+  async function readReleaseGroupCatalog(artistMbid: string) {
+    const memory = cache.peek(artistMbid)
+    if (memory) return memory
+
+    const hit = await readCache(`release-groups:${artistMbid}`)
+    const latest = cache.peek(artistMbid)
+    if (latest) return latest
+    if (!hit || (hit.status === 200 && !Array.isArray(hit.body))) return null
+
+    const groups = hit.body as MBReleaseGroup[] | null
+    cache.set(artistMbid, groups, hit)
+    return { groups, fetchedAt: hit.fetchedAt }
   }
 
-  async function refreshReleaseGroupCatalog(
+  async function fetchReleaseGroupCatalog(
     artistMbid: string,
-    signal?: AbortSignal,
-  ): Promise<MBReleaseGroup[]> {
-    const catalog = await fetchReleaseGroups(artistMbid, DEFAULT_RELEASE_TYPES, signal)
-    if (catalog.cacheable) {
-      await writeCache(`release-groups:${artistMbid}`, 'release-groups', {
-        status: 200,
-        body: catalog.groups,
-      })
-      cache.set(artistMbid, catalog.groups)
+    signal: AbortSignal,
+    requestPriority: CatalogRequestPriority,
+  ) {
+    const key = `release-groups:${artistMbid}`
+    try {
+      const catalog = await fetchReleaseGroups(
+        artistMbid,
+        DEFAULT_RELEASE_TYPES,
+        signal,
+        requestPriority,
+      )
+      signal.throwIfAborted()
+      if (catalog.cacheable) {
+        await writeCache(key, 'release-groups', { status: 200, body: catalog.groups })
+      }
+      return catalog
+    } catch (err) {
+      if (err instanceof MusicBrainzHttpError && err.status === 404) {
+        signal.throwIfAborted()
+        await writeCache(key, 'release-groups', { status: 404, body: null })
+        signal.throwIfAborted()
+        cache.set(artistMbid, null)
+      }
+      throw err
     }
-    return catalog.groups
+  }
+
+  function enqueueReleaseGroupCatalog(
+    artistMbid: string,
+    refreshStale: boolean,
+    lane: keyof typeof CATALOG_REFRESH_PRIORITY = 'background',
+  ): void {
+    cache.enqueue(artistMbid, lane, refreshStale, async (pending) => {
+      try {
+        const catalog = await readReleaseGroupCatalog(artistMbid)
+        if (catalog && (!pending.refreshStale || cache.isFresh(catalog.fetchedAt))) return
+        if (cache.refreshDeferred(artistMbid)) return
+        await cache.fetch(artistMbid, QUEUE_PRIORITY[lane], (signal, requestPriority) =>
+          fetchReleaseGroupCatalog(artistMbid, signal, requestPriority),
+        )
+      } catch (err) {
+        if (err instanceof MusicBrainzHttpError && err.status === 404) return
+        console.warn(
+          `[musicbrainz] background release groups failed for ${artistMbid}: ${errMsg(err)}`,
+        )
+      }
+    })
+  }
+
+  async function getReleaseGroupsIfCached(artistMbid: string): Promise<MBReleaseGroup[] | null> {
+    const catalog = await readReleaseGroupCatalog(artistMbid)
+    if (!catalog || !cache.isFresh(catalog.fetchedAt)) {
+      enqueueReleaseGroupCatalog(artistMbid, true, 'coverage')
+    }
+    return catalog ? (catalog.groups ?? []) : null
+  }
+
+  function warmReleaseGroupCatalogs(artistMbids: readonly string[]): void {
+    for (const mbid of artistMbids) {
+      if (!isSpecialPurposeArtist(mbid)) enqueueReleaseGroupCatalog(mbid, false)
+    }
   }
 
   async function fetchReleaseGroups(
     artistMbid: string,
     types: readonly string[],
     signal?: AbortSignal,
+    requestPriority: number | CatalogRequestPriority = priority,
   ): Promise<{ groups: MBReleaseGroup[]; cacheable: boolean }> {
     const limit = 100
     const maxPages = 100
@@ -504,7 +606,7 @@ export function createMusicBrainzClient(
           'first-release-date'?: string
           aliases?: unknown
         }>
-      }>(`/release-group?${params}`, signal)
+      }>(`/release-group?${params}`, signal, requestPriority)
 
       for (const key of ['release-group-count', 'release-group-offset'] as const) {
         const value = data[key]
@@ -670,6 +772,8 @@ export function createMusicBrainzClient(
     searchArtist,
     searchReleaseGroups,
     getReleaseGroups,
+    getReleaseGroupsIfCached,
+    warmReleaseGroupCatalogs,
     getRecordings,
     lookupRecording,
     extractStreamingUrls,
