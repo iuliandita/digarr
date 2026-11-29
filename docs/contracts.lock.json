@@ -823,18 +823,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "fa8980783d3c95df9ae364b9ffd29e9b95d1dbf1a3e23cf513d33617942f45a8",
+        "deploy/k8s/rendered.yaml": "eeb32b72466c56dc486f9ca4aa18942ae43d9794a043d72874bb297380f3daba",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "1f1a1a1ecaefe9ecbeab6cf5c05a207000e72694415bee8fe16c7ef2a1cee764",
+      "digest": "5a6962ec6184c457f543d5f2f9c5aa750407ecd339716b85afc14a26ff44f832",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "The Docker env example shows the new 1100 ms MusicBrainz interval default; no deployment setting, port, path or image changes.",
+        "note": "chart and rendered manifests move to 2.4.0 with the release bump; image digests are synced after publish",
         "breaking": "none",
         "migration": "",
-        "digest": "1f1a1a1ecaefe9ecbeab6cf5c05a207000e72694415bee8fe16c7ef2a1cee764"
+        "digest": "5a6962ec6184c457f543d5f2f9c5aa750407ecd339716b85afc14a26ff44f832"
       }
     },
     "release": {
@@ -852,17 +852,17 @@
         ".github/workflows/release.yml": "81482f7ac1ce1af6b92678b7676671e9c814cc992c69409a8a2ff1c8c3608174",
         ".github/workflows/security.yml": "0cd6b7c148d043d995048105aa32d4f47bde54b0c23f6beb94643048b80baa90",
         ".github/workflows/stale.yml": "bc0a50e08f4f55ebe963eda2084335765639d03fc5d52292eea09ef0e9368297",
-        "package.json": "8d030d0ed8a0230a01bc7de5e23814c71027b3b1d1b2978c096ca44afb81c758",
+        "package.json": "5d58a8be394d792893912f353e2c6d00a49196fa31224a7ea5d3c70cdefd2d53",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "13656d88800b3410c4fdc53499e15efcb3c37ec78fdb8880a2d2474f747e8f2d",
+      "digest": "a2c60cb323cfd7e90ef59e00495b5e1148bf2df2a3cc0a739ef038ca9964a585",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md"],
-        "note": "the weekly security scan covers the debian image too and fails only on fixable findings; README and CHANGELOG point at the new image variant guidance",
+        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
+        "note": "release v2.4.0: changelog section with upgrade and rollback notes, README banner and pin examples, roadmap current release",
         "breaking": "none",
         "migration": "",
-        "digest": "13656d88800b3410c4fdc53499e15efcb3c37ec78fdb8880a2d2474f747e8f2d"
+        "digest": "a2c60cb323cfd7e90ef59e00495b5e1148bf2df2a3cc0a739ef038ca9964a585"
       }
     },
     "maintenance": {

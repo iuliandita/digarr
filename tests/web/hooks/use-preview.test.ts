@@ -226,7 +226,7 @@ describe('resolvePreviewSource', () => {
         { applePreviews: 'on' },
       )
       expect(fetchMock).toHaveBeenCalledOnce()
-      expect(fetchMock.mock.calls.every(([url]) => !String(url).includes('apple.com'))).toBe(true)
+      expect(fetchMock.mock.calls.every(([url]) => String(url).startsWith('/api/'))).toBe(true)
     })
 
     it('does not look Apple up unless the preference is on', async () => {
