@@ -1,3 +1,4 @@
+import type { DeezerPreviewLookup } from '../../core/clients/deezer'
 import type { AppleSongLookup } from '../../core/clients/itunes'
 import type { DiscoveryAvailabilityResult } from '../../core/discovery-modes/availability'
 import type { DiscoveryConfigField } from '../../core/discovery-modes/types'
@@ -1305,10 +1306,17 @@ export const getPlaylistScheduler = () =>
 export const getApplePreviewSongs = (query: { name: string; id?: string }, signal?: AbortSignal) =>
   fetchApi<AppleSongLookup>(`/preview/apple?${new URLSearchParams(query).toString()}`, { signal })
 
+export const getDeezerPreview = (query: { name: string; id?: string }) =>
+  fetchApi<DeezerPreviewLookup>(`/preview/deezer?${new URLSearchParams(query)}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(6000),
+  })
+
 // Artist top tracks
 export const getArtistTopTracks = (artistId: number) =>
   fetchApi<{ tracks: Array<{ name: string; previewUrl?: string; durationMs?: number }> }>(
     `/artists/${artistId}/top-tracks`,
+    { cache: 'no-store' },
   )
 
 // ── Admin: Backup & Restore ────────────────────

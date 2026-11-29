@@ -1436,7 +1436,7 @@ export const en = {
   'settings.previews': 'Previews',
   'settings.applePreviews': 'Play Apple Music clips instead of the Spotify player',
   'settings.applePreviewsHelp':
-    "The play button then plays a 30-second Apple Music clip and never loads the Spotify player. Digarr's server asks Apple for the artist, by Apple ID or by name, and fetches the clip, so Apple sees the server, not your browser. Your browser only contacts Apple if you load the inline Apple Music player. If Apple has no clip, your browser tries Deezer next.",
+    "The play button then plays a 30-second Apple Music clip and never loads the Spotify player. Digarr's server asks Apple for the artist, by Apple ID or by name, and fetches the clip, so Apple sees the server, not your browser. Your browser only contacts Apple if you load the inline Apple Music player. If Apple has no clip, the server tries Deezer next. The inline player can play full songs if you already have an Apple Music session.",
   'settings.tips': 'Tips',
   'settings.tipsDescription': 'Bring back the help tips you dismissed.',
   'settings.showTipsAgain': 'Show tips again',
@@ -1837,6 +1837,8 @@ export const en = {
   'settings.blockedAlbums.unblock_failed': 'Failed to unblock',
 
   // Preview player
+  'preview.appleCourtesy': 'Preview provided courtesy of iTunes',
+  'preview.itunesStoreBadge': 'Buy on the iTunes Store',
   'preview.playerRegion': 'Preview player',
   'preview.closePreview': 'Close preview',
   'preview.volume': 'Volume',

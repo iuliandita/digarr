@@ -1,24 +1,26 @@
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { createDeezerClient } from '@/core/clients/deezer'
-import { createItunesClient } from '@/core/clients/itunes'
+import { createDeezerClient, type DeezerPreviewLookup } from '@/core/clients/deezer'
+import { APPLE_PREVIEW_HOST, createItunesClient } from '@/core/clients/itunes'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { createWikidataClient } from '@/core/clients/wikidata'
-import { isValidMbid } from '@/core/validation'
+import { isValidMbid, parseDeezerArtistId } from '@/core/validation'
 import type { TopTrack, TopTracksCache } from '@/db/schema'
 import { artists } from '@/db/schema'
 import type { AppDependencies } from '@/server'
 import { parsePositiveIntParam } from '@/server/helpers/parse-int-clamp'
 import { rateLimiter } from '@/server/middleware/rate-limit'
-import { applePreviewQuerySchema } from '@/server/schemas/preview'
+import { applePreviewQuerySchema, deezerPreviewQuerySchema } from '@/server/schemas/preview'
 import { zQuery } from '@/server/schemas/validator'
 
 const ENRICHMENT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const ENRICHMENT_NEG_TTL_MS = 24 * 60 * 60 * 1000
 const MAX_PREVIEW_REDIRECTS = 3
-// Deezer's preview CDN and Apple's iTunes preview host.
-const PREVIEW_URL_PATTERN =
-  /^https:\/\/(?:cdn[st]-?preview[a-z0-9-]*\.dzcdn\.net|audio-ssl\.itunes\.apple\.com)\//
+const DEEZER_PREVIEW_URL = /^https:\/\/cdn[st]-?preview[a-z0-9-]*\.dzcdn\.net\//
+const isPreviewUrl = (url: string) =>
+  DEEZER_PREVIEW_URL.test(url) || url.startsWith(APPLE_PREVIEW_HOST)
+const normalizeName = (name: string) =>
+  name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 
 export function artistRoutes(deps: AppDependencies) {
   const router = new Hono()
@@ -26,6 +28,13 @@ export function artistRoutes(deps: AppDependencies) {
   const mb = createMusicBrainzClient()
   const wikidata = createWikidataClient()
   const itunes = createItunesClient()
+
+  async function findDeezerArtistId(name: string) {
+    const normalized = normalizeName(name)
+    const results = await deezer.searchArtists(name, 25)
+    const exact = results.filter((result) => normalizeName(result.name) === normalized)
+    return exact.length === 1 ? exact[0]?.id : undefined
+  }
 
   router.get('/api/v1/artists/:id', async (c) => {
     const id = parsePositiveIntParam(c.req.param('id'))
@@ -45,29 +54,14 @@ export function artistRoutes(deps: AppDependencies) {
       return c.json({ error: 'Artist not found' }, 404)
     }
 
-    // Resolve Deezer artist ID (cached or fresh)
-    let deezerId: number | null = null
     const deezerUrl = (artist.streamingUrls as Record<string, string> | null)?.deezer
-    const deezerIdMatch = deezerUrl?.match(/deezer\.com\/(?:\w+\/)?artist\/(\d+)/)
-    if (deezerIdMatch?.[1]) {
-      deezerId = Number(deezerIdMatch[1])
-    } else {
-      // Search multiple results and require an unambiguous exact name match.
-      // If Deezer has 2+ artists with the same name, skip and fall through
-      // to MusicBrainz recordings (MBID-based, always correct).
-      const results = await deezer.searchArtists(artist.name, 10)
-      const exactMatches = results.filter((r) => r.name.toLowerCase() === artist.name.toLowerCase())
-      if (exactMatches.length === 1 && exactMatches[0]) deezerId = exactMatches[0].id
-    }
-
-    // Always fetch fresh from Deezer (preview URLs are signed and expire)
+    const linkedId = parseDeezerArtistId(deezerUrl)
     let tracks: TopTrack[] = []
-    if (deezerId) {
-      try {
-        tracks = await deezer.getArtistTopTracks(deezerId, 5)
-      } catch {
-        // Deezer failed; fall through to cached names / MusicBrainz
-      }
+    try {
+      const deezerId = linkedId ? Number(linkedId) : await findDeezerArtistId(artist.name)
+      if (deezerId) tracks = await deezer.getArtistTopTracks(deezerId, 5)
+    } catch {
+      // Deezer failed; fall through to cached names / MusicBrainz.
     }
 
     // Fallback: use cached track names if Deezer fails but we have prior data
@@ -94,8 +88,33 @@ export function artistRoutes(deps: AppDependencies) {
     const topTracksCache: TopTracksCache = { tracks: toCache, cachedAt: new Date().toISOString() }
     await deps.db.update(artists).set({ topTracks: topTracksCache }).where(eq(artists.id, id))
 
-    return c.json({ tracks })
+    return c.json({ tracks }, 200, { 'Cache-Control': 'no-store' })
   })
+
+  router.get(
+    '/api/v1/preview/deezer',
+    rateLimiter({ windowMs: 60_000, max: 30, keyPrefix: 'preview-deezer' }),
+    zQuery(deezerPreviewQuerySchema),
+    async (c) => {
+      const { name, id: linkedId } = c.req.valid('query')
+      c.header('Cache-Control', 'no-store')
+      try {
+        const id = linkedId ? Number(linkedId) : await findDeezerArtistId(name)
+        if (!id) return c.json<DeezerPreviewLookup>({ track: null, reason: 'no-match' })
+        const tracks = await deezer.getArtistTopTracks(id, 5)
+        const track = tracks.find(
+          ({ previewUrl }) => previewUrl && DEEZER_PREVIEW_URL.test(previewUrl),
+        )
+        if (!track?.previewUrl)
+          return c.json<DeezerPreviewLookup>({ track: null, reason: 'no-audio' })
+        return c.json<DeezerPreviewLookup>({
+          track: { name: track.name, previewUrl: track.previewUrl },
+        })
+      } catch {
+        return c.json<DeezerPreviewLookup>({ track: null, reason: 'lookup-failed' })
+      }
+    },
+  )
 
   // Apple songs for the play button and the inline Apple Music player. The
   // lookup runs here, so the browser never contacts Apple for it; only the
@@ -116,13 +135,14 @@ export function artistRoutes(deps: AppDependencies) {
     rateLimiter({ windowMs: 60_000, max: 30, keyPrefix: 'preview' }),
     async (c) => {
       const url = c.req.query('url')
-      if (!url || !PREVIEW_URL_PATTERN.test(url)) {
+      if (!url || !isPreviewUrl(url)) {
         return c.json({ error: 'Invalid preview URL' }, 400)
       }
       try {
         const controller = new AbortController()
         const timer = setTimeout(() => controller.abort(), 10_000)
         let res: Response
+        let appleClip = url.startsWith(APPLE_PREVIEW_HOST)
         try {
           let target = url
           let hops = 0
@@ -131,9 +151,10 @@ export function artistRoutes(deps: AppDependencies) {
             if (res.status < 300 || res.status >= 400) break
             const location = res.headers.get('Location')
             const next = location ? new URL(location, target).href : null
-            if (!next || !PREVIEW_URL_PATTERN.test(next) || ++hops > MAX_PREVIEW_REDIRECTS) {
+            if (!next || !isPreviewUrl(next) || ++hops > MAX_PREVIEW_REDIRECTS) {
               return c.json({ error: 'Preview not available' }, 502)
             }
+            appleClip ||= next.startsWith(APPLE_PREVIEW_HOST)
             target = next
           }
         } finally {
@@ -159,7 +180,7 @@ export function artistRoutes(deps: AppDependencies) {
           headers: {
             'Content-Type': contentType,
             'Content-Length': String(audioBuffer.byteLength),
-            'Cache-Control': 'public, max-age=300',
+            'Cache-Control': appleClip ? 'no-store' : 'public, max-age=300',
           },
         })
       } catch {

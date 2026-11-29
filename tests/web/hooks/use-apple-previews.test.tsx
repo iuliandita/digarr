@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useApplePreviews } from '@/web/hooks/use-apple-previews'
@@ -20,7 +20,7 @@ function renderPreference() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )
-  return renderHook(() => useApplePreviews(), { wrapper })
+  return { ...renderHook(() => useApplePreviews(), { wrapper }), client }
 }
 
 describe('useApplePreviews', () => {
@@ -52,6 +52,41 @@ describe('useApplePreviews', () => {
     await waitFor(() => expect(result.current.preference).toBe('off'))
     expect(result.current.pending).toBe(false)
   })
+
+  it.each(['reject', 'confirm'])(
+    'withdraws cached Spotify authorization while refreshing and waits for fresh data (%s)',
+    async (outcome) => {
+      vi.mocked(getUserPreferences).mockResolvedValue({ applePreviews: false })
+      const { client, result } = renderPreference()
+      await waitFor(() => expect(result.current.preference).toBe('off'))
+
+      let finish = () => {}
+      vi.mocked(getUserPreferences).mockReturnValueOnce(
+        new Promise((resolve, reject) => {
+          finish = () => {
+            if (outcome === 'reject') reject(new Error('down'))
+            else resolve({ applePreviews: false })
+          }
+        }),
+      )
+      let refresh: Promise<void> | undefined
+      act(() => {
+        refresh = client.invalidateQueries({ queryKey: ['apple-previews', 1] })
+      })
+      await waitFor(() =>
+        expect(result.current).toMatchObject({ preference: 'unknown', pending: true }),
+      )
+      finish()
+      await refresh
+      client.setQueryData(['user-preferences'], { applePreviews: false })
+      await waitFor(() =>
+        expect(result.current).toMatchObject({
+          preference: outcome === 'reject' ? 'unknown' : 'off',
+          pending: false,
+        }),
+      )
+    },
+  )
 
   it('stays unknown, no longer pending, when preferences fail to load', async () => {
     vi.mocked(getUserPreferences).mockRejectedValue(new Error('down'))

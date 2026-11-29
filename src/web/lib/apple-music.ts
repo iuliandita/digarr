@@ -13,9 +13,6 @@ export const APPLE_PREVIEW_HOST = 'https://audio-ssl.itunes.apple.com/'
 // The server spends at most four seconds on Apple; allow for the round trip.
 const APPLE_LOOKUP_TIMEOUT_MS = 5000
 
-export const normalizeArtistName = (name: string) =>
-  name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
-
 // Apple Music and iTunes Store artist URLs both end in the numeric artist ID.
 export function appleArtistId(appleMusicUrl: string): string | null {
   let parsed: URL
@@ -46,7 +43,7 @@ export async function lookupAppleSongs(
       { name, ...(id ? { id } : {}) },
       AbortSignal.timeout(APPLE_LOOKUP_TIMEOUT_MS),
     )
-    if (Array.isArray(lookup?.songs)) return { songs: lookup.songs }
+    if (Array.isArray(lookup?.songs)) return lookup
     return { songs: null, reason: lookup?.reason === 'no-match' ? 'no-match' : 'lookup-failed' }
   } catch {
     return { songs: null, reason: 'lookup-failed' }

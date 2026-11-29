@@ -45,7 +45,7 @@ function GenreArtistCard({ artist }: { artist: GenreArtist }) {
   const genres = artist.genres ?? []
   const preview = usePreviewContext()
   const isPlaying = preview.currentMbid === artist.mbid && preview.playing
-  const canPreview = preview.hasPreview(artist.streamingUrls ?? null)
+  const canPreview = preview.hasPreview(artist.streamingUrls ?? null, artist.name)
 
   async function handleQuickDiscover() {
     setDiscovering(true)

@@ -1,9 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { errMsg } from '@/core/validation'
 import { getCurrentUser, getUserPreferences, updateUserPreferences } from '../lib/api'
-
-type Preferences = Record<string, unknown>
 
 /**
  * The `applePreviews` preference as consumers see it. 'unknown' covers both
@@ -16,41 +14,47 @@ export type ApplePreviewsPreference = 'on' | 'off' | 'unknown'
 export function useApplePreviews() {
   const client = useQueryClient()
   const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: getCurrentUser })
-  const { data, isError } = useQuery({
-    queryKey: ['user-preferences'],
-    queryFn: getUserPreferences,
+  // Other preference controls write optimistically to the shared preferences cache.
+  const queryKey = ['apple-previews', user?.id]
+  const mutationKey = ['save-apple-previews', user?.id]
+  const { data, isSuccess, fetchStatus } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const { applePreviews = false } = await getUserPreferences()
+      return typeof applePreviews === 'boolean' ? applePreviews : null
+    },
     enabled: Boolean(user),
   })
-  const { mutate, isPending } = useMutation({
+  const saving = useIsMutating({ mutationKey }) > 0
+  const { mutate } = useMutation({
+    mutationKey,
     mutationFn: (enabled: boolean) => updateUserPreferences({ applePreviews: enabled }),
-    onMutate: async (enabled) => {
-      await client.cancelQueries({ queryKey: ['user-preferences'] })
-      const previous = client.getQueryData<Preferences>(['user-preferences'])
-      client.setQueryData<Preferences>(['user-preferences'], (old) => ({
+    onSuccess: async (_result, enabled) => {
+      await client.cancelQueries({ queryKey })
+      client.setQueryData(queryKey, enabled)
+      client.setQueryData<Record<string, unknown>>(['user-preferences'], (old) => ({
         ...old,
         applePreviews: enabled,
       }))
-      return { previous }
     },
-    onError: (error, _enabled, context) => {
-      client.setQueryData(['user-preferences'], context?.previous)
+    onError: async (error) => {
       toast.error(errMsg(error))
+      await client.invalidateQueries({ queryKey })
     },
   })
   const preference: ApplePreviewsPreference =
-    data === undefined ? 'unknown' : data.applePreviews === true ? 'on' : 'off'
+    user && data === true
+      ? 'on'
+      : user && data === false && isSuccess && fetchStatus === 'idle' && !saving
+        ? 'off'
+        : 'unknown'
   return {
     preference,
-    /**
-     * True while the preference may still arrive. False once it is known, once
-     * loading it failed, and when there is no signed-in user to load it for
-     * (getCurrentUser resolves null for any failure, so that case stays
-     * 'unknown' rather than defaulting to the Spotify player).
-     */
-    pending: data === undefined && !isError && user !== null,
-    enabled: preference === 'on',
-    ready: data !== undefined,
-    saving: isPending,
+    pending:
+      preference === 'unknown' && (user === undefined || fetchStatus === 'fetching' || saving),
+    enabled: data === true,
+    ready: typeof data === 'boolean',
+    saving,
     setEnabled: mutate,
   }
 }

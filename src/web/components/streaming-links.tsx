@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { isHttpUrl } from '@/core/validation'
 import { type AppleSong, lookupAppleSongs } from '../lib/apple-music'
 import { useI18n } from '../lib/i18n'
@@ -7,6 +7,7 @@ import { Button } from './ui/button'
 
 type StreamingLinksProps = {
   streamingUrls: Record<string, string> | null
+  artistId: number
   artistName: string
   compact?: boolean
   onPlay?: () => void
@@ -172,27 +173,36 @@ type AppleEmbedProps = {
  * (`appleAutoloadDashboard`, not Spotify's) is on.
  * Apple's artist embed has no song list, so the artist's top songs are offered
  * as buttons that swap the song in the player. Without an Apple Music session
- * it plays 30-second clips; an embed that already has a session in this
+ * it plays clips; an embed that already has a session in this
  * browser plays whole songs, which Digarr neither provides nor prevents.
- * Signing in inside the embed is not supported, because Apple's sign-in window
- * cannot report back to the frame while pages are served with
- * `Cross-Origin-Opener-Policy: same-origin`.
  */
 const APPLE_EMBED_SONGS = 3
 
 function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
   const { t } = useI18n()
   const preview = useContext(PreviewContext)
-  const [activated, setActivated] = useState(false)
+  const startLocalPlayback = preview?.startLocalPlayback
+  const [playId, setPlayId] = useState<number | null>(null)
+  const requestedRef = useRef(false)
   const [songs, setSongs] = useState<AppleSong[] | undefined>(undefined)
   const [selected, setSelected] = useState(0)
-  const wanted = activated || autoload?.enabled === true
+  const wanted = playId !== null && playId === preview?.globalPlayId
+  const activate = useCallback(() => {
+    if (!startLocalPlayback) return
+    requestedRef.current = true
+    setSongs(undefined)
+    setSelected(0)
+    setPlayId(startLocalPlayback())
+  }, [startLocalPlayback])
+
+  const autoloaded = autoload?.enabled === true
+  useEffect(() => {
+    if (autoloaded && !requestedRef.current) activate()
+  }, [activate, autoloaded])
 
   useEffect(() => {
     if (!wanted) return
     let current = true
-    setSongs(undefined)
-    setSelected(0)
     void lookupAppleSongs(appleMusicUrl, artistName).then((lookup) => {
       if (!current) return
       setSongs(
@@ -209,15 +219,7 @@ function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
   if (!wanted) {
     return (
       <div className="mt-2 flex flex-col items-start gap-1 rounded border border-border bg-surface/50 p-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            preview?.stop()
-            setActivated(true)
-          }}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={activate}>
           {t('streaming.appleLoad')}
         </Button>
         <p className="text-caption text-muted">{t('streaming.appleLoadHint')}</p>
@@ -226,10 +228,10 @@ function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
             <input
               type="checkbox"
               className="accent-accent"
-              checked={false}
-              onChange={() => {
-                autoload.onChange(true)
-                setActivated(true)
+              checked={autoloaded}
+              onChange={(event) => {
+                autoload.onChange(event.target.checked)
+                if (event.target.checked) activate()
               }}
             />
             {t('streaming.appleAutoloadOption')}
@@ -270,8 +272,9 @@ function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
           src={`https://embed.music.apple.com/song/${(songs[selected] ?? songs[0])?.trackId}`}
           width="100%"
           height="175"
-          allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
-          sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+          allow="autoplay; encrypted-media"
+          sandbox="allow-scripts allow-same-origin"
+          referrerPolicy="no-referrer"
           loading="lazy"
           className="rounded-xl"
           title={t('streaming.appleEmbedTitle')}
@@ -283,7 +286,7 @@ function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
           className="text-caption text-muted underline hover:text-text"
           onClick={() => {
             autoload.onChange(false)
-            setActivated(false)
+            setPlayId(null)
           }}
         >
           {t('streaming.appleAutoloadOff')}
@@ -295,6 +298,7 @@ function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
 
 export function StreamingLinks({
   streamingUrls,
+  artistId,
   artistName,
   compact = false,
   onPlay,
@@ -302,7 +306,7 @@ export function StreamingLinks({
   spotifyAutoload,
   appleAutoload,
 }: StreamingLinksProps) {
-  const applePreviews = useContext(PreviewContext)?.applePreviews ?? 'off'
+  const applePreviews = useContext(PreviewContext)?.applePreviews
   const { t } = useI18n()
   const urls = streamingUrls ?? {}
 
@@ -363,13 +367,14 @@ export function StreamingLinks({
       {/* While the preference is unknown neither player is offered. */}
       {!compact && applePreviews === 'on' && (
         <AppleEmbed
+          key={artistId}
           appleMusicUrl={streamingUrls?.appleMusic}
           artistName={artistName}
           autoload={appleAutoload}
         />
       )}
       {!compact && applePreviews === 'off' && spotifyUrl && (
-        <SpotifyEmbed url={spotifyUrl} autoload={spotifyAutoload} />
+        <SpotifyEmbed key={artistId} url={spotifyUrl} autoload={spotifyAutoload} />
       )}
     </div>
   )
