@@ -1,29 +1,34 @@
+import PQueue from 'p-queue'
 import type { MBReleaseGroup } from './musicbrainz'
+import { MUSICBRAINZ_CACHE_TTL_MS, RELEASE_GROUP_FRESH_MS } from './musicbrainz-cache'
 
-// expiresAt caps the entry when the catalog came from an older persistent copy.
-type Catalog = { groups: MBReleaseGroup[]; cacheable: boolean; expiresAt?: number }
+type Catalog = { groups: MBReleaseGroup[]; cacheable: boolean }
+type CatalogTimestamps = { fetchedAt: number; expiresAt: number }
+const MAX_BACKGROUND_ARTISTS = 100
 
 export function createReleaseGroupCache({
   now = Date.now,
   maxEntries = 2000,
-  ttlMs = 24 * 60 * 60 * 1000,
 }: {
   now?: () => number
   maxEntries?: number
-  ttlMs?: number
 } = {}) {
-  const entries = new Map<string, { groups: MBReleaseGroup[]; expiresAt: number }>()
+  const entries = new Map<string, { groups: MBReleaseGroup[] } & CatalogTimestamps>()
   const inFlight = new Map<
     string,
     { promise: Promise<MBReleaseGroup[]>; controller: AbortController; waiters: number }
   >()
+  const background = new PQueue({ concurrency: 3 })
+  const backgroundArtists = new Map<string, { refreshStale: boolean }>()
 
-  function store(artistMbid: string, groups: MBReleaseGroup[], expiresAt?: number) {
+  function store(artistMbid: string, groups: MBReleaseGroup[], timestamps?: CatalogTimestamps) {
     if (maxEntries <= 0) return
+    const fetchedAt = timestamps?.fetchedAt ?? now()
     entries.delete(artistMbid)
     entries.set(artistMbid, {
       groups: structuredClone(groups),
-      expiresAt: Math.min(now() + ttlMs, expiresAt ?? Number.POSITIVE_INFINITY),
+      fetchedAt,
+      expiresAt: timestamps?.expiresAt ?? fetchedAt + MUSICBRAINZ_CACHE_TTL_MS['release-groups'],
     })
     while (entries.size > maxEntries) {
       const oldest = entries.keys().next().value
@@ -32,24 +37,49 @@ export function createReleaseGroupCache({
   }
 
   return {
-    set(artistMbid: string, groups: MBReleaseGroup[]): void {
-      store(artistMbid, groups)
+    set: store,
+
+    isFresh(fetchedAt: number): boolean {
+      return now() - fetchedAt < RELEASE_GROUP_FRESH_MS
     },
 
-    async get(
+    peek(artistMbid: string) {
+      const entry = entries.get(artistMbid)
+      if (!entry) return null
+      entries.delete(artistMbid)
+      if (entry.expiresAt <= now()) return null
+      entries.set(artistMbid, entry)
+      return { fetchedAt: entry.fetchedAt, groups: structuredClone(entry.groups) }
+    },
+
+    enqueue(
+      artistMbid: string,
+      refreshStale: boolean,
+      run: (request: Readonly<{ refreshStale: boolean }>) => Promise<void>,
+    ): void {
+      const pending = backgroundArtists.get(artistMbid)
+      if (pending) {
+        pending.refreshStale ||= refreshStale
+        return
+      }
+      if (backgroundArtists.size >= MAX_BACKGROUND_ARTISTS) return
+      const request = { refreshStale }
+      backgroundArtists.set(artistMbid, request)
+      void background.add(async () => {
+        try {
+          await run(request)
+        } finally {
+          backgroundArtists.delete(artistMbid)
+        }
+      })
+    },
+
+    async fetch(
       artistMbid: string,
       load: (signal: AbortSignal) => Promise<Catalog>,
       signal?: AbortSignal,
     ): Promise<MBReleaseGroup[]> {
       signal?.throwIfAborted()
-      const entry = entries.get(artistMbid)
-      if (entry) {
-        entries.delete(artistMbid)
-        if (entry.expiresAt > now()) {
-          entries.set(artistMbid, entry)
-          return structuredClone(entry.groups)
-        }
-      }
       let pending = inFlight.get(artistMbid)
       if (!pending) {
         const controller = new AbortController()
@@ -58,9 +88,9 @@ export function createReleaseGroupCache({
           waiters: 0,
           promise: Promise.resolve()
             .then(() => load(controller.signal))
-            .then(({ groups, cacheable, expiresAt }) => {
+            .then(({ groups, cacheable }) => {
               controller.signal.throwIfAborted()
-              if (cacheable) store(artistMbid, groups, expiresAt)
+              if (cacheable) store(artistMbid, groups)
               return groups
             })
             .finally(() => {

@@ -276,6 +276,17 @@ export function createSyncOrchestrator(deps: SyncOrchestratorDeps) {
   }
 
   return {
+    async hasDueGlobalSync(intervalHours: number): Promise<boolean> {
+      const sources = await deps.buildGlobalSources()
+      const cutoff = Date.now() - intervalHours * 60 * 60 * 1000
+      const states = await Promise.all(
+        sources.map((source) => deps.store.getLibrarySyncState(null, source.id)),
+      )
+      return states.some(
+        (state) => !state?.lastSyncCompletedAt || state.lastSyncCompletedAt.getTime() <= cutoff,
+      )
+    },
+
     isRunning(userId: number | null, sourceId: string): boolean {
       return inFlight.has(`${userId ?? 'global'}:${sourceId}`)
     },

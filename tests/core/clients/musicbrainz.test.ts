@@ -775,7 +775,11 @@ describe('redirects', () => {
     const cacheStore: MusicBrainzCacheStore = {
       get: vi.fn(async (key) => entries.get(key) ?? null),
       set: vi.fn(async (key: string, kind: MusicBrainzCacheKind, entry: MusicBrainzCacheEntry) => {
-        entries.set(key, { ...entry, expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind] })
+        entries.set(key, {
+          ...entry,
+          fetchedAt: Date.now(),
+          expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind],
+        })
       }),
     }
     mockFetch
@@ -868,7 +872,11 @@ describe('release-group artist fallback search', () => {
         get: vi.fn(async (key) => entries.get(key) ?? null),
         set: vi.fn(
           async (key: string, kind: MusicBrainzCacheKind, entry: MusicBrainzCacheEntry) => {
-            entries.set(key, { ...entry, expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind] })
+            entries.set(key, {
+              ...entry,
+              fetchedAt: Date.now(),
+              expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind],
+            })
           },
         ),
       }
@@ -903,7 +911,11 @@ describe('release-group artist fallback search', () => {
     const cacheStore: MusicBrainzCacheStore = {
       get: vi.fn(async (key) => entries.get(key) ?? null),
       set: vi.fn(async (key: string, kind: MusicBrainzCacheKind, entry: MusicBrainzCacheEntry) => {
-        entries.set(key, { ...entry, expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind] })
+        entries.set(key, {
+          ...entry,
+          fetchedAt: Date.now(),
+          expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind],
+        })
       }),
     }
     mockFetch.mockImplementation(async () => makeJsonResponse({ count: 0, 'release-groups': [] }))

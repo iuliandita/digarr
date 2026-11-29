@@ -189,7 +189,7 @@
         "src/db/queries/jobs.ts": "61e50909a2acdb5465c395b43255c3872cb9c5ba75b053bfd540020eea2d3e13",
         "src/db/queries/library-albums.ts": "64e2581dc7fa3465acd12c1fc996b16eaf897353ff5c1ee17a086488cdbf8116",
         "src/db/queries/library-health.ts": "0e6e71f30c0649fe848df896997f7961ad0b7708322be644687deb39d53b646d",
-        "src/db/queries/musicbrainz-cache.ts": "c26a5c1bc7cae5463fcca0d70913171925236fcfea33a9b4961f9a0afc5098c4",
+        "src/db/queries/musicbrainz-cache.ts": "3be5ba92494e5563bcd78c1bbd958d5aa7a00a15e2ebe31fa81e60a1f2c5191f",
         "src/db/queries/oauth-pending.ts": "2f7cde20dbaa8b63e49f66fbae0403847e91e8146e220819bdd32adc6b87f56b",
         "src/db/queries/oauth-tokens.ts": "878479c899c2eeb1077296c3d8eb19a189bf7d6e1b87c2611e6dfe5b093d3e81",
         "src/db/queries/playlist-exports.ts": "e9960e26d65e30e9b310f859008ad529b959d45f9365cdc4410c6b3db160e365",
@@ -206,14 +206,14 @@
         "src/db/schema.ts": "85280800ad3160980623e47e5d5239815d73376c09e467d7f5d03b1389fdc747",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "6be90221a2be714ff7a777e4cfc75abe90c99e487788276058ff095af8d33971",
+      "digest": "f66dc3d1f355fb7a69d17ca79b6d184e97ecaa4b775606eeaa67a88f8ec3505a",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Adds the optional booleans applePreviews and appleAutoloadDashboard to the user preferences JSON type and their defaults (false). No table, column, SQL migration or backup format changes.",
+        "note": "The cache retains rebuildable release-group entries for 30 days using existing timestamps. Upgrade and rollback require no schema migration or backup changes because the table is excluded from backup and backend copies.",
         "breaking": "none",
-        "migration": "No migration: upgrade needs no action, rollback to an older image ignores the extra preference keys and previews use Spotify again, and backups carry the keys inside the existing preferences JSON.",
-        "digest": "6be90221a2be714ff7a777e4cfc75abe90c99e487788276058ff095af8d33971"
+        "migration": "The cache retains rebuildable release-group entries for 30 days using existing timestamps. Upgrade and rollback require no schema migration or backup changes because the table is excluded from backup and backend copies.",
+        "digest": "f66dc3d1f355fb7a69d17ca79b6d184e97ecaa4b775606eeaa67a88f8ec3505a"
       }
     },
     "configuration": {
@@ -314,7 +314,7 @@
         "src/server/routes/mcp.ts": "70a7adf523f6fb5ad2aef55c61545d3f91826480fcfa18432acda9b6a670fc0b",
         "src/server/routes/media.ts": "900304a477a47ea0433eed2b4cd846c1fe0fe458484eed680eecd30a4f50284e",
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
-        "src/server/routes/pipeline.ts": "e79c1d80f4e5b4987f99e38e5c60144857db72a26dd227d8a2cd35d94f53862b",
+        "src/server/routes/pipeline.ts": "a5f9dbe60e506696359cd658417b933fbc9de9682ee2a0ea1b49a0b0a82f595d",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "7959fe01eb1d9d32d43bcc7b23f372343acfe956583457cbff91b3d935cc2d60",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "a2e2455c1142782e3b701663ee344816521bf678823c896d845a8010bb21fed1",
+      "digest": "1f45d6e47b7dfe07f41fb9d8c859843cb3eb704fbb4b2f28a2b9e6d19b78b1ee",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/API.md", "CHANGELOG.md"],
-        "note": "Adds authenticated GET /api/v1/preview/apple (30/min; name plus optional numeric Apple artist ID; filtered songs or a no-match/lookup-failed reason) with its OpenAPI entry. PATCH /auth/me/preferences accepts applePreviews and appleAutoloadDashboard, the audio proxy also accepts audio-ssl.itunes.apple.com, frame-src allows embed.music.apple.com; COOP stays same-origin.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Quick Discover warms catalogs after recommendation batches are committed. The request, job result, response, and error contracts are unchanged because warming is asynchronous and best effort.",
         "breaking": "none",
         "migration": "",
-        "digest": "a2e2455c1142782e3b701663ee344816521bf678823c896d845a8010bb21fed1"
+        "digest": "1f45d6e47b7dfe07f41fb9d8c859843cb3eb704fbb4b2f28a2b9e6d19b78b1ee"
       }
     },
     "interface": {
@@ -579,13 +579,13 @@
         "src/core/clients/media-browser.ts": "556e6aa096a51e2921536f218cac57496930dda20a1400a495f1ae47d8772bff",
         "src/core/clients/media-server-policy.ts": "9427a10634e92cb28fc40203cc1fbef444079bf5328fe8cfe89e394ae3f74831",
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
-        "src/core/clients/musicbrainz-cache.ts": "f7a760a3bdcfb8a96901035c3a89c689dbceda5170c66f649de61f208d3adc2a",
+        "src/core/clients/musicbrainz-cache.ts": "c4c258fb046a76090600913346592030d0c0510e9315f645c9ef01d0a5b47856",
         "src/core/clients/musicbrainz-special-purpose.ts": "eb55a4d4ceeef6fa754cf839e3cb170ca396be8d2e8a00eca4cfa31e1d3470eb",
-        "src/core/clients/musicbrainz.ts": "5337607ff51f83c918b74adf3b651e5dc3dbcf7204093ba8d9c40d76ddf7785b",
+        "src/core/clients/musicbrainz.ts": "4784a322c6720d066fe8c62ec3f1d17841b52c2add1eb35cee3b80376651dff3",
         "src/core/clients/musicinfo.ts": "15df66753c13778af9a78d20e06bc4035aa48dc54f4bb39d6ed607fdef6d96ab",
         "src/core/clients/plex.ts": "b8a672bd25aefba4ededc3ae8008cde2bf1ef578ce93dfbdd378c31dd317f808",
         "src/core/clients/rate-limiter.ts": "8a70bc3ba24c839268550b29b6ac47d5444d99e32ba93eba0db55cf8abfc3df7",
-        "src/core/clients/release-group-cache.ts": "6c9837351bd2ac08366bccc3319f343b7db6505a0c491176cf110729031ec358",
+        "src/core/clients/release-group-cache.ts": "abf90d07587523ce5936d40749dcb26c38ab5cbf9c22250b2a4c57d2cba6006c",
         "src/core/clients/scrobbler-write-back.ts": "7ef373927545b67ca1eec769314168ed770560238296251f5bf5c860e074cb84",
         "src/core/clients/slskd.ts": "aa09ef7caf876b354f77c5f99dc8ea689f7ce4dc6e7e4f5427a82f4068bd67b7",
         "src/core/clients/spotify.ts": "a1e8d6983aeea2bf0b36fac82ca75b7720d1b55790802ecb9ea9b8b2da2eedb5",
@@ -607,7 +607,7 @@
         "src/core/discovery-modes/modes/gap-fill.ts": "b3a32e0bfd823f63912fccb9cc801cd97db52945890412bfbba78ed579e30201",
         "src/core/discovery-modes/modes/labels.ts": "a9ebf278f6d1b72a975b605db0d4714365c8fb74a4e5201aeb99ecd44a16ac14",
         "src/core/discovery-modes/modes/listenbrainz.ts": "1b00efe31dadfbc710692b4f69f70dd427ed351dba264e67eb939193b11a5a9a",
-        "src/core/discovery-modes/modes/release-radar.ts": "8c50cdbf589dc0b592337bad73639617cc71ba522f922f25c254014d3f132755",
+        "src/core/discovery-modes/modes/release-radar.ts": "eaba874cc8a26ecfc94a450094b3b39286e817d31f3eb1962ca536c1e6c1cab5",
         "src/core/discovery-modes/modes/runtime.ts": "b2f52eeb674e0fda51e4e52978310c8917367e650d0882af20db409f9e8faf25",
         "src/core/discovery-modes/modes/similar-artist-web.ts": "866b8090cbc461e444360f8f220c93168a0f6283b38b5d3a022175d3119e2624",
         "src/core/discovery-modes/modes/spotify-followed-artists.ts": "b81463e0080b7dad8c399bfa258be294f3bddbbba8da49ab5435870d215e6341",
@@ -634,7 +634,7 @@
         "src/core/library/health.ts": "e67c96dc032158f1ffaeb6b009124d0c9ca9f9008284770ef8744eb233f59296",
         "src/core/library/normalize.ts": "32ad9c8cc8c59aa5ccf3930a20820fcaf4723173c4bbc1ea5fdf9501b3fd8953",
         "src/core/library/reconciler.ts": "81f0a1900fa6e3404ddeb787e357c683587e3897047d0fe81c4d56848b325598",
-        "src/core/library/scheduler.ts": "e74bb48ccecbdcb97e117edcb479d967300f89f2a120a11156d681b0807e5dea",
+        "src/core/library/scheduler.ts": "e0447ddc8cd4dce76bdc6696907b93402f397b9bf7f9db5534756bc003c52a42",
         "src/core/library/skyhook-warmer.ts": "839278ce83d2f1a1afc50dad4a2bb7905dd01b34b29f4f3f91370c128a8f480a",
         "src/core/library/sources/emby.ts": "0a032788829279d8c145118fee550c9d11ec706cc5804c9079c287912a4de73b",
         "src/core/library/sources/jellyfin-family.ts": "32697d4cc5aca0d8ad123619ad5aea4c4ab258bc6e503f5b6daf60bc9b9c5d05",
@@ -644,7 +644,7 @@
         "src/core/library/sources/subsonic.ts": "1e3ef0d094185f7aa9048f4196753897ad8663eb2dd0906ab7b20c3aa183da10",
         "src/core/library/sources/types.ts": "f1b86f927fc378a7d6b3b1dabc2e230080defbc2ed1550f582b19d3748b3eccb",
         "src/core/library/store.ts": "cdaa1921a8e72b0c57420a03ca019b87b5b1adcc3ffcae05a1cbf3833e41abfc",
-        "src/core/library/sync.ts": "3028820e309d88601dcd3893ce85d7c0f520bd78aa880cbdd6db1c6bd8f78ac2",
+        "src/core/library/sync.ts": "5b942d799351ee45647b19fa2c0cf7226b7431ca5cccca9aeebed1777b9a03a9",
         "src/core/library/types.ts": "ebee38068d7f89f38469fc852051a98d4b9d2fbc0275160f53ea860c551290b0",
         "src/core/lifecycle.ts": "ebff2573fe7b8faf00e868d1c58c5fa26e10c4f32b0c179e2d8638bcab61067b",
         "src/core/net/guarded-fetch.ts": "68e085a701a6e3dda36e65e8d0a835e3f7fd60555346c2a1931de968d4bee38b",
@@ -667,12 +667,12 @@
         "src/core/pipeline/filter.ts": "593a7c3fc65f2f6e704a1e9701c53d38e8aa421bff232c86ffce26e243bf9ff9",
         "src/core/pipeline/genre-backfill.ts": "aa1dee05dfe3588e304070f80db1d31afc36cc851247f703732967b70e431230",
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
-        "src/core/pipeline/orchestrator.ts": "74a28553567efaeeea5c4f7ca8f35e5b327c2854c7a1689df39d800ab5d27a29",
+        "src/core/pipeline/orchestrator.ts": "c732978043c01108492c8a6d96116eb82a974ab1039736165105d7ccdfed43d6",
         "src/core/pipeline/recently-played.ts": "1470f3b9f79ddb0539388c2f6670993f36c70e3eb169d9c6c649068e216ef6e5",
         "src/core/pipeline/resolve.ts": "02cbcb86b4375980a5cded31117ac77b41b45a995668abe901414fa97407cd8b",
         "src/core/pipeline/scheduled-run.ts": "8a6c933e8f86261184e0fdd656997f6f0e2e176165f14ed3991bfd485abd8f81",
         "src/core/pipeline/score.ts": "53ff3e1f2d247b2cfc4ad0609e0e631642032432ac009abf9863810527cf34f1",
-        "src/core/pipeline/store.ts": "5a83859bfe3ebd8b8128aecab11f167aaef885457d6ec82bb0f5301f5b45d535",
+        "src/core/pipeline/store.ts": "cd251208ace286ca722a880c376fb10ba4cfd3ec9272b04fc3a827cf10474ed0",
         "src/core/pipeline/subscription-scheduler.ts": "514568507b29df6401645387e80e0fdb63aa22f45a67c5b32939ef0f3d63ff8e",
         "src/core/pipeline/weight-presets.ts": "64bbcec6f9c37b11d5db6bb62193a5a6b687e79df897459986392b368f2a01ff",
         "src/core/playlist-import.ts": "a4cdb8cc57435c2166f3489a9823d8a3ad5d1a3d1391774159257bb5c688599c",
@@ -776,17 +776,17 @@
         "src/core/types.ts": "2199cb41bce4cf7253461dcc3a62df288e6eda26f9618186722ba71c4ae91730",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
         "src/core/validation.ts": "9c48d81d4bf6ac7a8fb9108d3f775a33f69346412c13af0fa3176cb8cc65a48a",
-        "src/index.ts": "8d73994a0486348af3986cee975772cacedd4477805ea85b32493da50d4b9c1d",
+        "src/index.ts": "07e4ecee0c32e6b46a49fc869c3e86afdb3887f309dd1ad08c78c191568a2eef",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "184288629cee1fa7ad95fec7c6fae8dcf97796f23065901abeed94f2faf8ddc3",
+      "digest": "c6943aa1ddf843442975d7fa2f751d4d31e2ddf5a8158bdc55c75f80344a3211",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/ARCHITECTURE.md", "CHANGELOG.md"],
-        "note": "The opt-in applePreviews preference resolves Apple clips in Spotify's place. A server-side iTunes client looks songs up by Apple artist ID or by a name search used only with exactly one exact match (four-second budget, no redirects, filtered fields, memory cache). ARCHITECTURE.md covers resolution order, the unknown-preference rule, the embed (clips without an existing Apple Music session, no sign-in inside it) and its own autoload.",
+        "docs": ["docs/ARCHITECTURE.md", "docs/OPERATIONS.md", "CHANGELOG.md"],
+        "note": "Document catalog retention and freshness, bounded recommendation warming, global rate-limit retries, startup maintenance timing, and MusicBrainz mirrors.",
         "breaking": "none",
         "migration": "",
-        "digest": "184288629cee1fa7ad95fec7c6fae8dcf97796f23065901abeed94f2faf8ddc3"
+        "digest": "c6943aa1ddf843442975d7fa2f751d4d31e2ddf5a8158bdc55c75f80344a3211"
       }
     },
     "deployment": {

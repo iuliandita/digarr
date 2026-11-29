@@ -701,6 +701,7 @@ export class PipelineOrchestrator extends EventEmitter {
         userId: deps.userId,
         subscriptionId: deps.subscriptionId,
         signal,
+        warmReleaseGroupCatalogs: mbClient.warmReleaseGroupCatalogs,
       })
       ckpt()
 

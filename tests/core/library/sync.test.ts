@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { createReleaseGroupCache } from '@/core/clients/release-group-cache'
+import { scheduleBootLibraryMaintenance } from '@/core/library/scheduler'
 import { createSubsonicLibrarySource } from '@/core/library/sources/subsonic'
 import type { LibraryAlbum, LibrarySource } from '@/core/library/sources/types'
 import type { LibrarySyncStore } from '@/core/library/store'
@@ -226,6 +227,74 @@ describe('createSyncOrchestrator', () => {
     })
     expect((await sync.syncForUser(1)).results[0]?.status).toBe('completed')
   })
+
+  it.each([
+    { syncAgeHours: 5.5, scanAgeHours: 5.5, runsSync: false, runsScan: false },
+    { syncAgeHours: 6, scanAgeHours: 5.5, runsSync: true, runsScan: false },
+    { syncAgeHours: 5.5, scanAgeHours: 6, runsSync: false, runsScan: true },
+    { syncAgeHours: null, scanAgeHours: null, runsSync: true, runsScan: true },
+  ])(
+    'runs only due maintenance at boot ($syncAgeHours, $scanAgeHours)',
+    async ({ syncAgeHours, scanAgeHours, runsSync, runsScan }) => {
+      vi.useFakeTimers()
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+      try {
+        const bootDelay = 210_000
+        const atBootRun = Date.now() + bootDelay
+        const lidarr = source('lidarr')
+        store.getLibrarySyncState = vi.fn(async () =>
+          syncAgeHours === null
+            ? null
+            : {
+                userId: null,
+                source: 'lidarr',
+                lastSyncStartedAt: new Date(atBootRun - (syncAgeHours + 1) * 3_600_000),
+                lastSyncCompletedAt: new Date(atBootRun - syncAgeHours * 3_600_000),
+                lastSyncStatus: 'completed',
+                lastSyncError: null,
+                lastSyncCounts: null,
+              },
+        )
+        const sync = createSyncOrchestrator({
+          store,
+          recorder,
+          mbClient,
+          buildPerUserSources: async () => [],
+          buildGlobalSources: async () => [lidarr],
+          staleHours: 6,
+        })
+        const syncGlobal = vi.spyOn(sync, 'syncGlobal')
+        const startScan = vi.fn()
+        scheduleBootLibraryMaintenance({
+          intervalHours: 6,
+          orchestrator: sync,
+          isHealthConfigured: async () => true,
+          libraryHealth: {
+            getState: async () =>
+              scanAgeHours === null
+                ? null
+                : {
+                    lastStartedAt: null,
+                    lastCompletedAt: new Date(atBootRun - scanAgeHours * 3_600_000),
+                    lastError: null,
+                    checks: [],
+                  },
+            startScan,
+          },
+        })
+        await vi.advanceTimersByTimeAsync(bootDelay - 1)
+        expect(syncGlobal).not.toHaveBeenCalled()
+        expect(startScan).not.toHaveBeenCalled()
+        await vi.advanceTimersByTimeAsync(1)
+        expect(syncGlobal).toHaveBeenCalledTimes(Number(runsSync))
+        expect(lidarr.listArtists).toHaveBeenCalledTimes(Number(runsSync))
+        expect(startScan).toHaveBeenCalledTimes(Number(runsScan))
+      } finally {
+        vi.useRealTimers()
+        random.mockRestore()
+      }
+    },
+  )
 
   it('coalesces parallel calls to the same (user, source)', async () => {
     const a = source('a')

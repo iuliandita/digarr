@@ -129,7 +129,9 @@ export function createReleaseRadarMode(): DiscoveryModeDefinition {
         if (!mbid || isSpecialPurposeArtist(mbid) || seenMbids.has(mbid)) continue
         seenMbids.add(mbid)
 
-        const releaseGroups = await musicbrainz.getReleaseGroups(mbid)
+        const releaseGroups = await musicbrainz.getReleaseGroups(mbid, undefined, {
+          requireFresh: true,
+        })
         for (const release of releaseGroups) {
           if (!release.firstReleaseDate) continue
 

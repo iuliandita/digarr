@@ -45,7 +45,7 @@ describe('shared release-group catalog cache', () => {
     expect((await b.getReleaseGroups('artist'))[0]?.title).toBe('Album')
     expect(upstream).toHaveBeenCalledTimes(1)
     now = 24 * 60 * 60 * 1000
-    await b.getReleaseGroups('artist')
+    await b.getReleaseGroups('artist', undefined, { requireFresh: true })
     expect(upstream).toHaveBeenCalledTimes(2)
   })
 

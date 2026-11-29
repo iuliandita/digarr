@@ -171,6 +171,38 @@ describe('MusicBrainz shared queue timing (real p-queue)', () => {
     // fetch could not run until A's whole retry cycle finished -> b.t >= aRetry.t.
     expect(b?.t).toBeLessThan(aRetry?.t ?? Number.POSITIVE_INFINITY)
   })
+
+  it.each([
+    { zone: 'global', reset: '5', retryAt: 5000 },
+    { zone: 'global', reset: '600', retryAt: 1125 },
+    { zone: 'global', reset: 'malformed', retryAt: 1125 },
+    { zone: 'global', reset: undefined, retryAt: 1125 },
+    { zone: 'per-ip', reset: '5', retryAt: 1125 },
+  ])('uses bounded reset timestamps for 503s ($zone, $reset)', async ({ zone, reset, retryAt }) => {
+    vi.resetModules()
+    const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const times: number[] = []
+    const headers = new Headers({ 'X-RateLimit-Zone': zone, 'Retry-After': '1' })
+    if (reset) headers.set('X-RateLimit-Reset', reset)
+    mockFetch
+      .mockImplementationOnce(async () => {
+        times.push(Date.now())
+        return new Response('', { status: 503, headers })
+      })
+      .mockImplementationOnce(async () => {
+        times.push(Date.now())
+        return jsonOk({ artists: [] })
+      })
+
+    const request = createMusicBrainzClient().searchArtist('A')
+    await vi.advanceTimersByTimeAsync(6000)
+    await request
+
+    expect(times).toEqual([0, retryAt])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`x-ratelimit-zone=${zone}`))
+  })
 })
 
 describe('MusicBrainz caller cancellation', () => {

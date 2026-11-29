@@ -86,30 +86,66 @@ describe('persistent MusicBrainz cache (PGlite)', () => {
 
   it('refetches once an entry expires and prunes expired rows', async () => {
     await lookupAll(freshClient())
-    clock += 8 * DAY
-    await lookupAll(freshClient())
-    // Release groups expire after a day; artist and recordings last 30.
-    expect(upstream).toHaveBeenCalledTimes(4)
 
     clock += 30 * DAY
     await lookupAll(freshClient())
-    expect(upstream).toHaveBeenCalledTimes(7)
+    expect(upstream).toHaveBeenCalledTimes(6)
 
     clock += 60 * DAY
     await createMusicBrainzCacheStore(testDb.db as never, { now: () => clock }).prune()
     expect(await testDb.db.select().from(musicbrainzCache)).toEqual([])
   })
 
-  it('keeps release groups no staler than 24h, even when memory is refilled from the DB', async () => {
+  it.each([false, true])(
+    'serves a legacy stale catalog and refreshes it once (restart=%s)',
+    async (restart) => {
+      const client = freshClient()
+      await client.getReleaseGroups(MBID)
+      await testDb.db.update(musicbrainzCache).set({ expiresAt: new Date(clock + DAY) })
+      clock += 2 * DAY
+      await createMusicBrainzCacheStore(testDb.db as never, { now: () => clock }).prune()
+      const coverageClient = restart ? freshClient() : client
+      let finish: (value: Response) => void = () => {
+        throw new Error('Refresh did not start')
+      }
+      upstream.mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          finish = resolve
+        }),
+      )
+
+      const [stale, cachedOnly] = await Promise.all([
+        coverageClient.getReleaseGroups(MBID),
+        coverageClient.getReleaseGroupsIfCached(MBID),
+      ])
+      expect(stale.map((group) => group.id)).toEqual(['rg-1'])
+      expect(cachedOnly?.map((group) => group.id)).toEqual(['rg-1'])
+      const fresh = coverageClient.getReleaseGroups(MBID, undefined, { requireFresh: true })
+      await vi.waitFor(() => expect(upstream).toHaveBeenCalledTimes(2))
+      finish(
+        json({
+          'release-groups': [
+            { id: 'rg-2', title: 'Two', 'primary-type': 'Album', 'secondary-types': [] },
+          ],
+          'release-group-count': 1,
+        }),
+      )
+      await expect(fresh).resolves.toMatchObject([{ id: 'rg-2' }])
+      await expect(freshClient().getReleaseGroups(MBID)).resolves.toMatchObject([{ id: 'rg-2' }])
+      expect(upstream).toHaveBeenCalledTimes(2)
+    },
+  )
+
+  it('keeps fresh-only lookups within 24h when memory is refilled from the DB', async () => {
     await freshClient().getReleaseGroups(MBID)
     clock += 20 * 60 * 60 * 1000
     const restarted = freshClient()
-    await restarted.getReleaseGroups(MBID)
+    await restarted.getReleaseGroups(MBID, undefined, { requireFresh: true })
     expect(upstream).toHaveBeenCalledTimes(1)
 
-    // The memory entry filled at hour 20 expires with the DB row at hour 24, not hour 44.
+    // Refilling memory does not reset the original fetch timestamp.
     clock += 5 * 60 * 60 * 1000
-    await restarted.getReleaseGroups(MBID)
+    await restarted.getReleaseGroups(MBID, undefined, { requireFresh: true })
     expect(upstream).toHaveBeenCalledTimes(2)
   })
 
