@@ -271,7 +271,7 @@ describe('PreviewPlayer', () => {
     ).toHaveAttribute('href', 'https://music.apple.com/artist/657515')
     expect(screen.getByRole('link', { name: 'Buy on the iTunes Store' })).toHaveAttribute(
       'href',
-      'https://itunes.apple.com/us/song/id1097862231?app=itunes',
+      'https://itunes.apple.com/song/id1097862231?app=itunes',
     )
   })
 

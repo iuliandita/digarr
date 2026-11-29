@@ -200,7 +200,7 @@ export function PreviewPlayer({
               {t('preview.appleCourtesy')}
             </a>
             <a
-              href={`https://itunes.apple.com/us/song/id${appleCredit.trackId}?app=itunes`}
+              href={`https://itunes.apple.com/song/id${appleCredit.trackId}?app=itunes`}
               target="_blank"
               rel="noopener noreferrer"
             >

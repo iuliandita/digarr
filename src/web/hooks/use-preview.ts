@@ -161,7 +161,6 @@ function canPreview(
   preference: ApplePreviewsPreference,
 ): boolean {
   if (preference === 'on' && artistName.trim()) return true
-  if (preference === 'off') return Boolean(urls?.spotify || urls?.deezer || urls?.youtube)
   return Object.values(urls ?? {}).some(Boolean)
 }
 

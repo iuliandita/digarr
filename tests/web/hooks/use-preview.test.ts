@@ -527,10 +527,11 @@ describe('usePreview play outcomes', () => {
       expect(result.current.hasPreview(null, '  ')).toBe(false)
     })
 
-    it('is unchanged with the Apple preference off', () => {
+    it('counts any streaming link with the Apple preference off', () => {
       const { result } = renderHook(() => usePreview({ applePreviews: 'off' }), { wrapper })
       expect(result.current.hasPreview(spotifyOnly, 'Radiohead')).toBe(true)
-      expect(result.current.hasPreview(appleOnly, 'Radiohead')).toBe(false)
+      expect(result.current.hasPreview(appleOnly, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview({}, 'Radiohead')).toBe(false)
     })
 
     it('counts any streaming link while the preference is unknown', () => {

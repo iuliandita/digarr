@@ -14,7 +14,7 @@ vi.mock('@/web/lib/locale-storage', async () =>
 const urls = { spotify: 'https://open.spotify.com/artist/abc123' }
 
 function renderLinks(stop = vi.fn()) {
-  const preview = { stop, applePreviews: 'off' } as unknown as NonNullable<
+  const preview = { startLocalPlayback: stop, applePreviews: 'off' } as unknown as NonNullable<
     ContextType<typeof PreviewContext>
   >
   const view = (artistId: number) => (
@@ -224,11 +224,12 @@ describe('StreamingLinks with the applePreviews preference', () => {
   it('loads without a click when Apple dashboard autoload is on, and can turn it off', async () => {
     const onChange = vi.fn()
     const spotifyChange = vi.fn()
-    renderApple([song], {
+    const { stop } = renderApple([song], {
       appleAutoload: { enabled: true, onChange },
       spotifyAutoload: { enabled: false, onChange: spotifyChange },
     })
     expect(await screen.findByTitle('Apple Music preview')).toBeTruthy()
+    expect(stop).not.toHaveBeenCalled()
     fireEvent.click(
       screen.getByRole('button', { name: "Don't load the Apple Music player automatically" }),
     )

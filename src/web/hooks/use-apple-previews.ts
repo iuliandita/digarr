@@ -17,7 +17,7 @@ export function useApplePreviews() {
   // Other preference controls write optimistically to the shared preferences cache.
   const queryKey = ['apple-previews', user?.id]
   const mutationKey = ['save-apple-previews', user?.id]
-  const { data, isSuccess, fetchStatus } = useQuery({
+  const { data, status, fetchStatus } = useQuery({
     queryKey,
     queryFn: async () => {
       const { applePreviews = false } = await getUserPreferences()
@@ -45,7 +45,8 @@ export function useApplePreviews() {
   const preference: ApplePreviewsPreference =
     user && data === true
       ? 'on'
-      : user && data === false && isSuccess && fetchStatus === 'idle' && !saving
+      : // A background refetch keeps status 'success'; only a failed one drops to 'unknown'.
+        user && data === false && status === 'success' && !saving
         ? 'off'
         : 'unknown'
   return {

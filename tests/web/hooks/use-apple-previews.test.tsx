@@ -54,7 +54,7 @@ describe('useApplePreviews', () => {
   })
 
   it.each(['reject', 'confirm'])(
-    'withdraws cached Spotify authorization while refreshing and waits for fresh data (%s)',
+    'keeps a confirmed off through a background refresh, unknown only if it fails (%s)',
     async (outcome) => {
       vi.mocked(getUserPreferences).mockResolvedValue({ applePreviews: false })
       const { client, result } = renderPreference()
@@ -73,9 +73,8 @@ describe('useApplePreviews', () => {
       act(() => {
         refresh = client.invalidateQueries({ queryKey: ['apple-previews', 1] })
       })
-      await waitFor(() =>
-        expect(result.current).toMatchObject({ preference: 'unknown', pending: true }),
-      )
+      await waitFor(() => expect(client.isFetching({ queryKey: ['apple-previews', 1] })).toBe(1))
+      expect(result.current.preference).toBe('off')
       finish()
       await refresh
       client.setQueryData(['user-preferences'], { applePreviews: false })

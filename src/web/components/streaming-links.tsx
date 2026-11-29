@@ -108,7 +108,7 @@ function SpotifyEmbed({ url, autoload }: SpotifyEmbedProps) {
           variant="outline"
           size="sm"
           onClick={() => {
-            preview?.stop()
+            preview?.startLocalPlayback()
             setActivated(true)
           }}
         >
@@ -196,9 +196,14 @@ function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
   }, [startLocalPlayback])
 
   const autoloaded = autoload?.enabled === true
+  const currentPlayId = preview?.globalPlayId
+  // Autoload mounts without claiming playback, so a running preview keeps
+  // playing; the next playback anywhere still unmounts the embed.
   useEffect(() => {
-    if (autoloaded && !requestedRef.current) activate()
-  }, [activate, autoloaded])
+    if (!autoloaded || requestedRef.current || currentPlayId === undefined) return
+    requestedRef.current = true
+    setPlayId(currentPlayId)
+  }, [autoloaded, currentPlayId])
 
   useEffect(() => {
     if (!wanted) return
