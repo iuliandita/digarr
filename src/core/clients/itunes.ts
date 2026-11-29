@@ -25,7 +25,7 @@ export type AppleSong = {
 }
 
 export type AppleSongLookup =
-  | { songs: AppleSong[]; reason?: undefined }
+  | { songs: AppleSong[]; artistId: string; reason?: undefined }
   | { songs: null; reason: 'lookup-failed' | 'no-match' }
 
 type RawResults = { results?: unknown }
@@ -157,7 +157,7 @@ export function createItunesClient(config?: {
           const song = raw && typeof raw === 'object' ? toSong(raw) : null
           return song ? [song] : []
         })
-        lookup = songs.length > 0 ? { songs } : { songs: null, reason: 'no-match' }
+        lookup = songs.length > 0 ? { songs, artistId: id } : { songs: null, reason: 'no-match' }
       }
     } catch {
       lookup = { songs: null, reason: 'lookup-failed' }

@@ -235,6 +235,7 @@ export function TodaysPick({
           )}
 
           <StreamingLinks
+            artistId={artist.id}
             streamingUrls={artist.streamingUrls ?? null}
             artistName={artist.name}
             spotifyAutoload={{

@@ -1434,7 +1434,7 @@ export const tr = {
   'settings.previews': 'Önizlemeler',
   'settings.applePreviews': 'Spotify oynatıcısı yerine Apple Music kliplerini çal',
   'settings.applePreviewsHelp':
-    "Oynat düğmesi o zaman 30 saniyelik bir Apple Music klibi çalar ve Spotify oynatıcısını hiç yüklemez. Digarr sunucusu sanatçıyı Apple kimliği ya da adıyla Apple'a sorar ve klibi indirir, yani Apple tarayıcını değil sunucuyu görür. Tarayıcın Apple'a yalnızca gömülü Apple Music oynatıcısını yüklersen bağlanır. Apple'da klip yoksa tarayıcın sırada Deezer'ı dener.",
+    "Oynat düğmesi o zaman 30 saniyelik bir Apple Music klibi çalar ve Spotify oynatıcısını hiç yüklemez. Digarr sunucusu sanatçıyı Apple kimliği ya da adıyla Apple'a sorar ve klibi indirir, yani Apple tarayıcını değil sunucuyu görür. Tarayıcın Apple'a yalnızca gömülü Apple Music oynatıcısını yüklersen bağlanır. Apple'da klip yoksa sunucu Deezer'ı dener. Açık bir Apple Music oturumun varsa gömülü oynatıcı parçaların tamamını çalabilir.",
   'settings.tips': 'İpuçları',
   'settings.tipsDescription': 'Kapattığın yardım ipuçlarını geri getir.',
   'settings.showTipsAgain': 'İpuçlarını yeniden göster',
@@ -1805,6 +1805,8 @@ export const tr = {
   'settings.blockedAlbums.error': 'Engellenen albümler yüklenemedi',
   'settings.blockedAlbums.unblock_success': 'Engel kaldırıldı',
   'settings.blockedAlbums.unblock_failed': 'Engel kaldırılamadı',
+  'preview.appleCourtesy': 'Önizleme iTunes tarafından sağlanır',
+  'preview.itunesStoreBadge': 'iTunes Store’dan satın al',
   'preview.playerRegion': 'Önizleme oynatıcısı',
   'preview.closePreview': 'Önizlemeyi kapat',
   'preview.volume': 'Ses düzeyi',

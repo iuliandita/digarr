@@ -27,7 +27,7 @@ type SearchResultCardProps = {
 
 export function SearchResultCard({ result }: SearchResultCardProps) {
   const { t } = useI18n()
-  const { play, stop, currentMbid, playing } = usePreviewContext()
+  const { play, stop, currentMbid, playing, hasPreview } = usePreviewContext()
   const [queuing, setQueuing] = useState(false)
   const [queued, setQueued] = useState(false)
 
@@ -43,6 +43,7 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
     return acc
   }, {})
   const hasStreaming = Object.keys(streamingUrls).length > 0
+  const canPreview = hasPreview(hasStreaming ? streamingUrls : null, result.name ?? '')
 
   const isPlaying = currentMbid === (result.mbid ?? result.name) && playing
 
@@ -155,7 +156,7 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
 
         {/* Actions */}
         <div className="flex items-center gap-2 mt-2">
-          {hasStreaming && (
+          {canPreview && (
             <button
               type="button"
               onClick={handlePreview}

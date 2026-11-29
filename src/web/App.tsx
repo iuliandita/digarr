@@ -504,6 +504,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
     () => ({
       play: preview.play,
       stop: preview.stop,
+      startLocalPlayback: preview.startLocalPlayback,
+      isCurrentPlayback: preview.isCurrentPlayback,
       hasPreview: preview.hasPreview,
       currentMbid: preview.state.artistMbid,
       currentTrack: preview.state.source?.track,
@@ -517,6 +519,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
     [
       preview.play,
       preview.stop,
+      preview.startLocalPlayback,
+      preview.isCurrentPlayback,
       preview.hasPreview,
       preview.state.artistMbid,
       preview.state.source?.track,
@@ -674,6 +678,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
           source={preview.state.source}
           loading={preview.state.loading}
           onStop={audition.active ? audition.stop : preview.stop}
+          spotifyAllowed={applePreviews.preference === 'off'}
           spotify={{
             command: preview.spotifyCommand,
             onPlaybackStarted: preview.onSpotifyPlaybackStarted,

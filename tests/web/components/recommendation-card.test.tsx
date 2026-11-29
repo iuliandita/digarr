@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { usePreview } from '@/web/hooks/use-preview'
 import { I18nProvider } from '@/web/lib/i18n'
 
 vi.mock('@/web/lib/locale-storage', async () =>
@@ -31,6 +32,9 @@ import { createTestQueryClient } from '../helpers/query'
 const noopPreview = {
   play: vi.fn(),
   stop: vi.fn(),
+  applePreviews: 'off' as const,
+  startLocalPlayback: vi.fn(() => 0),
+  isCurrentPlayback: vi.fn(() => true),
   hasPreview: () => false,
   currentMbid: null,
   playing: false,
@@ -400,16 +404,35 @@ describe('RecommendationCard', () => {
     expect(screen.getByText('Owned')).toBeInTheDocument()
   })
 
-  it('plays top tracks through the cookie-authenticated proxy without a token query', async () => {
-    const previewUrl = 'https://cdn.example.test/preview.mp3?signature=abc'
+  it('switches exclusively between the inline Apple player, top tracks, and global preview', async () => {
+    const previewUrl = 'https://cdns-preview-a.dzcdn.net/preview.mp3?signature=fresh'
+    const clip = 'https://audio-ssl.itunes.apple.com/preview.m4a'
     mockGetArtistTopTracks.mockResolvedValue({
-      tracks: [{ name: 'Everything in Its Right Place', previewUrl, durationMs: 251_000 }],
+      tracks: [
+        {
+          name: 'Everything in Its Right Place',
+          previewUrl: 'https://cdns-preview-a.dzcdn.net/other-version.mp3',
+          durationMs: 220_000,
+        },
+        { name: 'Everything in Its Right Place', previewUrl, durationMs: 251_000 },
+      ],
     })
-    vi.stubGlobal('localStorage', {
-      getItem: vi.fn(() => 'legacy-session-token'),
-      removeItem: vi.fn(),
-      setItem: vi.fn(),
+    mockGetArtistTopTracks.mockResolvedValueOnce({
+      tracks: [
+        {
+          name: 'Everything in Its Right Place',
+          previewUrl: 'https://cdns-preview-a.dzcdn.net/old.mp3',
+          durationMs: 251_000,
+        },
+      ],
     })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (!url.startsWith('/api/v1/preview/apple?')) throw new Error(`unexpected request: ${url}`)
+        return Response.json({ artistId: '1', songs: [{ trackId: 5, previewUrl: clip }] })
+      }),
+    )
     const play = vi.fn().mockResolvedValue(undefined)
     const pause = vi.fn()
     const MockAudio = vi.fn(function (this: HTMLAudioElement, _src?: string) {
@@ -419,22 +442,57 @@ describe('RecommendationCard', () => {
     })
     vi.stubGlobal('Audio', MockAudio)
 
-    withPreview(
-      <RecommendationCard
-        recommendation={makeRec()}
-        onApprove={onApprove}
-        onReject={onReject}
-        expanded
-      />,
+    function Harness() {
+      const preview = usePreview({ applePreviews: 'on' })
+      return (
+        <PreviewContext.Provider value={{ ...noopPreview, ...preview, applePreviews: 'on' }}>
+          <button type="button" onClick={() => void preview.play('global', 'Radiohead', null)}>
+            Start global preview
+          </button>
+          <RecommendationCard
+            recommendation={makeRec()}
+            onApprove={onApprove}
+            onReject={onReject}
+            expanded
+          />
+        </PreviewContext.Provider>
+      )
+    }
+
+    render(
+      <I18nProvider>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <Harness />
+        </QueryClientProvider>
+      </I18nProvider>,
     )
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Play preview' }))
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Start global preview' }))
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
 
-    expect(MockAudio).toHaveBeenCalledWith(
-      `/api/v1/preview/audio?url=${encodeURIComponent(previewUrl)}`,
-    )
-    expect(String(MockAudio.mock.calls[0]?.[0])).not.toContain('token=')
-    expect(play).toHaveBeenCalledTimes(1)
+      const loadApple = () =>
+        fireEvent.click(screen.getByRole('button', { name: 'Load Apple Music player' }))
+      loadApple()
+      await screen.findByTitle('Apple Music preview')
+      expect(pause).toHaveBeenCalledTimes(1)
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Play preview' }))
+      expect(screen.queryByTitle('Apple Music preview')).not.toBeInTheDocument()
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(2))
+      expect(MockAudio).toHaveBeenLastCalledWith(
+        `/api/v1/preview/audio?url=${encodeURIComponent(previewUrl)}`,
+      )
+
+      loadApple()
+      await screen.findByTitle('Apple Music preview')
+      expect(pause).toHaveBeenCalledTimes(2)
+      fireEvent.click(screen.getByRole('button', { name: 'Start global preview' }))
+      expect(screen.queryByTitle('Apple Music preview')).not.toBeInTheDocument()
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(3))
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

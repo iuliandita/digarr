@@ -1464,7 +1464,7 @@ export const de = {
   'settings.previews': 'Vorschau',
   'settings.applePreviews': 'Apple-Music-Clips statt des Spotify-Players abspielen',
   'settings.applePreviewsHelp':
-    'Die Wiedergabetaste spielt dann einen 30-Sekunden-Clip von Apple Music und lädt den Spotify-Player nie. Der Digarr-Server fragt Apple nach dem Künstler, per Apple-ID oder Name, und holt den Clip, sodass Apple den Server sieht, nicht deinen Browser. Dein Browser kontaktiert Apple nur, wenn du den eingebetteten Apple Music-Player lädst. Hat Apple keinen Clip, versucht dein Browser als Nächstes Deezer.',
+    'Die Wiedergabetaste spielt dann einen 30-Sekunden-Clip von Apple Music und lädt den Spotify-Player nie. Der Digarr-Server fragt Apple nach dem Künstler, per Apple-ID oder Name, und holt den Clip, sodass Apple den Server sieht, nicht deinen Browser. Dein Browser kontaktiert Apple nur, wenn du den eingebetteten Apple Music-Player lädst. Hat Apple keinen Clip, fragt der Server bei Deezer nach. Wenn du bereits bei Apple Music angemeldet bist, kann der eingebettete Player ganze Songs abspielen.',
   'settings.tips': 'Tipps',
   'settings.tipsDescription': 'Blende ausgeblendete Hilfetipps wieder ein.',
   'settings.showTipsAgain': 'Tipps wieder anzeigen',
@@ -1844,6 +1844,8 @@ export const de = {
   'settings.blockedAlbums.error': 'Blockierte Alben konnten nicht geladen werden',
   'settings.blockedAlbums.unblock_success': 'Entsperrt',
   'settings.blockedAlbums.unblock_failed': 'Entsperren fehlgeschlagen',
+  'preview.appleCourtesy': 'Vorschau mit freundlicher Genehmigung von iTunes',
+  'preview.itunesStoreBadge': 'Im iTunes Store kaufen',
   'preview.playerRegion': 'Vorschau-Player',
   'preview.closePreview': 'Vorschau schließen',
   'preview.volume': 'Lautstärke',
