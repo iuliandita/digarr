@@ -1,7 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useClickOutside } from '../hooks/use-click-outside'
-import { getLibraryAlbumCoverage } from '../lib/api'
+import { useLibraryAlbumCoverage } from '../hooks/use-library-album-coverage'
 import { useI18n } from '../lib/i18n'
 
 function formatAlbumLabel(title: string, releaseYear: number | null) {
@@ -39,12 +38,7 @@ export function LibraryAlbumCoverageBadge({ artistMbid }: { artistMbid: string }
   }, [])
 
   const enabled = isNearViewport || hasInteracted
-  const { data } = useQuery({
-    queryKey: ['library-album-coverage', artistMbid],
-    queryFn: () => getLibraryAlbumCoverage(artistMbid),
-    staleTime: 5 * 60 * 1000,
-    enabled,
-  })
+  const { data } = useLibraryAlbumCoverage(artistMbid, enabled)
 
   useClickOutside(ref, () => setOpen(false), open)
 

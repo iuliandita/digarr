@@ -14,6 +14,7 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ### Fixed
 
+- Discover loads album coverage in batches as cards approach the viewport. Cached badges show immediately, and only cards still waiting for a catalog are polled (#1285).
 - Album coverage can display cached MusicBrainz catalogs for up to 30 days and refreshes them in the background after 24 hours. Release Radar still requires a catalog fetched within the last 24 hours. Digarr warms uncached catalogs in the background as new recommendations are saved (#1285).
 - Restarts skip a global library sync or health scan when it completed within the configured interval. Maintenance that is due starts after a randomized delay. MusicBrainz retry logs now show the rate-limit zone, and retries can wait for the global limit to reset (#1285).
 - MusicBrainz lookups are lost less often to 503s. The default `DIGARR_MUSICBRAINZ_INTERVAL_MS` is now 1100 instead of 1000, which left no headroom under the one-request-per-second limit, and two requests no longer start less than one interval apart after a slow response. An interval you set yourself is kept; values under 1000 are still refused for public MusicBrainz (#115).

@@ -14,6 +14,7 @@ import {
   updatePreferencesSchema,
 } from '@/server/schemas/auth'
 import {
+  albumCoverageBatchSchema,
   libraryAlbumOverrideSchema,
   libraryOverrideSchema,
   librarySyncSchema,
@@ -107,6 +108,23 @@ function q(name: string, schema: JsonSchema, description?: string) {
 }
 
 const str = { type: 'string' }
+const uuid = { type: 'string', format: 'uuid' }
+const coverageAlbum = {
+  type: 'object',
+  required: ['albumMbid', 'title', 'releaseYear'],
+  properties: { albumMbid: uuid, title: str, releaseYear: { type: ['integer', 'null'] } },
+}
+const albumCoverage = {
+  type: 'object',
+  required: ['artistMbid', 'ownedCount', 'totalCount', 'owned', 'missing'],
+  properties: {
+    artistMbid: uuid,
+    ownedCount: { type: 'integer', minimum: 0 },
+    totalCount: { type: 'integer', minimum: 0 },
+    owned: { type: 'array', items: coverageAlbum },
+    missing: { type: 'array', items: coverageAlbum },
+  },
+}
 const limitQuery = (max?: number) =>
   q('limit', { type: 'integer', minimum: 1, ...(max ? { maximum: max } : {}) })
 const exportFormat = { type: 'string', enum: ['json', 'csv', 'm3u', 'xspf'] }
@@ -1281,7 +1299,30 @@ const routeCatalog: RouteSpec[] = [
     auth: 'user',
     summary: "Owned and missing studio albums for an artist in the caller's library",
     description: 'Legacy-token authentication is rejected.',
-    params: { artistMbid: { type: 'string', format: 'uuid' } },
+    params: { artistMbid: uuid },
+    ok: { status: '200', description: 'Studio album coverage.', schema: albumCoverage },
+  },
+  {
+    method: 'post',
+    path: '/api/v1/library/album-coverage',
+    tag: 'Library',
+    auth: 'user',
+    summary: "Batch cached studio album coverage for the caller's library",
+    description:
+      'Sessions and personal API tokens of any scope are accepted. Legacy-token authentication is rejected. Cold catalogs are queued for background lookup and reported as pending in the immediate response.',
+    ...body(albumCoverageBatchSchema),
+    ok: {
+      status: '200',
+      description: 'Coverage keyed by artist MBID, plus pending artist MBIDs.',
+      schema: {
+        type: 'object',
+        required: ['coverage', 'pending'],
+        properties: {
+          coverage: { type: 'object', additionalProperties: albumCoverage },
+          pending: { type: 'array', items: uuid },
+        },
+      },
+    },
   },
   {
     method: 'post',

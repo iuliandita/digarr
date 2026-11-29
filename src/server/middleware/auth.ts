@@ -148,11 +148,10 @@ export function authGuard(options: {
         c.set('userId', token.userId)
         c.set('authMethod', 'api-token')
         c.set('apiTokenScope', token.scope)
-        if (
-          token.scope === 'read' &&
-          !['GET', 'HEAD'].includes(c.req.method) &&
-          !(personalTokenOnly && c.req.method === 'POST')
-        ) {
+        const readOnlyPost =
+          c.req.method === 'POST' &&
+          (personalTokenOnly || c.req.path === '/api/v1/library/album-coverage')
+        if (token.scope === 'read' && !['GET', 'HEAD'].includes(c.req.method) && !readOnlyPost) {
           c.res = problem(
             c,
             'token-read-only',

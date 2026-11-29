@@ -189,6 +189,7 @@ describe('approval policy enforcement and queue on migrated PGlite', () => {
         })
       } else if (entry === 'missing-albums') {
         deps.albumCoverage = {
+          getCoverageBatch: vi.fn(),
           getCoverageForArtist: vi.fn(async () => ({
             artistMbid: albumMbid,
             ownedCount: 0,
@@ -508,6 +509,7 @@ describe('approval policy enforcement and queue on migrated PGlite', () => {
       const credential = await requestUser()
       await db.update(users).set({ maxOpenRequests: 0 }).where(eq(users.id, 2))
       deps.albumCoverage = {
+        getCoverageBatch: vi.fn(),
         getCoverageForArtist: vi.fn(async () => ({
           artistMbid: albumMbid,
           ownedCount: 0,

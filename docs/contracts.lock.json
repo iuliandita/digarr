@@ -246,7 +246,7 @@
         "src/server/helpers/oidc-transaction-cookie.ts": "190d3b607282965f4c5cf4aa69fa7eeda5ec791aa353b16722e4a193f98912ff",
         "src/server/helpers/session-auth.ts": "d7ce109a9f7d7bcd610a21395d06faaae4f7686ed44c7f34fcc4cf6101e0e56a",
         "src/server/middleware/admin-guard.ts": "eb66a95d878c1ddf8757391452d578fb5cd3ecaa4c163ab35807b5569fc46264",
-        "src/server/middleware/auth.ts": "756ef1cc32f2476d9dd80087af9089591bc08d936b20a1fb5e466f36f045e8cf",
+        "src/server/middleware/auth.ts": "60f935c12d4c2c2d1ee76cef7b57fe46cbdbb8f47610bf481bb70d626ec4ab12",
         "src/server/middleware/csrf.ts": "402682d30c11ca379fe0b9713bd5121215af67ebe96d10511637eb66d4688232",
         "src/server/middleware/idempotency.ts": "198d828dddad26a017753b331f5cfc2e17483146a498be8da81527292de5db5a",
         "src/server/middleware/logger.ts": "370c52c638ba0e5ca89baa7fa8058eccc6024349b835a36bb2b64499334ab9e0",
@@ -269,30 +269,30 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "5ff2c70d7b890b714213d62cf7709a513b3c2c3657fcf4b1c00324791660e5cd",
+      "digest": "54e90837e8b42880ee55b37f76d10d76bff30f327bb8ecce8922482fb7c1a24e",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Adds applePreviews and appleAutoloadDashboard to the allow-list of keys PATCH /auth/me/preferences stores for the signed-in user. Sign-in, sessions, tokens and permissions are unchanged; API.md documents both keys.",
+        "outcome": "docs-updated",
+        "docs": ["docs/AUTHENTICATION.md", "docs/API.md"],
+        "note": "The new cache-only batch lookup accepts the same personal-token scopes as the single-artist GET and uses the normal CSRF requirements for cookie-authenticated POST requests.",
         "breaking": "none",
         "migration": "",
-        "digest": "5ff2c70d7b890b714213d62cf7709a513b3c2c3657fcf4b1c00324791660e5cd"
+        "digest": "54e90837e8b42880ee55b37f76d10d76bff30f327bb8ecce8922482fb7c1a24e"
       }
     },
     "api": {
       "files": {
-        "src/server/deps.ts": "4c1d190afdb922d6af349b48acfea57094dfb733fe73be048e5923f00c459acb",
+        "src/server/deps.ts": "3752f852fd2fe6d1b50297f06459434a9e13a59a7763d7984324bff9282d5e98",
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
         "src/server/helpers/openapi-doc.ts": "43abc92350f0ad9bb6299ba24c2850336737cc2e7f64685a80d007efe9f09aed",
-        "src/server/helpers/openapi-routes.ts": "ba4102f365064772fdbe73a68ee847d3824b4feb3560b22bd3e2aea6912d6806",
+        "src/server/helpers/openapi-routes.ts": "a33f8a62f05aab461db3f67d749b4c2d5fbb978cabc460041d3cdebf671e1d79",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
         "src/server/helpers/preferences.ts": "2e693995349198c8a7d223105d63c78c281c08a163526957881e93bbd2b74510",
         "src/server/helpers/problem.ts": "850d10b3ead7cfcb6a9dd8b0169bc0c7a6f754b52eb7a953d74d28e43d04e61c",
         "src/server/helpers/require-user.ts": "d70b0dabfe1b55c745a00cbb977a7d90662c6d5e56e22ec8d84823d377ed8583",
-        "src/server/index.ts": "0ef02e52e352190fef15e613476a9c44584e049e20a7e413835a3ef72f5f2ca6",
+        "src/server/index.ts": "cac9005d7cc85799889d4a743c4a253486ba025641b2e569f577d4ede3a1830e",
         "src/server/locale.ts": "2e52932685cf6fc9d626849248ae7eb3364d10566f7c969e20e0edd8a51a755c",
         "src/server/maintenance.ts": "3dcac7c46cd99416ad477206550eb4a04f9f12e9bd7958412f38d4376148fb20",
         "src/server/routes/album-blocks.ts": "7d94918c9afa52da9a861f622332d7f1212931931126d8b8f021ba56023f9839",
@@ -307,7 +307,7 @@
         "src/server/routes/genres.ts": "fbaf9454ecec0f6dfcf49b95c41807b14c4aa3dba2233e0aa3e18da4e5ff3723",
         "src/server/routes/health.ts": "35dc74f5a76a2c6d2ed738a977ad6af2857b5e029808a71f86978bcdcc52934f",
         "src/server/routes/jobs.ts": "e63cba1b86075418235c1e06f2460baa1210d28bd76185bdac376ff697f46dca",
-        "src/server/routes/library.ts": "e1fde1e959adad9715cd5fed16bc6fc9ac3df747c8ffff53830b6be56ab37770",
+        "src/server/routes/library.ts": "773248730e51e8e741dbfd3231cbef1163dc0d4a0f43d2ec1b40e620a285af8f",
         "src/server/routes/lidarr.ts": "e14cf7f69f34bfd2c86a7b6e931075a3e2c05360bfefd8914c378d7aecddb725",
         "src/server/routes/listening-images.ts": "872e674cc8a9bb4cd5b1eb60160dd096e6abd6379cb85d464e484f7a6b2c36b5",
         "src/server/routes/listening.ts": "07cc8c4f308bfaa175ca088db30b961219c729d0386f6df55732f40fded1eeb8",
@@ -316,7 +316,7 @@
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
         "src/server/routes/pipeline.ts": "a5f9dbe60e506696359cd658417b933fbc9de9682ee2a0ea1b49a0b0a82f595d",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
-        "src/server/routes/recommendations.ts": "7959fe01eb1d9d32d43bcc7b23f372343acfe956583457cbff91b3d935cc2d60",
+        "src/server/routes/recommendations.ts": "3b2e835aa89201c0b9579af9496da265b9933e31f6934d32daaa0ba35c5a0acc",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
         "src/server/routes/settings.ts": "7300bc32503db72eca8bea7a05c71021028277579938d86640fdade66eac84bb",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
@@ -326,7 +326,7 @@
         "src/server/routes/user-notifications.ts": "9d2889d4d02034d7e6890c5c4fef58a1b5f18f81a99edcc43ab52cb7e0d5abd7",
         "src/server/schemas/approval-requests.ts": "7fdc1212dfc437dd920c502efe437350e33744394bd831e5f128ade5d8dbcde7",
         "src/server/schemas/jobs.ts": "08c0dabeefc6d547db6bbcd628e13d1b25d72eea6ea9f51370e2951e6aa70b24",
-        "src/server/schemas/library.ts": "f56cd09028bc40a0952a4e0041a9a68941a7fc1a61faaca586f6ee47535fd0a9",
+        "src/server/schemas/library.ts": "0febf08ae192088a5382a67830e9d0eea80685df920ce6ba7bfe76c45ee3d4b6",
         "src/server/schemas/lidarr.ts": "0b748c2da79517c8efa1367167f1fe2cd94ffef2c34190f12da020bc2436e883",
         "src/server/schemas/migrate.ts": "b2761fffa76049466f2a68870bedb256cfcce50e5d77c713b1145097b9964c43",
         "src/server/schemas/mood.ts": "0c4176694194f59f41ccfc371d588b182c2fde592fcf880e3a3d97334e0f3a8a",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "1f45d6e47b7dfe07f41fb9d8c859843cb3eb704fbb4b2f28a2b9e6d19b78b1ee",
+      "digest": "f77983ac3ef3202fc88b1337a7a544ed6414be8c5ba42d52edec49d9e7ab0b38",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Quick Discover warms catalogs after recommendation batches are committed. The request, job result, response, and error contracts are unchanged because warming is asynchronous and best effort.",
+        "outcome": "docs-updated",
+        "docs": ["docs/API.md", "CHANGELOG.md"],
+        "note": "Document the additive batch coverage endpoint, its 50-MBID request bound, per-user cached results and pending IDs, and the single-artist GET for cold catalogs.",
         "breaking": "none",
         "migration": "",
-        "digest": "1f45d6e47b7dfe07f41fb9d8c859843cb3eb704fbb4b2f28a2b9e6d19b78b1ee"
+        "digest": "f77983ac3ef3202fc88b1337a7a544ed6414be8c5ba42d52edec49d9e7ab0b38"
       }
     },
     "interface": {
@@ -421,7 +421,7 @@
         "src/web/components/job-run-row.tsx": "984b2bd0a1d45613f1d629c7888af6020beeb3b3682cef5a58df0ae6dfbec948",
         "src/web/components/keyboard-shortcuts.tsx": "a4513986274813c3b937a4e00f9ddc10126c787301609029027b60b90647cdcd",
         "src/web/components/language-switcher.tsx": "69cc47bddb3c4736245b7632fba1f4d5ebe506f8214066f9cab6ed65746497ee",
-        "src/web/components/library-album-coverage-badge.tsx": "3820031a5bec8bf740297694680b5930fb1efe4009f4782bf57221e7c3ecf550",
+        "src/web/components/library-album-coverage-badge.tsx": "c527d7f4bdc872ad25b99cb9dafb64867825469f6b416bd4e01404b1671beed9",
         "src/web/components/library-bulk-review-toolbar.tsx": "be2d3d85af74003a60b090e5d4e31ad48db26117a23f97f21ccc4fb8bffeefa7",
         "src/web/components/library-first-sync-banner.tsx": "968c6f13401822d4ca88b4fdb6892c31c2ded9b71f379fc8a818dac7957119bd",
         "src/web/components/library-reconciliation-reason.tsx": "947b0c9c1f0c8e0a86032e56ba99b6413205f77ec95d2056f03b12eb582bb6ee",
@@ -477,6 +477,7 @@
         "src/web/hooks/use-hints.ts": "233963cbc08837a03fdb7355365b6eb60309c402b20f263b7932d633df258f0f",
         "src/web/hooks/use-install-prompt.ts": "31b2a76580cccc29038558a57e0184ed23a36cee7607e78621958b4fb6ad9831",
         "src/web/hooks/use-keyboard-shortcuts.ts": "e0d1a28edbf39031ef10dac64fe960b720884eb35954536771926ad162082f40",
+        "src/web/hooks/use-library-album-coverage.ts": "3009c0f88016a33155c45030723e7187714ff587bde7d4d32629725b133190d9",
         "src/web/hooks/use-menu.ts": "e8bdda8e9e25ab8d124f2da354460abdb78915476d1af0efecc1d84a615bfb44",
         "src/web/hooks/use-popular-albums-availability.ts": "bf13931fa629db7626129492b1ca2c1bde2b9494cf5a9b857b953e9aefdb08af",
         "src/web/hooks/use-preview.ts": "820f65a2a158224efe01427716769cb597e63a0fd0245e4e7ce0ac5eaee92029",
@@ -485,7 +486,7 @@
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
         "src/web/hooks/use-swipe.ts": "d17f0c75cd42e8d91e31585bcf7d3ed9e5fbe939093a030d25cf2ce41adef250",
         "src/web/index.css": "c0962454f9269457a0fdb4b09efe98b1a42a3f99e6bd20f665988dbfbb13c892",
-        "src/web/lib/api.ts": "c495d8b397e741954782f2583b37207e99fe5cdb9ff7aff122e1c08ec9ee625e",
+        "src/web/lib/api.ts": "75b5008191a242ae58743b6f3ded66a83e2af601ca96ee5ba55777206dc1a987",
         "src/web/lib/apple-music.ts": "1880a8c6509519224d3aa7a25376ae1915c817f9642f0adc8d3fb931ca4430ec",
         "src/web/lib/approval.ts": "0c9308835f714b2815ccde73e6a0286037b6d0ea65dfd3778738e81736f04f14",
         "src/web/lib/constants.ts": "caf03680f9edcca8f43ae1c6201e34a73c4a7a9f4a8a74f3c291eb043d7ef928",
@@ -545,14 +546,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "55db5d2e4920119e1975608cb294b55f9fa6aec60467b210c69a877545e75e2a",
+      "digest": "a4b5bf0f8b2683e5dae44f73c22606227f9a6b5203720d6b5886ff0713258147",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "clears the discover undo timer on unmount; no user-visible change",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md"],
+        "note": "Discover badges share a request as they approach the viewport and poll only pending catalogs. The existing popover and localized labels are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "55db5d2e4920119e1975608cb294b55f9fa6aec60467b210c69a877545e75e2a"
+        "digest": "a4b5bf0f8b2683e5dae44f73c22606227f9a6b5203720d6b5886ff0713258147"
       }
     },
     "features": {
@@ -604,7 +605,7 @@
         "src/core/discovery-modes/modes/artist-relationships.ts": "053d11414e4642d5548c7fc6cb538afa00f636d0aba0e8c8ca065a4f15cec613",
         "src/core/discovery-modes/modes/charts.ts": "1d01a88bcf59b1f2afc6e7240c93aa78b1c28cfa1c745be026cc1b6fe7b0f0d3",
         "src/core/discovery-modes/modes/deezer-flow.ts": "0eee1d434256cf9bf4ab9fadb166045a66cbd6d0222f6ed3bf9b4f98c8a8ff7e",
-        "src/core/discovery-modes/modes/gap-fill.ts": "b3a32e0bfd823f63912fccb9cc801cd97db52945890412bfbba78ed579e30201",
+        "src/core/discovery-modes/modes/gap-fill.ts": "41cce9b8cab39fb867128a9ff54448c609a04e2d97f67044df8dc7908cc9c410",
         "src/core/discovery-modes/modes/labels.ts": "a9ebf278f6d1b72a975b605db0d4714365c8fb74a4e5201aeb99ecd44a16ac14",
         "src/core/discovery-modes/modes/listenbrainz.ts": "1b00efe31dadfbc710692b4f69f70dd427ed351dba264e67eb939193b11a5a9a",
         "src/core/discovery-modes/modes/release-radar.ts": "eaba874cc8a26ecfc94a450094b3b39286e817d31f3eb1962ca536c1e6c1cab5",
@@ -628,7 +629,7 @@
         "src/core/jobs/recorder.ts": "2f3b7d5447f6a9bc639633f31386551b7d3d44e3bd68ed3cb64d062a5faec163",
         "src/core/jobs/stuck-detector.ts": "d6aa66ee6fc07f76aeb0b36daa4d99e4e9de7479838712fd51cea7e92f64c9d2",
         "src/core/jobs/types.ts": "cc8125e8f1a705b7cb6db315c5969589210dec0daccf678f64955f0921e7f961",
-        "src/core/library/album-coverage.ts": "30ebf67e0b30bb1093bd3999da9209c8deb2d54b8ef0dae1da9d9402e8f26556",
+        "src/core/library/album-coverage.ts": "c616bad6cfba9de0f9742abca9b614fad4ec3d11e6f0e3c30d01017dc7e92360",
         "src/core/library/album-reconciler.ts": "a2ea482e01c215ba4dd33807c73c71067b72408c5427670efcf23d1498eea8bd",
         "src/core/library/health-scheduler.ts": "af286aae6e92bc4e712b15d1b2c2081fb7d7d4e2bb6680eaf766354d793cc410",
         "src/core/library/health.ts": "e67c96dc032158f1ffaeb6b009124d0c9ca9f9008284770ef8744eb233f59296",
@@ -645,7 +646,7 @@
         "src/core/library/sources/types.ts": "f1b86f927fc378a7d6b3b1dabc2e230080defbc2ed1550f582b19d3748b3eccb",
         "src/core/library/store.ts": "cdaa1921a8e72b0c57420a03ca019b87b5b1adcc3ffcae05a1cbf3833e41abfc",
         "src/core/library/sync.ts": "5b942d799351ee45647b19fa2c0cf7226b7431ca5cccca9aeebed1777b9a03a9",
-        "src/core/library/types.ts": "ebee38068d7f89f38469fc852051a98d4b9d2fbc0275160f53ea860c551290b0",
+        "src/core/library/types.ts": "fa19ec5162fcfadb2ce061f938e4afe73fe1f076c6f359ad97935f47e2f35bbe",
         "src/core/lifecycle.ts": "ebff2573fe7b8faf00e868d1c58c5fa26e10c4f32b0c179e2d8638bcab61067b",
         "src/core/net/guarded-fetch.ts": "68e085a701a6e3dda36e65e8d0a835e3f7fd60555346c2a1931de968d4bee38b",
         "src/core/notifications/channels/apprise.ts": "e7e4f6a6f17c8b4b712c520c5382ea17196ebb27cae60f32c55be471c96255d9",
@@ -779,14 +780,14 @@
         "src/index.ts": "07e4ecee0c32e6b46a49fc869c3e86afdb3887f309dd1ad08c78c191568a2eef",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "c6943aa1ddf843442975d7fa2f751d4d31e2ddf5a8158bdc55c75f80344a3211",
+      "digest": "3f229a4e16f1c2f3ab842e1822f01881701c6c40a05062463bd4d09e80ea79b3",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/ARCHITECTURE.md", "docs/OPERATIONS.md", "CHANGELOG.md"],
-        "note": "Document catalog retention and freshness, bounded recommendation warming, global rate-limit retries, startup maintenance timing, and MusicBrainz mirrors.",
+        "note": "Document catalog retention and freshness, background warming and coverage batching, global retry behavior, startup maintenance timing, and the self-hosted MusicBrainz mirror tradeoff.",
         "breaking": "none",
         "migration": "",
-        "digest": "c6943aa1ddf843442975d7fa2f751d4d31e2ddf5a8158bdc55c75f80344a3211"
+        "digest": "3f229a4e16f1c2f3ab842e1822f01881701c6c40a05062463bd4d09e80ea79b3"
       }
     },
     "deployment": {

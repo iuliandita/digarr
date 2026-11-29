@@ -9,7 +9,7 @@ import type { DiscoveryModeRegistry } from '@/core/discovery-modes/registry'
 import type { DiscoveryModeRequest } from '@/core/discovery-modes/request'
 import type { GenreService } from '@/core/genre/service'
 import type { SupportedLocale } from '@/core/i18n/locales'
-import type { AlbumCoverage } from '@/core/library/album-coverage'
+import type { AlbumCoverageService } from '@/core/library/album-coverage'
 import type { LibraryHealthService } from '@/core/library/health'
 import type { SkyHookWarmer } from '@/core/library/skyhook-warmer'
 import type { LibrarySyncStore } from '@/core/library/store'
@@ -227,9 +227,7 @@ export interface LibraryDeps {
   skyhookWarmer?: SkyHookWarmer | null
   librarySync: SyncOrchestrator
   librarySyncStore: LibrarySyncStore
-  albumCoverage?: {
-    getCoverageForArtist: (userId: number, artistMbid: string) => Promise<AlbumCoverage>
-  }
+  albumCoverage?: AlbumCoverageService
 }
 
 // ---- Slskd (optional) ----
