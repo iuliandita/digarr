@@ -6,6 +6,7 @@ import { createAlbumCoverageService } from '@/core/library/album-coverage'
 const ARTIST_MBID = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const OWNED_RELEASE_GROUP_MBID = '11111111-1111-1111-1111-111111111111'
 const MISSING_RELEASE_GROUP_MBID = '22222222-2222-2222-2222-222222222222'
+const getReleaseGroupsIfCached = vi.fn(async () => null)
 
 describe('createAlbumCoverageService', () => {
   it.each(['89ad4ac3-39f7-470e-963a-56509c546377', '125ec42a-7229-4250-afc5-e057484327fe'])(
@@ -15,7 +16,7 @@ describe('createAlbumCoverageService', () => {
       const listOwnedAlbumsForArtist = vi.fn()
       const service = createAlbumCoverageService({
         store: { listOwnedAlbumsForArtist },
-        mbClient: { getReleaseGroups },
+        mbClient: { getReleaseGroups, getReleaseGroupsIfCached },
       })
       expect(await service.getCoverageForArtist(7, artistMbid)).toEqual({
         artistMbid,
@@ -52,6 +53,7 @@ describe('createAlbumCoverageService', () => {
         ],
       },
       mbClient: {
+        getReleaseGroupsIfCached,
         getReleaseGroups: async () => [
           {
             id: OWNED_RELEASE_GROUP_MBID,
@@ -121,6 +123,7 @@ describe('createAlbumCoverageService', () => {
       const service = createAlbumCoverageService({
         store: { listOwnedAlbumsForArtist: async () => [] },
         mbClient: {
+          getReleaseGroupsIfCached,
           getReleaseGroups: async () => [
             {
               id: MISSING_RELEASE_GROUP_MBID,
@@ -144,6 +147,7 @@ describe('createAlbumCoverageService', () => {
         listOwnedAlbumsForArtist: async () => [],
       },
       mbClient: {
+        getReleaseGroupsIfCached,
         getReleaseGroups: async () => [
           {
             id: '33333333-3333-3333-3333-333333333333',
@@ -171,6 +175,7 @@ describe('createAlbumCoverageService', () => {
     const service = createAlbumCoverageService({
       store: { listOwnedAlbumsForArtist: async () => [] },
       mbClient: {
+        getReleaseGroupsIfCached,
         getReleaseGroups: async () => {
           throw new MusicBrainzHttpError(status, '/release-group')
         },

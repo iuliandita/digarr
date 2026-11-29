@@ -354,7 +354,10 @@ export function pipelineRoutes(deps: AppDependencies) {
         let artistsStored = 0
         const storeAndCount = async (artists: ScoredArtist[]) => {
           if (artists.length === 0) return
-          const batchId = await store(artists, deps.storeDb, { userId: quickDiscoverUserId })
+          const batchId = await store(artists, deps.storeDb, {
+            userId: quickDiscoverUserId,
+            warmReleaseGroupCatalogs: mb.warmReleaseGroupCatalogs,
+          })
           const batch = await deps.getBatch(batchId)
           const added =
             batch?.stats && typeof batch.stats === 'object' && 'added' in batch.stats

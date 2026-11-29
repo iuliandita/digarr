@@ -49,6 +49,11 @@ export const ko = {
     'Lidarr가 다운로드 경로를 찾거나 목록을 읽을 수 없습니다. 마운트와 읽기 권한을 확인해 주세요.',
   'settings.slskdLinkedLidarrUnavailable':
     '연결된 Lidarr 대상을 사용할 수 없어 다운로드 경로를 확인하지 않았습니다. 활성화되어 있고 연결되어 있는지 확인한 후 다시 테스트하세요.',
+  'settings.slskdPathTimeout':
+    'Lidarr가 {0}초 이내에 다운로드 폴더 목록 요청에 응답하지 않았어요. Lidarr의 부하와 공유 폴더의 속도를 확인해 주세요.',
+  'settings.slskdPathHttpError':
+    '다운로드 폴더 목록을 가져오는 중 Lidarr가 HTTP {0} 응답을 반환했어요.',
+  'settings.slskdPathUnreachable': 'Lidarr를 통해 다운로드 폴더를 확인할 수 없었어요: {0}',
   'settings.slskdPathIncomplete':
     '다운로드 경로가 미완료 폴더로 보입니다. 완료된 다운로드 폴더를 사용해 주세요.',
   'settings.slskdPathOk':
@@ -1404,6 +1409,10 @@ export const ko = {
   'settings.passwordTooShort': '비밀번호는 12자 이상이어야 합니다',
   'settings.currentPasswordIncorrect': '현재 비밀번호가 올바르지 않습니다',
   'settings.language': '언어',
+  'settings.previews': '미리 듣기',
+  'settings.applePreviews': 'Spotify 플레이어 대신 Apple Music 클립 재생',
+  'settings.applePreviewsHelp':
+    '재생 버튼이 Apple Music의 30초 클립을 재생하며 Spotify 플레이어는 불러오지 않습니다. Digarr 서버가 Apple ID 또는 이름으로 Apple에 아티스트를 조회하고 클립을 가져오므로, Apple에는 브라우저가 아닌 서버가 보입니다. 브라우저는 내장된 Apple Music 플레이어를 불러올 때만 Apple에 연결합니다. Apple에 클립이 없으면 서버가 Deezer를 시도합니다. 이미 Apple Music에 로그인했다면 내장 플레이어에서 곡 전체를 재생할 수 있습니다.',
   'settings.tips': '도움말',
   'settings.tipsDescription': '닫은 도움말을 다시 표시합니다.',
   'settings.showTipsAgain': '도움말 다시 보기',
@@ -1767,6 +1776,8 @@ export const ko = {
   'settings.blockedAlbums.error': '차단된 앨범 불러오기 실패',
   'settings.blockedAlbums.unblock_success': '차단 해제됨',
   'settings.blockedAlbums.unblock_failed': '차단 해제 실패',
+  'preview.appleCourtesy': 'iTunes에서 제공한 미리듣기',
+  'preview.itunesStoreBadge': 'iTunes Store에서 구입',
   'preview.playerRegion': '미리듣기 플레이어',
   'preview.closePreview': '미리듣기 닫기',
   'preview.volume': '볼륨',
@@ -1779,8 +1790,13 @@ export const ko = {
   'streaming.spotifyEmbedTitle': 'Spotify 미리듣기',
   'streaming.spotifyLoad': 'Spotify 플레이어 불러오기',
   'streaming.spotifyLoadHint': '클릭하기 전에는 Spotify로 어떤 요청도 보내지 않습니다.',
+  'streaming.appleEmbedTitle': 'Apple Music 미리듣기',
+  'streaming.appleLoad': 'Apple Music 플레이어 불러오기',
+  'streaming.appleLoadHint': '클릭하기 전에는 Apple로 어떤 요청도 보내지 않습니다.',
   'streaming.spotifyAutoloadOption': '대시보드에서 자동으로 불러오기',
   'streaming.spotifyAutoloadOff': '자동으로 불러오지 않기',
+  'streaming.appleAutoloadOption': '대시보드에서 Apple Music 플레이어 자동으로 불러오기',
+  'streaming.appleAutoloadOff': 'Apple Music 플레이어 자동으로 불러오지 않기',
   'discover.moodAddedSuccess': '"{0}"을(를) 추가했고 비슷한 아티스트를 찾고 있습니다',
   'discover.moodAddFailed': '"{0}" 추가에 실패했습니다',
   'discover.moodAddQueued': '대기 중',

@@ -371,11 +371,13 @@ For scripts and automation, open **Settings > Account > API tokens**. Create a t
 
 Send `Authorization: Bearer dga_<secret>` on API requests. Personal tokens are accepted only through that header, never through cookies or query parameters. They need no CSRF header. Browser cookies keep their existing same-origin and CSRF requirements. An explicit personal token takes precedence over sign-in proxy headers and browser cookies, so its permissions still apply behind a trusted proxy.
 
-- `read` allows only GET and HEAD, with the user's ordinary permissions. The [MCP endpoint](MCP.md) also accepts POST for protocol messages and read tools; mutating tools remain denied.
+- `read` allows GET and HEAD with the user's ordinary permissions. It also permits POST to the [batch album coverage lookup](API.md#batch-album-coverage) and [MCP endpoint](MCP.md) for read operations. Mutating MCP tools remain denied.
 - `write` allows ordinary user actions, including writes, but never admin privileges, even when the owner is an admin.
 - `admin` can be created only by admins and permits admin operations only while the owner is currently an admin. Demotion removes that access on the next request; it does not turn the token into a read-only token.
 
 Personal tokens can use ordinary per-user account and library actions; OIDC account linking still requires a cookie session. Listing, creating, and revoking tokens always require an active **cookie session**; personal tokens, bearer sessions, and proxy-only requests cannot manage tokens. On a proxy deployment, the cookie issued during sign-in must already be present and valid for the same user. There is no cross-user admin token listing or revocation endpoint; an owner manages their own tokens.
+
+Batch album coverage allows 60 requests per minute per user. Sessions and personal tokens share the same quota across client addresses.
 
 Only a SHA-256 hash is stored, alongside an eight-character display prefix. The full `dga_` value contains 32 random bytes encoded as base64url and is returned only on creation. Expired, revoked, unknown, and deleted-user tokens return the usual `401` problem details. Failed personal-token authentication is limited to 20 attempts per minute per client IP, in memory in one process, with `429` and `Retry-After` once exhausted. Behind a proxy, configure `PROXY_AUTH_TRUSTED_PROXIES`: only trusted socket peers may supply `X-Forwarded-For`, and the right-most entry outside the trusted proxy CIDRs identifies the client. Missing or malformed headers fall back to the socket IP. The failure budget is checked before any credential lookup; once exhausted, all personal-token attempts from that IP return `429` until the window resets. Successful requests do not consume the budget. Browser sessions remain available. Last-used updates happen at most once per minute per token.
 

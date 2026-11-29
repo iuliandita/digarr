@@ -47,6 +47,7 @@ describe('PreviewPlayer', () => {
           artistName={null}
           source={null}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -65,6 +66,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={null}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -84,6 +86,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -103,6 +106,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={onStop}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -123,6 +127,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -144,6 +149,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -168,6 +174,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -190,6 +197,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -210,6 +218,63 @@ describe('PreviewPlayer', () => {
     expect(screen.queryByTitle('Radiohead')).not.toBeInTheDocument()
   })
 
+  it('releases the Spotify bridge when authorization is withdrawn even with an active queue', () => {
+    const player = (spotifyAllowed: boolean) =>
+      withI18n(
+        <PreviewPlayer
+          playing={false}
+          loading={false}
+          artistName="Radiohead"
+          source={spotifySource}
+          onStop={vi.fn()}
+          spotifyAllowed={spotifyAllowed}
+          spotify={spotify}
+          volume={1}
+          onVolumeChange={vi.fn()}
+          queue={{ index: 0, count: 2, onNext: vi.fn(), onPrevious: vi.fn() }}
+        />,
+      )
+    const { rerender } = render(player(true))
+    expect(mockUseSpotifyEmbed).toHaveBeenLastCalledWith(
+      expect.objectContaining({ url: spotifySource.url, keepAlive: true }),
+    )
+    rerender(player(false))
+    expect(mockUseSpotifyEmbed).toHaveBeenLastCalledWith(
+      expect.objectContaining({ url: null, keepAlive: false }),
+    )
+    expect(screen.queryByTitle('Radiohead')).not.toBeInTheDocument()
+  })
+
+  it('links the Apple preview credit to the artist and the iTunes badge to the song', () => {
+    render(
+      withI18n(
+        <PreviewPlayer
+          playing
+          loading={false}
+          artistName="Radiohead"
+          source={{
+            type: 'apple-audio',
+            url: 'https://audio-ssl.itunes.apple.com/preview.m4a',
+            embedUrl: '/api/v1/preview/audio?url=abc',
+            appleCredit: { artistId: '657515', trackId: 1097862231 },
+          }}
+          onStop={vi.fn()}
+          spotifyAllowed={false}
+          spotify={spotify}
+          volume={1}
+          onVolumeChange={vi.fn()}
+        />,
+      ),
+    )
+    expect(
+      screen.getByRole('link', { name: 'Preview provided courtesy of iTunes' }),
+    ).toHaveAttribute('href', 'https://music.apple.com/artist/657515')
+    expect(screen.getByRole('link', { name: 'Buy on the iTunes Store' })).toHaveAttribute(
+      'href',
+      'https://itunes.apple.com/song/id1097862231?app=itunes',
+    )
+  })
+
   it.each([
     [false, true],
     [true, false],
@@ -224,6 +289,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -249,6 +315,7 @@ describe('PreviewPlayer', () => {
           artistName="Radiohead"
           source={spotifySource}
           onStop={vi.fn()}
+          spotifyAllowed
           spotify={spotify}
           volume={1}
           onVolumeChange={vi.fn()}
@@ -272,6 +339,7 @@ describe('PreviewPlayer', () => {
             artistName="Radiohead"
             source={spotifySource}
             onStop={vi.fn()}
+            spotifyAllowed
             spotify={{ ...spotify, onPlaybackUnavailable }}
             volume={1}
             onVolumeChange={vi.fn()}

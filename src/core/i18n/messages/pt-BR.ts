@@ -51,6 +51,11 @@ export const ptBR = {
     'O Lidarr não consegue encontrar ou listar o caminho de download. Confira sua montagem e as permissões de leitura.',
   'settings.slskdLinkedLidarrUnavailable':
     'Não é possível usar o destino Lidarr vinculado, então o caminho de download não foi verificado. Verifique se ele está ativado e conectado e teste de novo.',
+  'settings.slskdPathTimeout':
+    'O Lidarr não respondeu à solicitação de listar a pasta de downloads em {0} segundos. Confira a carga do Lidarr e a velocidade do compartilhamento.',
+  'settings.slskdPathHttpError': 'O Lidarr retornou HTTP {0} ao listar a pasta de downloads.',
+  'settings.slskdPathUnreachable':
+    'Não foi possível verificar a pasta de downloads pelo Lidarr: {0}',
   'settings.slskdPathIncomplete':
     'O caminho parece uma pasta de downloads incompletos. Use sua pasta de downloads concluídos.',
   'settings.slskdPathOk':
@@ -1449,6 +1454,10 @@ export const ptBR = {
   'settings.passwordTooShort': 'A senha deve ter pelo menos 12 caracteres',
   'settings.currentPasswordIncorrect': 'A senha atual está incorreta',
   'settings.language': 'Idioma',
+  'settings.previews': 'Prévias',
+  'settings.applePreviews': 'Tocar trechos do Apple Music em vez do player do Spotify',
+  'settings.applePreviewsHelp':
+    'O botão de reprodução toca então um trecho de 30 segundos do Apple Music e nunca carrega o player do Spotify. O servidor do Digarr pede o artista à Apple, pelo ID da Apple ou pelo nome, e baixa o trecho, então a Apple vê o servidor, não o seu navegador. Seu navegador só contata a Apple se você carregar o player integrado do Apple Music. Se a Apple não tiver um trecho, o servidor tenta o Deezer. O player integrado pode tocar músicas completas se você já tiver uma sessão do Apple Music.',
   'settings.tips': 'Dicas',
   'settings.tipsDescription': 'Traga de volta as dicas de ajuda que você dispensou.',
   'settings.showTipsAgain': 'Mostrar dicas novamente',
@@ -1820,6 +1829,8 @@ export const ptBR = {
   'settings.blockedAlbums.error': 'Falha ao carregar álbuns bloqueados',
   'settings.blockedAlbums.unblock_success': 'Desbloqueado',
   'settings.blockedAlbums.unblock_failed': 'Falha ao desbloquear',
+  'preview.appleCourtesy': 'Prévia oferecida pelo iTunes',
+  'preview.itunesStoreBadge': 'Compre na iTunes Store',
   'preview.playerRegion': 'Reprodutor de prévia',
   'preview.closePreview': 'Fechar prévia',
   'preview.volume': 'Volume',
@@ -1832,8 +1843,13 @@ export const ptBR = {
   'streaming.spotifyEmbedTitle': 'Prévia do Spotify',
   'streaming.spotifyLoad': 'Carregar player do Spotify',
   'streaming.spotifyLoadHint': 'Nada é solicitado ao Spotify até você clicar.',
+  'streaming.appleEmbedTitle': 'Prévia do Apple Music',
+  'streaming.appleLoad': 'Carregar player do Apple Music',
+  'streaming.appleLoadHint': 'Nada é solicitado ao Apple até você clicar.',
   'streaming.spotifyAutoloadOption': 'Carregar automaticamente no painel',
   'streaming.spotifyAutoloadOff': 'Não carregar automaticamente',
+  'streaming.appleAutoloadOption': 'Carregar o player do Apple Music automaticamente no painel',
+  'streaming.appleAutoloadOff': 'Não carregar o player do Apple Music automaticamente',
   'discover.moodAddedSuccess': '"{0}" adicionado; descobrindo artistas similares',
   'discover.moodAddFailed': 'Falha ao adicionar "{0}"',
   'discover.moodAddQueued': 'Na fila',

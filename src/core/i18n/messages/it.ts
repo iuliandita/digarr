@@ -51,6 +51,12 @@ export const it = {
     'Lidarr non riesce a trovare o elencare il percorso di download. Controlla il tuo montaggio e i permessi di lettura.',
   'settings.slskdLinkedLidarrUnavailable':
     'Il target Lidarr collegato non può essere usato, quindi il percorso di download non è stato verificato. Controlla che sia attivo e connesso, poi riprova il test.',
+  'settings.slskdPathTimeout':
+    'Lidarr non ha risposto alla richiesta di elencare la cartella dei download entro {0} secondi. Controlla il carico di Lidarr e la velocità della condivisione.',
+  'settings.slskdPathHttpError':
+    'Lidarr ha restituito HTTP {0} durante la lettura del contenuto della cartella dei download.',
+  'settings.slskdPathUnreachable':
+    'Impossibile verificare la cartella dei download tramite Lidarr: {0}',
   'settings.slskdPathIncomplete':
     'Il percorso sembra una cartella di download incompleti. Usa la tua cartella dei download completati.',
   'settings.slskdPathOk':
@@ -1451,6 +1457,10 @@ export const it = {
   'settings.passwordTooShort': 'La password deve contenere almeno 12 caratteri',
   'settings.currentPasswordIncorrect': 'La password attuale non è corretta',
   'settings.language': 'Lingua',
+  'settings.previews': 'Anteprime',
+  'settings.applePreviews': 'Riproduci clip di Apple Music al posto del player di Spotify',
+  'settings.applePreviewsHelp':
+    "Il pulsante di riproduzione riproduce allora un clip di 30 secondi di Apple Music e non carica mai il player di Spotify. Il server di Digarr chiede l'artista ad Apple, tramite ID Apple o per nome, e scarica il clip, quindi Apple vede il server, non il tuo browser. Il tuo browser contatta Apple solo se carichi il player integrato di Apple Music. Se Apple non ha un clip, il server prova con Deezer. Il player integrato può riprodurre brani interi se hai già una sessione Apple Music.",
   'settings.tips': 'Suggerimenti',
   'settings.tipsDescription': 'Ripristina i suggerimenti che hai chiuso.',
   'settings.showTipsAgain': 'Mostra di nuovo i suggerimenti',
@@ -1825,6 +1835,8 @@ export const it = {
   'settings.blockedAlbums.error': 'Impossibile caricare gli album bloccati',
   'settings.blockedAlbums.unblock_success': 'Sbloccato',
   'settings.blockedAlbums.unblock_failed': 'Sblocco non riuscito',
+  'preview.appleCourtesy': 'Anteprima per gentile concessione di iTunes',
+  'preview.itunesStoreBadge': 'Acquista su iTunes Store',
   'preview.playerRegion': 'Player anteprima',
   'preview.closePreview': 'Chiudi anteprima',
   'preview.volume': 'Volume',
@@ -1837,8 +1849,14 @@ export const it = {
   'streaming.spotifyEmbedTitle': 'Anteprima Spotify',
   'streaming.spotifyLoad': 'Carica il player di Spotify',
   'streaming.spotifyLoadHint': 'Nessuna richiesta a Spotify finché non clicchi.',
+  'streaming.appleEmbedTitle': 'Anteprima Apple Music',
+  'streaming.appleLoad': 'Carica il player di Apple Music',
+  'streaming.appleLoadHint': 'Nessuna richiesta a Apple finché non clicchi.',
   'streaming.spotifyAutoloadOption': 'Carica automaticamente nella dashboard',
   'streaming.spotifyAutoloadOff': 'Non caricare automaticamente',
+  'streaming.appleAutoloadOption':
+    'Carica automaticamente il player di Apple Music nella dashboard',
+  'streaming.appleAutoloadOff': 'Non caricare automaticamente il player di Apple Music',
   'discover.moodAddedSuccess': '«{0}» aggiunto, ricerca di artisti simili in corso',
   'discover.moodAddFailed': 'Impossibile aggiungere «{0}»',
   'discover.moodAddQueued': 'In coda',

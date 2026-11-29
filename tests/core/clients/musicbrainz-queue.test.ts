@@ -31,7 +31,7 @@ afterEach(() => {
 
 describe('MusicBrainz shared queue timing (real p-queue)', () => {
   it.each([
-    [undefined, undefined, 1000],
+    [undefined, undefined, 1100],
     ['http://mirror.example/ws/2', '25', 25],
   ])('shares the configured interval across clients (%s, %s)', async (url, interval, expected) => {
     vi.setSystemTime(1)
@@ -51,6 +51,25 @@ describe('MusicBrainz shared queue timing (real p-queue)', () => {
     await vi.advanceTimersByTimeAsync(expected * 2)
     await Promise.all(requests)
     expect(times).toEqual([1, expected + 1])
+  })
+
+  it('never starts a call less than one interval after a late-starting one', async () => {
+    vi.resetModules()
+    const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+    const times: number[] = []
+    mockFetch.mockImplementation(async (url: string) => {
+      times.push(Date.now())
+      const query = new URL(url).searchParams.get('query')
+      // A is slow, so B starts late in the second 1100 ms window.
+      if (query === 'A') await new Promise((resolve) => setTimeout(resolve, 1900))
+      return jsonOk({ artists: [] })
+    })
+    const client = createMusicBrainzClient()
+    const requests = ['A', 'B', 'C'].map((query) => client.searchArtist(query))
+    await vi.advanceTimersByTimeAsync(10_000)
+    await Promise.all(requests)
+    // A fixed window started C at 2200, 300 ms after B.
+    expect(times).toEqual([0, 1900, 3000])
   })
 
   it('keeps one in-flight request across clients when the mirror interval is zero', async () => {
@@ -112,6 +131,90 @@ describe('MusicBrainz shared queue timing (real p-queue)', () => {
     expect(order).toEqual(['bg-1', 'scan-1', 'scan-2', 'scan-1', 'bg-2', 'bg-3'])
   })
 
+  it.each(['cold', 'already queued'])(
+    'admits a %s badge catalog ahead of a full library refresh backlog',
+    async (scenario) => {
+      vi.resetModules()
+      const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+      const { createReleaseGroupCache } = await import('@/core/clients/release-group-cache')
+      const cache = createReleaseGroupCache()
+      const library = createMusicBrainzClient({ releaseGroupCache: cache, priority: 'background' })
+      const foreground = createMusicBrainzClient({ releaseGroupCache: cache })
+      const order: string[] = []
+      mockFetch.mockImplementation(async (url: string) => {
+        const params = new URL(url).searchParams
+        order.push(params.get('artist') ?? params.get('query') ?? '')
+        return jsonOk({ 'release-groups': [], artists: [] })
+      })
+
+      await foreground.searchArtist('prime')
+      const stale = { fetchedAt: -86_400_000, expiresAt: 86_400_000 }
+      const backlog = Array.from({ length: 100 }, (_, i) => `library-${i}`)
+      for (const mbid of backlog) cache.set(mbid, [], stale)
+      await Promise.all(backlog.map((mbid) => library.getReleaseGroups(mbid)))
+      await vi.advanceTimersByTimeAsync(0)
+
+      const waiting = scenario === 'cold' ? 'badge' : 'library-99'
+      expect(await foreground.getReleaseGroupsIfCached(waiting)).toEqual(
+        scenario === 'cold' ? null : [],
+      )
+      const interactive = foreground.searchArtist('interactive')
+      await vi.advanceTimersByTimeAsync(3300)
+      await interactive
+      expect(order).toEqual(['prime', 'interactive', waiting, 'library-0'])
+      await vi.advanceTimersByTimeAsync(120_000)
+      expect(order.filter((artist) => artist === waiting)).toHaveLength(1)
+    },
+  )
+
+  it.each(['queued', 'retrying', 'cancelled'])(
+    'adjusts a %s coalesced catalog to the highest waiting priority',
+    async (scenario) => {
+      vi.resetModules()
+      const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+      vi.spyOn(Math, 'random').mockReturnValue(0.5)
+      const order: string[] = []
+      mockFetch.mockImplementation(async (url: string) => {
+        const params = new URL(url).searchParams
+        const artist = params.get('artist') ?? params.get('query') ?? ''
+        const shouldRetry =
+          scenario === 'retrying' && artist === 'target' && !order.includes(artist)
+        order.push(artist)
+        return shouldRetry
+          ? new Response('', { status: 503 })
+          : jsonOk({ 'release-groups': [], artists: [] })
+      })
+      const library = createMusicBrainzClient({ priority: 'background' })
+      const foreground = createMusicBrainzClient()
+      await foreground.searchArtist('prime')
+      library.warmReleaseGroupCatalogs(
+        scenario === 'retrying' ? ['target', 'older', 'later'] : ['older', 'target', 'later'],
+      )
+      await vi.advanceTimersByTimeAsync(scenario === 'retrying' ? 1100 : 0)
+
+      const controller = new AbortController()
+      const shared = foreground.getReleaseGroups('target', undefined, {
+        requireFresh: scenario !== 'queued',
+        signal: controller.signal,
+      })
+      if (scenario === 'cancelled') {
+        const rejected = expect(shared).rejects.toMatchObject({ name: 'AbortError' })
+        await vi.advanceTimersByTimeAsync(0)
+        controller.abort()
+        await rejected
+      }
+      await vi.advanceTimersByTimeAsync(6000)
+      if (scenario !== 'cancelled') await expect(shared).resolves.toEqual([])
+      expect(order).toEqual(
+        {
+          queued: ['prime', 'target', 'older', 'later'],
+          retrying: ['prime', 'target', 'older', 'target', 'later'],
+          cancelled: ['prime', 'older', 'later', 'target'],
+        }[scenario],
+      )
+    },
+  )
+
   it('a retrying request does not block other queued traffic for its full backoff', async () => {
     // Fresh module load so the shared queue is constructed under fake timers.
     vi.resetModules()
@@ -152,6 +255,38 @@ describe('MusicBrainz shared queue timing (real p-queue)', () => {
     // fetch could not run until A's whole retry cycle finished -> b.t >= aRetry.t.
     expect(b?.t).toBeLessThan(aRetry?.t ?? Number.POSITIVE_INFINITY)
   })
+
+  it.each([
+    { zone: 'global', reset: '5', retryAt: 5000 },
+    { zone: 'global', reset: '600', retryAt: 10_000 },
+    { zone: 'global', reset: 'malformed', retryAt: 1125 },
+    { zone: 'global', reset: undefined, retryAt: 1125 },
+    { zone: 'per-ip', reset: '5', retryAt: 1125 },
+  ])('uses bounded reset timestamps for 503s ($zone, $reset)', async ({ zone, reset, retryAt }) => {
+    vi.resetModules()
+    const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const times: number[] = []
+    const headers = new Headers({ 'X-RateLimit-Zone': zone, 'Retry-After': '1' })
+    if (reset) headers.set('X-RateLimit-Reset', reset)
+    mockFetch
+      .mockImplementationOnce(async () => {
+        times.push(Date.now())
+        return new Response('', { status: 503, headers })
+      })
+      .mockImplementationOnce(async () => {
+        times.push(Date.now())
+        return jsonOk({ artists: [] })
+      })
+
+    const request = createMusicBrainzClient().searchArtist('A')
+    await vi.advanceTimersByTimeAsync(10_000)
+    await request
+
+    expect(times).toEqual([0, retryAt])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`x-ratelimit-zone=${zone}`))
+  })
 })
 
 describe('MusicBrainz caller cancellation', () => {
@@ -178,14 +313,14 @@ describe('MusicBrainz caller cancellation', () => {
     const controller = new AbortController()
     const catalog = client.getReleaseGroups('cancelled', undefined, { signal: controller.signal })
     const rejected = expect(catalog).rejects.toMatchObject({ name: 'AbortError' })
-    await vi.advanceTimersByTimeAsync(pages * 1000)
+    await vi.advanceTimersByTimeAsync(pages * 1100)
     controller.abort()
     await rejected
     const victim = client.searchArtist('victim')
     await vi.advanceTimersByTimeAsync(5000)
     await victim
     expect(fetches.filter(({ path }) => path.endsWith('/release-group'))).toHaveLength(pages)
-    expect(fetches.at(-1)).toEqual({ path: '/ws/2/artist/', t: (pages + 1) * 1000 })
+    expect(fetches.at(-1)).toEqual({ path: '/ws/2/artist/', t: (pages + 1) * 1100 })
   })
 
   it('aborts an active fetch without retrying or fetching subsequent pages', async () => {

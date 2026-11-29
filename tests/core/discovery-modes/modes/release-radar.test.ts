@@ -188,7 +188,7 @@ describe('createReleaseRadarMode', () => {
     })
 
     expect(getReleaseGroups).toHaveBeenCalledTimes(1)
-    expect(getReleaseGroups).toHaveBeenCalledWith('artist-1')
+    expect(getReleaseGroups).toHaveBeenCalledWith('artist-1', undefined, { requireFresh: true })
     expect(result.candidates).toEqual([
       expect.objectContaining({
         artistName: 'Broadcast',

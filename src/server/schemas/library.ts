@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { LIBRARY_BULK_IGNORE_LIMIT } from '@/core/library/types'
+import { ALBUM_COVERAGE_BATCH_LIMIT, LIBRARY_BULK_IGNORE_LIMIT } from '@/core/library/types'
 import { MBID_RE } from '@/core/validation'
 
 // Keep the batch cap in lockstep with the runtime slice in library.ts.
@@ -12,6 +12,15 @@ export const libraryWarmSchema = z
 export const librarySyncSchema = z
   .object({
     source: z.string().min(1).optional(),
+  })
+  .strict()
+
+export const albumCoverageBatchSchema = z
+  .object({
+    artistMbids: z
+      .array(z.string().regex(MBID_RE).toLowerCase())
+      .min(1)
+      .max(ALBUM_COVERAGE_BATCH_LIMIT),
   })
   .strict()
 

@@ -52,6 +52,10 @@ export const ru = {
     'Lidarr не может найти или прочитать папку загрузки. Проверь монтирование и права на чтение.',
   'settings.slskdLinkedLidarrUnavailable':
     'Связанную цель Lidarr нельзя использовать, поэтому путь загрузки не проверен. Проверь, что она включена и подключена, и запусти тест снова.',
+  'settings.slskdPathTimeout':
+    'Lidarr не ответил на запрос содержимого папки загрузки в течение {0} секунд. Проверь нагрузку на Lidarr и скорость сетевой папки.',
+  'settings.slskdPathHttpError': 'Lidarr вернул HTTP {0} при запросе содержимого папки загрузки.',
+  'settings.slskdPathUnreachable': 'Не удалось проверить папку загрузки через Lidarr: {0}',
   'settings.slskdPathIncomplete':
     'Путь похож на папку незавершённых загрузок. Используй папку завершённых загрузок.',
   'settings.slskdPathOk':
@@ -1452,6 +1456,10 @@ export const ru = {
   'settings.passwordTooShort': 'Пароль должен быть не менее 12 символов',
   'settings.currentPasswordIncorrect': 'Текущий пароль неверен',
   'settings.language': 'Язык',
+  'settings.previews': 'Предпрослушивание',
+  'settings.applePreviews': 'Воспроизводить фрагменты Apple Music вместо плеера Spotify',
+  'settings.applePreviewsHelp':
+    'Кнопка воспроизведения включает 30-секундный фрагмент из Apple Music и никогда не загружает плеер Spotify. Сервер Digarr запрашивает исполнителя у Apple по Apple ID или по имени и загружает фрагмент, поэтому Apple видит сервер, а не твой браузер. Твой браузер обращается к Apple, только если ты загрузишь встроенный плеер Apple Music. Если у Apple нет фрагмента, сервер обращается к Deezer. Встроенный плеер может воспроизводить песни целиком, если у тебя уже есть сессия Apple Music.',
   'settings.tips': 'Подсказки',
   'settings.tipsDescription': 'Верни подсказки, которые ты скрыл.',
   'settings.showTipsAgain': 'Показать подсказки снова',
@@ -1823,6 +1831,8 @@ export const ru = {
   'settings.blockedAlbums.error': 'Не удалось загрузить заблокированные альбомы',
   'settings.blockedAlbums.unblock_success': 'Разблокирован',
   'settings.blockedAlbums.unblock_failed': 'Не удалось разблокировать',
+  'preview.appleCourtesy': 'Фрагмент предоставлен iTunes',
+  'preview.itunesStoreBadge': 'Купить в iTunes Store',
   'preview.playerRegion': 'Плеер предпросмотра',
   'preview.closePreview': 'Закрыть предпросмотр',
   'preview.volume': 'Громкость',
@@ -1835,8 +1845,13 @@ export const ru = {
   'streaming.spotifyEmbedTitle': 'Предпросмотр Spotify',
   'streaming.spotifyLoad': 'Загрузить плеер Spotify',
   'streaming.spotifyLoadHint': 'Пока ты не нажмёшь, к Spotify запросов нет.',
+  'streaming.appleEmbedTitle': 'Предпросмотр Apple Music',
+  'streaming.appleLoad': 'Загрузить плеер Apple Music',
+  'streaming.appleLoadHint': 'Пока ты не нажмёшь, к Apple запросов нет.',
   'streaming.spotifyAutoloadOption': 'Загружать автоматически на панели',
   'streaming.spotifyAutoloadOff': 'Не загружать автоматически',
+  'streaming.appleAutoloadOption': 'Загружать плеер Apple Music автоматически на панели',
+  'streaming.appleAutoloadOff': 'Не загружать плеер Apple Music автоматически',
   'discover.moodAddedSuccess': '«{0}» добавлено; ищем похожих исполнителей',
   'discover.moodAddFailed': 'Не удалось добавить «{0}»',
   'discover.moodAddQueued': 'В очереди',

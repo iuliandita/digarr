@@ -316,9 +316,34 @@ Register the implementation at its extension point and add settings/schema/UI wh
 
 ## Preview playback
 
-Recommendation-card tracks and the Discover audition queue share the global
-preview context, so starting one preview stops the other audio surface. Deezer
-clips advance from the native `ended` event. Spotify audition playback keeps one
+Recommendation-card tracks, inline Apple players, and the Discover audition queue
+share the global preview context. Loading an inline Apple player stops other audio.
+Starting another preview unloads the Apple player, including when it was loaded
+by the dashboard autoload setting. The play button resolves its source in order:
+the Spotify embed, a Deezer clip,
+then a YouTube embed. The per-user `applePreviews` preference (off by default,
+Settings > Account > Previews) puts an Apple 30-second clip in Spotify's place
+and never loads the Spotify player. Spotify requires a confirmed off
+preference. A pending or failed refresh of a previously off preference
+withdraws that authorization and closes any existing Spotify player. The play
+button waits up to two seconds while the preference is pending. With Apple
+previews on, a name is enough to get a play button even when no streaming
+links are available. The Apple songs come from `GET /api/v1/preview/apple`.
+The server asks Apple's public
+iTunes Search API, by artist ID when MusicBrainz has an Apple Music or iTunes
+Store artist link, otherwise by an artist search whose result is used only when
+exactly one artist has exactly that name, followed by the song lookup for that
+artist. The lookup is limited to four seconds, follows no redirects, returns
+only the fields the client needs and caches the lookup metadata in memory. The clip plays
+through `/api/v1/preview/audio`, because the page's Content-Security-Policy
+allows media from Digarr's own origin only. Apple clips carry `Cache-Control: no-store`,
+with an iTunes credit and store badge next to the playback controls. Deezer
+fallback uses `GET /api/v1/preview/deezer`. The server uses the Deezer artist ID
+when available and otherwise requires one exact name match. It fetches a fresh
+signed preview URL for playback through the same-origin proxy. Recommendation
+cards also fetch a fresh URL when a track is selected.
+Apple and Deezer clips advance from the native
+`ended` event. Spotify audition playback keeps one
 persistent local bridge iframe with `sandbox="allow-scripts"` and no
 same-origin capability. Spotify's controller script and embed run only inside
 that opaque-origin document; the authenticated SPA transfers a private
@@ -329,7 +354,7 @@ reuse, and queue advancement remain in the SPA. Bridge initialization is
 bounded and falls back to the standard Spotify iframe for standalone previews;
 an active audition queue skips the unavailable item. YouTube embeds have no
 equivalent completion signal in this integration and use a bounded 30-second
-fallback. The inline Spotify embed on expanded recommendation cards stays a local placeholder button until clicked, so no Spotify request happens on render. The one exception is the per-user `spotifyAutoloadDashboard` preference (off by default), which lets Today's Pick on the dashboard load the player without a click; it is set from the checkbox in that placeholder and turned off from the link under the player.
+fallback. The inline Spotify embed on expanded recommendation cards stays a local placeholder button until clicked, so no Spotify request happens on render. The one exception is the per-user `spotifyAutoloadDashboard` preference (off by default), which lets Today's Pick on the dashboard load the player without a click; it is set from the checkbox in that placeholder and turned off from the link under the player. With `applePreviews` on, the inline player is Apple's compact song embed (`embed.music.apple.com`, allowed in `frame-src`) for the artist's most popular song from the same server lookup, with buttons for the top three songs (Apple's artist embed lists none), behind its own placeholder button; the Spotify embed is not rendered. While the preference is unknown, neither embed is rendered. Loading the Apple embed is the only time a preview makes the browser contact Apple. Its dashboard autoload is the separate `appleAutoloadDashboard` preference (off by default), so consent to load the Spotify player never loads Apple's, and the reverse. The sandbox permits scripts and the Apple origin, and the iframe sends no referrer. To play full songs, the embed needs an existing Apple Music session. Signing in from the iframe is unavailable.
 
 Audition retains per-item unavailable reasons after skipping or queue completion, independently of playback state. New runs reset the summary and retrying an item replaces its prior failure. Reasons describe observable lookup and playback outcomes; browser fetch rejection does not establish CORS or provider outage, and Spotify controller failure does not establish account access. Stale audio callbacks and superseded resolutions cannot advance a newer queue item. No approval writes occur during playback.
 
@@ -409,9 +434,21 @@ row rewrite is added; rollback restores broader coverage.
 
 In v2.0.0, the shared MusicBrainz release-group client walks sequential pages of up to 100 groups through the existing rate limiter, retains type filters and first-seen order, and deduplicates IDs. Provider counts/offsets are validated when present; without them, a short or empty page ends the read. At most 100 pages/10,000 returned groups are read. A failed required page, invalid or stalled pagination, or an unresolved end at that bound rejects the whole lookup without returning accumulated partial groups. Catalog changes can invalidate the read; it is not a snapshot. This also applies to artist album lists, release matching, reconciliation and Release Radar. v1.19.0 stops after the first page ([#796](https://github.com/iuliandita/digarr/issues/796)).
 
-MusicBrainz responses are cached in two layers ([#1143](https://github.com/iuliandita/digarr/issues/1143)). The in-memory release-group cache (24 h, 2,000 artists) stays in front; behind it, `musicbrainz_cache` stores responses keyed by request path, or `release-groups:<mbid>` for the complete default-type catalog, with per-kind TTLs: artist lookups, artist relations and recordings 30 days, artist searches 3 days, release groups 24 hours (the same as before the persistent layer, because Release Radar filters to a short recent window), 404s 1 day. A memory entry refilled from the database expires when the database row does, so release groups are never older than 24 hours. Transient failures (429/5xx, timeouts) and incomplete catalogs are never stored, and a cache read or write failure only logs and falls through to MusicBrainz. The store is installed once at startup; without it (tests, scripts) the client uses a no-op store. Expired rows are pruned at most hourly on write. A forced library sync (`bypassCache`) skips cached reads for artist searches and release groups, then writes the fresh results back to both layers so later readers see the post-sync data. The table is rebuildable and excluded from backups and backend copies.
+MusicBrainz responses are cached in two layers ([#1143](https://github.com/iuliandita/digarr/issues/1143)). A 2,000-artist in-memory cache sits in front of `musicbrainz_cache`. The table keys ordinary responses by request path and complete album, EP and single catalogs by `release-groups:<mbid>`. Artist lookups, artist relations, recordings and release groups are retained for 30 days. Artist searches are retained for three days and cached 404s for one day. Coverage can use a stored catalog immediately and schedules a background refresh after 24 hours. Release Radar, Gap-Fill and missing-album approval require a catalog fetched in the last 24 hours. Concurrent catalog lookups share any in-flight fetch, and loading from the database preserves the original fetch time.
 
-The shared queue keeps its single slot and configured interval but has two priorities: interactive (default: scans, quick discover, discovery modes, routes, playlists and Audition) and background (library sync and its artist/album reconciliation). A waiting interactive request always takes the next slot; each retry after a 503 or timeout re-enters the queue with its original priority.
+Pipeline and Quick Discover storage schedule up to 50 newly saved artists per batch for background catalog warming. Warming skips stored catalogs and does not delay the run. Discover badges have separate refresh capacity. The shared MusicBrainz rate limiter runs interactive requests first, followed by badge lookups and then library sync and warming. A shared catalog fetch inherits the highest waiting priority through queued pages and retries. Catalog 404s use the one-day negative cache. An uncacheable response defers background refresh for a minute and preserves any retained catalog.
+
+Discover batches coverage lookups when badges approach the viewport. The batch route returns local coverage and reports cold catalogs as pending while the shared queue fetches them. Only pending badges poll for updates. The missing-album dialog uses the single-artist lookup, which can wait for a cold catalog.
+
+Transient failures and incomplete catalogs are never stored. Cache read and write failures are logged. The store is installed at startup; tests and scripts without a database use a no-op store. Expired rows are pruned at most hourly on write. A forced library sync (`bypassCache`) skips cached reads for artist searches, fallback release-group searches and release groups and stores complete fresh results. The cache table is rebuildable and excluded from backups and backend copies.
+
+Subsonic library reconciliation passes valid OpenSubsonic artist MBIDs through in lowercase before name matching. Its source pages optional album hints through `getAlbumList2` with `type=alphabeticalByArtist` and `size=500`, advancing offsets by the actual returned row count and grouping distinct titles by `artistId`. An empty page or a page shorter than the first ends the read, including on servers that cap page size below 500. Malformed rows are skipped and null years are accepted. A failed, malformed, stalled or unbounded hint read logs a warning and discards all hints (at most 400 pages/200,000 returned rows); artists and artist-specific albums still sync. Real artist or artist-specific album fetch failures retain the snapshot-preservation contract.
+
+Step 5 runs only for two or three name candidates; with more, an unfetched candidate could tie, so the artist goes straight to the candidate-restricted release-group fallback. The existing two-or-more-overlap rule still needs twice the runner-up's count. A one-versus-zero tie additionally requires an Album/EP with an exact normalized album title, preserving meaningful parentheticals and leading "The"; generic titles (greatest hits, best of, live, demo(s), the singles, hits, unplugged) and self-titled albums do not establish that single overlap. A source sync adds one `getArtists` request and up to 400 optional hint pages, plus one `getArtist` request per matched artist for the actual album snapshot. An uncached artist reconciliation can require one artist search, up to three catalogs of at most 100 pages each, and two fallback searches: up to 303 MusicBrainz requests before retries. Caches reduce that cost; catalog lookups are not single network requests.
+
+Only Subsonic artists with no exact name candidate or unresolved ambiguity get release-group search fallback: `releasegroup:"<album>" AND artist:"<name>"`, with escaped literals, exact normalized album/artist-credit validation, valid non-special artist MBIDs, and unanimous identification across up to two distinct albums. On the ambiguous path, the agreed MBID must belong to the existing name candidates. Combined names split on ampersands or commas only in this fallback, adding full-name and part-name alternatives to the same query and validating exact credited names; a part-name match requires two agreeing library albums, while a whole-name match may use one. Multiple matching credited identities and truncated search results are rejected. Complete searches use the existing persistent cache with the artist-search TTL of three days; truncated results are never cached. Searches use the existing background client queue and retry/backoff path; exhausted errors preserve prior artist matches or report lookup failure. Lidarr source fetching and direct-MBID reconciliation are unchanged. A wrong MBID tag on a file needs a Reconciliation override.
+
+The shared queue keeps its single slot and configured interval but has two priorities: interactive (default: scans, quick discover, discovery modes, routes, playlists and Audition) and background (library sync and its artist/album reconciliation). A waiting interactive request always takes the next slot; each retry after a 503 or timeout re-enters the queue with its original priority. The interval is a sliding window, so two requests never start less than one interval apart, even after a slow response.
 
 In v2.0.0, Gap-Fill waits for every queued coverage lookup to settle. Any failure rejects the run with the original error before stamping any artist or handing candidates to the pipeline. The whole slice remains eligible for retry, including successful lookups whose candidates were not stored. Manual and subscription runs record the failure; subscriptions retain the previous result count and save the error. Genuine empty coverage remains successful and advances the cursor. A persistently failing artist can hold the selected slice until its lookup succeeds. v1.19.0 swallows coverage errors and marks failed artists checked ([#797](https://github.com/iuliandita/digarr/issues/797)). No schema migration or repair of old cursor values is added; retry after resolving provider errors, and allow the existing rotation to revisit previously stamped artists. Rollback restores swallowed failures.
 

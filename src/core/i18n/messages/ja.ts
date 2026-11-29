@@ -49,6 +49,11 @@ export const ja = {
     'Lidarr がダウンロード先を見つけられないか、一覧を取得できません。マウントと読み取り権限を確認してください。',
   'settings.slskdLinkedLidarrUnavailable':
     '連携した Lidarr ターゲットを使用できないため、ダウンロード先は確認されていません。有効で接続されていることを確認してから、もう一度テストしてください。',
+  'settings.slskdPathTimeout':
+    'Lidarr が {0} 秒以内にダウンロードフォルダーの一覧取得に応答しませんでした。Lidarr の負荷と共有フォルダーの速度を確認してください。',
+  'settings.slskdPathHttpError':
+    'ダウンロードフォルダーの一覧取得中に Lidarr が HTTP {0} を返しました。',
+  'settings.slskdPathUnreachable': 'Lidarr 経由でダウンロードフォルダーを確認できませんでした: {0}',
   'settings.slskdPathIncomplete':
     'ダウンロード先が未完了フォルダーのようです。完了済みダウンロードのフォルダーを使ってください。',
   'settings.slskdPathOk':
@@ -1424,6 +1429,10 @@ export const ja = {
   'settings.passwordTooShort': 'パスワードは 12 文字以上にしてください',
   'settings.currentPasswordIncorrect': '現在のパスワードが正しくありません',
   'settings.language': '言語',
+  'settings.previews': 'プレビュー',
+  'settings.applePreviews': 'Spotifyプレーヤーの代わりにApple Musicのクリップを再生する',
+  'settings.applePreviewsHelp':
+    '再生ボタンでApple Musicの30秒クリップを再生し、Spotifyプレーヤーは読み込みません。DigarrのサーバーがAppleのIDまたは名前でアーティストをAppleに問い合わせ、クリップも取得するため、Appleから見えるのはブラウザではなくサーバーです。ブラウザがAppleに接続するのは、埋め込みのApple Musicプレーヤーを読み込んだときだけです。Appleにクリップがない場合は、サーバーがDeezerを試します。すでにApple Musicにサインインしていれば、埋め込みプレーヤーで曲を最後まで再生できます。',
   'settings.tips': 'ヒント',
   'settings.tipsDescription': '閉じたヘルプのヒントを再表示します。',
   'settings.showTipsAgain': 'ヒントを再表示',
@@ -1792,6 +1801,8 @@ export const ja = {
   'settings.blockedAlbums.error': 'ブロック済みアルバムの読み込みに失敗しました',
   'settings.blockedAlbums.unblock_success': 'ブロックを解除しました',
   'settings.blockedAlbums.unblock_failed': 'ブロック解除に失敗しました',
+  'preview.appleCourtesy': 'プレビュー提供：iTunes',
+  'preview.itunesStoreBadge': 'iTunes Storeで購入',
   'preview.playerRegion': 'プレビュープレーヤー',
   'preview.closePreview': 'プレビューを閉じる',
   'preview.volume': '音量',
@@ -1804,8 +1815,13 @@ export const ja = {
   'streaming.spotifyEmbedTitle': 'Spotifyプレビュー',
   'streaming.spotifyLoad': 'Spotifyプレーヤーを読み込む',
   'streaming.spotifyLoadHint': 'クリックするまでSpotifyへのリクエストは送信されません。',
+  'streaming.appleEmbedTitle': 'Apple Musicプレビュー',
+  'streaming.appleLoad': 'Apple Musicプレーヤーを読み込む',
+  'streaming.appleLoadHint': 'クリックするまでAppleへのリクエストは送信されません。',
   'streaming.spotifyAutoloadOption': 'ダッシュボードで自動的に読み込む',
   'streaming.spotifyAutoloadOff': '自動的に読み込まない',
+  'streaming.appleAutoloadOption': 'ダッシュボードでApple Musicプレーヤーを自動的に読み込む',
+  'streaming.appleAutoloadOff': 'Apple Musicプレーヤーを自動的に読み込まない',
   'discover.moodAddedSuccess': '「{0}」を追加しました。類似アーティストを検索中です',
   'discover.moodAddFailed': '「{0}」の追加に失敗しました',
   'discover.moodAddQueued': '待機中',

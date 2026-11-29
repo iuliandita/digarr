@@ -52,6 +52,12 @@ export const de = {
     'Lidarr kann den Downloadpfad nicht finden oder auflisten. Prüfe deine Einbindung und Leserechte.',
   'settings.slskdLinkedLidarrUnavailable':
     'Das verknüpfte Lidarr-Ziel kann nicht verwendet werden, daher wurde der Downloadpfad nicht geprüft. Prüfe, ob es aktiviert und verbunden ist, und teste dann erneut.',
+  'settings.slskdPathTimeout':
+    'Lidarr hat die Auflistung des Downloadordners nicht innerhalb von {0} Sekunden beantwortet. Prüfe die Auslastung von Lidarr und die Geschwindigkeit der Freigabe.',
+  'settings.slskdPathHttpError':
+    'Lidarr hat beim Auflisten des Downloadordners HTTP {0} zurückgegeben.',
+  'settings.slskdPathUnreachable':
+    'Der Downloadordner konnte über Lidarr nicht geprüft werden: {0}',
   'settings.slskdPathIncomplete':
     'Der Downloadpfad sieht nach einem Ordner für unvollständige Downloads aus. Nutze deinen Ordner für abgeschlossene Downloads.',
   'settings.slskdPathOk':
@@ -1455,6 +1461,10 @@ export const de = {
   'settings.passwordTooShort': 'Passwort muss mindestens 12 Zeichen lang sein',
   'settings.currentPasswordIncorrect': 'Aktuelles Passwort ist falsch',
   'settings.language': 'Sprache',
+  'settings.previews': 'Vorschau',
+  'settings.applePreviews': 'Apple-Music-Clips statt des Spotify-Players abspielen',
+  'settings.applePreviewsHelp':
+    'Die Wiedergabetaste spielt dann einen 30-Sekunden-Clip von Apple Music und lädt den Spotify-Player nie. Der Digarr-Server fragt Apple nach dem Künstler, per Apple-ID oder Name, und holt den Clip, sodass Apple den Server sieht, nicht deinen Browser. Dein Browser kontaktiert Apple nur, wenn du den eingebetteten Apple Music-Player lädst. Hat Apple keinen Clip, fragt der Server bei Deezer nach. Wenn du bereits bei Apple Music angemeldet bist, kann der eingebettete Player ganze Songs abspielen.',
   'settings.tips': 'Tipps',
   'settings.tipsDescription': 'Blende ausgeblendete Hilfetipps wieder ein.',
   'settings.showTipsAgain': 'Tipps wieder anzeigen',
@@ -1834,6 +1844,8 @@ export const de = {
   'settings.blockedAlbums.error': 'Blockierte Alben konnten nicht geladen werden',
   'settings.blockedAlbums.unblock_success': 'Entsperrt',
   'settings.blockedAlbums.unblock_failed': 'Entsperren fehlgeschlagen',
+  'preview.appleCourtesy': 'Vorschau mit freundlicher Genehmigung von iTunes',
+  'preview.itunesStoreBadge': 'Im iTunes Store kaufen',
   'preview.playerRegion': 'Vorschau-Player',
   'preview.closePreview': 'Vorschau schließen',
   'preview.volume': 'Lautstärke',
@@ -1846,8 +1858,13 @@ export const de = {
   'streaming.spotifyEmbedTitle': 'Spotify-Vorschau',
   'streaming.spotifyLoad': 'Spotify-Player laden',
   'streaming.spotifyLoadHint': 'Spotify wird erst nach deinem Klick kontaktiert.',
+  'streaming.appleEmbedTitle': 'Apple Music-Vorschau',
+  'streaming.appleLoad': 'Apple Music-Player laden',
+  'streaming.appleLoadHint': 'Apple wird erst nach deinem Klick kontaktiert.',
   'streaming.spotifyAutoloadOption': 'Auf dem Dashboard automatisch laden',
   'streaming.spotifyAutoloadOff': 'Nicht automatisch laden',
+  'streaming.appleAutoloadOption': 'Apple Music-Player auf dem Dashboard automatisch laden',
+  'streaming.appleAutoloadOff': 'Apple Music-Player nicht automatisch laden',
   'discover.moodAddedSuccess': '„{0}" hinzugefügt, ähnliche Künstler werden entdeckt',
   'discover.moodAddFailed': '„{0}" konnte nicht hinzugefügt werden',
   'discover.moodAddQueued': 'In Warteschlange',

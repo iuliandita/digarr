@@ -1,10 +1,11 @@
 import { Music, SkipBack, SkipForward, Volume2, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import type { PreviewSource } from '@/web/hooks/use-preview'
+import { isAudioSource, type PreviewSource } from '@/web/hooks/use-preview'
 import { type SpotifyPlaybackCommand, useSpotifyEmbed } from '@/web/hooks/use-spotify-embed'
 import { useI18n } from '../lib/i18n'
 
 const SOURCE_LABELS: Record<PreviewSource['type'], string> = {
+  'apple-audio': 'Apple Music',
   'spotify-embed': 'Spotify',
   'deezer-audio': 'Deezer',
   'youtube-embed': 'YouTube',
@@ -16,6 +17,7 @@ type Props = {
   source: PreviewSource | null
   loading: boolean
   onStop: () => void
+  spotifyAllowed: boolean
   spotify: {
     command: SpotifyPlaybackCommand
     onPlaybackStarted: () => void
@@ -43,13 +45,14 @@ export function PreviewPlayer({
   source,
   loading,
   onStop,
+  spotifyAllowed,
   spotify,
   volume,
   onVolumeChange,
   queue,
 }: Props) {
-  const { t } = useI18n()
-  const spotifyUrl = source?.type === 'spotify-embed' ? source.url : null
+  const { locale, t } = useI18n()
+  const spotifyUrl = spotifyAllowed && source?.type === 'spotify-embed' ? source.url : null
   const queueActive = Boolean(queue)
   const reportedUnavailableUrlRef = useRef<string | null>(null)
   const {
@@ -58,7 +61,7 @@ export function PreviewPlayer({
     failed: spotifyControllerFailed,
   } = useSpotifyEmbed({
     url: spotifyUrl,
-    keepAlive: queueActive,
+    keepAlive: spotifyAllowed && queueActive,
     command: spotify.command,
     onPlaybackStarted: spotify.onPlaybackStarted,
     onPlaybackPaused: spotify.onPlaybackPaused,
@@ -92,14 +95,15 @@ export function PreviewPlayer({
 
   const sourceLabel = source ? SOURCE_LABELS[source.type] : null
   const showYouTubeIframe = playing && source?.type === 'youtube-embed'
-  const showSpotifyHost = source?.type === 'spotify-embed' || queueActive
+  const showSpotifyHost = Boolean(spotifyUrl || (spotifyAllowed && queueActive))
   const spotifyFallbackUrl =
-    spotifyControllerFailed && !queueActive && source?.type === 'spotify-embed'
+    spotifyUrl && spotifyControllerFailed && !queueActive && source?.type === 'spotify-embed'
       ? source.embedUrl
       : null
   // Volume is only controllable for the HTML5 Deezer audio element; the
   // Spotify/YouTube embeds run in cross-origin iframes with their own controls.
-  const showVolume = source?.type === 'deezer-audio'
+  const showVolume = source != null && isAudioSource(source)
+  const appleCredit = source?.appleCredit
 
   return (
     <section
@@ -184,6 +188,30 @@ export function PreviewPlayer({
             <span className="hidden sm:inline">{t('common.close')}</span>
           </button>
         </div>
+
+        {appleCredit && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <a
+              className="text-caption text-muted underline hover:text-text"
+              href={`https://music.apple.com/artist/${appleCredit.artistId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('preview.appleCourtesy')}
+            </a>
+            <a
+              href={`https://itunes.apple.com/song/id${appleCredit.trackId}?app=itunes`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src={`/icons/itunes-store/${locale === 'uk' ? 'en' : locale}.svg`}
+                alt={t('preview.itunesStoreBadge')}
+                className="h-[30px] w-auto"
+              />
+            </a>
+          </div>
+        )}
 
         {showSpotifyHost && (
           <div

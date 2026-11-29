@@ -1,8 +1,11 @@
+import type { DeezerPreviewLookup } from '../../core/clients/deezer'
+import type { AppleSongLookup } from '../../core/clients/itunes'
 import type { DiscoveryAvailabilityResult } from '../../core/discovery-modes/availability'
 import type { DiscoveryConfigField } from '../../core/discovery-modes/types'
 import type { GenreInfo } from '../../core/genre/types'
 import { en } from '../../core/i18n/messages/en'
 import type { MessageKey } from '../../core/i18n/messages/types'
+import type { AlbumCoverage, AlbumCoverageBatch } from '../../core/library/album-coverage'
 import type { NotificationChannel } from '../../core/notifications/types'
 import type { PlaylistExportOutcome, PlaylistGenerationSummary } from '../../core/playlists/types'
 import { getLoadedMessages } from './locale-catalogs'
@@ -718,21 +721,7 @@ export type LibraryOverrideInput = {
   correctMbid: string | null
   note?: string
 }
-export type LibraryAlbumCoverage = {
-  artistMbid: string
-  ownedCount: number
-  totalCount: number
-  owned: Array<{
-    albumMbid: string
-    title: string
-    releaseYear: number | null
-  }>
-  missing: Array<{
-    albumMbid: string
-    title: string
-    releaseYear: number | null
-  }>
-}
+export type LibraryAlbumCoverage = AlbumCoverage
 export type LibraryUnreconciledAlbumRow = {
   id: number
   source: string
@@ -762,6 +751,11 @@ export const getLibraryUnreconciled = (limit = 20, offset = 0) =>
   )
 export const getLibraryAlbumCoverage = (artistMbid: string) =>
   fetchApi<LibraryAlbumCoverage>(`/library/album-coverage/${encodeURIComponent(artistMbid)}`)
+export const getLibraryAlbumCoverageBatch = (artistMbids: string[]) =>
+  fetchApi<AlbumCoverageBatch>('/library/album-coverage', {
+    method: 'POST',
+    body: JSON.stringify({ artistMbids }),
+  })
 export const getLibraryUnreconciledAlbums = (limit = 20, offset = 0) =>
   fetchApi<{ items: LibraryUnreconciledAlbumRow[]; total: number }>(
     `/library/unreconciled-albums?limit=${limit}&offset=${offset}`,
@@ -884,10 +878,11 @@ export const updateTargetApi = (
 ) => fetchApi(`/targets/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
 export const deleteTargetApi = (id: number) => fetchApi(`/targets/${id}`, { method: 'DELETE' })
 export const testTargetApi = (id: number) =>
-  fetchApi<{ success: boolean; message: string; details?: { messageKey?: string } }>(
-    `/targets/${id}/test`,
-    { method: 'POST' },
-  )
+  fetchApi<{
+    success: boolean
+    message: string
+    details?: { messageKey?: string; params?: string[] }
+  }>(`/targets/${id}/test`, { method: 'POST' })
 
 // Target-aware approve
 export async function approveToTarget(
@@ -1299,10 +1294,21 @@ export const getPlaylistScheduler = () =>
     '/playlists/scheduler',
   )
 
+// Apple preview songs, looked up by the server
+export const getApplePreviewSongs = (query: { name: string; id?: string }, signal?: AbortSignal) =>
+  fetchApi<AppleSongLookup>(`/preview/apple?${new URLSearchParams(query).toString()}`, { signal })
+
+export const getDeezerPreview = (query: { name: string; id?: string }) =>
+  fetchApi<DeezerPreviewLookup>(`/preview/deezer?${new URLSearchParams(query)}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(6000),
+  })
+
 // Artist top tracks
 export const getArtistTopTracks = (artistId: number) =>
   fetchApi<{ tracks: Array<{ name: string; previewUrl?: string; durationMs?: number }> }>(
     `/artists/${artistId}/top-tracks`,
+    { cache: 'no-store' },
   )
 
 // ── Admin: Backup & Restore ────────────────────

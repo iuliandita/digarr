@@ -188,7 +188,7 @@ export function createApp(deps: AppDependencies) {
         imgSrc: ["'self'", 'data:', 'https:'],
         connectSrc: ["'self'", 'https:'],
         fontSrc: ["'self'"],
-        frameSrc: ["'self'", 'https://open.spotify.com'],
+        frameSrc: ["'self'", 'https://open.spotify.com', 'https://embed.music.apple.com'],
       },
     }),
   )
@@ -424,11 +424,7 @@ export function createApp(deps: AppDependencies) {
       librarySync: deps.librarySync,
       librarySyncStore: deps.librarySyncStore,
       getSettings: deps.getSettings,
-      albumCoverage: deps.albumCoverage ?? {
-        getCoverageForArtist: async () => {
-          throw new Error('Album coverage service not configured')
-        },
-      },
+      albumCoverage: deps.albumCoverage,
       getUserById: deps.getUserById,
     }),
   )

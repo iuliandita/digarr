@@ -2,10 +2,17 @@
 
 import { Hono } from 'hono'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
+import { createReleaseGroupCache } from '@/core/clients/release-group-cache'
+import {
+  type AlbumCoverageService,
+  createAlbumCoverageService,
+} from '@/core/library/album-coverage'
 import { clearAllSessions, createSession } from '@/core/sessions'
 import type { SettingsRow } from '@/db/queries/settings'
 import type { AppDependencies } from '@/server'
 import { createApp } from '@/server'
+import { authGuard } from '@/server/middleware/auth'
 import type { HonoEnv } from '@/server/types'
 import { makeDeps as makeSharedDeps } from '../../helpers/test-app'
 
@@ -169,6 +176,7 @@ function makeDeps(overrides: Partial<AppDependencies> = {}): AppDependencies {
     librarySync: makeMockLibrarySync() as unknown as AppDependencies['librarySync'],
     librarySyncStore: makeMockLibrarySyncStore() as unknown as AppDependencies['librarySyncStore'],
     albumCoverage: {
+      getCoverageBatch: vi.fn(),
       getCoverageForArtist: vi.fn(async () => ({
         artistMbid: 'a74b1b7f-71a5-4011-9441-d0b5e4122711',
         ownedCount: 0,
@@ -463,9 +471,7 @@ type SyncAppOptions = {
   userId?: number
   isAdmin?: boolean
   getUserById?: AppDependencies['getUserById']
-  albumCoverageOverride?: {
-    getCoverageForArtist: (userId: number, artistMbid: string) => Promise<unknown>
-  }
+  albumCoverageOverride?: Partial<AlbumCoverageService>
 }
 
 function makeSyncApp(
@@ -481,7 +487,8 @@ function makeSyncApp(
     ...makeMockLibrarySyncStore(),
     ...librarySyncStoreOverride,
   } as unknown as AppDependencies['librarySyncStore']
-  const albumCoverage = options.albumCoverageOverride ?? {
+  const albumCoverage = {
+    getCoverageBatch: vi.fn(async () => ({ coverage: {}, pending: [] })),
     getCoverageForArtist: vi.fn(async (userId: number, artistMbid: string) => ({
       artistMbid,
       ownedCount: 0,
@@ -490,6 +497,7 @@ function makeSyncApp(
       missing: [],
       userId,
     })),
+    ...options.albumCoverageOverride,
   }
   const getUserById =
     options.getUserById ??
@@ -805,6 +813,7 @@ describe('GET /api/v1/library/album-coverage/:artistMbid', () => {
           isAdmin: false,
         })) as unknown as AppDependencies['getUserById'],
         albumCoverage: {
+          getCoverageBatch: vi.fn(),
           getCoverageForArtist: vi.fn(async () => coverage),
         },
       }),
@@ -816,6 +825,159 @@ describe('GET /api/v1/library/album-coverage/:artistMbid', () => {
 
     expect(res.status).toBe(200)
     await expect(res.json()).resolves.toEqual(coverage)
+  })
+})
+
+describe('POST /api/v1/library/album-coverage', () => {
+  const path = '/api/v1/library/album-coverage'
+  const pendingMbid = 'c527d76c-a7da-4307-afb6-f383ea3094d8'
+
+  it('limits batches to 60 per minute per account across client addresses', async () => {
+    let now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now)
+    const getCoverageBatch = vi.fn(async () => ({ coverage: {}, pending: [] }))
+    const app = createApp(
+      makeDeps({
+        getUserCount: async () => 2,
+        albumCoverage: { getCoverageBatch, getCoverageForArtist: vi.fn() },
+      }),
+    )
+    await createSession(1, SESSION_TOKEN)
+    await createSession(2, 'second-library-session')
+
+    function request(token: string, remoteAddress = '192.0.2.1') {
+      return app.request(
+        path,
+        {
+          ...json({ artistMbids: [artistMbid] }),
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        },
+        { remoteAddress },
+      )
+    }
+
+    try {
+      for (let count = 0; count < 60; count += 1) {
+        expect((await request(SESSION_TOKEN)).status).toBe(200)
+      }
+      const rejected = await request(SESSION_TOKEN, '192.0.2.2')
+      expect(rejected.status).toBe(429)
+      expect(rejected.headers.get('Retry-After')).toBe('60')
+      expect(getCoverageBatch).toHaveBeenCalledTimes(60)
+      expect((await request('second-library-session')).status).toBe(200)
+      now += 60_000
+      expect((await request(SESSION_TOKEN)).status).toBe(200)
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
+  it('returns cached coverage and resolves pending artists in the background', async () => {
+    const releaseGroupCache = createReleaseGroupCache()
+    const catalog = makeAlbumCoverage()
+    releaseGroupCache.set(
+      artistMbid,
+      [...catalog.owned, ...catalog.missing].map((album) => ({
+        id: album.albumMbid,
+        title: album.title,
+        type: 'Album',
+        secondaryTypes: [],
+        firstReleaseDate: String(album.releaseYear),
+      })),
+    )
+    const [ownedAlbum] = catalog.owned
+    if (!ownedAlbum) throw new Error('Expected owned album fixture')
+    const listOwnedAlbumsForArtist = vi.fn(async (_userId: number, mbid: string) =>
+      mbid === artistMbid
+        ? [{ ...ownedAlbum, source: 'lidarr', sourceAlbumId: '1', primaryType: 'Album' }]
+        : [],
+    )
+    const mbClient = createMusicBrainzClient({ releaseGroupCache })
+    const service = createAlbumCoverageService({ store: { listOwnedAlbumsForArtist }, mbClient })
+    const { app } = makeSyncApp(undefined, undefined, {
+      albumCoverageOverride: service,
+      userId: 73,
+    })
+    const upstream = vi.fn<typeof fetch>()
+    let finish: (response: Response) => void = () => {
+      throw new Error('MusicBrainz fetch did not start')
+    }
+    upstream.mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        finish = resolve
+      }),
+    )
+    vi.stubGlobal('fetch', upstream)
+    try {
+      const request = json({ artistMbids: [artistMbid.toUpperCase(), pendingMbid, artistMbid] })
+      const initial = await authedRequest(app, path, request)
+      expect(initial.status).toBe(200)
+      await expect(initial.json()).resolves.toEqual({
+        coverage: { [artistMbid]: catalog },
+        pending: [pendingMbid],
+      })
+      expect(listOwnedAlbumsForArtist).toHaveBeenCalledExactlyOnceWith(73, artistMbid)
+
+      const repeat = await authedRequest(app, path, json({ artistMbids: [pendingMbid] }))
+      await expect(repeat.json()).resolves.toEqual({ coverage: {}, pending: [pendingMbid] })
+      await vi.waitFor(() => expect(upstream).toHaveBeenCalledOnce())
+
+      const lookup = mbClient.getReleaseGroups(pendingMbid)
+      finish(Response.json({ 'release-groups': [], 'release-group-count': 0 }))
+      await lookup
+      const settled = await authedRequest(app, path, json({ artistMbids: [pendingMbid] }))
+      await expect(settled.json()).resolves.toEqual({
+        coverage: {
+          [pendingMbid]: {
+            artistMbid: pendingMbid,
+            ownedCount: 0,
+            totalCount: 0,
+            owned: [],
+            missing: [],
+          },
+        },
+        pending: [],
+      })
+      expect(upstream).toHaveBeenCalledOnce()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it.each([
+    { artistMbids: ['invalid'] },
+    { artistMbids: [] },
+    { artistMbids: Array.from({ length: 51 }, () => artistMbid) },
+    { artistMbids: [artistMbid], extra: true },
+  ])('rejects an invalid batch %# before reading catalogs', async (body) => {
+    const { app, albumCoverage } = makeSyncApp()
+    const response = await authedRequest(app, path, json(body))
+    expect(response.status).toBe(400)
+    expect(albumCoverage.getCoverageBatch).not.toHaveBeenCalled()
+  })
+
+  it('accepts a read-scope personal token and forwards its user ID', async () => {
+    const getCoverageBatch = vi.fn(async () => ({ coverage: {}, pending: [artistMbid] }))
+    const { app: routes } = makeSyncApp(undefined, undefined, {
+      userId: 0,
+      albumCoverageOverride: { getCoverageBatch },
+    })
+    const app = new Hono<HonoEnv>()
+    app.use(
+      '*',
+      authGuard({
+        hasUsers: async () => true,
+        isSetupComplete: async () => true,
+        resolveApiToken: async () => ({ userId: 23, scope: 'read' }),
+      }),
+    )
+    app.route('/', routes)
+    const response = await authedRequest(app, path, {
+      ...json({ artistMbids: [artistMbid] }),
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer dga_read' },
+    })
+    expect(response.status).toBe(200)
+    expect(getCoverageBatch).toHaveBeenCalledExactlyOnceWith(23, [artistMbid])
   })
 })
 
@@ -885,10 +1047,11 @@ describe('Mounted library legacy-token gating', () => {
     })
   })
 
-  it('rejects legacy-token auth for album coverage', async () => {
+  it.each(['GET', 'POST'])('rejects legacy-token auth for %s album coverage', async (method) => {
     const token = 'legacy-library-token'
     const app = await createMountedAppWithLegacyToken(token, {
       albumCoverage: {
+        getCoverageBatch: vi.fn(),
         getCoverageForArtist: vi.fn(async () => ({
           artistMbid,
           ownedCount: 0,
@@ -899,8 +1062,10 @@ describe('Mounted library legacy-token gating', () => {
       },
     })
 
-    const res = await authedRequest(app, `/api/v1/library/album-coverage/${artistMbid}`, {
-      headers: { Authorization: `Bearer ${token}` },
+    const path = '/api/v1/library/album-coverage'
+    const res = await authedRequest(app, method === 'GET' ? `${path}/${artistMbid}` : path, {
+      ...(method === 'POST' ? json({ artistMbids: [artistMbid] }) : {}),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     })
 
     expect(res.status).toBe(403)

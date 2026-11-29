@@ -16,7 +16,7 @@
 **Self-hosted music discovery for your library.** Digarr finds artists and albums from your listening history or a mood. Review the suggestions, listen to previews, then send what you like to Lidarr, slskd, or a playlist. Bring your own AI provider or local model. Lidarr is optional.
 
 > [!NOTE]
-> **v2.3.0 is out.** Lidarr targets get a **Search for albums when adding** switch, for setups where another tool such as Soularr handles downloads. The slskd target test with a linked Lidarr target now checks the folder through Lidarr instead of always blaming the mount, and Plex listening sources with more than 5,000 plays no longer fail scans. There are no migrations; read the [upgrade notes](CHANGELOG.md#v230---2026-11-14) first. Coming from v2.2.0, apply the [v2.2.1 upgrade notes](CHANGELOG.md#v221---2026-11-06) as well, and from v1.19.0 follow the [v2.0.x upgrade procedure](docs/OPERATIONS.md#upgrading-from-v1190-to-v200) first.
+> **v2.4.0 is out.** It adds opt-in **Apple Music previews** (Settings > Account): 30-second Apple clips instead of the Spotify player, looked up and streamed through Digarr's server, with a click-to-load Apple player inline. Discover album coverage now loads in batches from a 30-day MusicBrainz catalog cache instead of waiting on MusicBrainz, and restarts no longer run a full library sync when one just finished. It also fixes Deezer previews that the content policy blocked, Apple Music and Tidal links from MusicBrainz, merged-artist lookups, and slskd approvals that downloaded singles and compilations. There are no migrations; read the [upgrade notes](CHANGELOG.md#v240---2026-11-29) first. Coming from v2.2.x, apply the [v2.3.0 upgrade notes](CHANGELOG.md#v230---2026-11-14) as well, and from v1.19.0 follow the [v2.0.x upgrade procedure](docs/OPERATIONS.md#upgrading-from-v1190-to-v200) first.
 
 ![Dashboard](docs/screenshots/dashboard-dark.png)
 
@@ -46,6 +46,8 @@ AI suggestions and MusicBrainz matches can be wrong, so check the artist and rel
 | [Audio similarity](docs/OPERATIONS.md#audiomuse-ai-audio-similarity) | AudioMuse-AI (optional, experimental; v3.6.4+) |
 | AI recommendations | Anthropic, OpenAI, Gemini, Ollama, OpenAI-compatible endpoints |
 | Notifications | Webhooks, ntfy, Telegram, Apprise |
+
+Navidrome/Subsonic library sync uses tagged MusicBrainz artist IDs and exact album evidence to resolve untagged names. See [matching and retry behavior](docs/OPERATIONS.md#navidrome-and-subsonic-matching).
 
 A connection's capabilities differ by service. Release Radar requires ListenBrainz, Spotify, or Last.fm. Spotify Saved Albums and Followed Artists, Deezer Flow, and Subsonic Starred have focused discovery modes.
 
@@ -78,7 +80,7 @@ Open `http://localhost:3000` and complete setup. Create the first account or sig
 
 For unattended first boot, set both `DIGARR_INITIAL_USERNAME` and `DIGARR_INITIAL_PASSWORD` before starting. The configured admin must be created before HTTP opens; partial credentials or a password shorter than 12 characters stop startup. Leave both unset for manual registration. These settings never reset an existing account. Restrict access until you verify the intended admin. See [first-boot access](docs/AUTHENTICATION.md#users-and-targets).
 
-Use `:latest` for the newest release, a minor tag like `:2.3` for patch updates, or a specific patch like `:2.3.0` to pin a release. Only the newest release receives security fixes. See [image channels](deploy/docker/README.md#image-channels).
+Use `:latest` for the newest release, a minor tag like `:2.4` for patch updates, or a specific patch like `:2.4.0` to pin a release. Only the newest release receives security fixes. See [image channels](deploy/docker/README.md#image-channels). Images are Alpine-based by default; [choose an image variant](deploy/docker/README.md#choosing-an-image-variant) if you need the Debian/glibc one.
 
 For Compose, backend selection, and updates, follow the [Docker guide](deploy/docker/README.md). Keep one app instance per database, verify its backend at `/health`, and [back up before upgrading](deploy/docker/README.md#back-up-and-update).
 

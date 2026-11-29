@@ -1,6 +1,6 @@
 # API Reference
 
-This reference covers v2.3.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
+This reference covers v2.4.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
 
 Except for [MCP](#mcp), all endpoints require either a `digarr_session` cookie or an
 `Authorization: Bearer <token>` header unless marked as public. Personal API tokens are recommended for scripts; bearer sessions
@@ -127,7 +127,7 @@ Personal token creation accepts `{"name":"nightly script","scope":"read","expire
 
 Creation returns `201` with `{ id, name, prefix, scope, createdAt, lastUsedAt, expiresAt, token }`. Listing returns an array of those metadata fields without `token`. Dates are ISO timestamps; `lastUsedAt` and `expiresAt` may be null. Token-management responses use `Cache-Control: no-store`. Supply a session cookie for all three operations and the normal same-origin/CSRF headers for POST and DELETE; a bearer session or personal token receives `403`.
 
-Use the returned `dga_` value as `Authorization: Bearer <token>` for other APIs. Read scope permits GET/HEAD only; write scope permits ordinary actions, while admin scope additionally requires the owner's current admin role. Ordinary per-user account and library writes accept write/admin tokens; OIDC account linking remains cookie-session-only. Expired/revoked tokens return `401` problem details; failed token auth has a 20/min client-IP limit (`429`, `Retry-After`), honoring `PROXY_AUTH_TRUSTED_PROXIES` for forwarded clients as described in [Authentication](AUTHENTICATION.md#personal-api-tokens), checked before credential lookup. Once exhausted, all personal-token attempts from that IP are blocked until the window resets; successes do not consume the budget. No CSRF header is required for personal-token requests. See [personal API tokens](AUTHENTICATION.md#personal-api-tokens) for revocation, proxy behavior, backup exclusions and native-snapshot risks, and legacy `DIGARR_AUTH_TOKEN` deprecation.
+Use the returned `dga_` value as `Authorization: Bearer <token>` for other APIs. Read scope permits GET/HEAD, the batch album coverage lookup, and read-only MCP calls. Write scope permits ordinary actions, while admin scope additionally requires the owner's current admin role. Ordinary per-user account and library writes accept write/admin tokens; OIDC account linking remains cookie-session-only. Expired/revoked tokens return `401` problem details; failed token auth has a 20/min client-IP limit (`429`, `Retry-After`), honoring `PROXY_AUTH_TRUSTED_PROXIES` for forwarded clients as described in [Authentication](AUTHENTICATION.md#personal-api-tokens), checked before credential lookup. Once exhausted, all personal-token attempts from that IP are blocked until the window resets; successes do not consume the budget. No CSRF header is required for personal-token requests. See [personal API tokens](AUTHENTICATION.md#personal-api-tokens) for revocation, proxy behavior, backup exclusions and native-snapshot risks, and legacy `DIGARR_AUTH_TOKEN` deprecation.
 
 **PATCH /api/v1/auth/me/locale** body:
 ```json
@@ -222,7 +222,7 @@ Preference updates merge top-level keys only. A supplied `scoringWeights` object
 
 ListenBrainz `configured` means the user has a saved token. Last.fm `configured` requires the user's API key, server `LASTFM_SHARED_SECRET`, and `DIGARR_ENCRYPTION_KEY`; `connected` additionally means a stored session matching those credentials; it does not verify whether Last.fm still accepts that session. Use Reconnect Last.fm in Account after revocation or authorization errors. No credentials or session keys are returned. `lastError` is the last recorded provider send error or `null`.
 
-`PATCH /api/v1/auth/me/preferences` accepts independent booleans `listenbrainzLoveEnabled`, `listenbrainzPlaylistEnabled`, and `lastfmLoveEnabled`, all false by default, plus `spotifyAutoloadDashboard` (false by default; loads the Spotify player on the dashboard's Today's Pick without a click). Omitted keys retain their values. Enabling Last.fm loves requires a current connected session; a callback never enables the preference automatically. Disabling stops future sends and does not undo remote writes. Exact-track approvals send a recording MBID to ListenBrainz or artist/title to Last.fm; artist-only approvals, rejects, and blocks remain local. Generated ListenBrainz playlists require their separate opt-in, are private, and are sent only on manual generation. Scheduled regenerations never send playlists. The send includes the playlist title, artist/track names, and known recording MBIDs; tracks without recording MBIDs are skipped, and no usable recordings produces a visible failure. See [setup and privacy](AUTHENTICATION.md#scrobbler-write-back).
+`PATCH /api/v1/auth/me/preferences` accepts independent booleans `listenbrainzLoveEnabled`, `listenbrainzPlaylistEnabled`, and `lastfmLoveEnabled`, all false by default, plus `spotifyAutoloadDashboard` (false by default; loads the inline Spotify player on the dashboard's Today's Pick without a click), `applePreviews` (false by default; the preview button plays Apple Music clips looked up through `GET /api/v1/preview/apple`, inline players come from Apple, and the Spotify player is never loaded), and `appleAutoloadDashboard` (false by default; with `applePreviews`, loads the inline Apple Music player on Today's Pick without a click; independent of `spotifyAutoloadDashboard`). Omitted keys retain their values. Enabling Last.fm loves requires a current connected session; a callback never enables the preference automatically. Disabling stops future sends and does not undo remote writes. Exact-track approvals send a recording MBID to ListenBrainz or artist/title to Last.fm; artist-only approvals, rejects, and blocks remain local. Generated ListenBrainz playlists require their separate opt-in, are private, and are sent only on manual generation. Scheduled regenerations never send playlists. The send includes the playlist title, artist/track names, and known recording MBIDs; tracks without recording MBIDs are skipped, and no usable recordings produces a visible failure. See [setup and privacy](AUTHENTICATION.md#scrobbler-write-back).
 
 ### OIDC / OAuth
 
@@ -648,7 +648,9 @@ returns `204` even when the row is already absent.
 | GET | `/api/v1/artists/:id/top-tracks` | Yes | Top 5 tracks (Deezer, MB fallback) |
 | GET | `/api/v1/artists/:id/enrichment` | Yes | Cached Wikidata description and external links |
 | GET | `/api/v1/albums/:mbid` | Yes | Release groups for an artist MBID |
-| GET | `/api/v1/preview/audio` | Yes | Proxy Deezer preview audio (CORS bypass) |
+| GET | `/api/v1/preview/apple` | Yes | Apple preview songs for an artist, looked up by the server |
+| GET | `/api/v1/preview/deezer` | Yes | A playable Deezer top track for an artist, looked up by the server |
+| GET | `/api/v1/preview/audio` | Yes | Proxy Deezer or Apple preview audio (same-origin playback) |
 
 Path params:
 - `:id` values are positive integers. Fractional, negative, zero, or unsafe integer values return `400`
@@ -659,9 +661,19 @@ In v2.0.0, `GET /api/v1/albums/:mbid` retains the broad Album/EP/Single catalog 
 
 **GET /api/v1/albums/:mbid** is rate limited to 30 requests per minute per client IP and authenticated user. A disconnected caller stops waiting; shared MusicBrainz catalog work is cancelled when no callers remain.
 
+**GET /api/v1/preview/apple** is rate limited to 30 requests per minute per client IP and authenticated user. It serves the `applePreviews` play button and inline Apple Music player: the server asks Apple's iTunes Search API, so the browser does not. Query params:
+- `name` - the artist's name, 1 to 200 characters (required)
+- `id` - Apple artist ID, digits only (optional; the web app takes it from the artist's Apple Music link)
+
+With `id` the server looks the artist's songs up directly. Without it, it searches Apple's artists by name and uses the result only when exactly one artist has exactly that name (compared case-insensitively after Unicode and whitespace normalization). Zero or several exact matches give `no-match`. Apple has a combined four-second budget, no redirect is followed, and only `itunes.apple.com` is contacted. The response is `200` with `{ "artistId": "…", "songs": [...] }`, up to ten songs, most popular first, each with `trackId` and, when Apple provides them, `trackName`, `artistName` and `previewUrl` (kept only on `https://audio-ssl.itunes.apple.com/`), or `{ "songs": null, "reason": "no-match" | "lookup-failed" }`. The lookup metadata is cached in memory for up to six hours (no-match for one hour). Invalid parameters return `400` validation problem+json.
+
+**GET /api/v1/preview/deezer** is rate limited to 30 requests per minute. Pass `name` (the artist's name, 1 to 200 characters) and, when available, `id` (the Deezer artist ID from a known artist link). Without the ID the server requires exactly one exact artist-name match, ignoring case and normalizing Unicode and whitespace. It returns `200` with `{ "track": { "name": "…", "previewUrl": "…" } }` for the first playable top track, or `{ "track": null, "reason": "no-match" | "no-audio" | "lookup-failed" }`. Invalid parameters return `400` validation problem+json. This route and `GET /api/v1/artists/:id/top-tracks` send `Cache-Control: no-store` because Deezer's signed preview URLs expire. Send the URL through `GET /api/v1/preview/audio` for same-origin playback.
+
 **GET /api/v1/preview/audio** is rate limited to 30 requests per minute. Query params:
-- `url` - Deezer CDN preview URL (must match `*.dzcdn.net`)
+- `url` - Deezer CDN preview URL (`*.dzcdn.net`) or Apple preview URL (`audio-ssl.itunes.apple.com`)
 - `token` - auth token (for `<audio>` elements that can't send headers)
+
+Apple audio is served with `Cache-Control: no-store`. Deezer audio keeps its five-minute cache.
 
 **GET /api/v1/artists/:id/enrichment** query params:
 - `locale` - optional BCP 47-ish locale token; invalid tokens fall back to `en`
@@ -785,7 +797,7 @@ Example create bodies: `{"type":"lidarr","name":"Music","userId":2,"config":{"us
 
 slskd config accepts `searchIntervalSeconds` (default 3, clamped to 1-60 seconds). Search creation is spaced per target; HTTP 409/429 defers jobs with a 10-minute exponential cooldown capped at 60 minutes without failing them or consuming an acquisition attempt.
 
-For linked slskd targets with `lidarrDownloadPath`, the saved connection test also probes the enabled same-owner Lidarr directory. Its response keeps `success` and `message`, with an optional `details.messageKey`: `settings.slskdPathOk`, `settings.slskdPathUnavailable`, or `settings.slskdPathIncomplete`. Clients can translate those keys. A Lidarr timeout, authentication failure, server error, or connection failure returns `success: false` with a plain `message` and no `details.messageKey`. Messages contain no configured paths or credentials. The directory probe and incomplete-folder heuristic have the [documented limits](OPERATIONS.md#importing-slskd-downloads-into-lidarr).
+For linked slskd targets with `lidarrDownloadPath`, the saved connection test also probes the enabled same-owner Lidarr directory. Its response keeps `success` and `message`, with `details.messageKey` and `details.params` (positional strings, possibly empty): `settings.slskdPathOk`, `settings.slskdPathUnavailable`, `settings.slskdPathIncomplete`, `settings.slskdLinkedLidarrUnavailable`, `settings.slskdPathTimeout` (timeout seconds), `settings.slskdPathHttpError` (HTTP status), or `settings.slskdPathUnreachable` (redacted upstream error). Clients can translate those keys, substituting `{0}` from `params`. `message` stays the English rendering. Messages contain no configured paths or credentials. The directory probe and incomplete-folder heuristic have the [documented limits](OPERATIONS.md#importing-slskd-downloads-into-lidarr).
 
 The target test uses the saved provider configuration for `plex-playlist`, `jellyfin-playlist`, `navidrome-playlist`, and `emby-playlist`. Plex playlist export fails before creation when no local tracks resolve or the server identity is missing.
 
@@ -1018,7 +1030,8 @@ When one enabled source fails, Digarr still returns results from the healthy sou
 | GET | `/api/v1/library/unreconciled-albums` | Admin | List unreconciled library albums still needing a release-group match |
 | POST | `/api/v1/library/overrides/bulk-ignore` | Admin | Atomically save ignore overrides for 1-200 unique artist identities (204) |
 | POST | `/api/v1/library/album-overrides/bulk-ignore` | Admin | Atomically save ignore overrides for 1-200 unique album identities (204) |
-| GET | `/api/v1/library/album-coverage/:artistMbid` | Yes | Owned/missing album counts for an artist, used by the recommendation card coverage badge |
+| GET | `/api/v1/library/album-coverage/:artistMbid` | Yes | Owned and missing studio albums for one artist, fetching a cold catalog if needed |
+| POST | `/api/v1/library/album-coverage` | Yes | Cached studio album coverage for up to 50 artists, with pending IDs for cold catalogs |
 | POST | `/api/v1/library/overrides` | Admin | Save a manual artist MBID override or an “ignore forever” decision |
 | POST | `/api/v1/library/album-overrides` | Admin | Save a manual album release-group MBID override or an ignore decision |
 | DELETE | `/api/v1/library/overrides/:source/:sourceArtistId` | Admin | Remove a saved manual artist override |
@@ -1131,7 +1144,18 @@ Album override notes:
 - In v2.0.0, Gap-Fill waits for all queued coverage lookups; any failure fails the manual or subscription job with the original error, without advancing any selected artist's rotation cursor or submitting partial candidates. The whole slice remains eligible for retry. Subscriptions save the error and retain their previous result count. Genuine empty coverage still succeeds and advances the cursor. A persistent lookup failure can hold the selected slice; resolve the provider error and retry. v1.19.0 instead swallows failures and marks all selected artists checked ([#797](https://github.com/iuliandita/digarr/issues/797)). This adds no schema migration or repair of existing cursor values; rollback restores swallowed failures.
 - The shared pagination also applies to artist album lists, release matching, reconciliation and Release Radar. Large catalogs can take longer or fail when a later page is unavailable. No schema migration or stored-row rewrite is added; rollback restores first-page truncation.
 - An artist MusicBrainz does not know (HTTP 404) returns `200` with no MusicBrainz album groups instead of `500`; other MusicBrainz failures still return an error ([#898](https://github.com/iuliandita/digarr/issues/898))
-- Powers the coverage badge and missing-album checklist shown on recommendation cards. The response includes `missing: [{ albumMbid, title, releaseYear }]`; an empty list means no missing studio albums. Sessions and personal API tokens are accepted, including for non-admin users; legacy-token authentication is rejected.
+- Powers the missing-album checklist shown on recommendation cards. The response includes `missing: [{ albumMbid, title, releaseYear }]`; an empty list means no missing studio albums. Sessions and personal API tokens are accepted, including for non-admin users; legacy-token authentication is rejected.
+
+### Batch album coverage
+
+`POST /api/v1/library/album-coverage` accepts `{"artistMbids":["a74b1b7f-71a5-4011-9441-d0b5e4122711"]}`.
+
+- Send 1-50 valid artist MBIDs. The server normalizes the IDs to lowercase and processes duplicates once.
+- Returns `200` with `{"coverage":{...},"pending":[...]}`. Each key in `coverage` is an artist MBID and its value is the same object as the single-artist GET response. Coverage uses the caller's reconciled library and any retained MusicBrainz catalog.
+- A missing catalog is queued for lookup ahead of library sync refreshes and its artist MBID goes in `pending`. The response returns immediately. A MusicBrainz 404 resolves to empty coverage for one day. Uncacheable results leave the artist pending or preserve any retained coverage and defer refresh for one minute.
+- Poll with only the pending IDs. Discover requests coverage as badges approach the viewport and polls pending IDs every five seconds, up to 15 times per run. Remounting a badge or switching its artist starts a new run.
+- Sessions and personal tokens of any scope are accepted for admins and non-admins. The legacy deployment token is rejected. Cookie sessions use the usual CSRF header for POST requests.
+- Each user can send 60 requests per minute across sessions and tokens. An exhausted quota returns `429` with a `Retry-After` header.
 
 **GET /api/v1/library/unreconciled-albums** response notes:
 - Returns `{ "items": [...], "total": N }`. `limit` defaults to 20 (1-500), and `offset` defaults to 0 (a nonnegative safe integer). Invalid pagination returns `400`. Rows are ordered by ascending `id`; totals use the same user/global visibility and override exclusions as the page. Concurrent corrections or syncs can move offset boundaries.

@@ -122,6 +122,45 @@ describe('store()', () => {
     })
   })
 
+  it.each([false, true])(
+    'warms only saved artist MBIDs without blocking the batch (bulk=%s)',
+    async (bulk) => {
+      const db = makeDb()
+      if (bulk) Object.assign(db, { saveRecommendationChunk: vi.fn().mockResolvedValue(undefined) })
+      else db.upsertArtist.mockRejectedValueOnce(new Error('invalid artist'))
+      let rejectWarm = (_error: Error) => {}
+      const pending = new Promise<void>((_resolve, reject) => {
+        rejectWarm = reject
+      })
+      const warm = vi.fn(() => pending)
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        await expect(
+          store(
+            [
+              makeArtist('first'),
+              ...Array.from({ length: 51 }, (_, index) => makeArtist(`id-${index}`)),
+              makeArtist('id-0'),
+            ],
+            db,
+            { warmReleaseGroupCatalogs: warm },
+          ),
+        ).resolves.toBe(1)
+        expect(warm).toHaveBeenCalledOnce()
+        const expected = Array.from({ length: 50 }, (_, index) => `id-${index}`)
+        if (bulk) expected.splice(0, 50, 'first', ...expected.slice(0, 49))
+        expect(warm).toHaveBeenCalledWith(expected)
+        expect(db.completeBatch).toHaveBeenCalledBefore(warm)
+
+        rejectWarm(new Error('upstream unavailable'))
+        await vi.waitFor(() => expect(warn).toHaveBeenCalled())
+        expect(db.failBatch).not.toHaveBeenCalled()
+      } finally {
+        warn.mockRestore()
+      }
+    },
+  )
+
   it('counts failures when upsertArtist throws', async () => {
     const db = makeDb(1)
     db.upsertArtist

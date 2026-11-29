@@ -190,7 +190,7 @@ postgresql:
   image:
     repository: postgres
     tag: "17-alpine"
-    digest: "sha256:d3244e8ce3f165ee3c93d9c4a4b1d0fe48b3a89e2287b717fdcbbde92d405065"
+    digest: "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
     pullPolicy: Always
   auth:
     username: digarr

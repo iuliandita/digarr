@@ -15,6 +15,9 @@ vi.mock('@/web/lib/locale-storage', async () =>
 const noopPreview = {
   play: vi.fn(),
   stop: vi.fn(),
+  applePreviews: 'off' as const,
+  startLocalPlayback: vi.fn(() => 0),
+  isCurrentPlayback: vi.fn(() => true),
   hasPreview: () => false,
   currentMbid: null,
   playing: false,

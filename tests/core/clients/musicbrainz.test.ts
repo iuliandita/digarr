@@ -7,6 +7,13 @@ import {
   type MBSearchResult,
   parseYear,
 } from '@/core/clients/musicbrainz'
+import {
+  MUSICBRAINZ_CACHE_TTL_MS,
+  type MusicBrainzCacheEntry,
+  type MusicBrainzCacheHit,
+  type MusicBrainzCacheKind,
+  type MusicBrainzCacheStore,
+} from '@/core/clients/musicbrainz-cache'
 import { createReleaseGroupCache } from '@/core/clients/release-group-cache'
 import { coverageToReleaseCandidates } from '@/core/discovery-modes/modes/gap-fill'
 import { createAlbumCoverageService } from '@/core/library/album-coverage'
@@ -132,7 +139,7 @@ describe('parseYear', () => {
 
 describe('createMusicBrainzClient', () => {
   describe('p-queue rate limiter configuration', () => {
-    it('uses the configured mirror base and disables redirects', async () => {
+    it('uses the configured mirror base and handles redirects itself', async () => {
       vi.stubEnv('DIGARR_MUSICBRAINZ_URL', 'http://mirror.example:5000/custom/ws/2/')
       vi.stubEnv('DIGARR_MUSICBRAINZ_INTERVAL_MS', '50')
       vi.resetModules()
@@ -145,26 +152,32 @@ describe('createMusicBrainzClient', () => {
         expect(mockFetch).toHaveBeenCalledWith(
           'http://mirror.example:5000/custom/ws/2/artist/?query=AC%2FDC&fmt=json',
           expect.objectContaining({
-            redirect: 'error',
+            redirect: 'manual',
             headers: { 'User-Agent': USER_AGENT },
             signal: expect.any(AbortSignal),
           }),
         )
-        expect(PQueue).toHaveBeenCalledWith({ concurrency: 1, interval: 50, intervalCap: 1 })
+        expect(PQueue).toHaveBeenCalledWith({
+          concurrency: 1,
+          interval: 50,
+          intervalCap: 1,
+          strict: true,
+        })
       } finally {
         vi.unstubAllEnvs()
         vi.resetModules()
       }
     })
 
-    it('creates a shared PQueue with concurrency:1, interval:1000, intervalCap:1', async () => {
+    it('creates a shared strict PQueue with concurrency:1, interval:1100, intervalCap:1', async () => {
       vi.resetModules()
       const { default: FreshPQueue } = await import('p-queue')
       await import('@/core/clients/musicbrainz')
       expect(FreshPQueue).toHaveBeenCalledWith({
         concurrency: 1,
-        interval: 1000,
+        interval: 1100,
         intervalCap: 1,
+        strict: true,
       })
     })
 
@@ -223,7 +236,7 @@ describe('createMusicBrainzClient', () => {
       expect(mockFetch).toHaveBeenCalledExactlyOnceWith(`${MB_BASE}${path}`, {
         headers: { 'User-Agent': USER_AGENT },
         signal: expect.any(AbortSignal),
-        redirect: 'error',
+        redirect: 'manual',
       })
       expect(sharedAdd).toHaveBeenCalledOnce()
     })
@@ -239,10 +252,48 @@ describe('createMusicBrainzClient', () => {
       ['soundcloud', 'free streaming', 'https://soundcloud.com/radiohead'],
       ['bandcamp', 'free streaming', 'https://radiohead.bandcamp.com'],
       ['youtube', 'streaming music', 'https://music.youtube.com/channel/UC123'],
+      ['appleMusic', 'streaming', 'https://music.apple.com/de/artist/1705431963'],
+      ['tidal', 'streaming', 'https://tidal.com/artist/13858'],
     ])('extracts the %s URL from a %s relation (%s)', (key, type, resource) => {
       const client = createMusicBrainzClient()
       const urls = client.extractStreamingUrls([{ type, url: { resource } }] as MBRelation[])
       expect(urls[key as keyof typeof urls]).toBe(resource)
+    })
+
+    it.each([
+      'https://itunes.apple.com/us/artist/id925697353',
+      'https://itunes.apple.com/artist/id925697353',
+      'https://itunes.apple.com/gb/artist/some-band/id925697353?uo=4',
+    ])('builds an Apple Music link from the iTunes artist link %s', (resource) => {
+      const client = createMusicBrainzClient()
+      const urls = client.extractStreamingUrls([
+        { type: 'purchase for download', url: { resource } },
+      ] as MBRelation[])
+      expect(urls).toEqual({ appleMusic: 'https://music.apple.com/artist/925697353' })
+    })
+
+    it('keeps the Apple Music streaming link over an iTunes artist link', () => {
+      const client = createMusicBrainzClient()
+      const urls = client.extractStreamingUrls([
+        {
+          type: 'purchase for download',
+          url: { resource: 'https://itunes.apple.com/us/artist/id111' },
+        },
+        { type: 'streaming', url: { resource: 'https://music.apple.com/us/artist/222' } },
+      ] as MBRelation[])
+      expect(urls.appleMusic).toBe('https://music.apple.com/us/artist/222')
+    })
+
+    it('ignores purchase links that are not iTunes artist pages', () => {
+      const client = createMusicBrainzClient()
+      const urls = client.extractStreamingUrls([
+        {
+          type: 'purchase for download',
+          url: { resource: 'https://itunes.apple.com/us/album/id123' },
+        },
+        { type: 'purchase for download', url: { resource: 'https://radiohead.bandcamp.com' } },
+      ] as MBRelation[])
+      expect(urls).toEqual({})
     })
 
     it('ignores non-streaming relations', () => {
@@ -689,6 +740,108 @@ describe('createMusicBrainzClient', () => {
   })
 })
 
+describe('redirects', () => {
+  // MusicBrainz answers a merged artist's old MBID with a 301 to the surviving one.
+  const OLD_MBID = '2ac199a1-a971-4158-b025-b8808d0b56e7'
+  const NEW_MBID = '932df08c-fe75-45e7-9d09-2f5949972981'
+  const OLD_PATH = `/artist/${OLD_MBID}?inc=tags%2Burl-rels%2Baliases&fmt=json`
+  const NEW_PATH = `/artist/${NEW_MBID}?fmt=json&inc=tags%2Burl-rels%2Baliases`
+  const MERGED_ARTIST = { id: NEW_MBID, name: 'Merged Artist' }
+  const redirectTo = (location?: string) =>
+    new Response(null, { status: 301, headers: location ? { location } : {} })
+
+  afterEach(() => {
+    mockFetch.mockReset()
+  })
+
+  it.each([
+    { name: 'absolute URL', location: `${MB_BASE}${NEW_PATH}` },
+    { name: 'relative path', location: `/ws/2${NEW_PATH}` },
+  ])('follows a same-service redirect ($name) through the shared queue', async ({ location }) => {
+    mockFetch
+      .mockResolvedValueOnce(redirectTo(location))
+      .mockResolvedValueOnce(makeJsonResponse(MERGED_ARTIST))
+
+    expect(await createMusicBrainzClient().lookupArtist(OLD_MBID)).toEqual(MERGED_ARTIST)
+    expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
+      `${MB_BASE}${OLD_PATH}`,
+      `${MB_BASE}${NEW_PATH}`,
+    ])
+    expect(sharedAdd).toHaveBeenCalledTimes(2)
+  })
+
+  it('caches the surviving artist under the MBID that was asked for', async () => {
+    const entries = new Map<string, MusicBrainzCacheHit>()
+    const cacheStore: MusicBrainzCacheStore = {
+      get: vi.fn(async (key) => entries.get(key) ?? null),
+      set: vi.fn(async (key: string, kind: MusicBrainzCacheKind, entry: MusicBrainzCacheEntry) => {
+        entries.set(key, {
+          ...entry,
+          fetchedAt: Date.now(),
+          expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind],
+        })
+      }),
+    }
+    mockFetch
+      .mockResolvedValueOnce(redirectTo(`${MB_BASE}${NEW_PATH}`))
+      .mockResolvedValueOnce(makeJsonResponse(MERGED_ARTIST))
+    const client = createClient({ cacheStore })
+
+    await client.lookupArtist(OLD_MBID)
+    expect(await client.lookupArtist(OLD_MBID)).toEqual(MERGED_ARTIST)
+    expect(mockFetch).toHaveBeenCalledTimes(2)
+    expect(cacheStore.set).toHaveBeenCalledExactlyOnceWith(OLD_PATH, 'artist', {
+      status: 200,
+      body: MERGED_ARTIST,
+    })
+  })
+
+  it.each([
+    { name: 'another host', location: `https://mirror.example/ws/2${NEW_PATH}` },
+    { name: 'plain HTTP', location: `http://musicbrainz.org/ws/2${NEW_PATH}` },
+    { name: 'a path outside the API base', location: `https://musicbrainz.org/artist/${NEW_MBID}` },
+    { name: 'nowhere (no Location)', location: undefined },
+  ])('does not follow a redirect to $name or retry it', async ({ location }) => {
+    mockFetch.mockResolvedValueOnce(redirectTo(location))
+
+    await expect(createMusicBrainzClient().lookupArtist(OLD_MBID)).rejects.toThrow(
+      /MusicBrainz HTTP 301/,
+    )
+    expect(mockFetch).toHaveBeenCalledOnce()
+  })
+
+  it('does not follow a mirror redirect onto public MusicBrainz', async () => {
+    vi.stubEnv('DIGARR_MUSICBRAINZ_URL', 'http://mirror.example:5000/ws/2')
+    vi.resetModules()
+    try {
+      const { createMusicBrainzClient: createMirrorClient } = await import(
+        '@/core/clients/musicbrainz'
+      )
+      mockFetch.mockResolvedValueOnce(redirectTo(`${MB_BASE}${NEW_PATH}`))
+
+      await expect(createMirrorClient().lookupArtist(OLD_MBID)).rejects.toThrow(
+        /MusicBrainz HTTP 301/,
+      )
+      expect(mockFetch).toHaveBeenCalledExactlyOnceWith(
+        `http://mirror.example:5000/ws/2${OLD_PATH}`,
+        expect.objectContaining({ redirect: 'manual' }),
+      )
+    } finally {
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    }
+  })
+
+  it('gives up on a redirect loop after the usual attempts', async () => {
+    mockFetch.mockImplementation(async () => redirectTo(`${MB_BASE}${OLD_PATH}`))
+
+    await expect(createMusicBrainzClient().lookupArtist(OLD_MBID)).rejects.toThrow(
+      /MusicBrainz HTTP 301/,
+    )
+    expect(mockFetch).toHaveBeenCalledTimes(4)
+  })
+})
+
 describe('lookupRecording not-found detection', () => {
   const MBID_WITH_404 = '404aaaaa-0000-4000-8000-000000000404'
 
@@ -701,5 +854,97 @@ describe('lookupRecording not-found detection', () => {
     const call = client.lookupRecording(MBID_WITH_404)
     if (result === null) await expect(call).resolves.toBeNull()
     else await expect(call).rejects.toThrow(/HTTP 400/)
+  })
+})
+
+describe('release-group artist fallback search', () => {
+  it.each([
+    { count: 1, length: 1, cached: true },
+    { count: 0, length: 0, cached: true },
+    { count: undefined, length: 1, cached: true },
+    { count: 101, length: 1, cached: false },
+    { count: undefined, length: 100, cached: false },
+  ])(
+    'caches only complete fallback searches: $count / $length',
+    async ({ count, length, cached }) => {
+      const entries = new Map<string, MusicBrainzCacheHit>()
+      const cacheStore: MusicBrainzCacheStore = {
+        get: vi.fn(async (key) => entries.get(key) ?? null),
+        set: vi.fn(
+          async (key: string, kind: MusicBrainzCacheKind, entry: MusicBrainzCacheEntry) => {
+            entries.set(key, {
+              ...entry,
+              fetchedAt: Date.now(),
+              expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind],
+            })
+          },
+        ),
+      }
+      const body = {
+        count,
+        'release-groups': Array.from({ length }, () => ({
+          title: 'One',
+          'artist-credit': [{ artist: { id: MOCK_ARTIST_MBID, name: 'Bush' } }],
+        })),
+      }
+      mockFetch.mockImplementation(async () => makeJsonResponse(body))
+      const a = createClient({ cacheStore })
+      const b = createClient({ cacheStore })
+      expect(await a.searchReleaseGroups('One', ['Bush'])).toEqual(
+        await b.searchReleaseGroups('One', ['Bush']),
+      )
+      expect(mockFetch).toHaveBeenCalledTimes(cached ? 1 : 2)
+      expect(cacheStore.set).toHaveBeenCalledTimes(cached ? 1 : 0)
+      if (cached) {
+        expect(cacheStore.set).toHaveBeenCalledWith(
+          expect.stringContaining('/release-group/?'),
+          'artist-search',
+          { status: 200, body: expect.any(Object) },
+        )
+        expect(MUSICBRAINZ_CACHE_TTL_MS['artist-search']).toBe(3 * 24 * 60 * 60 * 1000)
+      }
+    },
+  )
+
+  it('re-fetches a cached fallback search when bypassCache is set', async () => {
+    const entries = new Map<string, MusicBrainzCacheHit>()
+    const cacheStore: MusicBrainzCacheStore = {
+      get: vi.fn(async (key) => entries.get(key) ?? null),
+      set: vi.fn(async (key: string, kind: MusicBrainzCacheKind, entry: MusicBrainzCacheEntry) => {
+        entries.set(key, {
+          ...entry,
+          fetchedAt: Date.now(),
+          expiresAt: Date.now() + MUSICBRAINZ_CACHE_TTL_MS[kind],
+        })
+      }),
+    }
+    mockFetch.mockImplementation(async () => makeJsonResponse({ count: 0, 'release-groups': [] }))
+    await createClient({ cacheStore }).searchReleaseGroups('One', ['Bush'])
+    await createClient({ cacheStore }).searchReleaseGroups('One', ['Bush'], { bypassCache: true })
+    expect(mockFetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('escapes query literals and uses the shared background queue', async () => {
+    mockFetch.mockResolvedValueOnce(
+      makeJsonResponse({
+        count: 1,
+        'release-groups': [
+          { title: 'One', 'artist-credit': [{ artist: { id: MOCK_ARTIST_MBID, name: 'Bush' } }] },
+        ],
+      }),
+    )
+    const client = createClient({ priority: 'background' })
+    const result = await client.searchReleaseGroups('One" OR *', ['A & Bush', 'A', 'Bush'])
+    const url = new URL(mockFetch.mock.calls[0]?.[0])
+    expect(url.pathname).toBe('/ws/2/release-group/')
+    expect(url.searchParams.get('query')).toBe(
+      'releasegroup:"One\\" OR \\*" AND (artist:"A \\& Bush" OR artist:"A" OR artist:"Bush")',
+    )
+    expect(url.searchParams.get('limit')).toBe('100')
+    expect(result['release-groups'][0]?.['artist-credit'][0]?.artist.id).toBe(MOCK_ARTIST_MBID)
+    expect(sharedAdd).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({ priority: 0 }),
+    )
   })
 })

@@ -630,7 +630,9 @@ function createRecommendationRoutes(
       return problem(c, 'album-coverage-unavailable', 'Album coverage unavailable', 503)
     }
 
-    const coverage = await deps.albumCoverage.getCoverageForArtist(auth.userId, artist.mbid)
+    const coverage = await deps.albumCoverage.getCoverageForArtist(auth.userId, artist.mbid, {
+      requireFresh: true,
+    })
     const missing = new Set(coverage.missing.map((album) => album.albumMbid.toLowerCase()))
     const selected = [...new Set(albumMbids)]
     if (selected.some((mbid) => !missing.has(mbid))) {

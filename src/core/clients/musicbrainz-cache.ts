@@ -6,7 +6,7 @@ export type MusicBrainzCacheKind =
   | 'recordings'
 
 export type MusicBrainzCacheEntry = { status: 200; body: unknown } | { status: 404; body: null }
-export type MusicBrainzCacheHit = MusicBrainzCacheEntry & { expiresAt: number }
+export type MusicBrainzCacheHit = MusicBrainzCacheEntry & { fetchedAt: number; expiresAt: number }
 
 export type MusicBrainzCacheStore = {
   get(key: string): Promise<MusicBrainzCacheHit | null>
@@ -15,13 +15,13 @@ export type MusicBrainzCacheStore = {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-// Artist metadata and recordings change rarely. Release groups feed Release
-// Radar's recent window, so they stay as fresh as the in-memory cache (24 h).
+export const RELEASE_GROUP_FRESH_MS = DAY_MS
+
 export const MUSICBRAINZ_CACHE_TTL_MS: Record<MusicBrainzCacheKind, number> = {
   artist: 30 * DAY_MS,
   'artist-relations': 30 * DAY_MS,
   'artist-search': 3 * DAY_MS,
-  'release-groups': DAY_MS,
+  'release-groups': 30 * DAY_MS,
   recordings: 30 * DAY_MS,
 }
 

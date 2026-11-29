@@ -45,7 +45,7 @@ describe('shared release-group catalog cache', () => {
     expect((await b.getReleaseGroups('artist'))[0]?.title).toBe('Album')
     expect(upstream).toHaveBeenCalledTimes(1)
     now = 24 * 60 * 60 * 1000
-    await b.getReleaseGroups('artist')
+    await b.getReleaseGroups('artist', undefined, { requireFresh: true })
     expect(upstream).toHaveBeenCalledTimes(2)
   })
 
@@ -107,63 +107,83 @@ describe('shared release-group catalog cache', () => {
     expect(upstream).toHaveBeenCalledTimes(1)
   })
 
-  it.each([
-    '404',
-    '503',
-    'timeout',
-    'partial',
-    'malformed',
-    'malformed date',
-    'malformed primary type',
-  ])('does not cache %s results', async (failure) => {
-    const client = createMusicBrainzClient({ releaseGroupCache: createReleaseGroupCache() })
-    if (failure === '404') upstream.mockResolvedValueOnce(new Response('', { status: 404 }))
-    if (failure === '503' || failure === 'timeout') {
-      vi.useFakeTimers()
-      for (let attempt = 0; attempt < 4; attempt += 1) {
-        if (failure === '503') upstream.mockResolvedValueOnce(new Response('', { status: 503 }))
-        else upstream.mockRejectedValueOnce(new DOMException('request timed out', 'AbortError'))
+  it.each(['503', 'timeout', 'partial', 'malformed', 'malformed date', 'malformed primary type'])(
+    'does not cache %s results',
+    async (failure) => {
+      const client = createMusicBrainzClient({ releaseGroupCache: createReleaseGroupCache() })
+      if (failure === '503' || failure === 'timeout') {
+        vi.useFakeTimers()
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          if (failure === '503') upstream.mockResolvedValueOnce(new Response('', { status: 503 }))
+          else upstream.mockRejectedValueOnce(new DOMException('request timed out', 'AbortError'))
+        }
       }
-    }
-    if (failure === 'partial') {
-      upstream.mockResolvedValueOnce(
-        new Response(JSON.stringify({ 'release-groups': catalog, 'release-group-count': 4 })),
-      )
-      upstream.mockResolvedValueOnce(
-        new Response(JSON.stringify({ 'release-groups': [], 'release-group-count': 4 })),
-      )
-    }
-    if (failure === 'malformed') upstream.mockResolvedValueOnce(new Response('{}'))
-    if (failure === 'malformed date')
-      upstream.mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            'release-groups': catalog.map((group) => ({ ...group, 'first-release-date': 42 })),
-          }),
-        ),
-      )
-    if (failure === 'malformed primary type')
-      upstream.mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            'release-groups': catalog.map((group) => ({ ...group, 'primary-type': 42 })),
-          }),
-        ),
-      )
-    if (failure === 'malformed primary type')
-      expect(await client.getReleaseGroups('artist', ['album'])).toEqual([])
-    else if (failure === 'malformed') expect(await client.getReleaseGroups('artist')).toEqual([])
-    else if (failure === 'malformed date')
+      if (failure === 'partial') {
+        upstream.mockResolvedValueOnce(
+          new Response(JSON.stringify({ 'release-groups': catalog, 'release-group-count': 4 })),
+        )
+        upstream.mockResolvedValueOnce(
+          new Response(JSON.stringify({ 'release-groups': [], 'release-group-count': 4 })),
+        )
+      }
+      if (failure === 'malformed') upstream.mockResolvedValueOnce(new Response('{}'))
+      if (failure === 'malformed date')
+        upstream.mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              'release-groups': catalog.map((group) => ({ ...group, 'first-release-date': 42 })),
+            }),
+          ),
+        )
+      if (failure === 'malformed primary type')
+        upstream.mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              'release-groups': catalog.map((group) => ({ ...group, 'primary-type': 42 })),
+            }),
+          ),
+        )
+      if (failure === 'malformed primary type')
+        expect(await client.getReleaseGroups('artist', ['album'])).toEqual([])
+      else if (failure === 'malformed') expect(await client.getReleaseGroups('artist')).toEqual([])
+      else if (failure === 'malformed date')
+        expect(await client.getReleaseGroups('artist')).toHaveLength(3)
+      else {
+        const assertion = expect(client.getReleaseGroups('artist')).rejects.toThrow()
+        if (failure === '503' || failure === 'timeout') await vi.runAllTimersAsync()
+        await assertion
+      }
+      if (failure === '503' || failure === 'timeout') expect(upstream).toHaveBeenCalledTimes(4)
+      const before = upstream.mock.calls.length
       expect(await client.getReleaseGroups('artist')).toHaveLength(3)
-    else {
-      const assertion = expect(client.getReleaseGroups('artist')).rejects.toThrow()
-      if (failure === '503' || failure === 'timeout') await vi.runAllTimersAsync()
-      await assertion
+      expect(upstream).toHaveBeenCalledTimes(before + 1)
+    },
+  )
+
+  it.each(['cold', 'stale'])('defers polling after an uncacheable %s refresh', async (scenario) => {
+    vi.useFakeTimers()
+    let now = 86_400_000
+    const cache = createReleaseGroupCache({ now: () => now })
+    const client = createMusicBrainzClient({ releaseGroupCache: cache })
+    const retained = [{ id: 'last-good', title: 'Last good', type: 'Album', secondaryTypes: [] }]
+    if (scenario === 'stale') cache.set('artist', retained, { fetchedAt: 0, expiresAt: 2 * now })
+    const expected = scenario === 'stale' ? retained : null
+    upstream.mockResolvedValueOnce(new Response('{}'))
+
+    expect(await client.getReleaseGroupsIfCached('artist')).toEqual(expected)
+    await vi.advanceTimersByTimeAsync(0)
+    for (let poll = 1; poll < 12; poll += 1) {
+      now += 5_000
+      expect(await client.getReleaseGroupsIfCached('artist')).toEqual(expected)
+      await vi.advanceTimersByTimeAsync(0)
     }
-    if (failure === '503' || failure === 'timeout') expect(upstream).toHaveBeenCalledTimes(4)
-    const before = upstream.mock.calls.length
-    expect(await client.getReleaseGroups('artist')).toHaveLength(3)
-    expect(upstream).toHaveBeenCalledTimes(before + 1)
+    expect(upstream).toHaveBeenCalledTimes(1)
+
+    now += 5_000
+    expect(await client.getReleaseGroupsIfCached('artist')).toEqual(expected)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(await client.getReleaseGroupsIfCached('artist')).toHaveLength(3)
+    expect(upstream).toHaveBeenCalledTimes(2)
   })
 
   it('bypasses cached entries for forced reads and unsupported types', async () => {

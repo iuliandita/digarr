@@ -6,6 +6,33 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+## v2.4.0 - 2026-11-29
+
+### Upgrade notes
+
+There are no migrations and no new environment variables. The default `DIGARR_MUSICBRAINZ_INTERVAL_MS` is now 1100; a value you set yourself is kept. Apple Music previews are a new per-user option under Settings > Account and are off by default, so previews behave as before until you turn them on. Cached MusicBrainz catalogs are now kept up to 30 days and refreshed in the background. Rollback to v2.3.0 is safe and ignores the new preview preferences, but it would trust catalogs cached for up to 30 days, so Release Radar could miss recent releases until they expire. The cache only holds rebuildable MusicBrainz data; to avoid that after a rollback, clear it with `DELETE FROM musicbrainz_cache WHERE kind = 'release-groups';`.
+
+### Added
+
+- Settings > Account has a new Previews option: play Apple Music clips instead of the Spotify player. It is off by default, so previews behave as before until you turn it on. With it on, the play button plays a 30-second Apple Music clip and never loads the Spotify player, and the inline player on expanded cards and Today's Pick is Apple's song player, with the artist's three most popular songs to switch between. That player plays clips, or full songs if it already has an Apple Music session. Sign-in is unavailable inside the inline player. It loads only after a click, unless you let Today's Pick load it automatically, a choice kept separate from the one for the Spotify player. Digarr's server looks the songs up in Apple's public iTunes Search API (new route `GET /api/v1/preview/apple`): by Apple artist ID when MusicBrainz has an Apple Music link, otherwise by name, used only when exactly one artist has exactly that name. The audio plays through Digarr's preview proxy, so your browser contacts Apple only when you load the inline player. If Apple has no clip, Deezer is tried next. Until your preferences have loaded, neither the Spotify nor the Apple player is used (#1274).
+- The Docker guide has a section on choosing between the Alpine and Debian images, with current scan results. The weekly security scan now covers the Debian image as well as Alpine (#1270).
+- The Lidarr approve dialog remembers the last monitoring option you confirmed in this browser, so the plain Approve button no longer resets it to None each time. An option picked from the Approve menu still wins, Popular and Selected albums are never remembered, and None stays the default until you change it (#1264).
+
+### Fixed
+
+- Discover loads album coverage in batches as cards approach the viewport. Badge lookups go ahead of library sync refreshes, and only cards still waiting for a catalog are polled. Returning to those cards starts a new polling run (#1285).
+- Album coverage can display cached MusicBrainz catalogs for up to 30 days and refreshes them in the background after 24 hours. Release Radar still requires a catalog fetched within the last 24 hours. Digarr warms uncached catalogs in the background as new recommendations are saved (#1285).
+- Restarts skip a global library sync or health scan when its latest attempt completed within the configured interval. Failed or interrupted attempts retry after the randomized startup delay. MusicBrainz retry logs now show the rate-limit zone, and retries honor the global reset time up to 10 seconds (#1285).
+- Loading the inline Apple Music player stops other previews, and switching artists asks you again before loading either inline player unless you enabled dashboard autoload. Apple Music can find clips for artists that have only a name (#1280).
+- Deezer clips play from the global preview button again (#1281).
+- MusicBrainz lookups are lost less often to 503s. The default `DIGARR_MUSICBRAINZ_INTERVAL_MS` is now 1100 instead of 1000, which left no headroom under the one-request-per-second limit, and two requests no longer start less than one interval apart after a slow response. An interval you set yourself is kept; values under 1000 are still refused for public MusicBrainz (#115).
+- Nightly images from 2026-11-25 could not open an embedded PGlite database written by v2.3.0 and crash-looped on start. A dependency update had moved PGlite to 0.6.0, which runs PostgreSQL 19 and cannot read PostgreSQL 18 data. PGlite is back on the PostgreSQL 18 line (0.5.17), which opens existing data unchanged; no released version was affected. A nightly install that created a new embedded database in that window has PostgreSQL 19 data that this version cannot open: restore it from a Digarr backup into a fresh data directory (#1273).
+- Apple Music and Tidal links from MusicBrainz are read again. MusicBrainz names that relationship `streaming`, and Digarr accepted only its former name, so the Apple Music button always opened a search. An artist with only an iTunes Store link now gets an Apple Music link as well. Artists already in the database pick the links up the next time they are resolved (#1277).
+- slskd artist approvals now search only studio albums and EPs, skipping singles, compilations and live releases. An EP sharing a normalized title with an album or another EP is skipped, so a same-named single or EP cannot trigger a duplicate album download; distinct albums with the same title, such as self-titled records, are all kept (#1252).
+- The slskd target test now translates Lidarr timeout, HTTP error, and connection failure details into your selected language, while keeping upstream errors secret-redacted (#1254).
+- Navidrome/Subsonic library sync now uses tagged artist MusicBrainz IDs and album titles to resolve more artists. A specific Album/EP can break an otherwise empty tie among the first three name candidates; unresolved names get up to two cached exact album-and-artist searches. Part-name matches in combined credits need two agreeing albums. Conflicting matches remain unresolved; failed optional hint reads sync without hints, while real artist/album fetch failures preserve the previous snapshot (#1255).
+- MusicBrainz lookups of a merged artist's old MBID no longer fail. MusicBrainz redirects them to the surviving artist on the same server, and Digarr now follows that redirect instead of retrying the refused request three times and dropping the artist. Redirects that leave your configured MusicBrainz URL are still refused.
+
 ## v2.3.0 - 2026-11-14
 
 ### Upgrade notes

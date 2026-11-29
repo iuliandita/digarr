@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, Music, Pause, Play } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { MessageKey } from '@/core/i18n/messages/types'
 import { useClickOutside } from '../hooks/use-click-outside'
@@ -502,69 +502,75 @@ function TopTracks({ artistId }: { artistId: number }) {
   const preview = usePreviewContext()
   const { data, isLoading } = useQuery({
     queryKey: ['top-tracks', artistId],
-    queryFn: () => getArtistTopTracks(artistId),
+    queryFn: async () => {
+      const { tracks } = await getArtistTopTracks(artistId)
+      return tracks.map(({ name, durationMs, previewUrl }) => ({
+        name,
+        durationMs,
+        hasPreview: Boolean(previewUrl),
+      }))
+    },
     staleTime: 5 * 60 * 1000,
   })
 
-  const [playingUrl, setPlayingUrl] = useState<string | null>(null)
+  const [playingTrack, setPlayingTrack] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const lastGlobalPlayIdRef = useRef(preview.globalPlayId)
-
-  function handlePlay(previewUrl: string) {
-    if (playingUrl === previewUrl) {
-      audioRef.current?.pause()
-      setPlayingUrl(null)
-      return
-    }
-    // Clean up previous audio element fully
+  const playIdRef = useRef<number | null>(null)
+  const cleanUp = useCallback(() => {
+    playIdRef.current = null
     if (audioRef.current) {
       audioRef.current.pause()
       audioRef.current.onended = null
       audioRef.current.onerror = null
       audioRef.current.src = ''
-    }
-    // Stop global preview when playing a track
-    preview.stop()
-    const params = new URLSearchParams({ url: previewUrl })
-    const proxyUrl = `/api/v1/preview/audio?${params.toString()}`
-    const audio = new Audio(proxyUrl)
-    audio.volume = readStoredVolume()
-    audioRef.current = audio
-    audio.onended = () => setPlayingUrl(null)
-    audio.onerror = () => {
-      setPlayingUrl(null)
-      toast.error(t('recommendation.audioUnavailable'))
-    }
-    audio.play().catch(() => {
-      setPlayingUrl(null)
-      toast.error(t('recommendation.audioUnavailable'))
-    })
-    setPlayingUrl(previewUrl)
-  }
-
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current.onended = null
-        audioRef.current.onerror = null
-        audioRef.current.src = ''
-      }
+      audioRef.current = null
     }
   }, [])
 
-  // Stop local audio when global preview starts
-  useEffect(() => {
-    if (preview.globalPlayId === lastGlobalPlayIdRef.current) return
-    lastGlobalPlayIdRef.current = preview.globalPlayId
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.src = ''
-      setPlayingUrl(null)
+  async function handlePlay(name: string, durationMs: number | undefined, trackKey: string) {
+    cleanUp()
+    if (playingTrack === trackKey) {
+      setPlayingTrack(null)
+      return
     }
-  }, [preview.globalPlayId])
+    const playId = preview.startLocalPlayback()
+    playIdRef.current = playId
+    setPlayingTrack(trackKey)
+    const isCurrent = () => playIdRef.current === playId && preview.isCurrentPlayback(playId)
+    const finish = (failed: boolean) => {
+      if (!isCurrent()) return
+      cleanUp()
+      setPlayingTrack(null)
+      if (failed) toast.error(t('recommendation.audioUnavailable'))
+    }
 
-  const tracks = data?.tracks ?? []
+    try {
+      const { tracks } = await getArtistTopTracks(artistId)
+      if (!isCurrent()) return
+      const matches = tracks.filter(
+        (track) => track.name === name && track.durationMs === durationMs && track.previewUrl,
+      )
+      const url = matches.length === 1 ? matches[0]?.previewUrl : undefined
+      if (!url) return finish(true)
+      const audio = new Audio(`/api/v1/preview/audio?${new URLSearchParams({ url })}`)
+      audio.volume = readStoredVolume()
+      audioRef.current = audio
+      audio.onended = () => finish(false)
+      audio.onerror = () => finish(true)
+      await audio.play()
+    } catch {
+      finish(true)
+    }
+  }
+
+  useLayoutEffect(() => () => cleanUp(), [cleanUp])
+  useLayoutEffect(() => {
+    if (playIdRef.current === null || playIdRef.current === preview.globalPlayId) return
+    cleanUp()
+    setPlayingTrack(null)
+  }, [cleanUp, preview.globalPlayId])
+
+  const tracks = data ?? []
 
   if (isLoading) {
     return (
@@ -582,42 +588,45 @@ function TopTracks({ artistId }: { artistId: number }) {
   return (
     <div className="space-y-1.5 mt-3">
       <div className="text-xs font-medium text-muted">{t('recommendation.topTracks')}</div>
-      {tracks.map((track) => (
-        <div key={track.name} className="flex items-center gap-2 text-sm">
-          {track.previewUrl ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                if (track.previewUrl) handlePlay(track.previewUrl)
-              }}
-              className="text-accent-text hover:text-accent-text/80 transition-colors shrink-0 w-4 text-center"
-              aria-label={
-                playingUrl === track.previewUrl
-                  ? t('recommendation.stopPreview')
-                  : t('recommendation.playPreview')
-              }
-            >
-              {playingUrl === track.previewUrl ? (
-                <Pause className="w-3 h-3" />
-              ) : (
-                <Play className="w-3 h-3" />
-              )}
-            </button>
-          ) : (
-            <span className="text-muted shrink-0 w-4 text-center">
-              <Music className="w-3 h-3" />
-            </span>
-          )}
-          <span className="text-text truncate">{track.name}</span>
-          {track.durationMs != null && (
-            <span className="text-muted text-xs ml-auto shrink-0">
-              {Math.floor(track.durationMs / 60000)}:
-              {String(Math.floor((track.durationMs % 60000) / 1000)).padStart(2, '0')}
-            </span>
-          )}
-        </div>
-      ))}
+      {tracks.map((track) => {
+        const trackKey = `${track.name}-${track.durationMs}`
+        return (
+          <div key={trackKey} className="flex items-center gap-2 text-sm">
+            {track.hasPreview ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  void handlePlay(track.name, track.durationMs, trackKey)
+                }}
+                className="text-accent-text hover:text-accent-text/80 transition-colors shrink-0 w-4 text-center"
+                aria-label={
+                  playingTrack === trackKey
+                    ? t('recommendation.stopPreview')
+                    : t('recommendation.playPreview')
+                }
+              >
+                {playingTrack === trackKey ? (
+                  <Pause className="w-3 h-3" />
+                ) : (
+                  <Play className="w-3 h-3" />
+                )}
+              </button>
+            ) : (
+              <span className="text-muted shrink-0 w-4 text-center">
+                <Music className="w-3 h-3" />
+              </span>
+            )}
+            <span className="text-text truncate">{track.name}</span>
+            {track.durationMs != null && (
+              <span className="text-muted text-xs ml-auto shrink-0">
+                {Math.floor(track.durationMs / 60000)}:
+                {String(Math.floor((track.durationMs % 60000) / 1000)).padStart(2, '0')}
+              </span>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -652,7 +661,7 @@ export function RecommendationCard({
     rec.status === 'add_failed' ||
     rec.status === 'approved'
   const artistIsPlaying = preview.playing && preview.currentMbid === rec.artist.mbid
-  const hasPreview = preview.hasPreview(rec.artist.streamingUrls)
+  const hasPreview = preview.hasPreview(rec.artist.streamingUrls, rec.artist.name)
   const hasFailure = rec.status === 'add_failed'
 
   function handlePlayClick(e: React.MouseEvent) {
@@ -1020,6 +1029,7 @@ export function RecommendationCard({
                 {t('recommendation.streaming')}
               </p>
               <StreamingLinks
+                artistId={rec.artist.id}
                 streamingUrls={rec.artist.streamingUrls}
                 artistName={rec.artist.name}
                 compact={false}

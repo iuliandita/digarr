@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import type { AlbumCoverage } from '@/core/library/album-coverage'
+import type { AlbumCoverageService } from '@/core/library/album-coverage'
 import type { LibraryHealthService } from '@/core/library/health'
 import type { SkyHookWarmer } from '@/core/library/skyhook-warmer'
 import type { LibrarySyncStore } from '@/core/library/store'
@@ -11,6 +11,7 @@ import { problem } from '@/server/helpers/problem'
 import { requireAdmin, requireSessionUser } from '@/server/helpers/require-user'
 import { rateLimiter } from '@/server/middleware/rate-limit'
 import {
+  albumCoverageBatchSchema,
   libraryAlbumBulkIgnoreSchema,
   libraryAlbumOverrideSchema,
   libraryBulkIgnoreSchema,
@@ -38,9 +39,7 @@ type LibraryRouteDeps = {
   librarySync: SyncOrchestrator
   librarySyncStore: LibrarySyncStore
   getSettings: () => Promise<{ librarySyncIntervalHours?: number } | null>
-  albumCoverage: {
-    getCoverageForArtist: (userId: number, artistMbid: string) => Promise<AlbumCoverage>
-  }
+  albumCoverage?: AlbumCoverageService
   getUserById: (id: number) => Promise<{ isAdmin: boolean } | null>
 }
 
@@ -231,9 +230,32 @@ export function libraryRoutes(deps: LibraryRouteDeps) {
     if (!isValidMbid(artistMbid)) {
       return c.json({ error: 'artistMbid must be a valid UUID' }, 400)
     }
+    if (!deps.albumCoverage) throw new Error('Album coverage service not configured')
     const coverage = await deps.albumCoverage.getCoverageForArtist(auth.userId, artistMbid)
     return c.json(coverage)
   })
+
+  const limitAlbumCoverageBatches = rateLimiter({
+    windowMs: 60_000,
+    max: 60,
+    keyPrefix: 'album-coverage',
+    getIp: () => null,
+  })
+  app.post(
+    '/api/v1/library/album-coverage',
+    (c, next) => {
+      const auth = requireSessionUser(c)
+      return auth.ok ? limitAlbumCoverageBatches(c, next) : auth.response
+    },
+    zJson(albumCoverageBatchSchema),
+    async (c) => {
+      const auth = requireSessionUser(c)
+      if (!auth.ok) return auth.response
+      if (!deps.albumCoverage) throw new Error('Album coverage service not configured')
+      const { artistMbids } = c.req.valid('json')
+      return c.json(await deps.albumCoverage.getCoverageBatch(auth.userId, artistMbids))
+    },
+  )
 
   app.get('/api/v1/library/unreconciled-albums', async (c) => {
     const auth = await adminGate(c)

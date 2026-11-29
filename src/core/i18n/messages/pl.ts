@@ -52,6 +52,10 @@ export const pl = {
     'Lidarr nie może znaleźć ani wyświetlić ścieżki pobierania. Sprawdź montowanie i uprawnienia odczytu.',
   'settings.slskdLinkedLidarrUnavailable':
     'Nie można użyć połączonego celu Lidarr, więc ścieżka pobierania nie została sprawdzona. Sprawdź, czy jest włączony i połączony, a potem przetestuj ponownie.',
+  'settings.slskdPathTimeout':
+    'Lidarr nie odpowiedział na żądanie wyświetlenia folderu pobierania w ciągu {0} sekund. Sprawdź obciążenie Lidarr i szybkość udziału sieciowego.',
+  'settings.slskdPathHttpError': 'Lidarr zwrócił HTTP {0} podczas wyświetlania folderu pobierania.',
+  'settings.slskdPathUnreachable': 'Nie udało się sprawdzić folderu pobierania przez Lidarr: {0}',
   'settings.slskdPathIncomplete':
     'Ścieżka wygląda na folder nieukończonych pobrań. Użyj folderu ukończonych pobrań.',
   'settings.slskdPathOk':
@@ -1440,6 +1444,10 @@ export const pl = {
   'settings.passwordTooShort': 'Hasło musi mieć co najmniej 12 znaków',
   'settings.currentPasswordIncorrect': 'Aktualne hasło jest nieprawidłowe',
   'settings.language': 'Język',
+  'settings.previews': 'Podgląd utworów',
+  'settings.applePreviews': 'Odtwarzaj fragmenty z Apple Music zamiast odtwarzacza Spotify',
+  'settings.applePreviewsHelp':
+    'Przycisk odtwarzania odtwarza wtedy 30-sekundowy fragment z Apple Music i nigdy nie ładuje odtwarzacza Spotify. Serwer Digarr pyta Apple o wykonawcę, po identyfikatorze Apple lub po nazwie, i pobiera fragment, więc Apple widzi serwer, a nie twoją przeglądarkę. Twoja przeglądarka łączy się z Apple tylko wtedy, gdy załadujesz wbudowany odtwarzacz Apple Music. Jeśli Apple nie ma fragmentu, serwer sprawdza Deezer. Wbudowany odtwarzacz może odtwarzać całe utwory, jeśli masz już sesję Apple Music.',
   'settings.tips': 'Wskazówki',
   'settings.tipsDescription': 'Przywróć ukryte wskazówki.',
   'settings.showTipsAgain': 'Pokaż wskazówki ponownie',
@@ -1811,6 +1819,8 @@ export const pl = {
   'settings.blockedAlbums.error': 'Nie udało się załadować zablokowanych albumów',
   'settings.blockedAlbums.unblock_success': 'Odblokowano',
   'settings.blockedAlbums.unblock_failed': 'Odblokowanie nie powiodło się',
+  'preview.appleCourtesy': 'Fragment udostępniony dzięki uprzejmości iTunes',
+  'preview.itunesStoreBadge': 'Kup w iTunes Store',
   'preview.playerRegion': 'Odtwarzacz podglądu',
   'preview.closePreview': 'Zamknij podgląd',
   'preview.volume': 'Głośność',
@@ -1823,8 +1833,13 @@ export const pl = {
   'streaming.spotifyEmbedTitle': 'Podgląd Spotify',
   'streaming.spotifyLoad': 'Załaduj odtwarzacz Spotify',
   'streaming.spotifyLoadHint': 'Nic nie jest pobierane ze Spotify, dopóki nie klikniesz.',
+  'streaming.appleEmbedTitle': 'Podgląd Apple Music',
+  'streaming.appleLoad': 'Załaduj odtwarzacz Apple Music',
+  'streaming.appleLoadHint': 'Nic nie jest pobierane ze Apple, dopóki nie klikniesz.',
   'streaming.spotifyAutoloadOption': 'Wczytuj automatycznie na pulpicie',
   'streaming.spotifyAutoloadOff': 'Nie wczytuj automatycznie',
+  'streaming.appleAutoloadOption': 'Wczytuj odtwarzacz Apple Music automatycznie na pulpicie',
+  'streaming.appleAutoloadOff': 'Nie wczytuj odtwarzacza Apple Music automatycznie',
   'discover.moodAddedSuccess': 'Dodano „{0}" i wyszukiwane są podobni artyści',
   'discover.moodAddFailed': 'Nie udało się dodać „{0}"',
   'discover.moodAddQueued': 'W kolejce',

@@ -53,6 +53,10 @@ export const nl = {
     'Lidarr kan het downloadpad niet vinden of weergeven. Controleer je koppeling en leesrechten.',
   'settings.slskdLinkedLidarrUnavailable':
     'Het gekoppelde Lidarr-doel kan niet worden gebruikt, dus het downloadpad is niet gecontroleerd. Controleer of het is ingeschakeld en verbonden en test dan opnieuw.',
+  'settings.slskdPathTimeout':
+    'Lidarr heeft niet binnen {0} seconden gereageerd op het opvragen van de downloadmap. Controleer de belasting van Lidarr en de snelheid van de gedeelde map.',
+  'settings.slskdPathHttpError': 'Lidarr gaf HTTP {0} terug bij het opvragen van de downloadmap.',
+  'settings.slskdPathUnreachable': 'De downloadmap kon niet via Lidarr worden gecontroleerd: {0}',
   'settings.slskdPathIncomplete':
     'Het downloadpad lijkt een map voor onvoltooide downloads. Gebruik je map voor voltooide downloads.',
   'settings.slskdPathOk':
@@ -1444,6 +1448,10 @@ export const nl = {
   'settings.passwordTooShort': 'Wachtwoord moet minimaal 12 tekens bevatten',
   'settings.currentPasswordIncorrect': 'Huidig wachtwoord is onjuist',
   'settings.language': 'Taal',
+  'settings.previews': 'Voorbeeldfragmenten',
+  'settings.applePreviews': 'Apple Music-fragmenten afspelen in plaats van de Spotify-speler',
+  'settings.applePreviewsHelp':
+    'De afspeelknop speelt dan een fragment van 30 seconden van Apple Music af en laadt de Spotify-speler nooit. De Digarr-server vraagt Apple naar de artiest, via Apple-ID of naam, en haalt het fragment op, dus Apple ziet de server, niet je browser. Je browser maakt alleen contact met Apple als je de ingesloten Apple Music-speler laadt. Heeft Apple geen fragment, dan probeert de server Deezer. De ingesloten speler kan hele nummers afspelen als je al bij Apple Music bent ingelogd.',
   'settings.tips': 'Tips',
   'settings.tipsDescription': 'Haal de hulptips terug die je hebt verborgen.',
   'settings.showTipsAgain': 'Tips weer tonen',
@@ -1820,6 +1828,8 @@ export const nl = {
   'settings.blockedAlbums.error': 'Kan geblokkeerde albums niet laden',
   'settings.blockedAlbums.unblock_success': 'Gedeblokkeerd',
   'settings.blockedAlbums.unblock_failed': 'Deblokkeren mislukt',
+  'preview.appleCourtesy': 'Voorbeeldfragment met dank aan iTunes',
+  'preview.itunesStoreBadge': 'Koop in de iTunes Store',
   'preview.playerRegion': 'Voorbeeldspeler',
   'preview.closePreview': 'Voorbeeld sluiten',
   'preview.volume': 'Volume',
@@ -1832,8 +1842,13 @@ export const nl = {
   'streaming.spotifyEmbedTitle': 'Spotify-voorbeeld',
   'streaming.spotifyLoad': 'Spotify-speler laden',
   'streaming.spotifyLoadHint': 'Er wordt niets bij Spotify opgevraagd tot je klikt.',
+  'streaming.appleEmbedTitle': 'Apple Music-voorbeeld',
+  'streaming.appleLoad': 'Apple Music-speler laden',
+  'streaming.appleLoadHint': 'Er wordt niets bij Apple opgevraagd tot je klikt.',
   'streaming.spotifyAutoloadOption': 'Automatisch laden op het dashboard',
   'streaming.spotifyAutoloadOff': 'Niet automatisch laden',
+  'streaming.appleAutoloadOption': 'Apple Music-speler automatisch laden op het dashboard',
+  'streaming.appleAutoloadOff': 'Apple Music-speler niet automatisch laden',
   'discover.moodAddedSuccess': '"{0}" toegevoegd; vergelijkbare artiesten worden gezocht',
   'discover.moodAddFailed': '"{0}" kon niet worden toegevoegd',
   'discover.moodAddQueued': 'In wachtrij',

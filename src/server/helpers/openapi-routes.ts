@@ -14,6 +14,7 @@ import {
   updatePreferencesSchema,
 } from '@/server/schemas/auth'
 import {
+  albumCoverageBatchSchema,
   libraryAlbumOverrideSchema,
   libraryOverrideSchema,
   librarySyncSchema,
@@ -33,6 +34,7 @@ import {
   resetPlaylistExportSchema,
   updatePlaylistSchema,
 } from '@/server/schemas/playlists'
+import { applePreviewQuerySchema, deezerPreviewQuerySchema } from '@/server/schemas/preview'
 import { bulkRecommendationSchema, missingAlbumsSchema } from '@/server/schemas/recommendations'
 import { notificationChannel, updateSettingsSchema } from '@/server/schemas/settings'
 import { setupCompleteSchema } from '@/server/schemas/setup'
@@ -106,6 +108,23 @@ function q(name: string, schema: JsonSchema, description?: string) {
 }
 
 const str = { type: 'string' }
+const uuid = { type: 'string', format: 'uuid' }
+const coverageAlbum = {
+  type: 'object',
+  required: ['albumMbid', 'title', 'releaseYear'],
+  properties: { albumMbid: uuid, title: str, releaseYear: { type: ['integer', 'null'] } },
+}
+const albumCoverage = {
+  type: 'object',
+  required: ['artistMbid', 'ownedCount', 'totalCount', 'owned', 'missing'],
+  properties: {
+    artistMbid: uuid,
+    ownedCount: { type: 'integer', minimum: 0 },
+    totalCount: { type: 'integer', minimum: 0 },
+    owned: { type: 'array', items: coverageAlbum },
+    missing: { type: 'array', items: coverageAlbum },
+  },
+}
 const limitQuery = (max?: number) =>
   q('limit', { type: 'integer', minimum: 1, ...(max ? { maximum: max } : {}) })
 const exportFormat = { type: 'string', enum: ['json', 'csv', 'm3u', 'xspf'] }
@@ -693,6 +712,7 @@ const routeCatalog: RouteSpec[] = [
     tag: 'Artists',
     auth: 'user',
     summary: 'Top 5 tracks (Deezer, MusicBrainz fallback)',
+    description: 'Signed Deezer preview URLs are fetched fresh. The response is not cached.',
     params: { id: intId },
   },
   {
@@ -714,10 +734,75 @@ const routeCatalog: RouteSpec[] = [
   },
   {
     method: 'get',
+    path: '/api/v1/preview/apple',
+    tag: 'Artists',
+    auth: 'user',
+    summary: 'Look up Apple preview songs for an artist',
+    description:
+      'Asks the iTunes Search API from the server: by Apple artist ID, otherwise by a name search used only when exactly one artist has exactly that name. Returns up to ten songs, most popular first, or a reason.',
+    rateLimit: '30/min',
+    query: zodQuery(applePreviewQuerySchema),
+    ok: {
+      status: '200',
+      description: 'Songs, or why there are none.',
+      schema: {
+        type: 'object',
+        required: ['songs'],
+        properties: {
+          songs: {
+            type: ['array', 'null'],
+            items: {
+              type: 'object',
+              required: ['trackId'],
+              properties: {
+                trackId: { type: 'integer' },
+                trackName: str,
+                artistName: str,
+                previewUrl: { type: 'string', format: 'uri' },
+              },
+            },
+          },
+          artistId: { type: 'string', pattern: '^\\d{1,15}$' },
+          reason: { type: 'string', enum: ['no-match', 'lookup-failed'] },
+        },
+      },
+    },
+  },
+  {
+    method: 'get',
+    path: '/api/v1/preview/deezer',
+    tag: 'Artists',
+    auth: 'user',
+    summary: 'Look up a Deezer preview for an artist',
+    description:
+      'Uses the Deezer artist ID when supplied, otherwise requires exactly one exact artist-name match. Returns the first playable top track or a reason. Signed preview URLs and responses are not cached.',
+    rateLimit: '30/min',
+    query: zodQuery(deezerPreviewQuerySchema),
+    ok: {
+      status: '200',
+      description: 'A playable track, or why there is none.',
+      schema: {
+        type: 'object',
+        required: ['track'],
+        properties: {
+          track: {
+            type: ['object', 'null'],
+            required: ['name', 'previewUrl'],
+            properties: { name: str, previewUrl: { type: 'string', format: 'uri' } },
+          },
+          reason: { type: 'string', enum: ['no-match', 'no-audio', 'lookup-failed'] },
+        },
+      },
+    },
+  },
+  {
+    method: 'get',
     path: '/api/v1/preview/audio',
     tag: 'Artists',
     auth: 'user',
-    summary: 'Proxy Deezer preview audio',
+    summary: 'Proxy Deezer or Apple preview audio',
+    description:
+      'Apple clips are served with Cache-Control: no-store. Deezer audio may be cached for five minutes.',
     queryToken: true,
     rateLimit: '30/min',
     query: [{ ...q('url', str), required: true }],
@@ -1245,7 +1330,31 @@ const routeCatalog: RouteSpec[] = [
     auth: 'user',
     summary: "Owned and missing studio albums for an artist in the caller's library",
     description: 'Legacy-token authentication is rejected.',
-    params: { artistMbid: { type: 'string', format: 'uuid' } },
+    params: { artistMbid: uuid },
+    ok: { status: '200', description: 'Studio album coverage.', schema: albumCoverage },
+  },
+  {
+    method: 'post',
+    path: '/api/v1/library/album-coverage',
+    tag: 'Library',
+    auth: 'user',
+    rateLimit: '60/min per user',
+    summary: "Batch cached studio album coverage for the caller's library",
+    description:
+      'Sessions and personal API tokens of any scope are accepted. Legacy-token authentication is rejected. Cold catalogs are queued for background lookup and reported as pending in the immediate response.',
+    ...body(albumCoverageBatchSchema),
+    ok: {
+      status: '200',
+      description: 'Coverage keyed by artist MBID, plus pending artist MBIDs.',
+      schema: {
+        type: 'object',
+        required: ['coverage', 'pending'],
+        properties: {
+          coverage: { type: 'object', additionalProperties: albumCoverage },
+          pending: { type: 'array', items: uuid },
+        },
+      },
+    },
   },
   {
     method: 'post',

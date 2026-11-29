@@ -51,6 +51,10 @@ export const tr = {
     'Lidarr indirme yolunu bulamıyor veya listeleyemiyor. Bağlamanı ve okuma izinlerini kontrol et.',
   'settings.slskdLinkedLidarrUnavailable':
     'Bağlı Lidarr hedefi kullanılamıyor, bu yüzden indirme yolu kontrol edilmedi. Etkin ve bağlı olduğunu kontrol et, sonra tekrar test et.',
+  'settings.slskdPathTimeout':
+    'Lidarr indirme klasörünü listeleme isteğine {0} saniye içinde yanıt vermedi. Lidarr üzerindeki yükü ve paylaşımın hızını kontrol et.',
+  'settings.slskdPathHttpError': 'Lidarr indirme klasörünü listelerken HTTP {0} döndürdü.',
+  'settings.slskdPathUnreachable': 'İndirme klasörü Lidarr üzerinden kontrol edilemedi: {0}',
   'settings.slskdPathIncomplete':
     'İndirme yolu tamamlanmamış indirmeler klasörüne benziyor. Tamamlanmış indirmeler klasörünü kullan.',
   'settings.slskdPathOk':
@@ -1427,6 +1431,10 @@ export const tr = {
   'settings.passwordTooShort': 'Şifre en az 12 karakter olmalıdır',
   'settings.currentPasswordIncorrect': 'Mevcut şifre yanlış',
   'settings.language': 'Dil',
+  'settings.previews': 'Önizlemeler',
+  'settings.applePreviews': 'Spotify oynatıcısı yerine Apple Music kliplerini çal',
+  'settings.applePreviewsHelp':
+    "Oynat düğmesi o zaman 30 saniyelik bir Apple Music klibi çalar ve Spotify oynatıcısını hiç yüklemez. Digarr sunucusu sanatçıyı Apple kimliği ya da adıyla Apple'a sorar ve klibi indirir, yani Apple tarayıcını değil sunucuyu görür. Tarayıcın Apple'a yalnızca gömülü Apple Music oynatıcısını yüklersen bağlanır. Apple'da klip yoksa sunucu Deezer'ı dener. Açık bir Apple Music oturumun varsa gömülü oynatıcı parçaların tamamını çalabilir.",
   'settings.tips': 'İpuçları',
   'settings.tipsDescription': 'Kapattığın yardım ipuçlarını geri getir.',
   'settings.showTipsAgain': 'İpuçlarını yeniden göster',
@@ -1797,6 +1805,8 @@ export const tr = {
   'settings.blockedAlbums.error': 'Engellenen albümler yüklenemedi',
   'settings.blockedAlbums.unblock_success': 'Engel kaldırıldı',
   'settings.blockedAlbums.unblock_failed': 'Engel kaldırılamadı',
+  'preview.appleCourtesy': 'Önizleme iTunes tarafından sağlanır',
+  'preview.itunesStoreBadge': 'iTunes Store’dan satın al',
   'preview.playerRegion': 'Önizleme oynatıcısı',
   'preview.closePreview': 'Önizlemeyi kapat',
   'preview.volume': 'Ses düzeyi',
@@ -1809,8 +1819,13 @@ export const tr = {
   'streaming.spotifyEmbedTitle': 'Spotify önizlemesi',
   'streaming.spotifyLoad': 'Spotify oynatıcısını yükle',
   'streaming.spotifyLoadHint': "Sen tıklayana kadar Spotify'dan hiçbir şey istenmez.",
+  'streaming.appleEmbedTitle': 'Apple Music önizlemesi',
+  'streaming.appleLoad': 'Apple Music oynatıcısını yükle',
+  'streaming.appleLoadHint': "Sen tıklayana kadar Apple'dan hiçbir şey istenmez.",
   'streaming.spotifyAutoloadOption': 'Panoda otomatik yükle',
   'streaming.spotifyAutoloadOff': 'Otomatik yükleme',
+  'streaming.appleAutoloadOption': 'Apple Music oynatıcısını panoda otomatik yükle',
+  'streaming.appleAutoloadOff': 'Apple Music oynatıcısını otomatik yükleme',
   'discover.moodAddedSuccess': '"{0}" eklendi; benzer sanatçılar aranıyor',
   'discover.moodAddFailed': '"{0}" eklenemedi',
   'discover.moodAddQueued': 'Sırada',

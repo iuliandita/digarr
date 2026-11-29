@@ -53,6 +53,12 @@ export const fr = {
     'Lidarr ne peut pas trouver ou lister le chemin de téléchargement. Vérifie ton montage et les droits de lecture.',
   'settings.slskdLinkedLidarrUnavailable':
     'La cible Lidarr liée ne peut pas être utilisée, donc le chemin de téléchargement n’a pas été vérifié. Vérifie qu’elle est activée et connectée, puis relance le test.',
+  'settings.slskdPathTimeout':
+    "Lidarr n'a pas répondu à la demande de liste du dossier de téléchargement dans les {0} secondes. Vérifie la charge de Lidarr et la vitesse du partage.",
+  'settings.slskdPathHttpError':
+    'Lidarr a renvoyé HTTP {0} lors de la lecture du dossier de téléchargement.',
+  'settings.slskdPathUnreachable':
+    'Impossible de vérifier le dossier de téléchargement via Lidarr : {0}',
   'settings.slskdPathIncomplete':
     'Le chemin ressemble à un dossier de téléchargements incomplets. Utilise ton dossier de téléchargements terminés.',
   'settings.slskdPathOk':
@@ -1453,6 +1459,10 @@ export const fr = {
   'settings.passwordTooShort': 'Le mot de passe doit contenir au moins 12 caractères',
   'settings.currentPasswordIncorrect': 'Le mot de passe actuel est incorrect',
   'settings.language': 'Langue',
+  'settings.previews': 'Aperçus',
+  'settings.applePreviews': 'Lire des extraits Apple Music à la place du lecteur Spotify',
+  'settings.applePreviewsHelp':
+    "Le bouton de lecture joue alors un extrait Apple Music de 30 secondes et ne charge jamais le lecteur Spotify. Le serveur Digarr demande l'artiste à Apple, par identifiant Apple ou par nom, et récupère l'extrait : Apple voit donc le serveur, pas ton navigateur. Ton navigateur ne contacte Apple que si tu charges le lecteur Apple Music intégré. Si Apple n'a pas d'extrait, le serveur essaie Deezer. Le lecteur intégré peut lire les morceaux en entier si tu as déjà une session Apple Music.",
   'settings.tips': 'Astuces',
   'settings.tipsDescription': 'Réaffiche les astuces que tu as masquées.',
   'settings.showTipsAgain': 'Réafficher les astuces',
@@ -1830,6 +1840,8 @@ export const fr = {
   'settings.blockedAlbums.error': 'Échec du chargement des albums bloqués',
   'settings.blockedAlbums.unblock_success': 'Débloqué',
   'settings.blockedAlbums.unblock_failed': 'Échec du déblocage',
+  'preview.appleCourtesy': 'Aperçu fourni avec l’aimable autorisation d’iTunes',
+  'preview.itunesStoreBadge': 'Acheter sur l’iTunes Store',
   'preview.playerRegion': "Lecteur d'aperçu",
   'preview.closePreview': "Fermer l'aperçu",
   'preview.volume': 'Volume',
@@ -1842,8 +1854,14 @@ export const fr = {
   'streaming.spotifyEmbedTitle': 'Aperçu Spotify',
   'streaming.spotifyLoad': 'Charger le lecteur Spotify',
   'streaming.spotifyLoadHint': "Rien n'est demandé à Spotify avant que tu cliques.",
+  'streaming.appleEmbedTitle': 'Aperçu Apple Music',
+  'streaming.appleLoad': 'Charger le lecteur Apple Music',
+  'streaming.appleLoadHint': "Rien n'est demandé à Apple avant que tu cliques.",
   'streaming.spotifyAutoloadOption': 'Charger automatiquement sur le tableau de bord',
   'streaming.spotifyAutoloadOff': 'Ne pas charger automatiquement',
+  'streaming.appleAutoloadOption':
+    'Charger le lecteur Apple Music automatiquement sur le tableau de bord',
+  'streaming.appleAutoloadOff': 'Ne pas charger le lecteur Apple Music automatiquement',
   'discover.moodAddedSuccess': "« {0} » ajouté, recherche d'artistes similaires en cours",
   'discover.moodAddFailed': "Impossible d'ajouter « {0} »",
   'discover.moodAddQueued': 'En file',

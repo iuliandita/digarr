@@ -16,6 +16,10 @@ export type DeezerSearchResult = {
   url: string
 }
 
+export type DeezerPreviewLookup =
+  | { track: { name: string; previewUrl: string }; reason?: undefined }
+  | { track: null; reason: 'no-match' | 'no-audio' | 'lookup-failed' }
+
 // Raw Deezer API response shapes
 type DeezerArtistItem = {
   id: number

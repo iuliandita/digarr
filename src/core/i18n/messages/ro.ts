@@ -50,6 +50,10 @@ export const ro = {
     'Lidarr nu poate găsi sau lista calea de descărcare. Verifică montarea și permisiunile de citire.',
   'settings.slskdLinkedLidarrUnavailable':
     'Destinația Lidarr conectată nu poate fi folosită, așa că calea de descărcare nu a fost verificată. Verifică dacă este activată și conectată, apoi testează din nou.',
+  'settings.slskdPathTimeout':
+    'Lidarr nu a răspuns la cererea de listare a dosarului de descărcare în {0} secunde. Verifică încărcarea Lidarr și viteza partajării.',
+  'settings.slskdPathHttpError': 'Lidarr a returnat HTTP {0} la listarea dosarului de descărcare.',
+  'settings.slskdPathUnreachable': 'Dosarul de descărcare nu a putut fi verificat prin Lidarr: {0}',
   'settings.slskdPathIncomplete':
     'Calea pare un dosar cu descărcări incomplete. Folosește dosarul tău cu descărcări finalizate.',
   'settings.slskdPathOk':
@@ -1448,6 +1452,10 @@ export const ro = {
   'settings.passwordTooShort': 'Parola trebuie să aibă cel puțin 12 caractere',
   'settings.currentPasswordIncorrect': 'Parola curentă este incorectă',
   'settings.language': 'Limbă',
+  'settings.previews': 'Previzualizări',
+  'settings.applePreviews': 'Redă clipuri Apple Music în locul playerului Spotify',
+  'settings.applePreviewsHelp':
+    'Butonul de redare redă atunci un clip Apple Music de 30 de secunde și nu încarcă niciodată playerul Spotify. Serverul Digarr îi cere lui Apple artistul, după ID-ul Apple sau după nume, și descarcă clipul, așa că Apple vede serverul, nu browserul tău. Browserul tău contactează Apple doar dacă încarci playerul Apple Music integrat. Dacă Apple nu are un clip, serverul încearcă Deezer. Playerul integrat poate reda melodii întregi dacă ai deja o sesiune Apple Music.',
   'settings.tips': 'Sfaturi',
   'settings.tipsDescription': 'Readu sfaturile de ajutor pe care le-ai închis.',
   'settings.showTipsAgain': 'Afișează din nou sfaturile',
@@ -1818,6 +1826,8 @@ export const ro = {
   'settings.blockedAlbums.error': 'Nu s-au putut încărca albumele blocate',
   'settings.blockedAlbums.unblock_success': 'Deblocat',
   'settings.blockedAlbums.unblock_failed': 'Deblocarea a eșuat',
+  'preview.appleCourtesy': 'Fragment oferit de iTunes',
+  'preview.itunesStoreBadge': 'Cumpără din iTunes Store',
   'preview.playerRegion': 'Player previzualizare',
   'preview.closePreview': 'Închide previzualizarea',
   'preview.volume': 'Volum',
@@ -1830,8 +1840,13 @@ export const ro = {
   'streaming.spotifyEmbedTitle': 'Previzualizare Spotify',
   'streaming.spotifyLoad': 'Încarcă playerul Spotify',
   'streaming.spotifyLoadHint': 'Nu se cere nimic de la Spotify până nu dai clic.',
+  'streaming.appleEmbedTitle': 'Previzualizare Apple Music',
+  'streaming.appleLoad': 'Încarcă playerul Apple Music',
+  'streaming.appleLoadHint': 'Nu se cere nimic de la Apple până nu dai clic.',
   'streaming.spotifyAutoloadOption': 'Încarcă automat în tabloul de bord',
   'streaming.spotifyAutoloadOff': 'Nu încărca automat',
+  'streaming.appleAutoloadOption': 'Încarcă automat playerul Apple Music în tabloul de bord',
+  'streaming.appleAutoloadOff': 'Nu încărca automat playerul Apple Music',
   'discover.moodAddedSuccess': '„{0}" a fost adăugat; căutăm artiști similari',
   'discover.moodAddFailed': 'Adăugarea „{0}" a eșuat',
   'discover.moodAddQueued': 'În coadă',
