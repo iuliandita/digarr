@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { APPLE_PREVIEW_HOST, lookupAppleSongs, normalizeArtistName } from '../lib/apple-music'
+import { parseDeezerArtistId } from '@/core/validation'
+import { getDeezerPreview } from '../lib/api'
+import { APPLE_PREVIEW_HOST, lookupAppleSongs } from '../lib/apple-music'
 import { useI18n } from '../lib/i18n'
 import { clampVolume, readStoredVolume, writeStoredVolume } from '../lib/preview-volume'
 import type { ApplePreviewsPreference } from './use-apple-previews'
@@ -11,6 +13,7 @@ export type PreviewSource = {
   url: string
   embedUrl: string
   track?: { artistName: string; trackName: string; recordingMbid?: string }
+  appleCredit?: { artistId: string; trackId: number }
 }
 
 export type PlayOutcome =
@@ -34,7 +37,7 @@ type PreviewResolution = { source: PreviewSource | null; reason?: PreviewFailure
 export type PreviewOptions = {
   /**
    * The user's `applePreviews` preference: 'on' plays Apple clips and never the
-   * Spotify player; 'unknown' uses neither Apple nor Spotify. Defaults to 'off'.
+   * Spotify player; 'unknown' uses neither Apple nor Spotify. Defaults to 'unknown'.
    */
   applePreviews?: ApplePreviewsPreference
   /** True while an 'unknown' preference may still arrive; play() then waits for it briefly. */
@@ -90,6 +93,7 @@ async function resolveApplePreview(
       type: 'apple-audio',
       url: track.previewUrl,
       embedUrl: `/api/v1/preview/audio?${new URLSearchParams({ url: track.previewUrl }).toString()}`,
+      appleCredit: { artistId: lookup.artistId, trackId: track.trackId },
       ...(typeof track.trackName === 'string' && track.trackName.trim()
         ? { track: { artistName: track.artistName ?? artistName, trackName: track.trackName } }
         : {}),
@@ -116,32 +120,21 @@ function resolveSpotifyEmbed(spotifyUrl: string): PreviewSource | null {
   }
 }
 
-async function resolveDeezerPreview(artistName: string): Promise<PreviewResolution> {
+async function resolveDeezerPreview(
+  artistName: string,
+  deezerUrl: string | undefined,
+): Promise<PreviewResolution> {
   try {
-    const normalize = normalizeArtistName
-    // Deezer no longer answers artist:"..." queries; search plainly and keep only the
-    // exact artist, since a bare name also matches covers and tributes.
-    const encoded = encodeURIComponent(artistName)
-    const res = await fetch(`https://api.deezer.com/search?q=${encoded}&limit=25`)
-    if (!res.ok) return { source: null, reason: 'lookup-failed' }
-    const data = (await res.json()) as {
-      data?: Array<{ preview?: string; title?: string; artist?: { name?: string } }>
-    }
-    if (!Array.isArray(data?.data)) return { source: null, reason: 'lookup-failed' }
-    const matches = data.data.filter(
-      (t) =>
-        typeof t.artist?.name === 'string' && normalize(t.artist.name) === normalize(artistName),
-    )
-    const track = matches.find((t) => t.preview) ?? matches[0]
-    if (!track) return { source: null, reason: 'no-match' }
-    if (!track.preview) return { source: null, reason: 'no-audio' }
+    const id = parseDeezerArtistId(deezerUrl)
+    const { track, reason } = await getDeezerPreview({ name: artistName, ...(id ? { id } : {}) })
+    if (!track) return { source: null, reason: reason ?? 'lookup-failed' }
     return {
       source: {
         type: 'deezer-audio',
-        url: track.preview,
-        embedUrl: track.preview,
-        ...(typeof track.title === 'string' && track.title.trim()
-          ? { track: { artistName: track.artist?.name ?? artistName, trackName: track.title } }
+        url: track.previewUrl,
+        embedUrl: `/api/v1/preview/audio?${new URLSearchParams({ url: track.previewUrl })}`,
+        ...(typeof track.name === 'string' && track.name.trim()
+          ? { track: { artistName, trackName: track.name } }
           : {}),
       },
     }
@@ -162,30 +155,37 @@ function resolveYouTubeEmbed(youtubeUrl: string): PreviewSource | null {
   return null
 }
 
-// Public: exported for testing
+function canPreview(
+  urls: Record<string, string> | null,
+  artistName: string,
+  preference: ApplePreviewsPreference,
+): boolean {
+  if (preference === 'on' && artistName.trim()) return true
+  return Object.values(urls ?? {}).some(Boolean)
+}
 
 async function resolvePreview(
   streamingUrls: Record<string, string> | null,
   artistName: string,
   options: PreviewOptions = {},
 ): Promise<PreviewResolution> {
-  if (!streamingUrls || !Object.values(streamingUrls).some(Boolean))
+  const preference = options.applePreviews ?? 'unknown'
+  if (!canPreview(streamingUrls, artistName, preference))
     return { source: null, reason: 'missing-links' }
 
-  const preference = options.applePreviews ?? 'off'
   let apple: PreviewResolution | null = null
   if (preference === 'on') {
-    apple = await resolveApplePreview(streamingUrls.appleMusic, artistName)
+    apple = await resolveApplePreview(streamingUrls?.appleMusic, artistName)
     if (apple.source) return apple
-  } else if (preference === 'off' && streamingUrls.spotify) {
+  } else if (preference === 'off' && streamingUrls?.spotify) {
     const source = resolveSpotifyEmbed(streamingUrls.spotify)
     if (source) return { source }
   }
 
-  const deezer = await resolveDeezerPreview(artistName)
+  const deezer = await resolveDeezerPreview(artistName, streamingUrls?.deezer)
   if (deezer.source) return deezer
 
-  if (streamingUrls.youtube) {
+  if (streamingUrls?.youtube) {
     const source = resolveYouTubeEmbed(streamingUrls.youtube)
     if (source) return { source }
   }
@@ -217,8 +217,9 @@ export async function resolvePreviewSource(
  * YouTube from `state.source.embedUrl`.
  */
 export function usePreview(options: PreviewOptions = {}) {
-  const applePreviewsRef = useRef<ApplePreviewsPreference>('off')
-  applePreviewsRef.current = options.applePreviews ?? 'off'
+  const applePreviews = options.applePreviews ?? 'unknown'
+  const applePreviewsRef = useRef<ApplePreviewsPreference>(applePreviews)
+  applePreviewsRef.current = applePreviews
   const preferencePending =
     applePreviewsRef.current === 'unknown' && options.applePreviewsPending === true
   const applePreviewsPendingRef = useRef(preferencePending)
@@ -284,13 +285,10 @@ export function usePreview(options: PreviewOptions = {}) {
     if (audioRef.current) audioRef.current.volume = clamped
   }, [])
 
-  // Keep stateRef in sync so callbacks don't close over stale state
   const setStateAndRef = useCallback((updater: (s: PreviewState) => PreviewState) => {
-    setState((prev) => {
-      const next = updater(prev)
-      stateRef.current = next
-      return next
-    })
+    const next = updater(stateRef.current)
+    stateRef.current = next
+    setState(next)
   }, [])
 
   const issueSpotifyCommand = useCallback((action: SpotifyPlaybackCommand['action']) => {
@@ -303,11 +301,29 @@ export function usePreview(options: PreviewOptions = {}) {
     if (audioRef.current) {
       audioRef.current.pause()
       audioRef.current.src = ''
+      audioRef.current = null
     }
     issueSpotifyCommand('pause')
     currentMbidRef.current = null
     setStateAndRef(() => INITIAL_STATE)
   }, [issueSpotifyCommand, setStateAndRef])
+
+  useLayoutEffect(() => {
+    if (applePreviews !== 'off' && stateRef.current.source?.type === 'spotify-embed') stop()
+  }, [applePreviews, stop])
+
+  const announcePlayback = useCallback(() => {
+    const id = ++globalPlayIdRef.current
+    setGlobalPlayId(id)
+    return id
+  }, [])
+
+  const startLocalPlayback = useCallback(() => {
+    stop()
+    return announcePlayback()
+  }, [announcePlayback, stop])
+
+  const isCurrentPlayback = useCallback((id: number) => globalPlayIdRef.current === id, [])
 
   // Persistent in AppShell: release audio and invalidate in-flight requests on unmount.
   useEffect(
@@ -357,11 +373,12 @@ export function usePreview(options: PreviewOptions = {}) {
       streamingUrls: Record<string, string> | null,
       opts?: { suppressErrorToast?: boolean },
     ): Promise<PlayOutcome> => {
-      // Always increment globalPlayId so TopTracks local audio is cancelled
-      // regardless of whether this is a new artist, resume, or toggle-pause
-      globalPlayIdRef.current += 1
-      setGlobalPlayId(globalPlayIdRef.current)
+      announcePlayback()
       clearFailure()
+
+      if (applePreviewsRef.current !== 'off' && stateRef.current.source?.type === 'spotify-embed') {
+        stop()
+      }
 
       // Toggle pause if same artist is already playing
       if (currentMbidRef.current === mbid && stateRef.current.playing) {
@@ -509,22 +526,30 @@ export function usePreview(options: PreviewOptions = {}) {
       setStateAndRef((s) => ({ ...s, source, loading: false, playing: true }))
       return 'started'
     },
-    [clearFailure, emitFailure, issueSpotifyCommand, setStateAndRef, t, waitForPreference],
+    [
+      announcePlayback,
+      clearFailure,
+      emitFailure,
+      issueSpotifyCommand,
+      setStateAndRef,
+      stop,
+      t,
+      waitForPreference,
+    ],
   )
 
-  // Unless the preference is known to be off, any streaming link qualifies, as
-  // it does for resolvePreview: the Apple and Deezer lookups can go by artist
-  // name, and a preference still loading may yet allow Spotify.
-  const hasPreview = useCallback((streamingUrls: Record<string, string> | null): boolean => {
-    if (!streamingUrls) return false
-    if (applePreviewsRef.current !== 'off') return Object.values(streamingUrls).some(Boolean)
-    return Boolean(streamingUrls.spotify || streamingUrls.deezer || streamingUrls.youtube)
-  }, [])
+  const hasPreview = useCallback(
+    (streamingUrls: Record<string, string> | null, artistName: string) =>
+      canPreview(streamingUrls, artistName, applePreviews),
+    [applePreviews],
+  )
 
   return {
     state,
     play,
     stop,
+    startLocalPlayback,
+    isCurrentPlayback,
     hasPreview,
     globalPlayId,
     playbackEndedCount,

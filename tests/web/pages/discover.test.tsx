@@ -14,6 +14,9 @@ import { PreviewContext } from '@/web/lib/preview-context'
 const noopPreview = {
   play: vi.fn(),
   stop: vi.fn(),
+  applePreviews: 'off' as const,
+  startLocalPlayback: vi.fn(() => 0),
+  isCurrentPlayback: vi.fn(() => true),
   hasPreview: () => false,
   currentMbid: null as string | null,
   currentTrack: undefined as PreviewSource['track'],

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen } from '@testing-library/react'
-import type { ContextType } from 'react'
+import { type ContextType, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { StreamingLinks } from '@/web/components/streaming-links'
 import { I18nProvider } from '@/web/lib/i18n'
@@ -14,20 +14,23 @@ vi.mock('@/web/lib/locale-storage', async () =>
 const urls = { spotify: 'https://open.spotify.com/artist/abc123' }
 
 function renderLinks(stop = vi.fn()) {
-  const preview = { stop } as unknown as NonNullable<ContextType<typeof PreviewContext>>
-  render(
+  const preview = { startLocalPlayback: stop, applePreviews: 'off' } as unknown as NonNullable<
+    ContextType<typeof PreviewContext>
+  >
+  const view = (artistId: number) => (
     <I18nProvider>
       <PreviewContext.Provider value={preview}>
-        <StreamingLinks streamingUrls={urls} artistName="Radiohead" />
+        <StreamingLinks artistId={artistId} streamingUrls={urls} artistName="Radiohead" />
       </PreviewContext.Provider>
-    </I18nProvider>,
+    </I18nProvider>
   )
-  return stop
+  const { rerender } = render(view(1))
+  return { stop, changeArtist: () => rerender(view(2)) }
 }
 
 describe('StreamingLinks Spotify embed', () => {
   it('renders no Spotify iframe or script until the load button is clicked', () => {
-    const stop = renderLinks()
+    const { stop } = renderLinks()
     expect(document.querySelector('iframe')).toBeNull()
     expect(document.querySelector('script[src*="spotify"]')).toBeNull()
 
@@ -43,7 +46,7 @@ describe('StreamingLinks Spotify embed', () => {
   it('never embeds in compact mode', () => {
     render(
       <I18nProvider>
-        <StreamingLinks streamingUrls={urls} artistName="Radiohead" compact />
+        <StreamingLinks artistId={1} streamingUrls={urls} artistName="Radiohead" compact />
       </I18nProvider>,
     )
     expect(screen.queryByRole('button', { name: 'Load Spotify player' })).toBeNull()
@@ -55,11 +58,14 @@ describe('StreamingLinks Spotify autoload', () => {
   function renderAuto(enabled: boolean, dashboard = true) {
     const onChange = vi.fn()
     const stop = vi.fn()
-    const preview = { stop } as unknown as NonNullable<ContextType<typeof PreviewContext>>
+    const preview = { stop, applePreviews: 'off' } as unknown as NonNullable<
+      ContextType<typeof PreviewContext>
+    >
     render(
       <I18nProvider>
         <PreviewContext.Provider value={preview}>
           <StreamingLinks
+            artistId={1}
             streamingUrls={urls}
             artistName="Radiohead"
             spotifyAutoload={dashboard ? { enabled, onChange } : undefined}
@@ -108,6 +114,7 @@ describe('StreamingLinks while the applePreviews preference is unknown', () => {
       <I18nProvider>
         <PreviewContext.Provider value={preview}>
           <StreamingLinks
+            artistId={1}
             streamingUrls={{ ...urls, appleMusic: 'https://music.apple.com/gb/artist/x/657515' }}
             artistName="Radiohead"
             spotifyAutoload={{ enabled: true, onChange: vi.fn() }}
@@ -140,17 +147,32 @@ describe('StreamingLinks with the applePreviews preference', () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body })
     vi.stubGlobal('fetch', fetchMock)
     const stop = vi.fn()
-    const preview = { stop, applePreviews: 'on' } as unknown as NonNullable<
-      ContextType<typeof PreviewContext>
-    >
-    const view = render(
-      <I18nProvider>
-        <PreviewContext.Provider value={preview}>
-          <StreamingLinks streamingUrls={urls} artistName="Radiohead" {...props} />
-        </PreviewContext.Provider>
-      </I18nProvider>,
-    )
-    return { fetchMock, stop, ...view }
+    function Harness({ artistId }: { artistId: number }) {
+      const [globalPlayId, setGlobalPlayId] = useState(0)
+      const preview = {
+        globalPlayId,
+        startLocalPlayback: () => {
+          stop()
+          setGlobalPlayId(globalPlayId + 1)
+          return globalPlayId + 1
+        },
+        applePreviews: 'on',
+      } as unknown as NonNullable<ContextType<typeof PreviewContext>>
+      return (
+        <I18nProvider>
+          <PreviewContext.Provider value={preview}>
+            <StreamingLinks
+              artistId={artistId}
+              streamingUrls={urls}
+              artistName="Radiohead"
+              {...props}
+            />
+          </PreviewContext.Provider>
+        </I18nProvider>
+      )
+    }
+    const view = render(<Harness artistId={1} />)
+    return { fetchMock, stop, ...view, changeArtist: () => view.rerender(<Harness artistId={2} />) }
   }
 
   afterEach(() => vi.unstubAllGlobals())
@@ -165,6 +187,9 @@ describe('StreamingLinks with the applePreviews preference', () => {
     expect(stop).toHaveBeenCalledOnce()
     const frame = await screen.findByTitle('Apple Music preview')
     expect(frame.getAttribute('src')).toBe('https://embed.music.apple.com/song/1097862062')
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts allow-same-origin')
+    expect(frame.getAttribute('allow')).toBe('autoplay; encrypted-media')
+    expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer')
     expect(fetchMock).toHaveBeenCalledOnce()
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/v1/preview/apple?name=Radiohead&id=657515')
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
@@ -199,11 +224,12 @@ describe('StreamingLinks with the applePreviews preference', () => {
   it('loads without a click when Apple dashboard autoload is on, and can turn it off', async () => {
     const onChange = vi.fn()
     const spotifyChange = vi.fn()
-    renderApple([song], {
+    const { stop } = renderApple([song], {
       appleAutoload: { enabled: true, onChange },
       spotifyAutoload: { enabled: false, onChange: spotifyChange },
     })
     expect(await screen.findByTitle('Apple Music preview')).toBeTruthy()
+    expect(stop).not.toHaveBeenCalled()
     fireEvent.click(
       screen.getByRole('button', { name: "Don't load the Apple Music player automatically" }),
     )
@@ -246,4 +272,19 @@ describe('StreamingLinks with the applePreviews preference', () => {
     expect(screen.queryByRole('button', { name: 'Load Apple Music player' })).toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
   })
+
+  it.each(['Apple Music', 'Spotify'])(
+    'resets one-time %s consent when the artist changes',
+    async (provider) => {
+      const { changeArtist } = provider === 'Apple Music' ? renderApple([song]) : renderLinks()
+      const name = `Load ${provider} player`
+      fireEvent.click(screen.getByRole('button', { name }))
+      await screen.findByTitle(
+        provider === 'Apple Music' ? 'Apple Music preview' : 'Spotify preview',
+      )
+      changeArtist()
+      expect(document.querySelector('iframe')).toBeNull()
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    },
+  )
 })

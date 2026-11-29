@@ -1432,7 +1432,7 @@ export const ja = {
   'settings.previews': 'プレビュー',
   'settings.applePreviews': 'Spotifyプレーヤーの代わりにApple Musicのクリップを再生する',
   'settings.applePreviewsHelp':
-    '再生ボタンでApple Musicの30秒クリップを再生し、Spotifyプレーヤーは読み込みません。DigarrのサーバーがAppleのIDまたは名前でアーティストをAppleに問い合わせ、クリップも取得するため、Appleから見えるのはブラウザではなくサーバーです。ブラウザがAppleに接続するのは、埋め込みのApple Musicプレーヤーを読み込んだときだけです。Appleにクリップがない場合は、次にブラウザがDeezerを試します。',
+    '再生ボタンでApple Musicの30秒クリップを再生し、Spotifyプレーヤーは読み込みません。DigarrのサーバーがAppleのIDまたは名前でアーティストをAppleに問い合わせ、クリップも取得するため、Appleから見えるのはブラウザではなくサーバーです。ブラウザがAppleに接続するのは、埋め込みのApple Musicプレーヤーを読み込んだときだけです。Appleにクリップがない場合は、サーバーがDeezerを試します。すでにApple Musicにサインインしていれば、埋め込みプレーヤーで曲を最後まで再生できます。',
   'settings.tips': 'ヒント',
   'settings.tipsDescription': '閉じたヘルプのヒントを再表示します。',
   'settings.showTipsAgain': 'ヒントを再表示',
@@ -1801,6 +1801,8 @@ export const ja = {
   'settings.blockedAlbums.error': 'ブロック済みアルバムの読み込みに失敗しました',
   'settings.blockedAlbums.unblock_success': 'ブロックを解除しました',
   'settings.blockedAlbums.unblock_failed': 'ブロック解除に失敗しました',
+  'preview.appleCourtesy': 'プレビュー提供：iTunes',
+  'preview.itunesStoreBadge': 'iTunes Storeで購入',
   'preview.playerRegion': 'プレビュープレーヤー',
   'preview.closePreview': 'プレビューを閉じる',
   'preview.volume': '音量',

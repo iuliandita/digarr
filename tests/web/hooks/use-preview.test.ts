@@ -13,11 +13,8 @@ vi.mock('@/web/lib/locale-storage', async () =>
   (await import('../helpers/locale')).localeStorageMock(),
 )
 
-// Mock fetch globally so Deezer API calls don't hit the network.
-// In browsers, Deezer returns CORS errors; here we simulate that failure
-// so tests are deterministic and don't depend on external services.
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error (CORS)')))
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')))
   vi.mocked(toast.error).mockClear()
 })
 
@@ -40,6 +37,7 @@ describe('resolvePreviewSource', () => {
     const result = await resolvePreviewSource(
       { spotify: 'https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb' },
       'Radiohead',
+      { applePreviews: 'off' },
     )
     expect(result).not.toBeNull()
     expect(result?.type).toBe('spotify-embed')
@@ -51,11 +49,21 @@ describe('resolvePreviewSource', () => {
     const result = await resolvePreviewSource(
       { spotify: 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE' },
       'Radiohead',
+      { applePreviews: 'off' },
     )
     expect(result).not.toBeNull()
     expect(result?.type).toBe('spotify-embed')
     expect(result?.embedUrl).toContain('autoPlay=true')
     expect(result?.embedUrl).toContain('/embed/album/')
+  })
+
+  it('skips Spotify when no confirmed preference is supplied', async () => {
+    stubDeezerFetch()
+    const result = await resolvePreviewSource(
+      { spotify: 'https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb' },
+      'Radiohead',
+    )
+    expect(result?.type).toBe('deezer-audio')
   })
 
   it('resolves YouTube embed URL with autoplay when Deezer fails', async () => {
@@ -70,63 +78,35 @@ describe('resolvePreviewSource', () => {
   })
 
   it.each([
-    [{ name: '  RADIOHEAD  ' }, 'Creep', { artistName: '  RADIOHEAD  ', trackName: 'Creep' }],
-    [{ name: 'Radiohead' }, '   ', undefined],
-    [{ name: 'Radiohead' }, undefined, undefined],
-    [{ name: 'Radiohead' }, 123, undefined],
-  ])(
-    'plays the exact-artist Deezer result and attaches only valid track metadata: %j / %j',
-    async (artist, title, track) => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue({
-          ok: true,
-          json: async () => ({ data: [{ preview: 'https://cdn.example/p.mp3', artist, title }] }),
-        }),
-      )
-      expect(await resolvePreviewSource({ deezer: 'url' }, 'Radiohead')).toEqual({
-        type: 'deezer-audio',
-        url: 'https://cdn.example/p.mp3',
-        embedUrl: 'https://cdn.example/p.mp3',
-        ...(track ? { track } : {}),
-      })
-      expect(fetch).toHaveBeenCalledExactlyOnceWith(
-        'https://api.deezer.com/search?q=Radiohead&limit=25',
-      )
-    },
-  )
-
-  it('skips other artists in a plain Deezer search and never uses a non-exact match', async () => {
-    const hit = (name: string, preview: string) => ({
-      preview,
-      title: 'Song',
-      artist: { name },
+    ['Creep', { artistName: 'Radiohead', trackName: 'Creep' }],
+    ['   ', undefined],
+    [undefined, undefined],
+    [123, undefined],
+  ])('plays from the same-origin Deezer proxy with valid metadata (%j)', async (name, track) => {
+    const previewUrl = 'https://cdns-preview-a.dzcdn.net/p.mp3'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ track: { name, previewUrl } }) }),
+    )
+    expect(await resolvePreviewSource({ deezer: 'url' }, 'Radiohead')).toEqual({
+      type: 'deezer-audio',
+      url: previewUrl,
+      embedUrl: `/api/v1/preview/audio?url=${encodeURIComponent(previewUrl)}`,
+      ...(track ? { track } : {}),
     })
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          data: [
-            hit('Radiohead Tribute', 'https://cdn.example/x.mp3'),
-            hit('Radiohead', 'https://cdn.example/r.mp3'),
-          ],
-        }),
-      }),
-    )
-    expect((await resolvePreviewSource({ deezer: 'url' }, 'Radiohead'))?.url).toBe(
-      'https://cdn.example/r.mp3',
-    )
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ data: [hit('Radiohead Tribute', 'https://cdn.example/x.mp3')] }),
-      }),
-    )
-    expect(await resolvePreviewSource({ deezer: 'url' }, 'Boards of Canada')).toBeNull()
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/v1/preview/deezer?name=Radiohead', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: expect.any(Headers),
+      signal: expect.any(AbortSignal),
+    })
+  })
+
+  it('passes the ID from a Deezer artist link to the same-origin lookup', async () => {
+    await resolvePreviewSource({ deezer: 'https://www.deezer.com/en/artist/1069' }, 'Portishead')
     expect(fetch).toHaveBeenCalledExactlyOnceWith(
-      'https://api.deezer.com/search?q=Boards%20of%20Canada&limit=25',
+      '/api/v1/preview/deezer?name=Portishead&id=1069',
+      expect.objectContaining({ cache: 'no-store' }),
     )
   })
 
@@ -139,10 +119,10 @@ describe('resolvePreviewSource', () => {
       ...(previewUrl ? { previewUrl } : {}),
     })
     // Digarr's /api/v1/preview/apple answers; nothing else is reachable.
-    const stubServer = (body: unknown) => {
+    const stubServer = (body: Record<string, unknown>) => {
       const fetchMock = vi.fn(async (url: string) => {
         if (!String(url).startsWith('/api/v1/preview/apple?')) throw new Error(`unexpected ${url}`)
-        return { ok: true, status: 200, json: async () => body }
+        return { ok: true, status: 200, json: async () => ({ artistId: '657515', ...body }) }
       })
       vi.stubGlobal('fetch', fetchMock)
       return fetchMock
@@ -154,6 +134,7 @@ describe('resolvePreviewSource', () => {
     const appleSource = (track?: { artistName: string; trackName: string }) => ({
       type: 'apple-audio',
       url: APPLE_PREVIEW,
+      appleCredit: { artistId: '657515', trackId: 1 },
       embedUrl: `/api/v1/preview/audio?url=${encodeURIComponent(APPLE_PREVIEW)}`,
       ...(track ? { track } : {}),
     })
@@ -183,11 +164,9 @@ describe('resolvePreviewSource', () => {
     ])('asks the server by name alone when the link is %j', async (link) => {
       const fetchMock = stubServer({ songs: [song('   ', APPLE_PREVIEW)] })
       expect(
-        await resolvePreviewSource(
-          { ...(link ? { appleMusic: link } : {}), deezer: 'url' },
-          ' Radiohead ',
-          { applePreviews: 'on' },
-        ),
+        await resolvePreviewSource(link ? { appleMusic: link } : null, ' Radiohead ', {
+          applePreviews: 'on',
+        }),
       ).toEqual(appleSource())
       expect(requested(fetchMock)).toEqual([{ name: 'Radiohead' }])
     })
@@ -276,6 +255,7 @@ describe('resolvePreviewSource', () => {
           spotify: 'https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb',
         },
         'Radiohead',
+        { applePreviews: 'off' },
       )
       expect(result?.type).toBe('spotify-embed')
       expect(fetch).not.toHaveBeenCalled()
@@ -286,6 +266,7 @@ describe('resolvePreviewSource', () => {
     const result = await resolvePreviewSource(
       { spotify: 'https://open.spotify.com/invalid' },
       'Radiohead',
+      { applePreviews: 'off' },
     )
     expect(result).toBeNull()
   })
@@ -294,6 +275,7 @@ describe('resolvePreviewSource', () => {
     const result = await resolvePreviewSource(
       { spotify: 'https://example.com/spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb' },
       'Radiohead',
+      { applePreviews: 'off' },
     )
     expect(result).toBeNull()
   })
@@ -319,22 +301,16 @@ class FakeAudio {
   pause() {}
 }
 
+const DEEZER_CLIP = 'https://cdns-preview-a.dzcdn.net/p.mp3'
+
 function stubDeezerFetch() {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      const artistName = new URL(url).searchParams.get('q') ?? ''
+      if (!url.startsWith('/api/v1/preview/deezer?')) throw new Error(`unexpected ${url}`)
       return {
         ok: true,
-        json: async () => ({
-          data: [
-            {
-              preview: 'https://cdn.example/p.mp3',
-              title: 'Creep',
-              artist: { id: 1, name: artistName },
-            },
-          ],
-        }),
+        json: async () => ({ track: { previewUrl: DEEZER_CLIP, name: 'Creep' } }),
       }
     }),
   )
@@ -350,6 +326,7 @@ function stubAppleSongs() {
       ok: true,
       status: 200,
       json: async () => ({
+        artistId: '657515',
         songs: [
           { trackId: 1, artistName: 'Radiohead', trackName: 'Creep', previewUrl: APPLE_CLIP },
         ],
@@ -369,7 +346,7 @@ describe('usePreview play outcomes', () => {
   })
 
   it("waits for Spotify's playback event before marking an embed as playing", async () => {
-    const { result } = renderHook(() => usePreview(), { wrapper })
+    const { result } = renderHook(() => usePreview({ applePreviews: 'off' }), { wrapper })
     let outcome: string | undefined
     await act(async () => {
       outcome = await result.current.play('m1', 'Radiohead', {
@@ -403,7 +380,7 @@ describe('usePreview play outcomes', () => {
   })
 
   it('routes Spotify pause and resume through controller commands', async () => {
-    const { result } = renderHook(() => usePreview(), { wrapper })
+    const { result } = renderHook(() => usePreview({ applePreviews: 'off' }), { wrapper })
 
     await act(async () => {
       await result.current.play('m1', 'Radiohead', {
@@ -433,8 +410,32 @@ describe('usePreview play outcomes', () => {
     expect(result.current.state.playing).toBe(false)
   })
 
+  it.each([true, false])(
+    'discards Spotify when Apple is enabled (was playing: %s)',
+    async (playing) => {
+      const urls = { spotify: 'https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb' }
+      const { result, rerender } = renderHook(usePreview, {
+        wrapper,
+        initialProps: { applePreviews: 'off' },
+      })
+      await act(() => result.current.play('m1', 'Radiohead', urls))
+      if (playing) act(() => result.current.onSpotifyPlaybackStarted())
+
+      rerender({ applePreviews: 'on' })
+      expect(result.current.state.source).toBeNull()
+      expect(result.current.spotifyCommand.action).toBe('pause')
+
+      stubAppleSongs()
+      await act(async () =>
+        expect(await result.current.play('m1', 'Radiohead', urls)).toBe('started'),
+      )
+      expect(result.current.state.source?.type).toBe('apple-audio')
+      expect(result.current.spotifyCommand.action).toBe('pause')
+    },
+  )
+
   it('marks an unavailable Spotify controller as completed for queue recovery', async () => {
-    const { result } = renderHook(() => usePreview(), { wrapper })
+    const { result } = renderHook(() => usePreview({ applePreviews: 'off' }), { wrapper })
 
     await act(async () => {
       await result.current.play('m1', 'Radiohead', {
@@ -476,6 +477,9 @@ describe('usePreview play outcomes', () => {
     })
     expect(outcome).toBe('resumed')
     expect(result.current.state.playing).toBe(true)
+    expect(FakeAudio.instances[0]?.src).toBe(
+      `/api/v1/preview/audio?url=${encodeURIComponent(DEEZER_CLIP)}`,
+    )
   })
 
   it('plays an Apple preview through the audio proxy, with pause and resume', async () => {
@@ -515,16 +519,19 @@ describe('usePreview play outcomes', () => {
 
     it('keeps the play button for a Spotify-only artist with the Apple preference on', () => {
       const { result } = renderHook(() => usePreview({ applePreviews: 'on' }), { wrapper })
-      expect(result.current.hasPreview(spotifyOnly)).toBe(true)
-      expect(result.current.hasPreview(appleOnly)).toBe(true)
-      expect(result.current.hasPreview({ spotify: '' })).toBe(false)
-      expect(result.current.hasPreview(null)).toBe(false)
+      expect(result.current.hasPreview(spotifyOnly, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview(appleOnly, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview({ spotify: '' }, '  ')).toBe(false)
+      expect(result.current.hasPreview(null, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview({}, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview(null, '  ')).toBe(false)
     })
 
-    it('is unchanged with the Apple preference off', () => {
+    it('counts any streaming link with the Apple preference off', () => {
       const { result } = renderHook(() => usePreview({ applePreviews: 'off' }), { wrapper })
-      expect(result.current.hasPreview(spotifyOnly)).toBe(true)
-      expect(result.current.hasPreview(appleOnly)).toBe(false)
+      expect(result.current.hasPreview(spotifyOnly, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview(appleOnly, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview({}, 'Radiohead')).toBe(false)
     })
 
     it('counts any streaming link while the preference is unknown', () => {
@@ -532,9 +539,9 @@ describe('usePreview play outcomes', () => {
         () => usePreview({ applePreviews: 'unknown', applePreviewsPending: true }),
         { wrapper },
       )
-      expect(result.current.hasPreview(spotifyOnly)).toBe(true)
-      expect(result.current.hasPreview(appleOnly)).toBe(true)
-      expect(result.current.hasPreview({})).toBe(false)
+      expect(result.current.hasPreview(spotifyOnly, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview(appleOnly, 'Radiohead')).toBe(true)
+      expect(result.current.hasPreview({}, 'Radiohead')).toBe(false)
     })
   })
 
@@ -607,8 +614,8 @@ describe('usePreview play outcomes', () => {
       expect(outcome).toBe('started')
       expect(result.current.state.source?.type).toBe('deezer-audio')
       expect(result.current.spotifyCommand.action).toBe('pause')
-      expect(vi.mocked(fetch).mock.calls.map(([url]) => new URL(String(url)).host)).toEqual([
-        'api.deezer.com',
+      expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
+        '/api/v1/preview/deezer?name=Radiohead',
       ])
     })
 
@@ -725,20 +732,10 @@ describe('usePreview play outcomes', () => {
     })
   })
 
-  it.each<
-    [
-      Record<string, string> | null,
-      { data: Array<{ preview?: string; artist?: { name: string } }> } | undefined,
-      string,
-    ]
-  >([
+  it.each<[Record<string, string> | null, { track: null; reason: string } | undefined, string]>([
     [null, undefined, 'missing-links'],
-    [{ deezer: 'https://deezer.com/artist/1' }, { data: [] }, 'no-match'],
-    [
-      { deezer: 'https://deezer.com/artist/1' },
-      { data: [{ artist: { name: 'Artist' } }] },
-      'no-audio',
-    ],
+    [{ deezer: 'https://deezer.com/artist/1' }, { track: null, reason: 'no-match' }, 'no-match'],
+    [{ deezer: 'https://deezer.com/artist/1' }, { track: null, reason: 'no-audio' }, 'no-audio'],
     [{ deezer: 'https://deezer.com/artist/1' }, undefined, 'lookup-failed'],
   ])('reports coarse resolution failure %s', async (links, data, reason) => {
     if (data)
@@ -832,15 +829,7 @@ describe('usePreview unmount', () => {
     unmount()
     resolveFetch({
       ok: true,
-      json: async () => ({
-        data: [
-          {
-            preview: 'https://cdn.example/p.mp3',
-            title: 'Creep',
-            artist: { id: 1, name: 'Radiohead' },
-          },
-        ],
-      }),
+      json: async () => ({ track: { previewUrl: DEEZER_CLIP, name: 'Creep' } }),
     })
     expect(await pending).toBe('superseded')
     expect(FakeAudio.instances).toHaveLength(0)

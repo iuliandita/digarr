@@ -152,6 +152,7 @@ function StackCard({
 
         {/* Streaming links */}
         <StreamingLinks
+          artistId={rec.artist.id}
           streamingUrls={rec.artist.streamingUrls}
           artistName={rec.artist.name}
           compact

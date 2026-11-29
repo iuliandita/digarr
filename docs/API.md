@@ -649,6 +649,7 @@ returns `204` even when the row is already absent.
 | GET | `/api/v1/artists/:id/enrichment` | Yes | Cached Wikidata description and external links |
 | GET | `/api/v1/albums/:mbid` | Yes | Release groups for an artist MBID |
 | GET | `/api/v1/preview/apple` | Yes | Apple preview songs for an artist, looked up by the server |
+| GET | `/api/v1/preview/deezer` | Yes | A playable Deezer top track for an artist, looked up by the server |
 | GET | `/api/v1/preview/audio` | Yes | Proxy Deezer or Apple preview audio (same-origin playback) |
 
 Path params:
@@ -664,11 +665,15 @@ In v2.0.0, `GET /api/v1/albums/:mbid` retains the broad Album/EP/Single catalog 
 - `name` - the artist's name, 1 to 200 characters (required)
 - `id` - Apple artist ID, digits only (optional; the web app takes it from the artist's Apple Music link)
 
-With `id` the server looks the artist's songs up directly. Without it, it searches Apple's artists by name and uses the result only when exactly one artist has exactly that name (compared case-insensitively after Unicode and whitespace normalization); zero or several such artists give `no-match`. Apple has a combined four-second budget, no redirect is followed, and only `itunes.apple.com` is contacted. The response is `200` with `{ "songs": [...] }`, up to ten songs, most popular first, each with `trackId` and, when Apple provides them, `trackName`, `artistName` and `previewUrl` (kept only on `https://audio-ssl.itunes.apple.com/`); or `{ "songs": null, "reason": "no-match" | "lookup-failed" }`. Apple's response is never passed through. Answers are cached in memory for up to six hours (no-match for one hour); failures are not cached. Invalid parameters return `400` validation problem+json.
+With `id` the server looks the artist's songs up directly. Without it, it searches Apple's artists by name and uses the result only when exactly one artist has exactly that name (compared case-insensitively after Unicode and whitespace normalization). Zero or several exact matches give `no-match`. Apple has a combined four-second budget, no redirect is followed, and only `itunes.apple.com` is contacted. The response is `200` with `{ "artistId": "…", "songs": [...] }`, up to ten songs, most popular first, each with `trackId` and, when Apple provides them, `trackName`, `artistName` and `previewUrl` (kept only on `https://audio-ssl.itunes.apple.com/`), or `{ "songs": null, "reason": "no-match" | "lookup-failed" }`. The lookup metadata is cached in memory for up to six hours (no-match for one hour). Invalid parameters return `400` validation problem+json.
+
+**GET /api/v1/preview/deezer** is rate limited to 30 requests per minute. Pass `name` (the artist's name, 1 to 200 characters) and, when available, `id` (the Deezer artist ID from a known artist link). Without the ID the server requires exactly one exact artist-name match, ignoring case and normalizing Unicode and whitespace. It returns `200` with `{ "track": { "name": "…", "previewUrl": "…" } }` for the first playable top track, or `{ "track": null, "reason": "no-match" | "no-audio" | "lookup-failed" }`. Invalid parameters return `400` validation problem+json. This route and `GET /api/v1/artists/:id/top-tracks` send `Cache-Control: no-store` because Deezer's signed preview URLs expire. Send the URL through `GET /api/v1/preview/audio` for same-origin playback.
 
 **GET /api/v1/preview/audio** is rate limited to 30 requests per minute. Query params:
 - `url` - Deezer CDN preview URL (`*.dzcdn.net`) or Apple preview URL (`audio-ssl.itunes.apple.com`)
 - `token` - auth token (for `<audio>` elements that can't send headers)
+
+Apple audio is served with `Cache-Control: no-store`. Deezer audio keeps its five-minute cache.
 
 **GET /api/v1/artists/:id/enrichment** query params:
 - `locale` - optional BCP 47-ish locale token; invalid tokens fall back to `en`

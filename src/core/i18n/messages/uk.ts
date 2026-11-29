@@ -1449,7 +1449,7 @@ export const uk = {
   'settings.previews': 'Попереднє прослуховування',
   'settings.applePreviews': 'Відтворювати фрагменти Apple Music замість плеєра Spotify',
   'settings.applePreviewsHelp':
-    'Кнопка відтворення вмикає 30-секундний фрагмент з Apple Music і ніколи не завантажує плеєр Spotify. Сервер Digarr запитує виконавця в Apple за Apple ID або за назвою та завантажує фрагмент, тож Apple бачить сервер, а не твій браузер. Твій браузер звертається до Apple, лише якщо ти завантажиш вбудований плеєр Apple Music. Якщо в Apple немає фрагмента, твій браузер далі пробує Deezer.',
+    'Кнопка відтворення вмикає 30-секундний фрагмент з Apple Music і ніколи не завантажує плеєр Spotify. Сервер Digarr запитує виконавця в Apple за Apple ID або за назвою та завантажує фрагмент, тож Apple бачить сервер, а не твій браузер. Твій браузер звертається до Apple, лише якщо ти завантажиш вбудований плеєр Apple Music. Якщо в Apple немає фрагмента, сервер звертається до Deezer. Вбудований плеєр може відтворювати пісні повністю, якщо в тебе вже є сеанс Apple Music.',
   'settings.tips': 'Підказки',
   'settings.tipsDescription': 'Поверни приховані підказки.',
   'settings.showTipsAgain': 'Показати підказки знову',
@@ -1820,6 +1820,8 @@ export const uk = {
   'settings.blockedAlbums.error': 'Не вдалося завантажити заблоковані альбоми',
   'settings.blockedAlbums.unblock_success': 'Розблоковано',
   'settings.blockedAlbums.unblock_failed': 'Не вдалося розблокувати',
+  'preview.appleCourtesy': 'Фрагмент надано iTunes',
+  'preview.itunesStoreBadge': 'Купити в iTunes Store',
   'preview.playerRegion': 'Плеєр попереднього перегляду',
   'preview.closePreview': 'Закрити попередній перегляд',
   'preview.volume': 'Гучність',

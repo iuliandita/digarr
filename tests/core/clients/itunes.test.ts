@@ -63,6 +63,7 @@ describe('iTunes client', () => {
       artistId: '112018',
     })
     expect(lookup).toEqual({
+      artistId: '112018',
       songs: [
         { trackId: 1, trackName: 'Song 1', artistName: 'Nirvana', previewUrl: CLIP },
         { trackId: 2, trackName: 'Song 2', artistName: 'Nirvana', previewUrl: CLIP },
@@ -79,6 +80,7 @@ describe('iTunes client', () => {
     }
     replies.lookup = { body: { results: [song(7)] } }
     const lookup = await createItunesClient({ baseUrl }).lookupSongs({ artistName: 'Radiohead' })
+    expect(lookup).toHaveProperty('artistId', '657515')
     expect(lookup.songs?.map((s) => s.trackId)).toEqual([7])
     expect(requests).toEqual([
       '/search?term=Radiohead&media=music&entity=musicArtist&attribute=artistTerm&limit=25',

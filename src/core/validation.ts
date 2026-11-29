@@ -2,6 +2,12 @@ export function isHttpUrl(url: string): boolean {
   return url.startsWith('http://') || url.startsWith('https://')
 }
 
+export function parseDeezerArtistId(url: string | undefined): string | undefined {
+  return url?.match(
+    /^https?:\/\/(?:www\.)?deezer\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?artist\/([1-9]\d{0,14})\/?(?:[?#]|$)/i,
+  )?.[1]
+}
+
 export function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }

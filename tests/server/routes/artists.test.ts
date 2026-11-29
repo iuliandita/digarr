@@ -217,7 +217,7 @@ describe('GET /api/v1/artists/:id/top-tracks', () => {
     const body = await res.json()
     expect(body.tracks).toHaveLength(1)
     expect(body.tracks[0].name).toBe('Glory Box')
-    expect(mockSearchArtists).toHaveBeenCalledWith('Portishead', 10)
+    expect(mockSearchArtists).toHaveBeenCalledWith('Portishead', 25)
     expect(mockGetTopTracks).toHaveBeenCalledWith(42, 5)
   })
 
@@ -507,6 +507,7 @@ describe('GET /api/v1/preview/apple', () => {
     const res = await get(createApp(makeDeps()), 'name=Nirvana&id=112018')
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
+      artistId: '112018',
       songs: [
         {
           trackId: 1,
@@ -615,6 +616,60 @@ describe('GET /api/v1/preview/apple', () => {
   })
 })
 
+describe('GET /api/v1/preview/deezer', () => {
+  const clip = (version: number) => `https://cdns-preview-a.dzcdn.net/preview.mp3?v=${version}`
+  const path = '/api/v1/preview/deezer?name=Portishead'
+
+  it.each([
+    ['one exact match', ['PORTISHEAD', 'Portishead Tribute'], undefined, undefined],
+    ['no exact match', ['Portishead Tribute'], 'no-match', undefined],
+    ['two exact matches', ['PORTISHEAD', 'Portishead'], 'no-match', undefined],
+    ['known artist ID', ['PORTISHEAD', 'Portishead'], undefined, 1069],
+    ['no playable tracks', ['Portishead'], 'no-audio', undefined],
+  ])('looks up fresh Deezer clips (%s)', async (_case, names, reason, linkedId) => {
+    const { createDeezerClient } = await import('@/core/clients/deezer')
+    const searchArtists = vi.fn(async () =>
+      names.map((name, index) => ({ id: index + 1, name, fans: 1, url: 'https://deezer.com' })),
+    )
+    let version = 0
+    const getArtistTopTracks = vi.fn(async () => [
+      { name: 'Unavailable', previewUrl: 'https://example.com/not-allowed.mp3' },
+      ...(reason ? [] : [{ name: 'Glory Box', previewUrl: clip(++version) }]),
+    ])
+    vi.mocked(createDeezerClient).mockReturnValue({
+      ...createDeezerClient(),
+      searchArtists,
+      getArtistTopTracks,
+    })
+    const app = createApp(makeDeps())
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const res = await authedRequest(app, linkedId ? `${path}&id=${linkedId}` : path)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('Cache-Control')).toBe('no-store')
+      expect(await res.json()).toEqual(
+        reason
+          ? { track: null, reason }
+          : { track: { name: 'Glory Box', previewUrl: clip(attempt) } },
+      )
+    }
+    expect(searchArtists).toHaveBeenCalledTimes(linkedId ? 0 : 2)
+    if (linkedId) expect(getArtistTopTracks).toHaveBeenCalledWith(linkedId, 5)
+    expect(getArtistTopTracks).toHaveBeenCalledTimes(reason === 'no-match' ? 0 : 2)
+  })
+
+  it('requires authentication, validates the name, and limits lookups', async () => {
+    const app = createApp(makeDeps({ getUserCount: vi.fn(async () => 1) }))
+    expect((await app.request(path)).status).toBe(401)
+    for (let attempt = 0; attempt < 30; attempt++) {
+      expect((await authedRequest(app, path)).status).toBe(200)
+    }
+    expect((await authedRequest(app, path)).status).toBe(429)
+    expect(
+      (await authedRequest(createApp(makeDeps()), '/api/v1/preview/deezer?name=%20')).status,
+    ).toBe(400)
+  })
+})
+
 describe('preview audio proxy redirects', () => {
   const GOOD = 'https://cdns-preview-a.dzcdn.net/stream/a.mp3'
   const audio = () => new Response('abc', { headers: { 'Content-Type': 'audio/mpeg' } })
@@ -628,6 +683,7 @@ describe('preview audio proxy redirects', () => {
     const app = createApp(makeDeps())
     const res = await authedRequest(app, `/api/v1/preview/audio?url=${encodeURIComponent(GOOD)}`)
     expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=300')
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ redirect: 'manual' })
     fetchMock.mockRestore()
   })
@@ -652,6 +708,7 @@ describe('preview audio proxy redirects', () => {
     const res = await authedRequest(app, `/api/v1/preview/audio?url=${encodeURIComponent(apple)}`)
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toBe('audio/x-m4p')
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(fetchMock.mock.calls[0]?.[0]).toBe(apple)
     fetchMock.mockRestore()
   })

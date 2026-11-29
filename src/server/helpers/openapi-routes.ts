@@ -34,7 +34,7 @@ import {
   resetPlaylistExportSchema,
   updatePlaylistSchema,
 } from '@/server/schemas/playlists'
-import { applePreviewQuerySchema } from '@/server/schemas/preview'
+import { applePreviewQuerySchema, deezerPreviewQuerySchema } from '@/server/schemas/preview'
 import { bulkRecommendationSchema, missingAlbumsSchema } from '@/server/schemas/recommendations'
 import { notificationChannel, updateSettingsSchema } from '@/server/schemas/settings'
 import { setupCompleteSchema } from '@/server/schemas/setup'
@@ -712,6 +712,7 @@ const routeCatalog: RouteSpec[] = [
     tag: 'Artists',
     auth: 'user',
     summary: 'Top 5 tracks (Deezer, MusicBrainz fallback)',
+    description: 'Signed Deezer preview URLs are fetched fresh. The response is not cached.',
     params: { id: intId },
   },
   {
@@ -761,7 +762,35 @@ const routeCatalog: RouteSpec[] = [
               },
             },
           },
+          artistId: { type: 'string', pattern: '^\\d{1,15}$' },
           reason: { type: 'string', enum: ['no-match', 'lookup-failed'] },
+        },
+      },
+    },
+  },
+  {
+    method: 'get',
+    path: '/api/v1/preview/deezer',
+    tag: 'Artists',
+    auth: 'user',
+    summary: 'Look up a Deezer preview for an artist',
+    description:
+      'Uses the Deezer artist ID when supplied, otherwise requires exactly one exact artist-name match. Returns the first playable top track or a reason. Signed preview URLs and responses are not cached.',
+    rateLimit: '30/min',
+    query: zodQuery(deezerPreviewQuerySchema),
+    ok: {
+      status: '200',
+      description: 'A playable track, or why there is none.',
+      schema: {
+        type: 'object',
+        required: ['track'],
+        properties: {
+          track: {
+            type: ['object', 'null'],
+            required: ['name', 'previewUrl'],
+            properties: { name: str, previewUrl: { type: 'string', format: 'uri' } },
+          },
+          reason: { type: 'string', enum: ['no-match', 'no-audio', 'lookup-failed'] },
         },
       },
     },
@@ -772,6 +801,8 @@ const routeCatalog: RouteSpec[] = [
     tag: 'Artists',
     auth: 'user',
     summary: 'Proxy Deezer or Apple preview audio',
+    description:
+      'Apple clips are served with Cache-Control: no-store. Deezer audio may be cached for five minutes.',
     queryToken: true,
     rateLimit: '30/min',
     query: [{ ...q('url', str), required: true }],

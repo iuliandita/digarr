@@ -39,6 +39,7 @@ describe('API routes: Apple preview lookup', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('application/json')
     expect(await res.json()).toEqual({
+      artistId: '7',
       songs: [{ trackId: 5, trackName: 'Glory Box', artistName: 'Portishead', previewUrl: CLIP }],
     })
   })
