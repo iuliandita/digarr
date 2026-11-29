@@ -235,13 +235,27 @@ export function libraryRoutes(deps: LibraryRouteDeps) {
     return c.json(coverage)
   })
 
-  app.post('/api/v1/library/album-coverage', zJson(albumCoverageBatchSchema), async (c) => {
-    const auth = requireSessionUser(c)
-    if (!auth.ok) return auth.response
-    if (!deps.albumCoverage) throw new Error('Album coverage service not configured')
-    const { artistMbids } = c.req.valid('json')
-    return c.json(await deps.albumCoverage.getCoverageBatch(auth.userId, artistMbids))
+  const limitAlbumCoverageBatches = rateLimiter({
+    windowMs: 60_000,
+    max: 60,
+    keyPrefix: 'album-coverage',
+    getIp: () => null,
   })
+  app.post(
+    '/api/v1/library/album-coverage',
+    (c, next) => {
+      const auth = requireSessionUser(c)
+      return auth.ok ? limitAlbumCoverageBatches(c, next) : auth.response
+    },
+    zJson(albumCoverageBatchSchema),
+    async (c) => {
+      const auth = requireSessionUser(c)
+      if (!auth.ok) return auth.response
+      if (!deps.albumCoverage) throw new Error('Album coverage service not configured')
+      const { artistMbids } = c.req.valid('json')
+      return c.json(await deps.albumCoverage.getCoverageBatch(auth.userId, artistMbids))
+    },
+  )
 
   app.get('/api/v1/library/unreconciled-albums', async (c) => {
     const auth = await adminGate(c)

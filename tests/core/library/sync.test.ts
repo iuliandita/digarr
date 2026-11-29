@@ -228,14 +228,39 @@ describe('createSyncOrchestrator', () => {
     expect((await sync.syncForUser(1)).results[0]?.status).toBe('completed')
   })
 
-  it.each([
+  it.each<{
+    syncAgeHours: number | null
+    scanAgeHours: number | null
+    syncAttempt?: 'failed' | 'running' | 'newer start'
+    scanAttempt?: 'failed' | 'interrupted' | 'partial'
+    runsSync: boolean
+    runsScan: boolean
+  }>([
     { syncAgeHours: 5.5, scanAgeHours: 5.5, runsSync: false, runsScan: false },
     { syncAgeHours: 6, scanAgeHours: 5.5, runsSync: true, runsScan: false },
     { syncAgeHours: 5.5, scanAgeHours: 6, runsSync: false, runsScan: true },
     { syncAgeHours: null, scanAgeHours: null, runsSync: true, runsScan: true },
+    { syncAgeHours: 1, scanAgeHours: 1, syncAttempt: 'failed', runsSync: true, runsScan: false },
+    { syncAgeHours: 1, scanAgeHours: 1, syncAttempt: 'running', runsSync: true, runsScan: false },
+    {
+      syncAgeHours: 1,
+      scanAgeHours: 1,
+      syncAttempt: 'newer start',
+      runsSync: true,
+      runsScan: false,
+    },
+    { syncAgeHours: 1, scanAgeHours: 1, scanAttempt: 'failed', runsSync: false, runsScan: true },
+    {
+      syncAgeHours: 1,
+      scanAgeHours: 1,
+      scanAttempt: 'interrupted',
+      runsSync: false,
+      runsScan: true,
+    },
+    { syncAgeHours: 1, scanAgeHours: 1, scanAttempt: 'partial', runsSync: false, runsScan: false },
   ])(
-    'runs only due maintenance at boot ($syncAgeHours, $scanAgeHours)',
-    async ({ syncAgeHours, scanAgeHours, runsSync, runsScan }) => {
+    'runs only due maintenance at boot (case %#)',
+    async ({ syncAgeHours, scanAgeHours, syncAttempt, scanAttempt, runsSync, runsScan }) => {
       vi.useFakeTimers()
       const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
       try {
@@ -248,9 +273,13 @@ describe('createSyncOrchestrator', () => {
             : {
                 userId: null,
                 source: 'lidarr',
-                lastSyncStartedAt: new Date(atBootRun - (syncAgeHours + 1) * 3_600_000),
+                lastSyncStartedAt:
+                  syncAttempt === 'failed'
+                    ? null
+                    : new Date(atBootRun - (syncAgeHours + (syncAttempt ? -0.5 : 1)) * 3_600_000),
                 lastSyncCompletedAt: new Date(atBootRun - syncAgeHours * 3_600_000),
-                lastSyncStatus: 'completed',
+                lastSyncStatus:
+                  !syncAttempt || syncAttempt === 'newer start' ? 'completed' : syncAttempt,
                 lastSyncError: null,
                 lastSyncCounts: null,
               },
@@ -274,9 +303,15 @@ describe('createSyncOrchestrator', () => {
               scanAgeHours === null
                 ? null
                 : {
-                    lastStartedAt: null,
+                    lastStartedAt: new Date(
+                      atBootRun -
+                        (scanAgeHours +
+                          (scanAttempt === 'failed' || scanAttempt === 'interrupted' ? -0.5 : 1)) *
+                          3_600_000,
+                    ),
                     lastCompletedAt: new Date(atBootRun - scanAgeHours * 3_600_000),
-                    lastError: null,
+                    lastError:
+                      scanAttempt === 'failed' || scanAttempt === 'partial' ? scanAttempt : null,
                     checks: [],
                   },
             startScan,

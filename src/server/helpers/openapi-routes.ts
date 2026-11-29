@@ -1338,6 +1338,7 @@ const routeCatalog: RouteSpec[] = [
     path: '/api/v1/library/album-coverage',
     tag: 'Library',
     auth: 'user',
+    rateLimit: '60/min per user',
     summary: "Batch cached studio album coverage for the caller's library",
     description:
       'Sessions and personal API tokens of any scope are accepted. Legacy-token authentication is rejected. Cold catalogs are queued for background lookup and reported as pending in the immediate response.',

@@ -273,7 +273,7 @@
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/AUTHENTICATION.md", "docs/API.md"],
-        "note": "The new cache-only batch lookup accepts the same personal-token scopes as the single-artist GET and uses the normal CSRF requirements for cookie-authenticated POST requests.",
+        "note": "The new cache-only batch lookup accepts the same personal-token scopes as the single-artist GET and uses the normal CSRF requirements for cookie-authenticated POST requests. Its 60-request-per-minute quota is shared by each user's sessions and tokens across client addresses.",
         "breaking": "none",
         "migration": "",
         "digest": "54e90837e8b42880ee55b37f76d10d76bff30f327bb8ecce8922482fb7c1a24e"
@@ -285,7 +285,7 @@
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
         "src/server/helpers/openapi-doc.ts": "43abc92350f0ad9bb6299ba24c2850336737cc2e7f64685a80d007efe9f09aed",
-        "src/server/helpers/openapi-routes.ts": "f2a34c0391163f335e8fb7f4cadc45279385f65b205e6c73f3b6c0aeb4136659",
+        "src/server/helpers/openapi-routes.ts": "31f1e74ede77f613b1ceda15a21c61ae2a604cdc1c24eeced8b6a97692e9590b",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
@@ -307,7 +307,7 @@
         "src/server/routes/genres.ts": "fbaf9454ecec0f6dfcf49b95c41807b14c4aa3dba2233e0aa3e18da4e5ff3723",
         "src/server/routes/health.ts": "35dc74f5a76a2c6d2ed738a977ad6af2857b5e029808a71f86978bcdcc52934f",
         "src/server/routes/jobs.ts": "e63cba1b86075418235c1e06f2460baa1210d28bd76185bdac376ff697f46dca",
-        "src/server/routes/library.ts": "773248730e51e8e741dbfd3231cbef1163dc0d4a0f43d2ec1b40e620a285af8f",
+        "src/server/routes/library.ts": "10f81cf07084a0e82367b5449edd2847ddae8adc130f03f7414000f375a1ec31",
         "src/server/routes/lidarr.ts": "e14cf7f69f34bfd2c86a7b6e931075a3e2c05360bfefd8914c378d7aecddb725",
         "src/server/routes/listening-images.ts": "872e674cc8a9bb4cd5b1eb60160dd096e6abd6379cb85d464e484f7a6b2c36b5",
         "src/server/routes/listening.ts": "07cc8c4f308bfaa175ca088db30b961219c729d0386f6df55732f40fded1eeb8",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "ff93b416a8123d0ab813191e1a5b7529ef343d1b3741da78877538b30ca3ef47",
+      "digest": "8cb27d6d5b29e5df8d2d391f4b9197260ea2b3d0fa0361ebb0b34d365328f7ae",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/API.md", "CHANGELOG.md"],
-        "note": "Document the additive batch coverage endpoint, its 50-MBID bound, cached results and pending IDs; plus the same-origin deezer preview lookup and no-store preview responses.",
+        "note": "Document the additive batch coverage endpoint, its 50-MBID bound, cached results and pending IDs; plus the same-origin deezer preview lookup and no-store preview responses. Specify 60 requests per minute per user with Retry-After, empty coverage on a cached MusicBrainz 404, and the retry delay for uncacheable catalogs.",
         "breaking": "none",
         "migration": "",
-        "digest": "ff93b416a8123d0ab813191e1a5b7529ef343d1b3741da78877538b30ca3ef47"
+        "digest": "8cb27d6d5b29e5df8d2d391f4b9197260ea2b3d0fa0361ebb0b34d365328f7ae"
       }
     },
     "interface": {
@@ -477,7 +477,7 @@
         "src/web/hooks/use-hints.ts": "233963cbc08837a03fdb7355365b6eb60309c402b20f263b7932d633df258f0f",
         "src/web/hooks/use-install-prompt.ts": "31b2a76580cccc29038558a57e0184ed23a36cee7607e78621958b4fb6ad9831",
         "src/web/hooks/use-keyboard-shortcuts.ts": "e0d1a28edbf39031ef10dac64fe960b720884eb35954536771926ad162082f40",
-        "src/web/hooks/use-library-album-coverage.ts": "3009c0f88016a33155c45030723e7187714ff587bde7d4d32629725b133190d9",
+        "src/web/hooks/use-library-album-coverage.ts": "2c1ef8446e4029c59ac7c780ce42421f7006328c05097dd5d33214cdcb191e9e",
         "src/web/hooks/use-menu.ts": "e8bdda8e9e25ab8d124f2da354460abdb78915476d1af0efecc1d84a615bfb44",
         "src/web/hooks/use-popular-albums-availability.ts": "bf13931fa629db7626129492b1ca2c1bde2b9494cf5a9b857b953e9aefdb08af",
         "src/web/hooks/use-preview.ts": "d3a69390eeb3e3050d2263f0368a4deedf15dab7d4287dab7be95e94afa21ef0",
@@ -546,14 +546,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "a68d310a4e3c6ee04e54d0157dc7b2d039f97e2747397b1eb721f643ed99b734",
+      "digest": "929718fb30f352c28b66ec0c2a531b870f44e53022696cd529eccc05f3bb17b4",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "Discover badges batch and poll only pending catalogs; apple and deezer playback coordination, storefront attribution, artist-specific embed consent and search-result previews.",
+        "note": "Discover badges batch and poll only pending catalogs; apple and deezer playback coordination, storefront attribution, artist-specific embed consent and search-result previews. The badge polling cap resets on remount or artist change.",
         "breaking": "none",
         "migration": "",
-        "digest": "a68d310a4e3c6ee04e54d0157dc7b2d039f97e2747397b1eb721f643ed99b734"
+        "digest": "929718fb30f352c28b66ec0c2a531b870f44e53022696cd529eccc05f3bb17b4"
       }
     },
     "features": {
@@ -582,11 +582,11 @@
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
         "src/core/clients/musicbrainz-cache.ts": "c4c258fb046a76090600913346592030d0c0510e9315f645c9ef01d0a5b47856",
         "src/core/clients/musicbrainz-special-purpose.ts": "eb55a4d4ceeef6fa754cf839e3cb170ca396be8d2e8a00eca4cfa31e1d3470eb",
-        "src/core/clients/musicbrainz.ts": "4784a322c6720d066fe8c62ec3f1d17841b52c2add1eb35cee3b80376651dff3",
+        "src/core/clients/musicbrainz.ts": "fb9b326069988f14ae33e81f642b081adb6a195207fcc298d1639e76897ccbbc",
         "src/core/clients/musicinfo.ts": "15df66753c13778af9a78d20e06bc4035aa48dc54f4bb39d6ed607fdef6d96ab",
         "src/core/clients/plex.ts": "b8a672bd25aefba4ededc3ae8008cde2bf1ef578ce93dfbdd378c31dd317f808",
         "src/core/clients/rate-limiter.ts": "8a70bc3ba24c839268550b29b6ac47d5444d99e32ba93eba0db55cf8abfc3df7",
-        "src/core/clients/release-group-cache.ts": "abf90d07587523ce5936d40749dcb26c38ab5cbf9c22250b2a4c57d2cba6006c",
+        "src/core/clients/release-group-cache.ts": "dd116f66d0788007d3ef176553060740b16b9ea9ddd614e0ae3e1e51c6eb341c",
         "src/core/clients/scrobbler-write-back.ts": "7ef373927545b67ca1eec769314168ed770560238296251f5bf5c860e074cb84",
         "src/core/clients/slskd.ts": "aa09ef7caf876b354f77c5f99dc8ea689f7ce4dc6e7e4f5427a82f4068bd67b7",
         "src/core/clients/spotify.ts": "a1e8d6983aeea2bf0b36fac82ca75b7720d1b55790802ecb9ea9b8b2da2eedb5",
@@ -630,12 +630,12 @@
         "src/core/jobs/stuck-detector.ts": "d6aa66ee6fc07f76aeb0b36daa4d99e4e9de7479838712fd51cea7e92f64c9d2",
         "src/core/jobs/types.ts": "cc8125e8f1a705b7cb6db315c5969589210dec0daccf678f64955f0921e7f961",
         "src/core/library/album-coverage.ts": "c616bad6cfba9de0f9742abca9b614fad4ec3d11e6f0e3c30d01017dc7e92360",
-        "src/core/library/album-reconciler.ts": "a2ea482e01c215ba4dd33807c73c71067b72408c5427670efcf23d1498eea8bd",
+        "src/core/library/album-reconciler.ts": "3862980b3177704c66eda1b2938496f3fba7b55013ed55a2cc98353daa35e95c",
         "src/core/library/health-scheduler.ts": "af286aae6e92bc4e712b15d1b2c2081fb7d7d4e2bb6680eaf766354d793cc410",
         "src/core/library/health.ts": "e67c96dc032158f1ffaeb6b009124d0c9ca9f9008284770ef8744eb233f59296",
         "src/core/library/normalize.ts": "32ad9c8cc8c59aa5ccf3930a20820fcaf4723173c4bbc1ea5fdf9501b3fd8953",
         "src/core/library/reconciler.ts": "81f0a1900fa6e3404ddeb787e357c683587e3897047d0fe81c4d56848b325598",
-        "src/core/library/scheduler.ts": "e0447ddc8cd4dce76bdc6696907b93402f397b9bf7f9db5534756bc003c52a42",
+        "src/core/library/scheduler.ts": "b491930c453956db266e9a83d4faec02db5f2b38a5281cefb2ecf134a2675e5d",
         "src/core/library/skyhook-warmer.ts": "839278ce83d2f1a1afc50dad4a2bb7905dd01b34b29f4f3f91370c128a8f480a",
         "src/core/library/sources/emby.ts": "0a032788829279d8c145118fee550c9d11ec706cc5804c9079c287912a4de73b",
         "src/core/library/sources/jellyfin-family.ts": "32697d4cc5aca0d8ad123619ad5aea4c4ab258bc6e503f5b6daf60bc9b9c5d05",
@@ -645,7 +645,7 @@
         "src/core/library/sources/subsonic.ts": "1e3ef0d094185f7aa9048f4196753897ad8663eb2dd0906ab7b20c3aa183da10",
         "src/core/library/sources/types.ts": "f1b86f927fc378a7d6b3b1dabc2e230080defbc2ed1550f582b19d3748b3eccb",
         "src/core/library/store.ts": "cdaa1921a8e72b0c57420a03ca019b87b5b1adcc3ffcae05a1cbf3833e41abfc",
-        "src/core/library/sync.ts": "5b942d799351ee45647b19fa2c0cf7226b7431ca5cccca9aeebed1777b9a03a9",
+        "src/core/library/sync.ts": "3b52fb42138d6bd6280211953c4593c21eb5a9c92e3df5a90676714f7cf71d75",
         "src/core/library/types.ts": "fa19ec5162fcfadb2ce061f938e4afe73fe1f076c6f359ad97935f47e2f35bbe",
         "src/core/lifecycle.ts": "ebff2573fe7b8faf00e868d1c58c5fa26e10c4f32b0c179e2d8638bcab61067b",
         "src/core/net/guarded-fetch.ts": "68e085a701a6e3dda36e65e8d0a835e3f7fd60555346c2a1931de968d4bee38b",
@@ -780,14 +780,14 @@
         "src/index.ts": "07e4ecee0c32e6b46a49fc869c3e86afdb3887f309dd1ad08c78c191568a2eef",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "7409bdb0b4c85f7f61ce08db1598516aa054908f7f92970985724f6122b51b92",
+      "digest": "3d79c5b2e5594c327cba52f5061360ab3f3267c653e4463b224fe5a3471ec3f1",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/ARCHITECTURE.md", "docs/OPERATIONS.md", "CHANGELOG.md"],
-        "note": "Document catalog retention and freshness, background warming, coverage batching, global retry behavior, startup maintenance timing, the mirror tradeoff, and preview provider selection.",
+        "note": "Document catalog retention and freshness, background warming, coverage batching, global retry behavior, startup maintenance timing, the mirror tradeoff, and preview provider selection. Badge catalogs have reserved refresh capacity and shared loads follow the highest waiting priority on pages and retries. Cache catalog 404s for one day and defer uncacheable refreshes for one minute. Cap global reset hints at 10 seconds and retry failed or interrupted library maintenance at boot.",
         "breaking": "none",
         "migration": "",
-        "digest": "7409bdb0b4c85f7f61ce08db1598516aa054908f7f92970985724f6122b51b92"
+        "digest": "3d79c5b2e5594c327cba52f5061360ab3f3267c653e4463b224fe5a3471ec3f1"
       }
     },
     "deployment": {

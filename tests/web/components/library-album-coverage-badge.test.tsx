@@ -33,14 +33,16 @@ const coverage = {
   missing: [{ albumMbid: 'missing-b', title: 'Missing B', releaseYear: 2004 }],
 }
 
-function renderWithQuery(ui: ReactElement) {
-  const client = createTestQueryClient()
-
-  return render(
+function withQuery(ui: ReactElement, client = createTestQueryClient()) {
+  return (
     <I18nProvider>
       <QueryClientProvider client={client}>{ui}</QueryClientProvider>
-    </I18nProvider>,
+    </I18nProvider>
   )
+}
+
+function renderWithQuery(ui: ReactElement) {
+  return render(withQuery(ui))
 }
 
 describe('LibraryAlbumCoverageBadge', () => {
@@ -160,4 +162,42 @@ describe('LibraryAlbumCoverageBadge', () => {
       }
     },
   )
+
+  it.each(['remount', 'artist change'])('starts a new polling run after %s', async (scenario) => {
+    vi.useFakeTimers()
+    focusManager.setFocused(true)
+    try {
+      const client = createTestQueryClient()
+      const pending = { coverage: {}, pending: ['artist-1', 'artist-2'] }
+      mockGetLibraryAlbumCoverageBatch.mockResolvedValue(pending)
+      const badge = (artistMbid: string) =>
+        withQuery(<LibraryAlbumCoverageBadge artistMbid={artistMbid} />, client)
+      const view = render(badge('artist-1'))
+      await act(() => vi.advanceTimersByTimeAsync(100_000))
+      expect(mockGetLibraryAlbumCoverageBatch).toHaveBeenCalledTimes(16)
+      if (scenario === 'artist change') {
+        view.rerender(badge('artist-2'))
+        await act(() => vi.advanceTimersByTimeAsync(100_000))
+        expect(mockGetLibraryAlbumCoverageBatch).toHaveBeenCalledTimes(32)
+      }
+
+      mockGetLibraryAlbumCoverageBatch.mockClear().mockResolvedValueOnce(pending)
+      mockGetLibraryAlbumCoverageBatch.mockResolvedValue({
+        coverage: { 'artist-1': coverage },
+        pending: [],
+      })
+      if (scenario === 'remount') {
+        view.unmount()
+        render(badge('artist-1'))
+      } else {
+        view.rerender(badge('artist-1'))
+      }
+      await act(() => vi.advanceTimersByTimeAsync(5_200))
+      expect(mockGetLibraryAlbumCoverageBatch.mock.calls).toEqual([[['artist-1']], [['artist-1']]])
+      expect(screen.getByRole('button', { name: 'You own 3/8 studio albums' })).toBeVisible()
+    } finally {
+      focusManager.setFocused(undefined)
+      vi.useRealTimers()
+    }
+  })
 })

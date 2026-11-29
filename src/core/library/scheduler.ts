@@ -23,9 +23,11 @@ export function scheduleBootLibraryMaintenance(deps: {
 
   async function scanIfDue() {
     if (!(await deps.isHealthConfigured())) return
-    const lastCompletedAt = (await deps.libraryHealth.getState())?.lastCompletedAt
+    const state = await deps.libraryHealth.getState()
+    const lastCompletedAt = state?.lastCompletedAt
     if (
       !lastCompletedAt ||
+      (state.lastStartedAt && state.lastStartedAt > lastCompletedAt) ||
       Date.now() - lastCompletedAt.getTime() >= deps.intervalHours * 60 * 60 * 1000
     ) {
       deps.libraryHealth.startScan()

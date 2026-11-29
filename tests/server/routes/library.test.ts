@@ -832,6 +832,46 @@ describe('POST /api/v1/library/album-coverage', () => {
   const path = '/api/v1/library/album-coverage'
   const pendingMbid = 'c527d76c-a7da-4307-afb6-f383ea3094d8'
 
+  it('limits batches to 60 per minute per account across client addresses', async () => {
+    let now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now)
+    const getCoverageBatch = vi.fn(async () => ({ coverage: {}, pending: [] }))
+    const app = createApp(
+      makeDeps({
+        getUserCount: async () => 2,
+        albumCoverage: { getCoverageBatch, getCoverageForArtist: vi.fn() },
+      }),
+    )
+    await createSession(1, SESSION_TOKEN)
+    await createSession(2, 'second-library-session')
+
+    function request(token: string, remoteAddress = '192.0.2.1') {
+      return app.request(
+        path,
+        {
+          ...json({ artistMbids: [artistMbid] }),
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        },
+        { remoteAddress },
+      )
+    }
+
+    try {
+      for (let count = 0; count < 60; count += 1) {
+        expect((await request(SESSION_TOKEN)).status).toBe(200)
+      }
+      const rejected = await request(SESSION_TOKEN, '192.0.2.2')
+      expect(rejected.status).toBe(429)
+      expect(rejected.headers.get('Retry-After')).toBe('60')
+      expect(getCoverageBatch).toHaveBeenCalledTimes(60)
+      expect((await request('second-library-session')).status).toBe(200)
+      now += 60_000
+      expect((await request(SESSION_TOKEN)).status).toBe(200)
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
   it('returns cached coverage and resolves pending artists in the background', async () => {
     const releaseGroupCache = createReleaseGroupCache()
     const catalog = makeAlbumCoverage()

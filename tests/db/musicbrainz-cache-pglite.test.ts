@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { createReleaseGroupCache } from '@/core/clients/release-group-cache'
+import { createAlbumCoverageService } from '@/core/library/album-coverage'
 import { createMusicBrainzCacheStore } from '@/db/queries/musicbrainz-cache'
 import { musicbrainzCache } from '@/db/schema'
 import { makeTestDb } from '../helpers/test-db'
@@ -194,6 +195,50 @@ describe('persistent MusicBrainz cache (PGlite)', () => {
     upstream.mockImplementation(async (url: string) => respond(url))
     await expect(freshClient().lookupArtist(MBID)).resolves.toMatchObject({ name: 'Radiohead' })
   })
+
+  it.each(['single', 'batch'])(
+    'caches a catalog 404 from the %s lookup for a day',
+    async (starter) => {
+      const client = freshClient()
+      const serviceFor = (mbClient: ReturnType<typeof freshClient>) =>
+        createAlbumCoverageService({
+          mbClient,
+          store: { listOwnedAlbumsForArtist: async () => [] },
+        })
+      const service = serviceFor(client)
+      const empty = { artistMbid: MBID, ownedCount: 0, totalCount: 0, owned: [], missing: [] }
+      upstream.mockResolvedValueOnce(new Response('', { status: 404 }))
+
+      if (starter === 'batch') {
+        await expect(service.getCoverageBatch(1, [MBID])).resolves.toEqual({
+          coverage: {},
+          pending: [MBID],
+        })
+      }
+      await expect(service.getCoverageForArtist(1, MBID)).resolves.toEqual(empty)
+      expect(await testDb.db.select().from(musicbrainzCache)).toMatchObject([
+        {
+          key: `release-groups:${MBID}`,
+          status: 404,
+          body: null,
+          expiresAt: new Date(clock + DAY),
+        },
+      ])
+
+      clock += DAY - 1
+      for (const cached of [service, serviceFor(freshClient())]) {
+        await expect(cached.getCoverageBatch(1, [MBID])).resolves.toEqual({
+          coverage: { [MBID]: empty },
+          pending: [],
+        })
+      }
+      expect(upstream).toHaveBeenCalledTimes(1)
+
+      clock += 1
+      await expect(client.getReleaseGroups(MBID)).resolves.toMatchObject([{ id: 'rg-1' }])
+      expect(upstream).toHaveBeenCalledTimes(2)
+    },
+  )
 
   it('migration 0063 is safe to re-run', async () => {
     const statements = readFileSync('drizzle/0063_musicbrainz_cache.sql', 'utf8').split(

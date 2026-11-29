@@ -6,7 +6,7 @@ import { conciseErrMsg } from '@/core/validation'
 import { type ReconciledAlbum, reconcileAlbumsForArtist } from './album-reconciler'
 import { type ReconciledArtist, type ReconcilerContext, reconcileArtist } from './reconciler'
 import type { LibrarySource } from './sources/types'
-import { emptyLibrarySyncCounts, type LibrarySyncStore } from './store'
+import { emptyLibrarySyncCounts, type LibrarySyncStateRow, type LibrarySyncStore } from './store'
 
 const LIBRARY_SYNC_JOB_TYPE: JobType = 'library_sync'
 const FRESH_FRACTION = 0.9
@@ -92,9 +92,16 @@ function deduplicateAlbums(
 export function createSyncOrchestrator(deps: SyncOrchestratorDeps) {
   const inFlight = new Map<string, Promise<SourceSyncResult>>()
 
-  function isFresh(state: Awaited<ReturnType<LibrarySyncStore['getLibrarySyncState']>>): boolean {
-    if (state?.lastSyncStatus !== 'completed' || !state.lastSyncCompletedAt) return false
-    const since = state.lastSyncStartedAt ?? state.lastSyncCompletedAt
+  function lastSuccessfulAttempt(state: LibrarySyncStateRow | null): Date | null {
+    if (state?.lastSyncStatus !== 'completed' || !state.lastSyncCompletedAt) return null
+    if (state.lastSyncStartedAt && state.lastSyncStartedAt > state.lastSyncCompletedAt) return null
+    return state.lastSyncCompletedAt
+  }
+
+  function isFresh(state: LibrarySyncStateRow): boolean {
+    const completedAt = lastSuccessfulAttempt(state)
+    if (!completedAt) return false
+    const since = state.lastSyncStartedAt ?? completedAt
     // The scheduler ticks once per staleHours; a full-period threshold would skip every
     // other tick whenever a sync started a little after its tick.
     return Date.now() - since.getTime() < deps.staleHours * 60 * 60 * 1000 * FRESH_FRACTION
@@ -282,9 +289,10 @@ export function createSyncOrchestrator(deps: SyncOrchestratorDeps) {
       const states = await Promise.all(
         sources.map((source) => deps.store.getLibrarySyncState(null, source.id)),
       )
-      return states.some(
-        (state) => !state?.lastSyncCompletedAt || state.lastSyncCompletedAt.getTime() <= cutoff,
-      )
+      return states.some((state) => {
+        const completedAt = lastSuccessfulAttempt(state)
+        return !completedAt || completedAt.getTime() <= cutoff
+      })
     },
 
     isRunning(userId: number | null, sourceId: string): boolean {

@@ -1152,8 +1152,10 @@ Album override notes:
 
 - Send 1-50 valid artist MBIDs. The server normalizes the IDs to lowercase and processes duplicates once.
 - Returns `200` with `{"coverage":{...},"pending":[...]}`. Each key in `coverage` is an artist MBID and its value is the same object as the single-artist GET response. Coverage uses the caller's reconciled library and any retained MusicBrainz catalog.
-- A missing catalog is queued for a background lookup and its artist MBID goes in `pending`. The response never waits for MusicBrainz. Poll with only the pending IDs. Discover requests coverage as badges approach the viewport and polls pending IDs every five seconds, up to 15 times.
+- A missing catalog is queued for lookup ahead of library sync refreshes and its artist MBID goes in `pending`. The response returns immediately. A MusicBrainz 404 resolves to empty coverage for one day. Uncacheable results leave the artist pending or preserve any retained coverage and defer refresh for one minute.
+- Poll with only the pending IDs. Discover requests coverage as badges approach the viewport and polls pending IDs every five seconds, up to 15 times per run. Remounting a badge or switching its artist starts a new run.
 - Sessions and personal tokens of any scope are accepted for admins and non-admins. The legacy deployment token is rejected. Cookie sessions use the usual CSRF header for POST requests.
+- Each user can send 60 requests per minute across sessions and tokens. An exhausted quota returns `429` with a `Retry-After` header.
 
 **GET /api/v1/library/unreconciled-albums** response notes:
 - Returns `{ "items": [...], "total": N }`. `limit` defaults to 20 (1-500), and `offset` defaults to 0 (a nonnegative safe integer). Invalid pagination returns `400`. Rows are ordered by ascending `id`; totals use the same user/global visibility and override exclusions as the page. Concurrent corrections or syncs can move offset boundaries.

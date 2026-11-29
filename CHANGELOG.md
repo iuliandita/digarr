@@ -14,9 +14,9 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ### Fixed
 
-- Discover loads album coverage in batches as cards approach the viewport. Cached badges show immediately, and only cards still waiting for a catalog are polled (#1285).
+- Discover loads album coverage in batches as cards approach the viewport. Badge lookups go ahead of library sync refreshes, and only cards still waiting for a catalog are polled. Returning to those cards starts a new polling run (#1285).
 - Album coverage can display cached MusicBrainz catalogs for up to 30 days and refreshes them in the background after 24 hours. Release Radar still requires a catalog fetched within the last 24 hours. Digarr warms uncached catalogs in the background as new recommendations are saved (#1285).
-- Restarts skip a global library sync or health scan when it completed within the configured interval. Maintenance that is due starts after a randomized delay. MusicBrainz retry logs now show the rate-limit zone, and retries can wait for the global limit to reset (#1285).
+- Restarts skip a global library sync or health scan when its latest attempt completed within the configured interval. Failed or interrupted attempts retry after the randomized startup delay. MusicBrainz retry logs now show the rate-limit zone, and retries honor the global reset time up to 10 seconds (#1285).
 - Loading the inline Apple Music player stops other previews, and switching artists asks you again before loading either inline player unless you enabled dashboard autoload. Apple Music can find clips for artists that have only a name (#1280).
 - Deezer clips play from the global preview button again (#1281).
 - MusicBrainz lookups are lost less often to 503s. The default `DIGARR_MUSICBRAINZ_INTERVAL_MS` is now 1100 instead of 1000, which left no headroom under the one-request-per-second limit, and two requests no longer start less than one interval apart after a slow response. An interval you set yourself is kept; values under 1000 are still refused for public MusicBrainz (#115).

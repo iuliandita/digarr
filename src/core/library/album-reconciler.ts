@@ -92,6 +92,7 @@ export async function reconcileAlbumsForArtist(
   let releaseGroups: Awaited<ReturnType<MBClient['getReleaseGroups']>>
   let releaseGroupLookupFailed = false
   try {
+    // Reuse stale catalogs on routine syncs to keep bulk matching off the MusicBrainz rate gate.
     releaseGroups = await deps.mbClient.getReleaseGroups(artistMbid)
   } catch (err) {
     releaseGroupLookupFailed = true

@@ -242,7 +242,7 @@ Older images do not enforce these policies. Rolling back only the image makes af
 
 Lidarr's artist API returns the entire library in a single response with no pagination, so a very large library can take well over a minute to serialize. Digarr allows 120 seconds for that fetch; the time needed depends on Lidarr and library size. If library sync still reports a timeout, raise `DIGARR_LIDARR_TIMEOUT_SECONDS` and restart Digarr. The timeout applies only to the full-library fetch; every other Lidarr call keeps a short timeout so an unreachable Lidarr still fails fast.
 
-After startup, Digarr checks global library sync and health scan timestamps after a randomized delay of one to six minutes. Each runs only if its last completion is at least one configured library sync interval old or there is no recorded completion. Fresh installs can still start both before the next scheduled tick.
+After startup, Digarr checks the global library sync and health scan after a randomized delay of one to six minutes. Each runs if its latest attempt failed or was interrupted, there is no recorded completion, or its last completion is at least one configured library sync interval old. Fresh installs can still start both before the next scheduled tick.
 
 ## MusicBrainz mirrors
 
@@ -257,7 +257,7 @@ Replace `musicbrainz` with your mirror's hostname as reachable from Digarr. No m
 
 The default remains `https://musicbrainz.org/ws/2` with 1100 milliseconds between requests, which leaves headroom under MusicBrainz's one-request-per-second limit. Your mirror can use a shorter interval, including `0` for no delay; requests still run one at a time. Public MusicBrainz hosts require at least `1000` milliseconds. Invalid URLs or intervals prevent startup. URLs must use HTTP or HTTPS without credentials, query parameters, or fragments. Redirects that stay under your configured URL are followed, such as the one MusicBrainz sends for a merged artist's old MBID. Redirects anywhere else are refused, so point directly at the final endpoint. There is no automatic fallback to the public service if your mirror fails.
 
-A `503` with `X-RateLimit-Zone: global` reflects load on MusicBrainz's public servers, independent of Digarr's request rate. Digarr logs the zone and honors a usable reset time when retrying. Album coverage can serve a catalog for up to 30 days, with a background refresh after 24 hours. Release Radar waits for a fresh catalog once it reaches 24 hours.
+A `503` with `X-RateLimit-Zone: global` reflects load on MusicBrainz's public servers, independent of Digarr's request rate. Digarr logs the zone and honors a usable reset time up to 10 seconds when retrying. Album coverage can serve a catalog for up to 30 days, with a background refresh after 24 hours. Release Radar waits for a fresh catalog once it reaches 24 hours.
 
 Consider [musicbrainz-docker](https://github.com/metabrainz/musicbrainz-docker) if you repeatedly scan a large library or need predictable catalog access during public service outages. Follow its mirror instructions to import the MusicBrainz data, enable replication, and set up search indexes, which Digarr uses for artist and release searches. The mirror needs its own storage and upkeep, so occasional global 503s generally do not justify running one.
 

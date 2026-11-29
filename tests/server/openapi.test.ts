@@ -87,6 +87,18 @@ describe('OpenAPI skeleton', () => {
     expect(register.responses['429']).toEqual({ $ref: '#/components/responses/RateLimited' })
   })
 
+  it('documents the batch coverage rate limit', () => {
+    expect(openapiDoc.paths).toHaveProperty(
+      ['/api/v1/library/album-coverage', 'post'],
+      expect.objectContaining({
+        description: expect.stringContaining('60/min per user'),
+        responses: expect.objectContaining({
+          '429': { $ref: '#/components/responses/RateLimited' },
+        }),
+      }),
+    )
+  })
+
   it.each([
     ['one normalized character', ' a ', false],
     ['two normalized characters', ' ab ', true],

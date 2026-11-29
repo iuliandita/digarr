@@ -1,4 +1,5 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { ALBUM_COVERAGE_BATCH_LIMIT } from '@/core/library/types'
 import { getLibraryAlbumCoverageBatch, type LibraryAlbumCoverage } from '../lib/api'
 
@@ -50,6 +51,7 @@ const batchers = new WeakMap<QueryClient, ReturnType<typeof createBatcher>>()
 
 export function useLibraryAlbumCoverage(artistMbid: string, enabled: boolean) {
   const client = useQueryClient()
+  const polling = useRef<{ artistMbid: string; firstUpdate: number } | null>(null)
   return useQuery({
     // A pending batch answer can't stand in for the dialog's interactive GET.
     queryKey: ['library-album-coverage', artistMbid, 'badge'],
@@ -61,10 +63,18 @@ export function useLibraryAlbumCoverage(artistMbid: string, enabled: boolean) {
       }
       return batch(artistMbid, signal)
     },
-    refetchInterval: ({ state }) =>
-      state.status === 'success' && state.data === null && state.dataUpdateCount <= MAX_POLLS
+    refetchInterval: ({ state }) => {
+      if (!enabled || state.status !== 'success' || state.data !== null) {
+        polling.current = null
+        return false
+      }
+      if (polling.current?.artistMbid !== artistMbid) {
+        polling.current = { artistMbid, firstUpdate: state.dataUpdateCount }
+      }
+      return state.dataUpdateCount - polling.current.firstUpdate < MAX_POLLS
         ? POLL_INTERVAL_MS
-        : false,
+        : false
+    },
     staleTime: (query) => (query.state.data === null ? POLL_INTERVAL_MS : 5 * 60 * 1000),
     enabled,
   })
