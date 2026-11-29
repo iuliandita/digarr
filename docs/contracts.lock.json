@@ -511,7 +511,7 @@
         "src/web/main.tsx": "ccd448a84acb20e8bc42daeefb02b726d58400149c0cc34b8b1517f5a3283337",
         "src/web/pages/analytics.tsx": "3e530e18a0c5ccf4d64f1df017095f8d3f2caad335197903aea2f4308f600f63",
         "src/web/pages/dashboard.tsx": "6dc7cd6372a4bb041b1ddea60b02d5d08119c638438b095126f4ca9d4b28fb71",
-        "src/web/pages/discover.tsx": "89d761c8b8948e58e2ec21bf7e8cf74d865263878daeeab753ba9417ba89863c",
+        "src/web/pages/discover.tsx": "d43a452e323e7f675c0f97d6e17bac69c5cfcbfdb346c2ada9d6383fe6bdc962",
         "src/web/pages/discovery-modes.tsx": "03001fe47cf4402bb1a22a250c8a43d97c5a024d00ddbe70c4511b5e4dbfe24b",
         "src/web/pages/genre-detail.tsx": "6bfb5b51b567500cd7db0c8ce1579b5489dabfc1d24da70edd7d7f60f3cff414",
         "src/web/pages/genres.tsx": "993a08b560ee596026a9c5f0895ff33f180a28e35ab3541f1de204c410337d36",
@@ -545,14 +545,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "28d33d9d267b46f202e82f69a15198ee1f6541cca42bebc009d84c2f9e8e2df0",
+      "digest": "3a0fec91bf0ce466797749c4366ba0fb67c13c487f05091ff13b88a8238f4127",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "record apple and deezer playback coordination, storefront attribution, and artist-specific embed consent",
+        "note": "record apple and deezer playback coordination, storefront attribution, and artist-specific embed consent; clear the discover undo timer on unmount",
         "breaking": "none",
         "migration": "",
-        "digest": "28d33d9d267b46f202e82f69a15198ee1f6541cca42bebc009d84c2f9e8e2df0"
+        "digest": "3a0fec91bf0ce466797749c4366ba0fb67c13c487f05091ff13b88a8238f4127"
       }
     },
     "features": {
