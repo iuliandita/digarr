@@ -745,6 +745,12 @@ export function DiscoverPage() {
   }
   const [undoEntry, setUndoEntry] = useState<UndoEntry | null>(null)
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(
+    () => () => {
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
+    },
+    [],
+  )
   const itemsRef = useRef<Recommendation[]>([])
   itemsRef.current = items
 
