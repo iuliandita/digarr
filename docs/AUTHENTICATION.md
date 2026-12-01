@@ -182,7 +182,9 @@ this logs a warning naming both remedies at startup.
 
 ## OIDC (optional)
 
-OIDC discovery and provider requests reject hosts that resolve to private/internal IPs, including split-DNS identity providers. The diagnostic is `OIDC issuer resolves to a private/internal IP`. Opening Kubernetes egress does not bypass this application check; use a publicly resolving, reachable issuer.
+OIDC discovery and provider requests reject hosts that resolve to private/internal IPs, including split-DNS identity providers. The diagnostic is `OIDC issuer resolves to a private/internal IP`. Opening Kubernetes egress does not bypass this application check.
+
+If your identity provider runs on a private LAN address, on the same host, or on a tailnet, set `DIGARR_OIDC_ALLOW_LOCAL=true` and restart. That allows private (10/8, 172.16/12, 192.168/16), loopback, CGNAT (100.64.0.0/10) and IPv6 ULA issuers. Cloud metadata and other link-local addresses stay blocked either way. The setting is off by default and applies to the discovery document, token and key requests. Only enable it when the issuer is a service you run; it also applies to an issuer URL saved in Settings.
 
 Enable OIDC by setting:
 

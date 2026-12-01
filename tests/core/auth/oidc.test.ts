@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('node:dns/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:dns/promises')>()
@@ -610,5 +610,51 @@ describe('OidcService', () => {
         expect.objectContaining({ [oidcClient.customFetch]: expect.any(Function) }),
       )
     })
+  })
+})
+
+describe('OIDC issuer address policy', () => {
+  async function discoveryFetchFor(allowLocal: string | undefined) {
+    vi.resetModules()
+    vi.unstubAllEnvs()
+    if (allowLocal !== undefined) vi.stubEnv('DIGARR_OIDC_ALLOW_LOCAL', allowLocal)
+    const client = await import('openid-client')
+    const { OidcService: FreshService } = await import('@/core/auth/oidc')
+    vi.mocked(client.discovery).mockResolvedValue({} as never)
+    await new FreshService(config).testConnection()
+    const options = vi.mocked(client.discovery).mock.calls[0]?.[4]
+    return options?.[client.customFetch] as (url: string, init: RequestInit) => Promise<Response>
+  }
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 200 })),
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    [undefined, '192.168.1.10', false],
+    ['false', '10.0.0.5', false],
+    ['true', '192.168.1.10', true],
+    ['true', '127.0.0.1', true],
+    ['true', '100.64.0.7', true],
+    ['true', '169.254.169.254', false],
+  ])('DIGARR_OIDC_ALLOW_LOCAL=%s, issuer at %s -> allowed=%s', async (flag, ip, allowed) => {
+    const customFetch = await discoveryFetchFor(flag)
+    vi.mocked(dns.lookup).mockResolvedValue({ address: ip, family: 4 } as never)
+    const call = customFetch('https://auth.internal.test/.well-known/openid-configuration', {
+      headers: {},
+    })
+    if (allowed) {
+      await expect(call).resolves.toBeInstanceOf(Response)
+    } else {
+      await expect(call).rejects.toThrow('OIDC issuer resolves to a private/internal IP')
+    }
   })
 })

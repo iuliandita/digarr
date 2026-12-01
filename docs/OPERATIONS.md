@@ -103,7 +103,7 @@ The checked source files are `app_artist_similarity.py`, `tasks/artist_gmm_manag
 
 ## Boolean environment settings
 
-`DIGARR_DISABLE_REGISTRATION`, `DIGARR_ALLOW_INSECURE_COOKIES`, `DIGARR_MEDIA_SERVER_ALLOW_LOCAL`, `PROXY_AUTH_ENABLED`, and `SKIP_TLS_VERIFY` accept `true`, `false`, `1`, or `0`, in any letter case. Any other value stops startup with an error naming the variable. Earlier releases read every unrecognized value, including `TRUE`, as `false`; check these variables before upgrading. An empty value keeps the default.
+`DIGARR_DISABLE_REGISTRATION`, `DIGARR_ALLOW_INSECURE_COOKIES`, `DIGARR_MEDIA_SERVER_ALLOW_LOCAL`, `DIGARR_OIDC_ALLOW_LOCAL`, `PROXY_AUTH_ENABLED`, and `SKIP_TLS_VERIFY` accept `true`, `false`, `1`, or `0`, in any letter case. Any other value stops startup with an error naming the variable. Earlier releases read every unrecognized value, including `TRUE`, as `false`; check these variables before upgrading. An empty value keeps the default.
 
 ## Scrobbler write-access environment
 

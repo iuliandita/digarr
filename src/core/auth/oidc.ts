@@ -1,18 +1,23 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Configuration } from 'openid-client'
 import * as oidcClient from 'openid-client'
+import { envConfig } from '@/config/env'
 import { BlockedTargetError, guardedFetch } from '@/core/net/guarded-fetch'
 import { errMsg } from '@/core/validation'
 
 const ipPinningFetch: oidcClient.CustomFetch = async (url, options) => {
   try {
-    return await guardedFetch(url, options as unknown as RequestInit)
+    return await guardedFetch(url, options as unknown as RequestInit, {
+      policy: envConfig.oidcAllowLocal ? 'local' : 'public',
+    })
   } catch (err) {
     if (
       err instanceof BlockedTargetError &&
       (err.reason === 'blocked_host' || err.reason === 'blocked_ip')
     ) {
-      throw new Error('OIDC issuer resolves to a private/internal IP')
+      throw new Error(
+        'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.',
+      )
     }
     throw err
   }
