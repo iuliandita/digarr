@@ -219,23 +219,23 @@
     "configuration": {
       "files": {
         ".env.example": "609dd23e144ad259b0d7167235cb02c205e7c5699a613ef2526cf94eaf90421f",
-        "src/config/env.ts": "8854eb31c5893f6ce5945e92a90390d569e7a870dd291b176131b35fe6a63678"
+        "src/config/env.ts": "9f4aefba529e65f8e5583b3fece0808a047fb476ca02a7ae6ec9a90d6d65298c"
       },
-      "digest": "d20bc5a90bd95f440f7c2766ea8e221fca2f3223fb88d9e4ee16d5dd7771de96",
+      "digest": "8081f0cb5e3becdaf99628f33d04f822c1ef03ab8eff4deec12cd00603338461",
       "review": {
         "outcome": "docs-updated",
-        "docs": [".env.example", "docs/OPERATIONS.md", "CHANGELOG.md"],
-        "note": "Document the new 1100 ms default for DIGARR_MUSICBRAINZ_INTERVAL_MS; explicit values and the 1000 ms public floor are unchanged.",
+        "docs": ["docs/OPERATIONS.md", "CHANGELOG.md"],
+        "note": "New opt-in DIGARR_OIDC_ALLOW_LOCAL boolean (default false) documented in the OIDC guide, env example, boolean-settings list and changelog.",
         "breaking": "none",
         "migration": "",
-        "digest": "d20bc5a90bd95f440f7c2766ea8e221fca2f3223fb88d9e4ee16d5dd7771de96"
+        "digest": "8081f0cb5e3becdaf99628f33d04f822c1ef03ab8eff4deec12cd00603338461"
       }
     },
     "authentication": {
       "files": {
         "src/core/auth.ts": "483e0d8de413de2e5a91ae4daa99130279785adc090dd2e66b106595b65f2b54",
         "src/core/auth/cidr.ts": "37369afbd185498e1f20403e44fc877c2bf6e1af38948c1702d67b695c89c50b",
-        "src/core/auth/oidc.ts": "824a37cb005c3d9094a5a00e4dcec2f5da9c5af9b8d614215d94a8784c9c2a68",
+        "src/core/auth/oidc.ts": "6d1f9255da9b84c038a82ffffc60138a5ff0f3536f43a2ac4ef2bd768f626c30",
         "src/core/crypto.ts": "ee435124132851a3a20065c8125429687fd8b24ab66f7ab50ec183425a6d68f4",
         "src/core/oauth.ts": "23c54d509bf27770574221d6d3b5d8ea68e9a030aaa74b1a3ace37c55abd2385",
         "src/core/provider-auth.ts": "77ad75b128a06c5f44e1b0c239f94c25ad1c7698c55637ea1e9bbf78a273200d",
@@ -269,14 +269,14 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "54e90837e8b42880ee55b37f76d10d76bff30f327bb8ecce8922482fb7c1a24e",
+      "digest": "cd4b5bb7a165c3351785896c4766a0c83960983f1fd913083aaabc704b9ba7dd",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/AUTHENTICATION.md", "docs/API.md"],
-        "note": "The new cache-only batch lookup accepts the same personal-token scopes as the single-artist GET and uses the normal CSRF requirements for cookie-authenticated POST requests. Its 60-request-per-minute quota is shared by each user's sessions and tokens across client addresses.",
+        "docs": ["docs/AUTHENTICATION.md"],
+        "note": "OIDC issuer requests use the local address policy only when DIGARR_OIDC_ALLOW_LOCAL=true; default stays public-only and metadata/link-local stays blocked. Guide updated.",
         "breaking": "none",
         "migration": "",
-        "digest": "54e90837e8b42880ee55b37f76d10d76bff30f327bb8ecce8922482fb7c1a24e"
+        "digest": "cd4b5bb7a165c3351785896c4766a0c83960983f1fd913083aaabc704b9ba7dd"
       }
     },
     "api": {
@@ -792,7 +792,7 @@
     },
     "deployment": {
       "files": {
-        "deploy/docker/.env.example": "de2d22844cdcaaa0c3fe310a1336ffe44e4b45568055761c786c476af4293642",
+        "deploy/docker/.env.example": "6aa013f0aac443ee8cbdfa81ae4b02ec168ca608ba7d8d5ed37729d34ce62d54",
         "deploy/docker/Dockerfile": "d142ff6b773117269d159abb37dc297328ac90b29980739de66310523878f0c0",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
@@ -827,14 +827,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "5a6962ec6184c457f543d5f2f9c5aa750407ecd339716b85afc14a26ff44f832",
+      "digest": "b6557651cc504c3d0641474878877a84960c90bb680397b5470d051b0e54ce29",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "chart and rendered manifests move to 2.4.0 with the release bump; image digests are synced after publish",
+        "note": "Env example gains the commented, default-off DIGARR_OIDC_ALLOW_LOCAL entry; no image, port, volume, Helm or Unraid changes.",
         "breaking": "none",
         "migration": "",
-        "digest": "5a6962ec6184c457f543d5f2f9c5aa750407ecd339716b85afc14a26ff44f832"
+        "digest": "b6557651cc504c3d0641474878877a84960c90bb680397b5470d051b0e54ce29"
       }
     },
     "release": {
