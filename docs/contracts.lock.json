@@ -840,7 +840,7 @@
     "release": {
       "files": {
         ".github/workflows/backmerge-develop.yml": "dbeadfb762d4809374ee416b401bd9bcbb10dc0837da28d3e870753be5facbc4",
-        ".github/workflows/ci.yml": "913837c9873602c203b1dc2a1ba1f7eda7df4b39c1f43caa7004767add83e6d9",
+        ".github/workflows/ci.yml": "209edf75a05cb9c0cb34a262be21ad3d9a6da5dbc997d55769be3fd4b21c6304",
         ".github/workflows/compatibility.yml": "25311b14a3bc7915f374050de216a983d3128e8721b13377eee7b6353dbbb76f",
         ".github/workflows/docs-companions.yml": "b80b20db460104105666b4b30766f17e4f540c7a6ee817401017e1be707c7e25",
         ".github/workflows/evals.yml": "8749d4f5e81b7888f8ae794f89972553cb5c01eb8220e7adcf7df09fa96ff8ec",
@@ -849,20 +849,20 @@
         ".github/workflows/promote-stable.yml": "3c513dba307612279ed195dfbe714690e39d569eec772f16b4166c2ad2e07f61",
         ".github/workflows/prune-nightly.yml": "45356050bb6f8e31b798be6334a9957f2647caf723292220f1b0baa4b5edbe7d",
         ".github/workflows/release-readiness.yml": "1a536b7881b23b189eb62cac05d9ca52ae3325dc37a370880d08fe129969d457",
-        ".github/workflows/release.yml": "81482f7ac1ce1af6b92678b7676671e9c814cc992c69409a8a2ff1c8c3608174",
-        ".github/workflows/security.yml": "0cd6b7c148d043d995048105aa32d4f47bde54b0c23f6beb94643048b80baa90",
+        ".github/workflows/release.yml": "dd56d4f809b85b2836de24e1bd318a0b3ef9c2cd910eda3b419279e70aaf3dc1",
+        ".github/workflows/security.yml": "32ee73eb627604f066ec36892664b0ff7f3ce19a5f0c57ce6ccfa922c9ad6198",
         ".github/workflows/stale.yml": "bc0a50e08f4f55ebe963eda2084335765639d03fc5d52292eea09ef0e9368297",
         "package.json": "5d58a8be394d792893912f353e2c6d00a49196fa31224a7ea5d3c70cdefd2d53",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "a2c60cb323cfd7e90ef59e00495b5e1148bf2df2a3cc0a739ef038ca9964a585",
+      "digest": "ef386b7d7b11044174c83223ddde9d5cd37c4a653e5b41853c461b08cdf88624",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
-        "note": "release v2.4.0: changelog section with upgrade and rollback notes, README banner and pin examples, roadmap current release",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Workflow-only node-version pin bump from 26.13.1 to 26.14.0; no user-visible, release-process or deployment change.",
         "breaking": "none",
         "migration": "",
-        "digest": "a2c60cb323cfd7e90ef59e00495b5e1148bf2df2a3cc0a739ef038ca9964a585"
+        "digest": "ef386b7d7b11044174c83223ddde9d5cd37c4a653e5b41853c461b08cdf88624"
       }
     },
     "maintenance": {
