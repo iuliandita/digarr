@@ -45,10 +45,13 @@ function normalize(value: string): string {
     .trim()
 }
 
+/** "jazz, soul" means either one; a part without commas is matched as one phrase. */
 function getMoodKeywords(mood: string): string[] {
-  const normalizedMood = normalize(mood)
-  const aliases = MOOD_ALIASES[normalizedMood] ?? []
-  return [normalizedMood, ...aliases].filter(Boolean)
+  const keywords = mood.split(/[,;]/).flatMap((part) => {
+    const normalized = normalize(part)
+    return [normalized, ...(MOOD_ALIASES[normalized] ?? [])]
+  })
+  return [...new Set(keywords.filter(Boolean))]
 }
 
 function artistMatchesMood(artist: StrategyArtist, mood: string): boolean {
