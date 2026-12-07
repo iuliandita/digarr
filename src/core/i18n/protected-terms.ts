@@ -13,6 +13,7 @@ export const PROTECTED_I18N_TERMS = [
   'OpenAI',
   'Lidarr',
   'Jellyfin',
+  'Music Assistant',
   'Navidrome',
   'Spotify',
   'Subsonic',

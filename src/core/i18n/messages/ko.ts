@@ -1295,6 +1295,9 @@ export const ko = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin 플레이리스트',
   'settings.targetTypePlexPlaylist': 'Plex 플레이리스트',
   'settings.targetTypeNavidromePlaylist': 'Navidrome 플레이리스트',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant 재생목록',
+  'settings.fieldMusicAssistantToken': 'API 토큰',
+  'settings.fieldMusicAssistantProvider': '공급자 인스턴스',
   'settings.targetTypeSpotifyPlaylist': 'Spotify 플레이리스트',
   'settings.slskdModeHelp':
     'slskd는 릴리스를 대기열에 넣을 수 있지만, 완전한 자동화에는 연결된 Lidarr 대상이 필요합니다.',

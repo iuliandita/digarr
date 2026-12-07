@@ -1334,6 +1334,9 @@ export const ptBR = {
   'settings.targetTypeJellyfinPlaylist': 'Playlist do Jellyfin',
   'settings.targetTypePlexPlaylist': 'Playlist do Plex',
   'settings.targetTypeNavidromePlaylist': 'Playlist do Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Playlist do Music Assistant',
+  'settings.fieldMusicAssistantToken': 'Token de API',
+  'settings.fieldMusicAssistantProvider': 'Instância do provedor',
   'settings.targetTypeSpotifyPlaylist': 'Playlist do Spotify',
   'settings.slskdModeHelp':
     'O slskd pode enfileirar lançamentos, mas a automação completa exige um destino Lidarr vinculado.',

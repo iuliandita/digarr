@@ -1332,6 +1332,9 @@ export const ro = {
   'settings.targetTypeJellyfinPlaylist': 'Playlist Jellyfin',
   'settings.targetTypePlexPlaylist': 'Playlist Plex',
   'settings.targetTypeNavidromePlaylist': 'Playlist Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Playlist Music Assistant',
+  'settings.fieldMusicAssistantToken': 'Token API',
+  'settings.fieldMusicAssistantProvider': 'Instanța furnizorului',
   'settings.targetTypeSpotifyPlaylist': 'Playlist Spotify',
   'settings.slskdModeHelp':
     'slskd poate pune lansările la coadă, dar automatizarea completă necesită o destinație Lidarr conectată.',

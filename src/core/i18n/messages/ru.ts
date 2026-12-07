@@ -1335,6 +1335,9 @@ export const ru = {
   'settings.targetTypeJellyfinPlaylist': 'Плейлист Jellyfin',
   'settings.targetTypePlexPlaylist': 'Плейлист Plex',
   'settings.targetTypeNavidromePlaylist': 'Плейлист Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Плейлист Music Assistant',
+  'settings.fieldMusicAssistantToken': 'API-токен',
+  'settings.fieldMusicAssistantProvider': 'Экземпляр провайдера',
   'settings.targetTypeSpotifyPlaylist': 'Плейлист Spotify',
   'settings.slskdModeHelp':
     'slskd может ставить релизы в очередь, но для полной автоматизации нужна связанная цель Lidarr.',

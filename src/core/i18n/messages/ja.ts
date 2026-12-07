@@ -1313,6 +1313,9 @@ export const ja = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin プレイリスト',
   'settings.targetTypePlexPlaylist': 'Plex プレイリスト',
   'settings.targetTypeNavidromePlaylist': 'Navidrome プレイリスト',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant プレイリスト',
+  'settings.fieldMusicAssistantToken': 'API トークン',
+  'settings.fieldMusicAssistantProvider': 'プロバイダーインスタンス',
   'settings.targetTypeSpotifyPlaylist': 'Spotify プレイリスト',
   'settings.slskdModeHelp':
     'slskd はリリースをキューに入れられますが、完全な自動化には連携した Lidarr ターゲットが必要です。',

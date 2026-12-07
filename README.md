@@ -41,7 +41,7 @@ AI suggestions and MusicBrainz matches can be wrong, so check the artist and rel
 | [Deezer feeds](docs/AUTHENTICATION.md#deezer-app-setup) | Flow, favorites, followed artists, and playlists (own app required) |
 | Library sync | Lidarr, Plex, Jellyfin, Emby, Subsonic |
 | Approval and acquisition | Lidarr, slskd |
-| Playlist export | Spotify, Navidrome, Jellyfin, Emby, Plex |
+| Playlist export | Spotify, Navidrome, Jellyfin, Emby, Plex, Music Assistant |
 | Search | Spotify, Deezer, MusicBrainz; Bandcamp and TIDAL (both experimental) |
 | [Audio similarity](docs/OPERATIONS.md#audiomuse-ai-audio-similarity) | AudioMuse-AI (optional, experimental; v3.6.4+) |
 | AI recommendations | Anthropic, OpenAI, Gemini, Ollama, OpenAI-compatible endpoints |

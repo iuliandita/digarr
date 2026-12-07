@@ -9,6 +9,7 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 ### Added
 
 - Mood playlists accept several comma-separated keywords, such as `jazz, soul`; an artist matches when any of them fits its genre tags.
+- Music Assistant integration. A playlist target creates and refreshes playlists in one of Music Assistant's music providers (such as Tidal), and a per-user connection syncs the Music Assistant library so recommendations skip artists you already have. Music Assistant favourites also seed scans, and Music Assistant can suggest similar artists. Optionally, favouriting a suggested artist approves it. Playlist tracks are matched despite differences in punctuation, accents and version labels; the artist must match.
 
 ### Changed
 

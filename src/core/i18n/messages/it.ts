@@ -1337,6 +1337,9 @@ export const it = {
   'settings.targetTypeJellyfinPlaylist': 'Playlist Jellyfin',
   'settings.targetTypePlexPlaylist': 'Playlist Plex',
   'settings.targetTypeNavidromePlaylist': 'Playlist Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Playlist Music Assistant',
+  'settings.fieldMusicAssistantToken': 'Token API',
+  'settings.fieldMusicAssistantProvider': 'Istanza del provider',
   'settings.targetTypeSpotifyPlaylist': 'Playlist Spotify',
   'settings.slskdModeHelp':
     'slskd può mettere in coda le release, ma l’automazione completa richiede un target Lidarr collegato.',

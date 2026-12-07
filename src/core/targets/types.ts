@@ -11,6 +11,7 @@ export const TARGET_TYPES = [
   'jellyfin-playlist',
   'emby-playlist',
   'plex-playlist',
+  'music-assistant-playlist',
   'export',
 ] as const
 export type TargetType = (typeof TARGET_TYPES)[number]

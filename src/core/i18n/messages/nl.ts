@@ -1328,6 +1328,9 @@ export const nl = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin-afspeellijst',
   'settings.targetTypePlexPlaylist': 'Plex-afspeellijst',
   'settings.targetTypeNavidromePlaylist': 'Navidrome-afspeellijst',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant-afspeellijst',
+  'settings.fieldMusicAssistantToken': 'API-token',
+  'settings.fieldMusicAssistantProvider': 'Provider-instantie',
   'settings.targetTypeSpotifyPlaylist': 'Spotify-afspeellijst',
   'settings.slskdModeHelp':
     'slskd kan releases in de wachtrij zetten, maar volledige automatisering vereist een gekoppeld Lidarr-doel.',

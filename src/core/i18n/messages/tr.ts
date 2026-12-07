@@ -1310,6 +1310,9 @@ export const tr = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin çalma listesi',
   'settings.targetTypePlexPlaylist': 'Plex çalma listesi',
   'settings.targetTypeNavidromePlaylist': 'Navidrome çalma listesi',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant Çalma Listesi',
+  'settings.fieldMusicAssistantToken': 'API belirteci',
+  'settings.fieldMusicAssistantProvider': 'Sağlayıcı örneği',
   'settings.targetTypeSpotifyPlaylist': 'Spotify çalma listesi',
   'settings.slskdModeHelp':
     'slskd sürümleri kuyruğa alabilir, ancak tam otomasyon için bağlı bir Lidarr hedefi gerekir.',

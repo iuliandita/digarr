@@ -185,6 +185,29 @@ function getTargetTypes(
       ],
     },
     {
+      value: 'music-assistant-playlist',
+      label: t('settings.targetTypeMusicAssistantPlaylist'),
+      fields: [
+        {
+          key: 'url',
+          label: t('settings.fieldUrl'),
+          placeholder: 'http://music-assistant:8095',
+          type: 'url',
+        },
+        {
+          key: 'token',
+          label: t('settings.fieldMusicAssistantToken'),
+          placeholder: t('settings.fieldMusicAssistantToken'),
+          type: 'password',
+        },
+        {
+          key: 'providerInstance',
+          label: t('settings.fieldMusicAssistantProvider'),
+          placeholder: 'tidal--AbCdEf12',
+        },
+      ],
+    },
+    {
       value: 'spotify-playlist',
       label: t('settings.targetTypeSpotifyPlaylist'),
       fields: [],
