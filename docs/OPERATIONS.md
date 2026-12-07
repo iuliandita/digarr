@@ -190,6 +190,14 @@ Library > Health (`/library?tab=health`) offers scheduled sync and `Sync Now`. F
 
 The `music-assistant-playlist` target sends playlists to a [Music Assistant](https://music-assistant.io) server, which creates them in one of its streaming providers (Tidal, Qobuz, ...). Configure the server URL, a long-lived API token (Music Assistant: Settings > Profile > Authentication) and the **provider instance** id (for example `tidal--AbCdEf12`; shown by the connection test when it is wrong). Digarr calls Music Assistant's `POST /api` JSON endpoint. It searches each track by artist and title, accepts only an exact title and credited-artist match that exists in that provider instance, and skips everything else. Music Assistant cannot rename a provider playlist, so a regenerated playlist keeps its original name and only its tracks are replaced. The provider may take a few seconds to show newly added tracks.
 
+So far this target has only been tested with Tidal. Other providers that can create playlists, such as Qobuz or Spotify, need further testing.
+
+### Music Assistant library connection
+
+Settings > Connections > Music Assistant takes the server URL and a long-lived API token (stored encrypted when `DIGARR_ENCRYPTION_KEY` is set). Library sync reads every artist and album title in the Music Assistant library, local files and streaming providers alike, so those artists count as already owned. Digarr only reads through this connection. Artists without a MusicBrainz ID are matched by name, with the same album-title release-group fallback as Subsonic below. Like other media servers, a loopback address needs `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`.
+
+Migration 0064 adds the two nullable connection columns. Take a database backup before upgrading. The previous image ignores the columns, so rolling back needs no schema change.
+
 ### Navidrome and Subsonic matching
 
 Run `Sync Now` after updating artist tags. Valid OpenSubsonic artist `musicBrainzId` tags match directly, without a name search. A wrong MBID tag on a file needs a Reconciliation override. For untagged artists, Digarr reads optional album-title hints in pages of up to 500, including when the server caps pages below that size, and groups them by server artist ID. With two or three name candidates, one matching Album/EP breaks a tie when every other candidate has none; with more, the release-group fallback decides. That single match requires an exact normalized album title, excludes generic and self-titled albums, and preserves meaningful parentheticals and leading "The". Competing overlaps retain the existing requirement of at least two matches and twice the runner-up's count.

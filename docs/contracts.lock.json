@@ -95,6 +95,7 @@
         "drizzle/0061_artist_image_https.sql": "e9f0fb6c4dc1510b661ce181528ff4cadf158552ff655025b53352f3292336bb",
         "drizzle/0062_recommended_recording.sql": "ffedbec3adcdb5defda2148ea44de086324f37ce28db06f2e6e41d45a1395cef",
         "drizzle/0063_musicbrainz_cache.sql": "a6620525bad3748ce5db36ae38a30e65a58b438f8b5dc46c53681f859ff1c5e7",
+        "drizzle/0064_music_assistant_connection.sql": "27779f36131b1f2cb7f275c13a48b034ed14180b4a6962083f68c87540477f19",
         "drizzle/meta/0000_snapshot.json": "0288497d803f09f4ad1304b866b91ab25785865951841152291b11e6642230c2",
         "drizzle/meta/0001_snapshot.json": "2d057997cde52ff489663572db9d8c8a905017420e37fc808444e0fd2e23057d",
         "drizzle/meta/0002_snapshot.json": "1b11da03bfc729f4c3a59fed6765ed2e7fff3e602dc1738e176062cff922a4b9",
@@ -155,7 +156,8 @@
         "drizzle/meta/0061_snapshot.json": "2379d4a4e7c452ed5c6b7f6f998a5667d10b26a643268596a401c97ed1295557",
         "drizzle/meta/0062_snapshot.json": "46bbecc9872c87a9215685dec8f150b30f5321aebd309e684b8014753d5a9cce",
         "drizzle/meta/0063_snapshot.json": "fc2c028cf6abf199ac58d50624e60531738e1b9510d92e4002eed9373d924b07",
-        "drizzle/meta/_journal.json": "c29eeae6fbd667123e4f37527e78526299649be8dc5d7456cd028d0b78d20a9d",
+        "drizzle/meta/0064_snapshot.json": "55c7bb7f6b429a4d4e8fad24212f69231df22632d050abe93cd4e03fe98ccbb2",
+        "drizzle/meta/_journal.json": "665d88638ded40384d9ab158c9293eb185eee0386ee3e4ab3e9b29d2a63a7069",
         "scripts/prepare-rollback-backup.ts": "16f86f11d35ca8d4f20cda207fafb2c60323b301f1d9e3befe1e583981529a36",
         "scripts/rotate-encryption-key.ts": "45e964db2a6d7b623df8151d6ea256c83d6e0d6eb2984fd5c2409acdf1868980",
         "scripts/rotation-sites.ts": "6b25ef3f836cdc7a333fd493a09ae4bd770bded277ba164f01decbd3bf68d882",
@@ -202,18 +204,18 @@
         "src/db/queries/slskd-jobs.ts": "52944d8ec2333ca370f68c4791f89b628c2a2012804b4ab15da7b94e78738151",
         "src/db/queries/subscriptions.ts": "64f3bb457240921a82ba1de0ed12059a15bb65649e312686a3275ac53a1333f4",
         "src/db/queries/targets.ts": "9cdc79b2dc51f9ff3ce481f0f4b18ae33c3c356475b18f9b39b4b3639e1760dd",
-        "src/db/queries/users.ts": "f5ce2a210b6c7c2b957166a03799bf5f8295abc2920d675a09556fb048e44218",
-        "src/db/schema.ts": "e56becb441196945a28697233a175b543198670d1b2162aa031375191be824ab",
+        "src/db/queries/users.ts": "9875328017250ec8acfcc5264bbe38f60b0d0b71eaac4845da81b937a9b93a35",
+        "src/db/schema.ts": "a9d2c318c759fb1907d94d4ed37d42fc75c06a383d86c3e3e732f49ebe1d211b",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "89eada4d34fcbf51537b11b097c022ba2165834a31ffd0fb113c3a89087375d3",
+      "digest": "6c685ab66f0b21e22ef219d778eb79ecef40d64e273a02ad1b2262809cb44341",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "job list metadata allowlist now includes seedUnresolved; read-only query, no schema change",
+        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md", "docs/guides/switching-backends.md"],
+        "note": "Add two nullable users columns for the Music Assistant connection, safe to re-run, and document backup and rollback.",
         "breaking": "none",
-        "migration": "no upgrade step, rollback is safe and only hides the flag again, backup contents are unchanged",
-        "digest": "89eada4d34fcbf51537b11b097c022ba2165834a31ffd0fb113c3a89087375d3"
+        "migration": "Upgrade: take a complete database backup, then startup applies migration 0064. Rollback: the previous image ignores the new columns; restoring the backup is only needed to remove them.",
+        "digest": "6c685ab66f0b21e22ef219d778eb79ecef40d64e273a02ad1b2262809cb44341"
       }
     },
     "configuration": {

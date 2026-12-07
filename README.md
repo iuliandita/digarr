@@ -39,7 +39,7 @@ AI suggestions and MusicBrainz matches can be wrong, so check the artist and rel
 |-----|----------|
 | Scan taste-profile sources | ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby, Subsonic, Discogs |
 | [Deezer feeds](docs/AUTHENTICATION.md#deezer-app-setup) | Flow, favorites, followed artists, and playlists (own app required) |
-| Library sync | Lidarr, Plex, Jellyfin, Emby, Subsonic |
+| Library sync | Lidarr, Plex, Jellyfin, Emby, Subsonic, Music Assistant |
 | Approval and acquisition | Lidarr, slskd |
 | Playlist export | Spotify, Navidrome, Jellyfin, Emby, Plex, Music Assistant |
 | Search | Spotify, Deezer, MusicBrainz; Bandcamp and TIDAL (both experimental) |
