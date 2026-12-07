@@ -1234,7 +1234,7 @@ export const de = {
   'settings.picker.tidal': 'Lieblingskünstler als Grundlage für deinen Geschmack.',
   'settings.picker.jellyfin': 'Bibliothekssynchronisierung und Playlist-Export.',
   'settings.picker.media': 'Hörverlauf, Bibliothekssynchronisierung, Playlist-Export.',
-  'settings.picker.musicAssistant': 'Bibliotheksabgleich und Playlist-Export.',
+  'settings.picker.musicAssistant': 'Favoriten, Bibliotheksabgleich und Playlist-Export.',
   'settings.picker.subsonic': 'Favoriten, Bibliothekssynchronisierung, Playlist-Export.',
   'settings.picker.discogs': 'Deine Sammlung und Wunschliste als Geschmacksgrundlage.',
   'settings.artistImagesPartiallySaved':

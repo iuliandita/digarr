@@ -1207,7 +1207,7 @@ export const tr = {
   'settings.picker.tidal': 'Favori sanatçıların zevkin için başlangıç noktası olur.',
   'settings.picker.jellyfin': 'Kitaplık eşitleme ve çalma listesi dışa aktarımı.',
   'settings.picker.media': 'Çalma geçmişi, kitaplık eşitleme ve çalma listesi dışa aktarımı.',
-  'settings.picker.musicAssistant': 'Kitaplık eşitleme ve çalma listesi dışa aktarma.',
+  'settings.picker.musicAssistant': 'Favoriler, kitaplık eşitleme ve çalma listesi dışa aktarma.',
   'settings.picker.subsonic': 'Yıldızlılar, kitaplık eşitleme ve çalma listesi dışa aktarımı.',
   'settings.picker.discogs': 'Koleksiyonun ve istek listen zevkin için başlangıç noktası olur.',
   'settings.artistImagesPartiallySaved':

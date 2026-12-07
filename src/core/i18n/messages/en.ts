@@ -1211,7 +1211,7 @@ export const en = {
   'settings.picker.tidal': 'Favorite artists as taste seeds.',
   'settings.picker.jellyfin': 'Library sync and playlist export.',
   'settings.picker.media': 'Play history, library sync, playlist export.',
-  'settings.picker.musicAssistant': 'Library sync and playlist export.',
+  'settings.picker.musicAssistant': 'Favourites, library sync, playlist export.',
   'settings.picker.subsonic': 'Starred, library sync, playlist export.',
   'settings.picker.discogs': 'Your collection and wantlist as taste seeds.',
   'settings.artistImagesPartiallySaved':

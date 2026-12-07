@@ -23,11 +23,21 @@ type RawArtist = {
   external_ids?: Array<[string, string]>
 }
 
+export type MusicAssistantFavorites = {
+  artists: string[]
+  /** Primary artist of every favourite album, one entry per album. */
+  albumArtists: string[]
+  /** Primary artist of every favourite track, one entry per track. */
+  trackArtists: string[]
+}
+
+type RawTrack = { artists?: Array<{ name?: string }> }
+
 type RawAlbum = {
   item_id?: string | number
   name?: string
   year?: number | null
-  artists?: Array<{ item_id?: string | number }>
+  artists?: Array<{ item_id?: string | number; name?: string }>
 }
 
 const PAGE_SIZE = 500
@@ -40,7 +50,7 @@ function mbidOf(ids: RawArtist['external_ids']): string | undefined {
 
 /**
  * Music Assistant exposes its commands as JSON over `POST /api`: `{ command, args }`.
- * Read-only use: library listing and a connection test.
+ * Read-only use: library listing, favourites and a connection test.
  */
 export function createMusicAssistantClient(
   url: string,
@@ -122,6 +132,20 @@ export function createMusicAssistantClient(
       }))
   }
 
+  async function getFavorites(): Promise<MusicAssistantFavorites> {
+    const favorite = { favorite: true }
+    const artists = await pageAll<RawArtist>('music/artists/library_items', favorite)
+    const albums = await pageAll<RawAlbum>('music/albums/library_items', favorite)
+    const tracks = await pageAll<RawTrack>('music/tracks/library_items', favorite)
+    const primary = (rows: Array<RawAlbum | RawTrack>) =>
+      rows.flatMap((row) => (row.artists?.[0]?.name ? [row.artists[0].name] : []))
+    return {
+      artists: artists.flatMap((a) => (a.name ? [a.name] : [])),
+      albumArtists: primary(albums),
+      trackArtists: primary(tracks),
+    }
+  }
+
   async function testConnection(): Promise<ServiceTestResult> {
     try {
       const info = await command<{ server_version?: string; schema_version?: number }>('info')
@@ -138,5 +162,5 @@ export function createMusicAssistantClient(
     }
   }
 
-  return { getAllArtists, getAllAlbums, testConnection }
+  return { getAllArtists, getAllAlbums, getFavorites, testConnection }
 }

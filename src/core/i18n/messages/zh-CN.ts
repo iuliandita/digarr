@@ -1123,7 +1123,7 @@ export const zhCN = {
   'settings.picker.tidal': '将喜爱的艺术家用作音乐品味种子。',
   'settings.picker.jellyfin': '曲库同步和歌单导出。',
   'settings.picker.media': '播放历史、曲库同步和歌单导出。',
-  'settings.picker.musicAssistant': '媒体库同步和播放列表导出。',
+  'settings.picker.musicAssistant': '收藏、媒体库同步和播放列表导出。',
   'settings.picker.subsonic': '星标收藏、曲库同步和歌单导出。',
   'settings.picker.discogs': '将你的收藏和心愿单用作音乐品味种子。',
   'settings.artistImagesPartiallySaved': '图片偏好已保存，但服务器图片设置保存失败。',

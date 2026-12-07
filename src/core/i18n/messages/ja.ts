@@ -1209,7 +1209,7 @@ export const ja = {
   'settings.picker.tidal': 'お気に入りのアーティストを好みの基準に使用します。',
   'settings.picker.jellyfin': 'ライブラリ同期とプレイリストのエクスポート。',
   'settings.picker.media': '再生履歴、ライブラリ同期、プレイリストのエクスポート。',
-  'settings.picker.musicAssistant': 'ライブラリ同期とプレイリストの書き出し。',
+  'settings.picker.musicAssistant': 'お気に入り、ライブラリ同期、プレイリストの書き出し。',
   'settings.picker.subsonic': 'お気に入り、ライブラリ同期、プレイリストのエクスポート。',
   'settings.picker.discogs': 'コレクションと欲しいものリストを好みの基準に使用します。',
   'settings.artistImagesPartiallySaved':

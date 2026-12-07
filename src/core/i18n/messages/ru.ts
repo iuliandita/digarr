@@ -1227,7 +1227,7 @@ export const ru = {
   'settings.picker.jellyfin': 'Синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.media':
     'История воспроизведения, синхронизация библиотеки и экспорт плейлистов.',
-  'settings.picker.musicAssistant': 'Синхронизация библиотеки и экспорт плейлистов.',
+  'settings.picker.musicAssistant': 'Избранное, синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.subsonic': 'Избранное, синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.discogs': 'Твоя коллекция и список желаний как основа вкуса.',
   'settings.artistImagesPartiallySaved':

@@ -1224,7 +1224,7 @@ export const ro = {
   'settings.picker.tidal': 'Artiști favoriți ca bază pentru gusturile tale.',
   'settings.picker.jellyfin': 'Sincronizarea bibliotecii și export de playlisturi.',
   'settings.picker.media': 'Istoric de redare, sincronizarea bibliotecii și export de playlisturi.',
-  'settings.picker.musicAssistant': 'Sincronizare bibliotecă și export de playlisturi.',
+  'settings.picker.musicAssistant': 'Favorite, sincronizare bibliotecă și export de playlisturi.',
   'settings.picker.subsonic': 'Favorite, sincronizarea bibliotecii și export de playlisturi.',
   'settings.picker.discogs': 'Colecția și lista ta de dorințe ca bază pentru gusturi.',
   'settings.artistImagesPartiallySaved':

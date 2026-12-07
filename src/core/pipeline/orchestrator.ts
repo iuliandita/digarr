@@ -15,6 +15,7 @@ import { createEmbySource } from '@/core/plugins/emby'
 import { createJellyfinSource } from '@/core/plugins/jellyfin'
 import { createLastFmSource } from '@/core/plugins/lastfm'
 import { createListenBrainzSource } from '@/core/plugins/listenbrainz'
+import { createMusicAssistantSource } from '@/core/plugins/music-assistant'
 import { createPlexSource } from '@/core/plugins/plex'
 import { LISTENING_SOURCE_IDS, SourceRegistry } from '@/core/plugins/registry'
 import { createSpotifySource } from '@/core/plugins/spotify'
@@ -282,6 +283,13 @@ export class PipelineOrchestrator extends EventEmitter {
       const subPass = userConnections?.subsonicPassword
       if (subUrl && subUser && subPass) {
         registry.register(createSubsonicSource(subUrl, subUser, subPass, settings.skipTlsVerify))
+      }
+
+      // Music Assistant favourites
+      const maUrl = userConnections?.musicAssistantUrl
+      const maToken = userConnections?.musicAssistantToken
+      if (maUrl && maToken) {
+        registry.register(createMusicAssistantSource(maUrl, maToken, settings.skipTlsVerify))
       }
 
       const audiomuse =

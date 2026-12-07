@@ -56,6 +56,7 @@ const LIBRARY_SOURCE_NAMES: Record<string, string> = {
   emby: 'Emby',
   lidarr: 'Lidarr',
   subsonic: 'Subsonic',
+  'music-assistant': 'Music Assistant',
   navidrome: 'Navidrome',
 }
 

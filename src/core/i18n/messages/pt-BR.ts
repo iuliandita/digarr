@@ -1226,7 +1226,8 @@ export const ptBR = {
   'settings.picker.jellyfin': 'Sincronização da biblioteca e exportação de playlists.',
   'settings.picker.media':
     'Histórico de reprodução, sincronização da biblioteca e exportação de playlists.',
-  'settings.picker.musicAssistant': 'Sincronização da biblioteca e exportação de playlists.',
+  'settings.picker.musicAssistant':
+    'Favoritos, sincronização da biblioteca e exportação de playlists.',
   'settings.picker.subsonic': 'Favoritos, sincronização da biblioteca e exportação de playlists.',
   'settings.picker.discogs': 'Tua coleção e lista de desejos como base do teu gosto.',
   'settings.artistImagesPartiallySaved':

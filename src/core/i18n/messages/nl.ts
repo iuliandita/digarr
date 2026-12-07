@@ -1223,7 +1223,8 @@ export const nl = {
   'settings.picker.tidal': 'Favoriete artiesten als basis voor je smaak.',
   'settings.picker.jellyfin': 'Bibliotheeksynchronisatie en playlistexport.',
   'settings.picker.media': 'Afspeelgeschiedenis, bibliotheeksynchronisatie en playlistexport.',
-  'settings.picker.musicAssistant': 'Bibliotheeksynchronisatie en afspeellijsten exporteren.',
+  'settings.picker.musicAssistant':
+    'Favorieten, bibliotheeksynchronisatie en afspeellijsten exporteren.',
   'settings.picker.subsonic': 'Favorieten, bibliotheeksynchronisatie en playlistexport.',
   'settings.picker.discogs': 'Je verzameling en verlanglijst als basis voor je smaak.',
   'settings.artistImagesPartiallySaved':

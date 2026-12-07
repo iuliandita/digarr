@@ -1219,7 +1219,7 @@ export const uk = {
   'settings.picker.tidal': 'Улюблені виконавці як основа твого смаку.',
   'settings.picker.jellyfin': 'Синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.media': 'Історія відтворення, синхронізація бібліотеки та експорт плейлистів.',
-  'settings.picker.musicAssistant': 'Синхронізація бібліотеки та експорт плейлистів.',
+  'settings.picker.musicAssistant': 'Вибране, синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.subsonic': 'Обране, синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.discogs': 'Твоя колекція та список бажань як основа смаку.',
   'settings.artistImagesPartiallySaved':

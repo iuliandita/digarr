@@ -1228,7 +1228,8 @@ export const it = {
   'settings.picker.jellyfin': 'Sincronizzazione libreria ed esportazione playlist.',
   'settings.picker.media':
     'Cronologia di riproduzione, sincronizzazione libreria ed esportazione playlist.',
-  'settings.picker.musicAssistant': 'Sincronizzazione della libreria ed esportazione playlist.',
+  'settings.picker.musicAssistant':
+    'Preferiti, sincronizzazione della libreria ed esportazione playlist.',
   'settings.picker.subsonic': 'Preferiti, sincronizzazione libreria ed esportazione playlist.',
   'settings.picker.discogs': 'La tua raccolta e lista dei desideri come base per i tuoi gusti.',
   'settings.artistImagesPartiallySaved':
