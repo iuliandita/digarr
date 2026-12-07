@@ -1262,6 +1262,9 @@ export const ja = {
   'settings.jellyfinUserIdHelp':
     'Jellyfin のユーザー名（推奨）または UUID。ユーザー名は Jellyfin API で自動解決されます。',
   'settings.embyDescription': '視聴履歴とプレイリストエクスポート機能付きメディアサーバー',
+  'settings.musicAssistantSkipLocal': 'ローカルファイルを除外',
+  'settings.musicAssistantSkipLocalHelp':
+    'Music Assistant にローカルファイルとしてのみ存在するアーティスト、アルバム、お気に入りを無視します。',
   'settings.musicAssistantDescription':
     'Music Assistant のライブラリを同期すると、すでに持っている音楽はおすすめから除かれます。',
   'settings.subsonicDescription':

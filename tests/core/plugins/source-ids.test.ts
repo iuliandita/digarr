@@ -23,7 +23,7 @@ describe('LISTENING_SOURCE_IDS', () => {
       createEmbySource('http://x', 'k', 'uid', false, undefined),
       createDiscogsSource('t', 'u'),
       createSubsonicSource('http://x', 'u', 'p', false),
-      createMusicAssistantSource('http://x', 't', false),
+      createMusicAssistantSource('http://x', 't'),
     ]
     expect(new Set(sources.map((s) => s.id))).toEqual(new Set(LISTENING_SOURCE_IDS))
   })

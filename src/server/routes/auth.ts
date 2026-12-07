@@ -89,6 +89,7 @@ const ALLOWED_PREF_KEYS = new Set([
   'spotifyAutoloadDashboard',
   'applePreviews',
   'appleAutoloadDashboard',
+  'musicAssistantSkipLocalFiles',
 ])
 
 export function authRoutes(deps: AppDependencies) {

@@ -17,9 +17,9 @@ const COMPILATION_ARTISTS = new Set(['various artists', 'va'])
 export function createMusicAssistantSource(
   url: string,
   token: string,
-  skipTlsVerify?: boolean,
+  options?: { skipTlsVerify?: boolean; skipLocalFiles?: boolean },
 ): DiscoverySource {
-  const client = createMusicAssistantClient(url, token, { skipTlsVerify })
+  const client = createMusicAssistantClient(url, token, options)
 
   return {
     id: 'music-assistant',

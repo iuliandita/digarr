@@ -96,3 +96,23 @@ describe('music assistant client.testConnection()', () => {
     expect((await client().testConnection()).success).toBe(false)
   })
 })
+
+const local = { provider_domain: 'filesystem_local' }
+const tidal = { provider_domain: 'tidal' }
+
+describe('music assistant client local files', () => {
+  it('drops local-only items only when asked to', async () => {
+    mockPost.mockResolvedValue([
+      { item_id: '1', name: 'Nas only', provider_mappings: [local] },
+      { item_id: '2', name: 'Both', provider_mappings: [local, tidal] },
+      { item_id: '3', name: 'Stream', provider_mappings: [tidal] },
+      { item_id: '4', name: 'Unmapped' },
+    ])
+    const names = async (skipLocalFiles: boolean) =>
+      (await createMusicAssistantClient('http://ma', 't', { skipLocalFiles }).getAllArtists()).map(
+        (a) => a.name,
+      )
+    expect(await names(false)).toEqual(['Nas only', 'Both', 'Stream', 'Unmapped'])
+    expect(await names(true)).toEqual(['Both', 'Stream', 'Unmapped'])
+  })
+})

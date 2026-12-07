@@ -289,7 +289,12 @@ export class PipelineOrchestrator extends EventEmitter {
       const maUrl = userConnections?.musicAssistantUrl
       const maToken = userConnections?.musicAssistantToken
       if (maUrl && maToken) {
-        registry.register(createMusicAssistantSource(maUrl, maToken, settings.skipTlsVerify))
+        registry.register(
+          createMusicAssistantSource(maUrl, maToken, {
+            skipTlsVerify: settings.skipTlsVerify,
+            skipLocalFiles: prefs.musicAssistantSkipLocalFiles,
+          }),
+        )
       }
 
       const audiomuse =

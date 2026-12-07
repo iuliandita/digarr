@@ -44,7 +44,10 @@ export const updateEmailSchema = z
 // so existing fields stay permissive for in-flight client code. New fields
 // validate their value types here; genre priorities are validated in-handler.
 export const updatePreferencesSchema = z
-  .object({ netNewAlbumDiscovery: z.boolean().optional() })
+  .object({
+    netNewAlbumDiscovery: z.boolean().optional(),
+    musicAssistantSkipLocalFiles: z.boolean().optional(),
+  })
   .passthrough()
 
 export const createApiTokenSchema = z

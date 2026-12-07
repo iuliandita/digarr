@@ -710,6 +710,7 @@ export type Preferences = {
   lastfmLoveEnabled?: boolean
   spotifyAutoloadDashboard?: boolean
   applePreviews?: boolean
+  musicAssistantSkipLocalFiles?: boolean // ignore items that exist only as local files
   appleAutoloadDashboard?: boolean
   excludeRecentlyPlayed?: ExcludeRecentlyPlayed
 }

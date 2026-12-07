@@ -1289,6 +1289,9 @@ export const de = {
   'settings.jellyfinUserIdHelp':
     'Dein Jellyfin-Benutzername (empfohlen) oder UUID. Der Benutzername wird automatisch über die Jellyfin-API aufgelöst.',
   'settings.embyDescription': 'Medienserver mit Hörverlauf und Playlist-Export',
+  'settings.musicAssistantSkipLocal': 'Lokale Dateien überspringen',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignoriert Künstler, Alben und Favoriten, die in Music Assistant nur als lokale Dateien vorhanden sind.',
   'settings.musicAssistantDescription':
     'Gleiche deine Bibliothek aus Music Assistant ab, damit Empfehlungen Musik überspringen, die du schon hast.',
   'settings.subsonicDescription':

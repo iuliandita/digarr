@@ -18,6 +18,7 @@ export type MusicAssistantAlbum = {
 }
 
 type RawArtist = {
+  provider_mappings?: Array<{ provider_domain?: string }>
   item_id?: string | number
   name?: string
   external_ids?: Array<[string, string]>
@@ -31,9 +32,12 @@ export type MusicAssistantFavorites = {
   trackArtists: string[]
 }
 
-type RawTrack = { artists?: Array<{ name?: string }> }
+type RawMappings = { provider_mappings?: Array<{ provider_domain?: string }> }
+
+type RawTrack = RawMappings & { artists?: Array<{ name?: string }> }
 
 type RawAlbum = {
+  provider_mappings?: Array<{ provider_domain?: string }>
   item_id?: string | number
   name?: string
   year?: number | null
@@ -48,6 +52,14 @@ function mbidOf(ids: RawArtist['external_ids']): string | undefined {
   return hit?.[1] ? hit[1].toLowerCase() : undefined
 }
 
+/** True when every copy Music Assistant knows is a file on a filesystem provider. */
+function isLocalOnly({ provider_mappings: mappings }: RawMappings): boolean {
+  return (
+    Boolean(mappings?.length) &&
+    !!mappings?.every((m) => m.provider_domain?.startsWith('filesystem'))
+  )
+}
+
 /**
  * Music Assistant exposes its commands as JSON over `POST /api`: `{ command, args }`.
  * Read-only use: library listing, favourites and a connection test.
@@ -55,7 +67,7 @@ function mbidOf(ids: RawArtist['external_ids']): string | undefined {
 export function createMusicAssistantClient(
   url: string,
   token: string,
-  options?: { skipTlsVerify?: boolean },
+  options?: { skipTlsVerify?: boolean; skipLocalFiles?: boolean },
 ) {
   const http = createHttpClient({
     baseUrl: url.replace(/\/+$/, ''),
@@ -107,10 +119,19 @@ export function createMusicAssistantClient(
     )
   }
 
+  /** Library rows, without local-files-only items when the user skips local files. */
+  async function libraryRows<T extends RawMappings>(
+    name: string,
+    extra: Record<string, unknown> = {},
+  ): Promise<T[]> {
+    const rows = await pageAll<T>(name, extra)
+    return options?.skipLocalFiles ? rows.filter((row) => !isLocalOnly(row)) : rows
+  }
+
   async function getAllArtists(): Promise<MusicAssistantArtist[]> {
     // Listings return slim summary rows by default, without `external_ids`; the MusicBrainz id
     // only comes with the full rows. Servers that do not know `summary` ignore it.
-    const rows = await pageAll<RawArtist>('music/artists/library_items', { summary: false })
+    const rows = await libraryRows<RawArtist>('music/artists/library_items', { summary: false })
     return rows
       .filter((a) => a.item_id != null && a.name)
       .map((a) => ({
@@ -121,7 +142,7 @@ export function createMusicAssistantClient(
   }
 
   async function getAllAlbums(): Promise<MusicAssistantAlbum[]> {
-    const rows = await pageAll<RawAlbum>('music/albums/library_items')
+    const rows = await libraryRows<RawAlbum>('music/albums/library_items')
     return rows
       .filter((a) => a.item_id != null && a.name)
       .map((a) => ({
@@ -134,9 +155,9 @@ export function createMusicAssistantClient(
 
   async function getFavorites(): Promise<MusicAssistantFavorites> {
     const favorite = { favorite: true }
-    const artists = await pageAll<RawArtist>('music/artists/library_items', favorite)
-    const albums = await pageAll<RawAlbum>('music/albums/library_items', favorite)
-    const tracks = await pageAll<RawTrack>('music/tracks/library_items', favorite)
+    const artists = await libraryRows<RawArtist>('music/artists/library_items', favorite)
+    const albums = await libraryRows<RawAlbum>('music/albums/library_items', favorite)
+    const tracks = await libraryRows<RawTrack>('music/tracks/library_items', favorite)
     const primary = (rows: Array<RawAlbum | RawTrack>) =>
       rows.flatMap((row) => (row.artists?.[0]?.name ? [row.artists[0].name] : []))
     return {

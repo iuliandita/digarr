@@ -1284,6 +1284,9 @@ export const it = {
     "Il tuo nome utente Jellyfin (consigliato) o UUID. Il nome utente viene risolto automaticamente tramite l'API Jellyfin.",
   'settings.embyDescription':
     'Server multimediale con cronologia di ascolto ed esportazione playlist',
+  'settings.musicAssistantSkipLocal': 'Ignora i file locali',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignora artisti, album e preferiti presenti in Music Assistant solo come file locali.',
   'settings.musicAssistantDescription':
     'Sincronizza la tua libreria di Music Assistant così i consigli saltano la musica che hai già.',
   'settings.subsonicDescription':

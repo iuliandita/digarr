@@ -41,6 +41,7 @@ import {
   getDashboardGenreCoverage,
   getOAuthStatus,
   getPlexSections,
+  getUserPreferences,
   importDeezerFavorites,
   importDeezerFollowed,
   importSpotifyLikedSongs,
@@ -48,6 +49,7 @@ import {
   initiateOAuth,
   testService,
   updateSettings,
+  updateUserPreferences,
 } from '../../lib/api'
 import { useI18n } from '../../lib/i18n'
 import { ArtistImagesCard } from './artist-images-card'
@@ -151,6 +153,13 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const [subsonicPassword, setSubsonicPassword] = useState(unmaskSecret(settings.subsonicPassword))
   const [maUrl, setMaUrl] = useState(settings.musicAssistantUrl ?? '')
   const [maToken, setMaToken] = useState(unmaskSecret(settings.musicAssistantToken))
+  // Personal preference; undefined until the checkbox is touched.
+  const { data: userPrefs } = useQuery({
+    queryKey: ['user-preferences'],
+    queryFn: getUserPreferences,
+  })
+  const [maSkipLocalDraft, setMaSkipLocalDraft] = useState<boolean>()
+  const maSkipLocal = maSkipLocalDraft ?? userPrefs?.musicAssistantSkipLocalFiles === true
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -488,7 +497,12 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     testService('music-assistant', { url: maUrl, token: maToken }),
   )
   const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', () =>
-    updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
+    Promise.all([
+      updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
+      maSkipLocalDraft === undefined
+        ? undefined
+        : updateUserPreferences({ musicAssistantSkipLocalFiles: maSkipLocalDraft }),
+    ]),
   )
 
   async function initiateSpotifyOAuth() {
@@ -1797,6 +1811,16 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             onChange={(e) => setMaToken(e.target.value)}
           />
         </Field>
+        <label className="flex items-center gap-2 text-sm text-text">
+          <input
+            type="checkbox"
+            checked={maSkipLocal}
+            onChange={(e) => setMaSkipLocalDraft(e.target.checked)}
+            className="rounded border-border"
+          />
+          {t('settings.musicAssistantSkipLocal')}
+        </label>
+        <p className="text-xs text-muted">{t('settings.musicAssistantSkipLocalHelp')}</p>
         <ServiceFormFooter
           onTest={testMusicAssistant}
           testing={tests['music-assistant'] === 'testing'}
