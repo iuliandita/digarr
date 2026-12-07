@@ -446,6 +446,8 @@ export type UserConnections = {
   subsonicUrl: string | null
   subsonicUsername: string | null
   subsonicPassword: string | null
+  musicAssistantUrl: string | null
+  musicAssistantToken: string | null
 }
 
 export async function getUserConnections(
@@ -477,6 +479,8 @@ export async function getUserConnections(
       subsonicUrl: users.subsonicUrl,
       subsonicUsername: users.subsonicUsername,
       subsonicPassword: users.subsonicPassword,
+      musicAssistantUrl: users.musicAssistantUrl,
+      musicAssistantToken: users.musicAssistantToken,
     })
     .from(users)
     .where(eq(users.id, userId))

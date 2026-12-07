@@ -86,6 +86,8 @@ function emptyConnections() {
     subsonicUrl: null,
     subsonicUsername: null,
     subsonicPassword: null,
+    musicAssistantUrl: null,
+    musicAssistantToken: null,
   }
 }
 

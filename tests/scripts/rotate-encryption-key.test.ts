@@ -49,6 +49,7 @@ async function createDatabase(dataDir: string): Promise<void> {
             emby_api_key text,
             discogs_token text,
             subsonic_password text,
+            music_assistant_token text,
             preferences jsonb
           );
           CREATE TABLE oauth_tokens (

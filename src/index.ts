@@ -8,6 +8,7 @@ import { createDeezerClient } from './core/clients/deezer'
 import { createEmbyClient } from './core/clients/emby'
 import { createJellyfinClient } from './core/clients/jellyfin'
 import { createLidarrClient } from './core/clients/lidarr'
+import { createMusicAssistantClient } from './core/clients/music-assistant'
 import { createMusicBrainzClient } from './core/clients/musicbrainz'
 import { setMusicBrainzCacheStore } from './core/clients/musicbrainz-cache'
 import { createPlexClient } from './core/clients/plex'
@@ -32,6 +33,7 @@ import { SkyHookWarmer } from './core/library/skyhook-warmer'
 import { createEmbyLibrarySource } from './core/library/sources/emby'
 import { createJellyfinLibrarySource } from './core/library/sources/jellyfin'
 import { createLidarrLibrarySource } from './core/library/sources/lidarr'
+import { createMusicAssistantLibrarySource } from './core/library/sources/music-assistant'
 import { createPlexLibrarySource } from './core/library/sources/plex'
 import { createSubsonicLibrarySource } from './core/library/sources/subsonic'
 import { createLibrarySyncStore } from './core/library/store'
@@ -613,6 +615,14 @@ async function buildPerUserLibrarySources(userId: number) {
     sources.push(
       createSubsonicLibrarySource(
         createSubsonicClient(conns.subsonicUrl, conns.subsonicUsername, conns.subsonicPassword),
+        userId,
+      ),
+    )
+  }
+  if (conns.musicAssistantUrl && conns.musicAssistantToken) {
+    sources.push(
+      createMusicAssistantLibrarySource(
+        createMusicAssistantClient(conns.musicAssistantUrl, conns.musicAssistantToken),
         userId,
       ),
     )

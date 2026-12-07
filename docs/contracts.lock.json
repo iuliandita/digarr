@@ -236,7 +236,7 @@
         "src/core/auth.ts": "483e0d8de413de2e5a91ae4daa99130279785adc090dd2e66b106595b65f2b54",
         "src/core/auth/cidr.ts": "37369afbd185498e1f20403e44fc877c2bf6e1af38948c1702d67b695c89c50b",
         "src/core/auth/oidc.ts": "d939d12d4ee29bd3c4eff5fc17c41165fe56176268524425eda365be0d34a253",
-        "src/core/crypto.ts": "ee435124132851a3a20065c8125429687fd8b24ab66f7ab50ec183425a6d68f4",
+        "src/core/crypto.ts": "89ab343fd10d76e55ede9e728898a75a5cf14a2d3083868260a8eadf8919b554",
         "src/core/oauth.ts": "23c54d509bf27770574221d6d3b5d8ea68e9a030aaa74b1a3ace37c55abd2385",
         "src/core/provider-auth.ts": "77ad75b128a06c5f44e1b0c239f94c25ad1c7698c55637ea1e9bbf78a273200d",
         "src/core/sessions.ts": "22edb84bdcc5c09129e174ca141cc08eabf2181859c99da319cbf71a39848ad3",
@@ -269,14 +269,14 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "19e79f6d5f12e163e1b7cafed9e6a55e0baccf72f2eeec106abf35eff1cf008a",
+      "digest": "306cc49ef626caf0fe62fdd13a3773a7fa195a48ab80be525c930fad308fd6b0",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "parameter rename only, no behavior change",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md"],
+        "note": "feat(settings): add Music Assistant library connection",
         "breaking": "none",
         "migration": "",
-        "digest": "19e79f6d5f12e163e1b7cafed9e6a55e0baccf72f2eeec106abf35eff1cf008a"
+        "digest": "306cc49ef626caf0fe62fdd13a3773a7fa195a48ab80be525c930fad308fd6b0"
       }
     },
     "api": {
@@ -318,7 +318,7 @@
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "8b3c3777e3ad9c39503d09522d84c5666b12d5f78d6c83349afb07050835b56b",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
-        "src/server/routes/settings.ts": "45a4cd5b02f03dd2c48c879b26afa20bea2ac4ab2a3776a38d4c9cb63c0d8225",
+        "src/server/routes/settings.ts": "b57c3c451a481dc2c9db983324d3ad9cfcd76281a5eecf93eacf9ec13dca3181",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
         "src/server/routes/subscriptions.ts": "77fb5edc614cceed10db76e8cd3a19deed7f6267d6ccd906bcc8780fd112a674",
         "src/server/routes/targets.ts": "b3682f7c1d2166ee234af764b65537100d1be73c66364cdec4b63c6ac4824c0d",
@@ -334,7 +334,7 @@
         "src/server/schemas/playlists.ts": "3b9fd109610633b0f481e58b9206e5e0c1f75577a9b0c8e4a23949e3c7c667d8",
         "src/server/schemas/preview.ts": "30c67738f576daf67b1e01433480490bcfee6dffe8bc1b90f88c91eab496094a",
         "src/server/schemas/recommendations.ts": "d1b34fbcdfdc8edd459c999ae3a4ad7b4109679ba9e4a7600cae560e04ebddd6",
-        "src/server/schemas/settings.ts": "725f7c7e2a76be10ea019247275e1bd787e5f6db5564c565a93f8426976fe345",
+        "src/server/schemas/settings.ts": "7fc542e4ac05f798073997c9f80cd2ab2baf656a886c7158ad56d5eefc231b36",
         "src/server/schemas/subscriptions.ts": "c0550e8fd462b9d856b951ab185aefa38b839161d86b8151306438c79ef56812",
         "src/server/schemas/targets.ts": "dc753200209f7b75b61d52b0580a5bb649e7a4fc448c420d4f811d3b8868f82e",
         "src/server/schemas/user-notifications.ts": "0a0ec838fda6c9a8d930c7722c557c19095f9dc5e4192e9566012b5a5d9bc4c0",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "b042c5c5fde886b4a250ee2bdd7ea7c712a91ac3fa4d16655b5e4280ab355f05",
+      "digest": "14966f58934308bd2a3c85bfa39ebae69a1f7bf3b7fc88ed8513fdc1a131ba0b",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "quick discover drops more same-name ai picks; no endpoint, request or response shape changes",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md"],
+        "note": "feat(settings): add Music Assistant library connection",
         "breaking": "none",
         "migration": "",
-        "digest": "b042c5c5fde886b4a250ee2bdd7ea7c712a91ac3fa4d16655b5e4280ab355f05"
+        "digest": "14966f58934308bd2a3c85bfa39ebae69a1f7bf3b7fc88ed8513fdc1a131ba0b"
       }
     },
     "interface": {
@@ -636,7 +636,7 @@
         "src/core/library/health-scheduler.ts": "af286aae6e92bc4e712b15d1b2c2081fb7d7d4e2bb6680eaf766354d793cc410",
         "src/core/library/health.ts": "e67c96dc032158f1ffaeb6b009124d0c9ca9f9008284770ef8744eb233f59296",
         "src/core/library/normalize.ts": "32ad9c8cc8c59aa5ccf3930a20820fcaf4723173c4bbc1ea5fdf9501b3fd8953",
-        "src/core/library/reconciler.ts": "81f0a1900fa6e3404ddeb787e357c683587e3897047d0fe81c4d56848b325598",
+        "src/core/library/reconciler.ts": "ae4d653001ee84bbf547d80506de2f56abb0ad5e0cb4b77f837e80d75b73a6de",
         "src/core/library/scheduler.ts": "b491930c453956db266e9a83d4faec02db5f2b38a5281cefb2ecf134a2675e5d",
         "src/core/library/skyhook-warmer.ts": "839278ce83d2f1a1afc50dad4a2bb7905dd01b34b29f4f3f91370c128a8f480a",
         "src/core/library/sources/emby.ts": "0a032788829279d8c145118fee550c9d11ec706cc5804c9079c287912a4de73b",
@@ -783,17 +783,17 @@
         "src/core/types.ts": "50824fe3e91ee6f647d49b3eae0feb2adbf63d6782e9256375b2dff7ed65ff17",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
         "src/core/validation.ts": "c67443ddbaa236bfbe3d31c29668531e20fce1c7cb53b206c2e392ac419d8af1",
-        "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
+        "src/index.ts": "b03ef98dde50cbf74a0b7a8f76e715e466bc05e5084850b380c67bd542640697",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "17e00f2a04a06b9d80710244e79e5bbfc994f9c35ae5e860dc9337ecd987dbec",
+      "digest": "97b3adca18c9fd3f975eb74cebc87f07dfaf257796468f0c777f0a031effa8f1",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "feat(library): add Music Assistant library source",
+        "note": "feat(settings): add Music Assistant library connection",
         "breaking": "none",
         "migration": "",
-        "digest": "17e00f2a04a06b9d80710244e79e5bbfc994f9c35ae5e860dc9337ecd987dbec"
+        "digest": "97b3adca18c9fd3f975eb74cebc87f07dfaf257796468f0c777f0a031effa8f1"
       }
     },
     "deployment": {

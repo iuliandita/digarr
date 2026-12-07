@@ -80,6 +80,8 @@ function userRow(overrides: Partial<Record<string, unknown>> = {}) {
     subsonicUrl: null,
     subsonicUsername: null,
     subsonicPassword: null,
+    musicAssistantUrl: null,
+    musicAssistantToken: null,
     createdAt: new Date(),
     ...overrides,
   }

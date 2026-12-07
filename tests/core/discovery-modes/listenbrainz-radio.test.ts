@@ -59,6 +59,8 @@ const baseConnections: UserConnections = {
   subsonicUrl: null,
   subsonicUsername: null,
   subsonicPassword: null,
+  musicAssistantUrl: null,
+  musicAssistantToken: null,
 }
 
 beforeEach(() => {
