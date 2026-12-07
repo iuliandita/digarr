@@ -1232,6 +1232,7 @@ export const de = {
   'settings.picker.tidal': 'Lieblingskünstler als Grundlage für deinen Geschmack.',
   'settings.picker.jellyfin': 'Bibliothekssynchronisierung und Playlist-Export.',
   'settings.picker.media': 'Hörverlauf, Bibliothekssynchronisierung, Playlist-Export.',
+  'settings.picker.musicAssistant': 'Bibliotheksabgleich und Playlist-Export.',
   'settings.picker.subsonic': 'Favoriten, Bibliothekssynchronisierung, Playlist-Export.',
   'settings.picker.discogs': 'Deine Sammlung und Wunschliste als Geschmacksgrundlage.',
   'settings.artistImagesPartiallySaved':
@@ -1286,6 +1287,8 @@ export const de = {
   'settings.jellyfinUserIdHelp':
     'Dein Jellyfin-Benutzername (empfohlen) oder UUID. Der Benutzername wird automatisch über die Jellyfin-API aufgelöst.',
   'settings.embyDescription': 'Medienserver mit Hörverlauf und Playlist-Export',
+  'settings.musicAssistantDescription':
+    'Gleiche deine Bibliothek aus Music Assistant ab, damit Empfehlungen Musik überspringen, die du schon hast.',
   'settings.subsonicDescription':
     'Selbst gehosteter Musikserver (Navidrome, Airsonic) für Bibliothekssynchronisierung und Entdeckung',
   'settings.discogsDescription': 'Sammlung und Wunschliste von Discogs.',

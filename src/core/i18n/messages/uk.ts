@@ -1217,6 +1217,7 @@ export const uk = {
   'settings.picker.tidal': 'Улюблені виконавці як основа твого смаку.',
   'settings.picker.jellyfin': 'Синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.media': 'Історія відтворення, синхронізація бібліотеки та експорт плейлистів.',
+  'settings.picker.musicAssistant': 'Синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.subsonic': 'Обране, синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.discogs': 'Твоя колекція та список бажань як основа смаку.',
   'settings.artistImagesPartiallySaved':
@@ -1270,6 +1271,8 @@ export const uk = {
   'settings.jellyfinUserIdHelp':
     "Твоє ім'я користувача Jellyfin (рекомендується) або UUID. Ім'я автоматично розпізнається через Jellyfin API.",
   'settings.embyDescription': 'Медіасервер з історією прослуховування та експортом плейлистів',
+  'settings.musicAssistantDescription':
+    'Синхронізуй бібліотеку Music Assistant, щоб рекомендації пропускали музику, яка в тебе вже є.',
   'settings.subsonicDescription':
     'Самостійно розміщений музичний сервер (Navidrome, Airsonic) для синхронізації бібліотеки та відкриття',
   'settings.discogsDescription': 'Колекція та список бажань із Discogs.',

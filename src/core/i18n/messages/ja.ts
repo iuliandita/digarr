@@ -1207,6 +1207,7 @@ export const ja = {
   'settings.picker.tidal': 'お気に入りのアーティストを好みの基準に使用します。',
   'settings.picker.jellyfin': 'ライブラリ同期とプレイリストのエクスポート。',
   'settings.picker.media': '再生履歴、ライブラリ同期、プレイリストのエクスポート。',
+  'settings.picker.musicAssistant': 'ライブラリ同期とプレイリストの書き出し。',
   'settings.picker.subsonic': 'お気に入り、ライブラリ同期、プレイリストのエクスポート。',
   'settings.picker.discogs': 'コレクションと欲しいものリストを好みの基準に使用します。',
   'settings.artistImagesPartiallySaved':
@@ -1259,6 +1260,8 @@ export const ja = {
   'settings.jellyfinUserIdHelp':
     'Jellyfin のユーザー名（推奨）または UUID。ユーザー名は Jellyfin API で自動解決されます。',
   'settings.embyDescription': '視聴履歴とプレイリストエクスポート機能付きメディアサーバー',
+  'settings.musicAssistantDescription':
+    'Music Assistant のライブラリを同期すると、すでに持っている音楽はおすすめから除かれます。',
   'settings.subsonicDescription':
     'ライブラリ同期と発見のためのセルフホスト音楽サーバー（Navidrome、Airsonic）',
   'settings.discogsDescription': 'Discogs のコレクションとウォントリスト。',

@@ -1224,6 +1224,7 @@ export const ptBR = {
   'settings.picker.jellyfin': 'Sincronização da biblioteca e exportação de playlists.',
   'settings.picker.media':
     'Histórico de reprodução, sincronização da biblioteca e exportação de playlists.',
+  'settings.picker.musicAssistant': 'Sincronização da biblioteca e exportação de playlists.',
   'settings.picker.subsonic': 'Favoritos, sincronização da biblioteca e exportação de playlists.',
   'settings.picker.discogs': 'Tua coleção e lista de desejos como base do teu gosto.',
   'settings.artistImagesPartiallySaved':
@@ -1277,6 +1278,8 @@ export const ptBR = {
   'settings.jellyfinUserIdHelp':
     'Seu nome de usuário do Jellyfin (recomendado) ou UUID. O nome de usuário é resolvido automaticamente pela API do Jellyfin.',
   'settings.embyDescription': 'Servidor de mídia com histórico de escuta e exportação de playlists',
+  'settings.musicAssistantDescription':
+    'Sincronize sua biblioteca do Music Assistant para que as recomendações pulem a música que você já tem.',
   'settings.subsonicDescription':
     'Servidor de música auto-hospedado (Navidrome, Airsonic) para sincronização de biblioteca e descoberta',
   'settings.discogsDescription': 'Coleção e lista de desejos do Discogs.',
