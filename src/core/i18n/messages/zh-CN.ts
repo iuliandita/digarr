@@ -1173,6 +1173,7 @@ export const zhCN = {
   'settings.jellyfinUserIdHelp':
     '你的 Jellyfin 用户名（推荐）或 UUID。用户名会通过 Jellyfin API 自动解析。',
   'settings.embyDescription': '带收听历史和播放列表导出功能的媒体服务器',
+  'settings.musicAssistantFavoriteSeeds': '将收藏用作口味种子',
   'settings.musicAssistantSkipLocal': '跳过本地文件',
   'settings.musicAssistantSkipLocalHelp':
     '忽略在 Music Assistant 中仅以本地文件形式存在的艺术家、专辑和收藏。',

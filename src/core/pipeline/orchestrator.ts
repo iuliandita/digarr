@@ -288,7 +288,7 @@ export class PipelineOrchestrator extends EventEmitter {
       // Music Assistant favourites
       const maUrl = userConnections?.musicAssistantUrl
       const maToken = userConnections?.musicAssistantToken
-      if (maUrl && maToken) {
+      if (maUrl && maToken && prefs.musicAssistantFavoriteSeeds !== false) {
         registry.register(
           createMusicAssistantSource(maUrl, maToken, {
             skipTlsVerify: settings.skipTlsVerify,

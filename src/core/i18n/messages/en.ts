@@ -1264,6 +1264,7 @@ export const en = {
   'settings.jellyfinUserIdHelp':
     'Your Jellyfin username (recommended) or UUID. The username is resolved automatically via the Jellyfin API.',
   'settings.embyDescription': 'Media server with listening history and playlist export',
+  'settings.musicAssistantFavoriteSeeds': 'Use favourites as taste seeds',
   'settings.musicAssistantSkipLocal': 'Skip local files',
   'settings.musicAssistantSkipLocalHelp':
     'Ignores artists, albums and favourites that exist only as local files in Music Assistant.',

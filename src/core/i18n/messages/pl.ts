@@ -1273,6 +1273,7 @@ export const pl = {
   'settings.jellyfinUserIdHelp':
     'Twoja nazwa użytkownika Jellyfin (zalecana) lub UUID. Nazwa użytkownika jest automatycznie rozwiązywana przez API Jellyfin.',
   'settings.embyDescription': 'Serwer multimediów z historią słuchania i eksportem playlist',
+  'settings.musicAssistantFavoriteSeeds': 'Używaj ulubionych jako punktu wyjścia',
   'settings.musicAssistantSkipLocal': 'Pomiń pliki lokalne',
   'settings.musicAssistantSkipLocalHelp':
     'Ignoruje wykonawców, albumy i ulubione, które w Music Assistant istnieją tylko jako pliki lokalne.',

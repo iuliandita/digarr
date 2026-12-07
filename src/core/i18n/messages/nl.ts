@@ -1278,6 +1278,7 @@ export const nl = {
   'settings.jellyfinUserIdHelp':
     'Je Jellyfin-gebruikersnaam (aanbevolen) of UUID. De gebruikersnaam wordt automatisch opgelost via de Jellyfin-API.',
   'settings.embyDescription': 'Mediaserver met luistergeschiedenis en afspeellijstexport',
+  'settings.musicAssistantFavoriteSeeds': 'Favorieten gebruiken als smaakvertrekpunt',
   'settings.musicAssistantSkipLocal': 'Lokale bestanden overslaan',
   'settings.musicAssistantSkipLocalHelp':
     'Negeert artiesten, albums en favorieten die in Music Assistant alleen als lokale bestanden bestaan.',

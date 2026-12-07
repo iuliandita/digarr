@@ -1259,6 +1259,7 @@ export const tr = {
   'settings.jellyfinUserIdHelp':
     "Jellyfin kullanıcı adın (önerilen) veya UUID. Kullanıcı adı, Jellyfin API'si aracılığıyla otomatik olarak çözümlenir.",
   'settings.embyDescription': 'Dinleme geçmişi ve çalma listesi dışa aktarma ile medya sunucusu',
+  'settings.musicAssistantFavoriteSeeds': 'Favorileri zevk başlangıç noktası olarak kullan',
   'settings.musicAssistantSkipLocal': 'Yerel dosyaları atla',
   'settings.musicAssistantSkipLocalHelp':
     'Music Assistant içinde yalnızca yerel dosya olarak bulunan sanatçıları, albümleri ve favorileri yok sayar.',

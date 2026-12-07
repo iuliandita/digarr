@@ -46,6 +46,7 @@ export const updateEmailSchema = z
 export const updatePreferencesSchema = z
   .object({
     netNewAlbumDiscovery: z.boolean().optional(),
+    musicAssistantFavoriteSeeds: z.boolean().optional(),
     musicAssistantSkipLocalFiles: z.boolean().optional(),
   })
   .passthrough()

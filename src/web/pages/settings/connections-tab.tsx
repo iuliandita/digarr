@@ -160,6 +160,8 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   })
   const [maSkipLocalDraft, setMaSkipLocalDraft] = useState<boolean>()
   const maSkipLocal = maSkipLocalDraft ?? userPrefs?.musicAssistantSkipLocalFiles === true
+  const [maFavoriteSeedsDraft, setMaFavoriteSeedsDraft] = useState<boolean>()
+  const maFavoriteSeeds = maFavoriteSeedsDraft ?? userPrefs?.musicAssistantFavoriteSeeds !== false
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -499,9 +501,16 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', () =>
     Promise.all([
       updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
-      maSkipLocalDraft === undefined
+      maSkipLocalDraft === undefined && maFavoriteSeedsDraft === undefined
         ? undefined
-        : updateUserPreferences({ musicAssistantSkipLocalFiles: maSkipLocalDraft }),
+        : updateUserPreferences({
+            ...(maSkipLocalDraft === undefined
+              ? {}
+              : { musicAssistantSkipLocalFiles: maSkipLocalDraft }),
+            ...(maFavoriteSeedsDraft === undefined
+              ? {}
+              : { musicAssistantFavoriteSeeds: maFavoriteSeedsDraft }),
+          }),
     ]),
   )
 
@@ -1811,6 +1820,15 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             onChange={(e) => setMaToken(e.target.value)}
           />
         </Field>
+        <label className="flex items-center gap-2 text-sm text-text">
+          <input
+            type="checkbox"
+            checked={maFavoriteSeeds}
+            onChange={(e) => setMaFavoriteSeedsDraft(e.target.checked)}
+            className="rounded border-border"
+          />
+          {t('settings.musicAssistantFavoriteSeeds')}
+        </label>
         <label className="flex items-center gap-2 text-sm text-text">
           <input
             type="checkbox"
