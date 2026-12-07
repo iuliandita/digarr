@@ -20,6 +20,17 @@ export type AutoApproveDeps = {
       artist: { mbid: string; name: string }
     }>
   >
+  /** Every pending recommendation of the user, across batches. */
+  getPendingRecommendations?: () => Promise<
+    Array<{
+      id: number
+      score: number
+      status: string
+      kind: string
+      recommendedReleaseGroupId: string | null
+      artist: { mbid: string; name: string }
+    }>
+  >
   getEnabledTargets: () => Promise<DestinationTarget[]>
   updateRecommendationStatus: (
     id: number,
@@ -32,7 +43,7 @@ export type AutoApproveDeps = {
   canApprove?: (score: number) => Promise<boolean>
 }
 
-type AutoApproveConfig = {
+export type AutoApproveConfig = {
   threshold: number
   monitorOption: 'all' | 'new' | 'missing' | 'existing' | 'latest' | 'first' | 'none'
 }

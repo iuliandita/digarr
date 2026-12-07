@@ -1266,6 +1266,7 @@ export const en = {
   'settings.embyDescription': 'Media server with listening history and playlist export',
   'settings.musicAssistantFavoriteSeeds': 'Use favourites as taste seeds',
   'settings.musicAssistantSimilarArtists': 'Suggest similar artists',
+  'settings.musicAssistantFavoriteApprove': 'Approve suggested artists you mark as favourite',
   'settings.musicAssistantSkipLocal': 'Skip local files',
   'settings.musicAssistantSkipLocalHelp':
     'Ignores artists, albums and favourites that exist only as local files in Music Assistant.',

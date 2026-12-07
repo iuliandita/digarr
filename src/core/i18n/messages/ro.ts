@@ -1280,6 +1280,8 @@ export const ro = {
   'settings.embyDescription': 'Server media cu istoric de ascultare și export liste de redare',
   'settings.musicAssistantFavoriteSeeds': 'Folosește favoritele ca punct de plecare',
   'settings.musicAssistantSimilarArtists': 'Sugerează artiști similari',
+  'settings.musicAssistantFavoriteApprove':
+    'Aprobă artiștii sugerați pe care îi marchezi ca favoriți',
   'settings.musicAssistantSkipLocal': 'Omite fișierele locale',
   'settings.musicAssistantSkipLocalHelp':
     'Ignoră artiștii, albumele și favoritele care există în Music Assistant doar ca fișiere locale.',

@@ -164,6 +164,9 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const maFavoriteSeeds = maFavoriteSeedsDraft ?? userPrefs?.musicAssistantFavoriteSeeds !== false
   const [maSimilarDraft, setMaSimilarDraft] = useState<boolean>()
   const maSimilar = maSimilarDraft ?? userPrefs?.musicAssistantSimilarArtists !== false
+  const [maFavoriteApproveDraft, setMaFavoriteApproveDraft] = useState<boolean>()
+  const maFavoriteApprove =
+    maFavoriteApproveDraft ?? userPrefs?.musicAssistantFavoriteApprove === true
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -503,7 +506,9 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', () =>
     Promise.all([
       updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
-      [maSkipLocalDraft, maFavoriteSeedsDraft, maSimilarDraft].every((v) => v === undefined)
+      [maSkipLocalDraft, maFavoriteSeedsDraft, maSimilarDraft, maFavoriteApproveDraft].every(
+        (v) => v === undefined,
+      )
         ? undefined
         : updateUserPreferences({
             ...(maSkipLocalDraft === undefined
@@ -515,6 +520,9 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             ...(maSimilarDraft === undefined
               ? {}
               : { musicAssistantSimilarArtists: maSimilarDraft }),
+            ...(maFavoriteApproveDraft === undefined
+              ? {}
+              : { musicAssistantFavoriteApprove: maFavoriteApproveDraft }),
           }),
     ]),
   )
@@ -1842,6 +1850,15 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             className="rounded border-border"
           />
           {t('settings.musicAssistantSimilarArtists')}
+        </label>
+        <label className="flex items-center gap-2 text-sm text-text">
+          <input
+            type="checkbox"
+            checked={maFavoriteApprove}
+            onChange={(e) => setMaFavoriteApproveDraft(e.target.checked)}
+            className="rounded border-border"
+          />
+          {t('settings.musicAssistantFavoriteApprove')}
         </label>
         <label className="flex items-center gap-2 text-sm text-text">
           <input

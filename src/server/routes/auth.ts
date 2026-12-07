@@ -91,6 +91,7 @@ const ALLOWED_PREF_KEYS = new Set([
   'appleAutoloadDashboard',
   'musicAssistantFavoriteSeeds',
   'musicAssistantSimilarArtists',
+  'musicAssistantFavoriteApprove',
   'musicAssistantSkipLocalFiles',
 ])
 

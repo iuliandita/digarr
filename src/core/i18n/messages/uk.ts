@@ -1275,6 +1275,8 @@ export const uk = {
   'settings.embyDescription': 'Медіасервер з історією прослуховування та експортом плейлистів',
   'settings.musicAssistantFavoriteSeeds': 'Використовувати вибране як основу смаку',
   'settings.musicAssistantSimilarArtists': 'Пропонувати схожих виконавців',
+  'settings.musicAssistantFavoriteApprove':
+    'Схвалювати запропонованих виконавців, доданих у вибране',
   'settings.musicAssistantSkipLocal': 'Пропускати локальні файли',
   'settings.musicAssistantSkipLocalHelp':
     'Ігнорує виконавців, альбоми та вибране, які є в Music Assistant лише як локальні файли.',

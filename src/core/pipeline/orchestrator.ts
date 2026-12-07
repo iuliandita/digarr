@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import { envConfig } from '@/config/env'
 import type { AudioMuseConfig } from '@/core/clients/audiomuse'
 import { createListenBrainzClient } from '@/core/clients/listenbrainz'
+import { createMusicAssistantClient } from '@/core/clients/music-assistant'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { decryptChannelSecrets } from '@/core/crypto'
 import type { SupportedLocale } from '@/core/i18n/locales'
@@ -32,6 +33,7 @@ import { type AutoApproveDeps, autoApprove } from './auto-approve'
 import { PipelineCancelledError } from './cancel'
 import { discover } from './discover'
 import { enrichGenres } from './enrich'
+import { approveFavorited } from './favorite-approve'
 import { excludeRecentlyPlayed, filter } from './filter'
 import { type GenreBackfillDb, hydrateArtistGenres, warmArtistGenres } from './genre-backfill'
 import { createArtistImageClients } from './image-clients'
@@ -299,6 +301,32 @@ export class PipelineOrchestrator extends EventEmitter {
             similarArtists: maSimilar,
           }),
         )
+      }
+
+      // Favourites given since the last scan approve their pending suggestions
+      if (
+        maUrl &&
+        maToken &&
+        prefs.musicAssistantFavoriteApprove === true &&
+        deps.autoApproveDeps
+      ) {
+        try {
+          const favorites = await createMusicAssistantClient(maUrl, maToken, {
+            skipTlsVerify: settings.skipTlsVerify,
+          }).getFavorites()
+          const result = await approveFavorited(
+            [...favorites.artists, ...favorites.albumArtists, ...favorites.trackArtists],
+            prefs.autoApproveMonitorOption ?? 'all',
+            deps.autoApproveDeps,
+            signal,
+          )
+          if (result.approved > 0 || result.failed > 0) {
+            console.log(`Favourite approve: ${result.approved} approved, ${result.failed} failed`)
+          }
+        } catch (err) {
+          if (err instanceof PipelineCancelledError) throw err
+          console.warn(`Favourite approve skipped: ${errMsg(err)}`)
+        }
       }
 
       const audiomuse =

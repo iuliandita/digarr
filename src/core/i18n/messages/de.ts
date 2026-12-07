@@ -1291,6 +1291,8 @@ export const de = {
   'settings.embyDescription': 'Medienserver mit Hörverlauf und Playlist-Export',
   'settings.musicAssistantFavoriteSeeds': 'Favoriten als Ausgangspunkt für Empfehlungen nutzen',
   'settings.musicAssistantSimilarArtists': 'Ähnliche Künstler vorschlagen',
+  'settings.musicAssistantFavoriteApprove':
+    'Vorgeschlagene Künstler freigeben, wenn du sie favorisierst',
   'settings.musicAssistantSkipLocal': 'Lokale Dateien überspringen',
   'settings.musicAssistantSkipLocalHelp':
     'Ignoriert Künstler, Alben und Favoriten, die in Music Assistant nur als lokale Dateien vorhanden sind.',

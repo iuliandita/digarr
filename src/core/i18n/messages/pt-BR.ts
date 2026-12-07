@@ -1283,6 +1283,7 @@ export const ptBR = {
   'settings.embyDescription': 'Servidor de mídia com histórico de escuta e exportação de playlists',
   'settings.musicAssistantFavoriteSeeds': 'Usar favoritos como sementes de gosto',
   'settings.musicAssistantSimilarArtists': 'Sugerir artistas parecidos',
+  'settings.musicAssistantFavoriteApprove': 'Aprovar artistas sugeridos que você favoritar',
   'settings.musicAssistantSkipLocal': 'Ignorar arquivos locais',
   'settings.musicAssistantSkipLocalHelp':
     'Ignora artistas, álbuns e favoritos que no Music Assistant existem apenas como arquivos locais.',

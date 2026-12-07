@@ -1264,6 +1264,7 @@ export const ja = {
   'settings.embyDescription': '視聴履歴とプレイリストエクスポート機能付きメディアサーバー',
   'settings.musicAssistantFavoriteSeeds': 'お気に入りを好みの起点にする',
   'settings.musicAssistantSimilarArtists': '似たアーティストを提案する',
+  'settings.musicAssistantFavoriteApprove': 'お気に入りにしたおすすめアーティストを承認する',
   'settings.musicAssistantSkipLocal': 'ローカルファイルを除外',
   'settings.musicAssistantSkipLocalHelp':
     'Music Assistant にローカルファイルとしてのみ存在するアーティスト、アルバム、お気に入りを無視します。',

@@ -1286,6 +1286,8 @@ export const it = {
     'Server multimediale con cronologia di ascolto ed esportazione playlist',
   'settings.musicAssistantFavoriteSeeds': 'Usa i preferiti come spunto per i consigli',
   'settings.musicAssistantSimilarArtists': 'Suggerisci artisti simili',
+  'settings.musicAssistantFavoriteApprove':
+    'Approva gli artisti suggeriti che segni come preferiti',
   'settings.musicAssistantSkipLocal': 'Ignora i file locali',
   'settings.musicAssistantSkipLocalHelp':
     'Ignora artisti, album e preferiti presenti in Music Assistant solo come file locali.',

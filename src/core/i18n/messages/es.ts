@@ -1289,6 +1289,8 @@ export const es = {
     'Servidor multimedia con historial de escucha y exportación de listas',
   'settings.musicAssistantFavoriteSeeds': 'Usar favoritos como semillas de gustos',
   'settings.musicAssistantSimilarArtists': 'Sugerir artistas similares',
+  'settings.musicAssistantFavoriteApprove':
+    'Aprobar los artistas sugeridos que marques como favoritos',
   'settings.musicAssistantSkipLocal': 'Omitir archivos locales',
   'settings.musicAssistantSkipLocalHelp':
     'Ignora artistas, álbumes y favoritos que en Music Assistant solo existen como archivos locales.',

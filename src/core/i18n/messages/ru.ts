@@ -1284,6 +1284,8 @@ export const ru = {
   'settings.embyDescription': 'Медиасервер с историей прослушивания и экспортом плейлистов',
   'settings.musicAssistantFavoriteSeeds': 'Использовать избранное как основу вкуса',
   'settings.musicAssistantSimilarArtists': 'Предлагать похожих исполнителей',
+  'settings.musicAssistantFavoriteApprove':
+    'Одобрять предложенных исполнителей, добавленных в избранное',
   'settings.musicAssistantSkipLocal': 'Пропускать локальные файлы',
   'settings.musicAssistantSkipLocalHelp':
     'Игнорирует исполнителей, альбомы и избранное, которые есть в Music Assistant только как локальные файлы.',

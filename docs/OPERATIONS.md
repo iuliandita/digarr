@@ -202,6 +202,8 @@ The same connection also feeds scans: Music Assistant favourites become taste se
 
 **Suggest similar artists** (per user, on by default) also asks Music Assistant for artists similar to each scan seed. Digarr looks the seed up by exact name; Music Assistant answers from a streaming provider's catalogue (for example Tidal), and the first 20 are scored by position.
 
+**Approve suggested artists you mark as favourite** (per user, off by default): at the start of each scan, pending artist suggestions whose artist now has a Music Assistant favourite (artist, album or track) are approved. This uses the normal approval path, so approval policy applies and enabled targets such as Lidarr receive the artist. Rejected and album suggestions are not changed.
+
 Compilation credits such as "Various Artists" are ignored. Favourites are Music Assistant's library favourites, so on a shared server they can include other household members' choices.
 
 Migration 0064 adds the two nullable connection columns. Take a database backup before upgrading. The previous image ignores the columns, so rolling back needs no schema change.
