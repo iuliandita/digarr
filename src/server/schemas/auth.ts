@@ -47,6 +47,7 @@ export const updatePreferencesSchema = z
   .object({
     netNewAlbumDiscovery: z.boolean().optional(),
     musicAssistantFavoriteSeeds: z.boolean().optional(),
+    musicAssistantSimilarArtists: z.boolean().optional(),
     musicAssistantSkipLocalFiles: z.boolean().optional(),
   })
   .passthrough()

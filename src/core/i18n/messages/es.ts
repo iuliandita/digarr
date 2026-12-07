@@ -1288,6 +1288,7 @@ export const es = {
   'settings.embyDescription':
     'Servidor multimedia con historial de escucha y exportación de listas',
   'settings.musicAssistantFavoriteSeeds': 'Usar favoritos como semillas de gustos',
+  'settings.musicAssistantSimilarArtists': 'Sugerir artistas similares',
   'settings.musicAssistantSkipLocal': 'Omitir archivos locales',
   'settings.musicAssistantSkipLocalHelp':
     'Ignora artistas, álbumes y favoritos que en Music Assistant solo existen como archivos locales.',

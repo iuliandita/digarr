@@ -62,7 +62,7 @@ function isLocalOnly({ provider_mappings: mappings }: RawMappings): boolean {
 
 /**
  * Music Assistant exposes its commands as JSON over `POST /api`: `{ command, args }`.
- * Read-only use: library listing, favourites and a connection test.
+ * Read-only use: library listing, favourites, similar artists and a connection test.
  */
 export function createMusicAssistantClient(
   url: string,
@@ -167,6 +167,22 @@ export function createMusicAssistantClient(
     }
   }
 
+  /** Names of artists Music Assistant considers similar, best first. */
+  async function getSimilarArtistNames(artistName: string): Promise<string[]> {
+    const found = await command<{ artists?: Array<RawArtist & { provider?: string }> }>(
+      'music/search',
+      { search_query: artistName, media_types: ['artist'], limit: 5 },
+    )
+    const wanted = artistName.trim().toLowerCase()
+    const match = found.artists?.find((a) => a.name?.trim().toLowerCase() === wanted)
+    if (match?.item_id == null || !match.provider) return []
+    const similar = await command<RawArtist[]>('music/artists/similar_artists', {
+      item_id: String(match.item_id),
+      provider_instance_id_or_domain: match.provider,
+    })
+    return Array.isArray(similar) ? similar.flatMap((a) => (a.name ? [a.name] : [])) : []
+  }
+
   async function testConnection(): Promise<ServiceTestResult> {
     try {
       const info = await command<{ server_version?: string; schema_version?: number }>('info')
@@ -183,5 +199,5 @@ export function createMusicAssistantClient(
     }
   }
 
-  return { getAllArtists, getAllAlbums, getFavorites, testConnection }
+  return { getAllArtists, getAllAlbums, getFavorites, getSimilarArtistNames, testConnection }
 }

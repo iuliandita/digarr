@@ -97,6 +97,7 @@ export const preferencesSchema = z
     spotifyAutoloadDashboard: z.boolean().optional(),
     applePreviews: z.boolean().optional(),
     musicAssistantFavoriteSeeds: z.boolean().optional(),
+    musicAssistantSimilarArtists: z.boolean().optional(),
     musicAssistantSkipLocalFiles: z.boolean().optional(),
     appleAutoloadDashboard: z.boolean().optional(),
     listenbrainzPlaylistEnabled: z.boolean().optional(),

@@ -1285,6 +1285,7 @@ export const it = {
   'settings.embyDescription':
     'Server multimediale con cronologia di ascolto ed esportazione playlist',
   'settings.musicAssistantFavoriteSeeds': 'Usa i preferiti come spunto per i consigli',
+  'settings.musicAssistantSimilarArtists': 'Suggerisci artisti simili',
   'settings.musicAssistantSkipLocal': 'Ignora i file locali',
   'settings.musicAssistantSkipLocalHelp':
     'Ignora artisti, album e preferiti presenti in Music Assistant solo come file locali.',

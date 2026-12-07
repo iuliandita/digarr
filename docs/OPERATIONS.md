@@ -200,6 +200,8 @@ Settings > Connections > Music Assistant takes the server URL and a long-lived A
 
 The same connection also feeds scans: Music Assistant favourites become taste seeds (**Use favourites as taste seeds** on the connection card, per user, on by default). A favourite artist weighs most (1.0), then an artist with a favourite album (0.6), then one with favourite tracks (0.3, plus 0.1 per further track, at most 0.5). **Skip local files** (on the connection card, per user) ignores artists, albums and favourites that Music Assistant only knows as local files, both in library sync and in scans. Skipped artists no longer count as owned, so they can be recommended again; the next library sync removes them. Separately, the Library seed ratio under Settings > Recommendations controls how many random library artists seed a scan.
 
+**Suggest similar artists** (per user, on by default) also asks Music Assistant for artists similar to each scan seed. Digarr looks the seed up by exact name; Music Assistant answers from a streaming provider's catalogue (for example Tidal), and the first 20 are scored by position.
+
 Compilation credits such as "Various Artists" are ignored. Favourites are Music Assistant's library favourites, so on a shared server they can include other household members' choices.
 
 Migration 0064 adds the two nullable connection columns. Take a database backup before upgrading. The previous image ignores the columns, so rolling back needs no schema change.

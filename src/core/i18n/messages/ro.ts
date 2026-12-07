@@ -1279,6 +1279,7 @@ export const ro = {
     'Numele de utilizator Jellyfin (recomandat) sau UUID. Numele de utilizator este rezolvat automat prin API-ul Jellyfin.',
   'settings.embyDescription': 'Server media cu istoric de ascultare și export liste de redare',
   'settings.musicAssistantFavoriteSeeds': 'Folosește favoritele ca punct de plecare',
+  'settings.musicAssistantSimilarArtists': 'Sugerează artiști similari',
   'settings.musicAssistantSkipLocal': 'Omite fișierele locale',
   'settings.musicAssistantSkipLocalHelp':
     'Ignoră artiștii, albumele și favoritele care există în Music Assistant doar ca fișiere locale.',

@@ -711,6 +711,7 @@ export type Preferences = {
   spotifyAutoloadDashboard?: boolean
   applePreviews?: boolean
   musicAssistantFavoriteSeeds?: boolean // favourites seed scans; unset means on
+  musicAssistantSimilarArtists?: boolean // ask MA for similar artists; unset means on
   musicAssistantSkipLocalFiles?: boolean // ignore items that exist only as local files
   appleAutoloadDashboard?: boolean
   excludeRecentlyPlayed?: ExcludeRecentlyPlayed

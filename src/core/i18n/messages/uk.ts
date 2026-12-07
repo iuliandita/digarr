@@ -1274,6 +1274,7 @@ export const uk = {
     "Твоє ім'я користувача Jellyfin (рекомендується) або UUID. Ім'я автоматично розпізнається через Jellyfin API.",
   'settings.embyDescription': 'Медіасервер з історією прослуховування та експортом плейлистів',
   'settings.musicAssistantFavoriteSeeds': 'Використовувати вибране як основу смаку',
+  'settings.musicAssistantSimilarArtists': 'Пропонувати схожих виконавців',
   'settings.musicAssistantSkipLocal': 'Пропускати локальні файли',
   'settings.musicAssistantSkipLocalHelp':
     'Ігнорує виконавців, альбоми та вибране, які є в Music Assistant лише як локальні файли.',

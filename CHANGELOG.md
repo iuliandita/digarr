@@ -33,7 +33,7 @@ Migration 0064 adds two nullable columns for the Music Assistant connection and 
 ### Added
 
 - Mood playlists accept several comma-separated keywords, such as `jazz, soul`; an artist matches when any of them fits its genre tags.
-- Music Assistant integration. A playlist target creates and refreshes playlists in one of Music Assistant's music providers (such as Tidal), and a per-user connection syncs the Music Assistant library so recommendations skip artists you already have. Music Assistant favourites also seed scans.
+- Music Assistant integration. A playlist target creates and refreshes playlists in one of Music Assistant's music providers (such as Tidal), and a per-user connection syncs the Music Assistant library so recommendations skip artists you already have. Music Assistant favourites also seed scans, and Music Assistant can suggest similar artists.
 
 ### Changed
 

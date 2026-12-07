@@ -1283,6 +1283,7 @@ export const ru = {
     'Твоё имя пользователя Jellyfin (рекомендуется) или UUID. Имя автоматически определяется через Jellyfin API.',
   'settings.embyDescription': 'Медиасервер с историей прослушивания и экспортом плейлистов',
   'settings.musicAssistantFavoriteSeeds': 'Использовать избранное как основу вкуса',
+  'settings.musicAssistantSimilarArtists': 'Предлагать похожих исполнителей',
   'settings.musicAssistantSkipLocal': 'Пропускать локальные файлы',
   'settings.musicAssistantSkipLocalHelp':
     'Игнорирует исполнителей, альбомы и избранное, которые есть в Music Assistant только как локальные файлы.',

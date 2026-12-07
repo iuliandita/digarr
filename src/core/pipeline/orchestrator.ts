@@ -285,14 +285,18 @@ export class PipelineOrchestrator extends EventEmitter {
         registry.register(createSubsonicSource(subUrl, subUser, subPass, settings.skipTlsVerify))
       }
 
-      // Music Assistant favourites
+      // Music Assistant favourites and similar artists
       const maUrl = userConnections?.musicAssistantUrl
       const maToken = userConnections?.musicAssistantToken
-      if (maUrl && maToken && prefs.musicAssistantFavoriteSeeds !== false) {
+      const maFavorites = prefs.musicAssistantFavoriteSeeds !== false
+      const maSimilar = prefs.musicAssistantSimilarArtists !== false
+      if (maUrl && maToken && (maFavorites || maSimilar)) {
         registry.register(
           createMusicAssistantSource(maUrl, maToken, {
             skipTlsVerify: settings.skipTlsVerify,
             skipLocalFiles: prefs.musicAssistantSkipLocalFiles,
+            favoriteSeeds: maFavorites,
+            similarArtists: maSimilar,
           }),
         )
       }

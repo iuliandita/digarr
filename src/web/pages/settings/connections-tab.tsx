@@ -162,6 +162,8 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const maSkipLocal = maSkipLocalDraft ?? userPrefs?.musicAssistantSkipLocalFiles === true
   const [maFavoriteSeedsDraft, setMaFavoriteSeedsDraft] = useState<boolean>()
   const maFavoriteSeeds = maFavoriteSeedsDraft ?? userPrefs?.musicAssistantFavoriteSeeds !== false
+  const [maSimilarDraft, setMaSimilarDraft] = useState<boolean>()
+  const maSimilar = maSimilarDraft ?? userPrefs?.musicAssistantSimilarArtists !== false
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -501,7 +503,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', () =>
     Promise.all([
       updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
-      maSkipLocalDraft === undefined && maFavoriteSeedsDraft === undefined
+      [maSkipLocalDraft, maFavoriteSeedsDraft, maSimilarDraft].every((v) => v === undefined)
         ? undefined
         : updateUserPreferences({
             ...(maSkipLocalDraft === undefined
@@ -510,6 +512,9 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             ...(maFavoriteSeedsDraft === undefined
               ? {}
               : { musicAssistantFavoriteSeeds: maFavoriteSeedsDraft }),
+            ...(maSimilarDraft === undefined
+              ? {}
+              : { musicAssistantSimilarArtists: maSimilarDraft }),
           }),
     ]),
   )
@@ -1828,6 +1833,15 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             className="rounded border-border"
           />
           {t('settings.musicAssistantFavoriteSeeds')}
+        </label>
+        <label className="flex items-center gap-2 text-sm text-text">
+          <input
+            type="checkbox"
+            checked={maSimilar}
+            onChange={(e) => setMaSimilarDraft(e.target.checked)}
+            className="rounded border-border"
+          />
+          {t('settings.musicAssistantSimilarArtists')}
         </label>
         <label className="flex items-center gap-2 text-sm text-text">
           <input
