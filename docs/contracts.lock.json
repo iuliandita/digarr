@@ -581,6 +581,7 @@
         "src/core/clients/media-browser.ts": "6f76a4470992dc426d59d3882a3e3a28d437b038a25ff5486cf21522752e7345",
         "src/core/clients/media-server-policy.ts": "9427a10634e92cb28fc40203cc1fbef444079bf5328fe8cfe89e394ae3f74831",
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
+        "src/core/clients/music-assistant.ts": "dc3127f34797587a5153037f629cb8c057c8a20d480fb79cdb534678f6afb2da",
         "src/core/clients/musicbrainz-cache.ts": "663d8eee45ba2ede56f33a403c296fd2b71c6d5a33a3aaf2d6930a8db19d3a5e",
         "src/core/clients/musicbrainz-special-purpose.ts": "eb55a4d4ceeef6fa754cf839e3cb170ca396be8d2e8a00eca4cfa31e1d3470eb",
         "src/core/clients/musicbrainz.ts": "fb9b326069988f14ae33e81f642b081adb6a195207fcc298d1639e76897ccbbc",
@@ -642,6 +643,7 @@
         "src/core/library/sources/jellyfin-family.ts": "32697d4cc5aca0d8ad123619ad5aea4c4ab258bc6e503f5b6daf60bc9b9c5d05",
         "src/core/library/sources/jellyfin.ts": "3b4cc00e211f7eee7db5e7ac85783377e0b8f00da61b988cc1288064d8835b0e",
         "src/core/library/sources/lidarr.ts": "f7651bd31f150e1b9ad8ad66cd0b049c8aa874a3419ec14a1338a12e091dbd5c",
+        "src/core/library/sources/music-assistant.ts": "9ff751092be01153651d0b4681ddcd093c53150cfbf2c29b209e43e2c8c6013c",
         "src/core/library/sources/plex.ts": "fbd3444be5e492c2242328743cd254e4935e2e09a9fc2d870e8cd2b2136828c5",
         "src/core/library/sources/subsonic.ts": "1e3ef0d094185f7aa9048f4196753897ad8663eb2dd0906ab7b20c3aa183da10",
         "src/core/library/sources/types.ts": "f1b86f927fc378a7d6b3b1dabc2e230080defbc2ed1550f582b19d3748b3eccb",
@@ -784,14 +786,14 @@
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "c4539f7b22f0dde8e55ae6b9d3d9be7e9d835505f46e6bce13152e734be034ac",
+      "digest": "17e00f2a04a06b9d80710244e79e5bbfc994f9c35ae5e860dc9337ecd987dbec",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "Music Assistant track matching tolerates spelling and version differences",
+        "note": "feat(library): add Music Assistant library source",
         "breaking": "none",
         "migration": "",
-        "digest": "c4539f7b22f0dde8e55ae6b9d3d9be7e9d835505f46e6bce13152e734be034ac"
+        "digest": "17e00f2a04a06b9d80710244e79e5bbfc994f9c35ae5e860dc9337ecd987dbec"
       }
     },
     "deployment": {

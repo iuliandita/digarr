@@ -1,0 +1,131 @@
+import type { ServiceTestResult } from '@/core/types'
+import { errMsg, redactSecrets } from '@/core/validation'
+import { createHttpClient, HttpError } from './http'
+import { mediaServerTargetPolicy } from './media-server-policy'
+import { createMediaServerQueue } from './media-server-queue'
+
+export type MusicAssistantArtist = {
+  id: string
+  name: string
+  mbid?: string
+}
+
+export type MusicAssistantAlbum = {
+  id: string
+  title: string
+  artistIds: string[]
+  releaseYear?: number
+}
+
+type RawArtist = {
+  item_id?: string | number
+  name?: string
+  external_ids?: Array<[string, string]>
+}
+
+type RawAlbum = {
+  item_id?: string | number
+  name?: string
+  year?: number | null
+  artists?: Array<{ item_id?: string | number }>
+}
+
+const PAGE_SIZE = 500
+const MAX_PAGES = 200
+
+function mbidOf(ids: RawArtist['external_ids']): string | undefined {
+  const hit = ids?.find(([type]) => type === 'musicbrainz_artistid')
+  return hit?.[1] ? hit[1].toLowerCase() : undefined
+}
+
+/**
+ * Music Assistant exposes its commands as JSON over `POST /api`: `{ command, args }`.
+ * Read-only use: library listing and a connection test.
+ */
+export function createMusicAssistantClient(
+  url: string,
+  token: string,
+  options?: { skipTlsVerify?: boolean },
+) {
+  const http = createHttpClient({
+    baseUrl: url.replace(/\/+$/, ''),
+    skipTlsVerify: options?.skipTlsVerify,
+    targetPolicy: mediaServerTargetPolicy(),
+    timeout: 30_000,
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const queue = createMediaServerQueue()
+
+  function redact(error: unknown): string {
+    let message = redactSecrets(errMsg(error))
+    if (token) message = message.replaceAll(token, '[REDACTED]')
+    return message
+  }
+
+  async function command<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+    try {
+      return (await queue.add(() => http.post<T>('/api', { command: name, args }))) as T
+    } catch (error) {
+      if (error instanceof HttpError) {
+        throw new Error(`Music Assistant HTTP ${error.status}: ${redact(error.body)}`)
+      }
+      throw new Error(redact(error))
+    }
+  }
+
+  async function pageAll<T>(name: string, extra: Record<string, unknown> = {}): Promise<T[]> {
+    const all: T[] = []
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const rows = await command<T[]>(name, {
+        ...extra,
+        limit: PAGE_SIZE,
+        offset: page * PAGE_SIZE,
+      })
+      if (!Array.isArray(rows)) break
+      all.push(...rows)
+      if (rows.length < PAGE_SIZE) break
+    }
+    return all
+  }
+
+  async function getAllArtists(): Promise<MusicAssistantArtist[]> {
+    const rows = await pageAll<RawArtist>('music/artists/library_items')
+    return rows
+      .filter((a) => a.item_id != null && a.name)
+      .map((a) => ({
+        id: String(a.item_id),
+        name: a.name as string,
+        ...(mbidOf(a.external_ids) ? { mbid: mbidOf(a.external_ids) } : {}),
+      }))
+  }
+
+  async function getAllAlbums(): Promise<MusicAssistantAlbum[]> {
+    const rows = await pageAll<RawAlbum>('music/albums/library_items')
+    return rows
+      .filter((a) => a.item_id != null && a.name)
+      .map((a) => ({
+        id: String(a.item_id),
+        title: a.name as string,
+        artistIds: (a.artists ?? []).flatMap((x) => (x.item_id != null ? [String(x.item_id)] : [])),
+        ...(a.year ? { releaseYear: a.year } : {}),
+      }))
+  }
+
+  async function testConnection(): Promise<ServiceTestResult> {
+    try {
+      const info = await command<{ server_version?: string; schema_version?: number }>('info')
+      if (!info || typeof info !== 'object' || !info.server_version) {
+        return { success: false, message: 'Not a Music Assistant server' }
+      }
+      return {
+        success: true,
+        message: `Connected to Music Assistant ${info.server_version}`,
+        details: { version: info.server_version },
+      }
+    } catch (e: unknown) {
+      return { success: false, message: errMsg(e) }
+    }
+  }
+
+  return { getAllArtists, getAllAlbums, testConnection }
+}
