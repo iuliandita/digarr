@@ -795,7 +795,7 @@
     "deployment": {
       "files": {
         "deploy/docker/.env.example": "69b6dc3e8c4167ba381f1ea1b519f9e55be690b55cdc7bd8c1084618cf5acd48",
-        "deploy/docker/Dockerfile": "d142ff6b773117269d159abb37dc297328ac90b29980739de66310523878f0c0",
+        "deploy/docker/Dockerfile": "277007678627d1a61542f88b15798b8ff1dfd69c5ee09fa1b8e3fd92ebf389c9",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
         "deploy/docker/docker-compose.pglite.yml": "83e76e3512f45394aa3d292836be823320a45b36a2ed2ee89636e5b0c8534813",
@@ -829,14 +829,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "ffb261b3a17cf8e873a29ce0621d5ba4465f133f167b7159141cd170ab52625c",
+      "digest": "309514da7d49167e8efcf6fa0fc12aa04c5259b989d5a438b662079ea0cc39f3",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "moved DIGARR_OIDC_ALLOW_LOCAL from the server section to the oidc section of the docker env example",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md"],
+        "note": "alpine runtime runs apk upgrade instead of pinning only openssl minimums, so fixed os packages land at build time",
         "breaking": "none",
         "migration": "",
-        "digest": "ffb261b3a17cf8e873a29ce0621d5ba4465f133f167b7159141cd170ab52625c"
+        "digest": "309514da7d49167e8efcf6fa0fc12aa04c5259b989d5a438b662079ea0cc39f3"
       }
     },
     "release": {

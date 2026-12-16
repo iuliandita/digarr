@@ -18,6 +18,7 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ### Fixed
 
+- The Alpine image now upgrades its OS packages at build time, as the Debian image already did. It picks up the OpenSSL and BusyBox fixes the weekly scan reported (CVE-2026-107494, CVE-2026-124709, CVE-2026-140044) (#1315).
 - Testing an OIDC issuer that resolves to a private address now returns the refusal that names `DIGARR_OIDC_ALLOW_LOCAL=true` instead of a generic "something went wrong", and Settings > Auth shows the server's reason after "OIDC connection failed" (#1323).
 - Unticking every slskd release type now leaves all boxes empty and shows "Pick at least one release type." until you tick one. Before, the form ticked Albums and EPs again while Save stayed disabled (#1324).
 - Quick Discover on a genre page now sends the artist's MusicBrainz ID with the name, so the artist you clicked is used even when others share the name (#1324).
