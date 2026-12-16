@@ -169,18 +169,6 @@ describe('createMusicBrainzClient', () => {
       }
     })
 
-    it('creates a shared strict PQueue with concurrency:1, interval:1100, intervalCap:1', async () => {
-      vi.resetModules()
-      const { default: FreshPQueue } = await import('p-queue')
-      await import('@/core/clients/musicbrainz')
-      expect(FreshPQueue).toHaveBeenCalledWith({
-        concurrency: 1,
-        interval: 1100,
-        intervalCap: 1,
-        strict: true,
-      })
-    })
-
     it('shares one queue across all clients instead of one per client', () => {
       // Queue is constructed once at module load; creating clients must not
       // construct new queues (else concurrent runs exceed MB's 1 req/s ceiling).

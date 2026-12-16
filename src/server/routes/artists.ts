@@ -1,9 +1,11 @@
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { APPLE_PREVIEW_HOST } from '@/core/clients/apple-preview'
 import { createDeezerClient, type DeezerPreviewLookup } from '@/core/clients/deezer'
-import { APPLE_PREVIEW_HOST, createItunesClient } from '@/core/clients/itunes'
+import { createItunesClient } from '@/core/clients/itunes'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { createWikidataClient } from '@/core/clients/wikidata'
+import { normalizeExactName } from '@/core/text/exact-name'
 import { isValidMbid, parseDeezerArtistId } from '@/core/validation'
 import type { TopTrack, TopTracksCache } from '@/db/schema'
 import { artists } from '@/db/schema'
@@ -19,8 +21,6 @@ const MAX_PREVIEW_REDIRECTS = 3
 const DEEZER_PREVIEW_URL = /^https:\/\/cdn[st]-?preview[a-z0-9-]*\.dzcdn\.net\//
 const isPreviewUrl = (url: string) =>
   DEEZER_PREVIEW_URL.test(url) || url.startsWith(APPLE_PREVIEW_HOST)
-const normalizeName = (name: string) =>
-  name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 
 export function artistRoutes(deps: AppDependencies) {
   const router = new Hono()
@@ -30,9 +30,9 @@ export function artistRoutes(deps: AppDependencies) {
   const itunes = createItunesClient()
 
   async function findDeezerArtistId(name: string) {
-    const normalized = normalizeName(name)
+    const normalized = normalizeExactName(name)
     const results = await deezer.searchArtists(name, 25)
-    const exact = results.filter((result) => normalizeName(result.name) === normalized)
+    const exact = results.filter((result) => normalizeExactName(result.name) === normalized)
     return exact.length === 1 ? exact[0]?.id : undefined
   }
 
