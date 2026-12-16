@@ -549,6 +549,7 @@ export const fr = {
   'jobHistory.pipeline': 'Flux de découverte',
   'jobHistory.librarySync': 'Synchronisation de la bibliothèque',
   'jobHistory.seedArtist': 'Point de départ : {artist}',
+  'jobHistory.seedUnresolved': 'point de départ introuvable sur MusicBrainz',
   'jobHistory.targetAddArtist': 'Ajouter {artist}',
   'jobHistory.targetAddAlbum': 'Ajouter un album de {artist}',
   'jobHistory.failuresOnly': 'Échecs uniquement',
