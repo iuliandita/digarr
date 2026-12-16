@@ -27,7 +27,7 @@ docker run -d \
   -e POSTGRES_PASSWORD=digarr \
   -e POSTGRES_DB=digarr \
   -p 5432:5432 \
-  postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+  postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
 ```
 
 Copy the env file and set your API keys:
