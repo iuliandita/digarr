@@ -545,7 +545,7 @@ export const pl = {
   'jobHistory.pipeline': 'Proces odkrywania',
   'jobHistory.librarySync': 'Synchronizacja biblioteki',
   'jobHistory.seedArtist': 'Punkt wyjścia: {artist}',
-  'jobHistory.seedUnresolved': 'nie znaleziono punktu wyjścia w MusicBrainz',
+  'jobHistory.seedUnresolved': 'punkt wyjścia niejednoznaczny lub nieznaleziony w MusicBrainz',
   'jobHistory.targetAddArtist': 'Dodaj {artist}',
   'jobHistory.targetAddAlbum': 'Dodaj album: {artist}',
   'jobHistory.failuresOnly': 'Tylko nieudane',
@@ -1539,7 +1539,8 @@ export const pl = {
     'Do powiązanych importów użyj katalogu ukończonych pobrań, który Lidarr może odczytać.',
   'settings.slskdReleaseTypes': 'Typy wydań do kolejkowania',
   'settings.slskdReleaseTypesHelp':
-    'Zatwierdzenia artystów kolejkują tylko zaznaczone typy. EP jest pomijane, gdy album ma ten sam tytuł, a singiel, gdy ma go album lub EP. Remiksy, miksy DJ-skie i ścieżki dźwiękowe nigdy nie trafiają do kolejki.',
+    'Zatwierdzenia artystów kolejkują tylko zaznaczone typy. Wydania koncertowe i kompilacje trzeba zaznaczyć osobno, niezależnie od ich głównego typu. Powtórzone tytuły są pomijane tylko wśród zaznaczonych wydań: EP jest pomijane, gdy do kolejki trafia album lub wcześniejsze EP o tym samym tytule, a singiel, gdy trafia tam album, EP lub wcześniejszy singiel o tym tytule. Remiksy, miksy DJ-skie i ścieżki dźwiękowe nigdy nie trafiają do kolejki.',
+  'settings.slskdReleaseTypesRequired': 'Zaznacz co najmniej jeden typ wydania.',
   'settings.slskdReleaseTypeAlbum': 'Albumy',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': 'Single',

@@ -13,6 +13,8 @@ export type SearchSource = {
 export type SearchResult = {
   name: string
   mbid?: string
+  /** MusicBrainz's note telling same-named artists apart. */
+  disambiguation?: string
   images: { url: string; source: string }[]
   genres: string[]
   popularity?: number
@@ -25,6 +27,7 @@ export type SearchResult = {
 export type MergedSearchResult = {
   name: string
   mbid?: string
+  disambiguation?: string
   images: { url: string; source: string }[]
   genres: string[]
   popularity?: number
@@ -52,6 +55,7 @@ function popularityTieBreaker(result: MergedSearchResult): number {
 }
 
 function mergeInto(target: MergedSearchResult, extra: MergedSearchResult): void {
+  if (!target.disambiguation && extra.disambiguation) target.disambiguation = extra.disambiguation
   const urls = new Set(target.images.map((i) => i.url))
   for (const img of extra.images) if (!urls.has(img.url)) target.images.push(img)
   for (const g of extra.genres) if (!target.genres.includes(g)) target.genres.push(g)
@@ -114,6 +118,9 @@ export async function multiSourceSearch(
 
     const existing = byKey.get(key)
     if (existing) {
+      if (!existing.disambiguation && result.disambiguation) {
+        existing.disambiguation = result.disambiguation
+      }
       // Merge images (deduplicate by url)
       const existingUrls = new Set(existing.images.map((i) => i.url))
       for (const img of result.images) {
@@ -155,6 +162,7 @@ export async function multiSourceSearch(
       const merged: MergedSearchResult = {
         name: result.name,
         mbid: result.mbid,
+        ...(result.disambiguation ? { disambiguation: result.disambiguation } : {}),
         images: [...result.images],
         genres: [...result.genres],
         popularity: result.popularity,

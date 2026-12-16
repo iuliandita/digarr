@@ -549,7 +549,7 @@ export const es = {
   'jobHistory.pipeline': 'Proceso de descubrimiento',
   'jobHistory.librarySync': 'Sincronización de biblioteca',
   'jobHistory.seedArtist': 'Semilla: {artist}',
-  'jobHistory.seedUnresolved': 'semilla no encontrada en MusicBrainz',
+  'jobHistory.seedUnresolved': 'semilla ambigua o no encontrada en MusicBrainz',
   'jobHistory.targetAddArtist': 'Añadir {artist}',
   'jobHistory.targetAddAlbum': 'Añadir álbum de {artist}',
   'jobHistory.failuresOnly': 'Solo fallos',
@@ -1554,7 +1554,8 @@ export const es = {
     'Para importar, usa la carpeta de descargas completadas que Lidarr puede leer.',
   'settings.slskdReleaseTypes': 'Tipos de lanzamiento a poner en cola',
   'settings.slskdReleaseTypesHelp':
-    'Las aprobaciones de artistas solo ponen en cola los tipos marcados. Un EP se omite si un álbum tiene el mismo título, y un sencillo si lo tiene un álbum o un EP. Los remixes, mezclas de DJ y bandas sonoras nunca se ponen en cola.',
+    'Las aprobaciones de artistas solo ponen en cola los tipos marcados. Los lanzamientos en directo y los recopilatorios necesitan su propia casilla, sea cual sea su tipo principal. Los títulos repetidos solo se descartan entre los lanzamientos marcados: un EP se omite si se pone en cola un álbum o un EP anterior con el mismo título, y un sencillo si se pone en cola un álbum, un EP o un sencillo anterior con ese título. Los remixes, mezclas de DJ y bandas sonoras nunca se ponen en cola.',
+  'settings.slskdReleaseTypesRequired': 'Elige al menos un tipo de lanzamiento.',
   'settings.slskdReleaseTypeAlbum': 'Álbumes',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': 'Sencillos',

@@ -102,6 +102,32 @@ describe('MusicBrainz search source', () => {
     expect(results[0]?.genres).toEqual(['alternative'])
   })
 
+  it.each([
+    ['1960s band from the UK', { disambiguation: '1960s band from the UK' }],
+    ['', {}],
+    [undefined, {}],
+  ])('carries disambiguation %j through to the result', async (disambiguation, expected) => {
+    const source = createMusicBrainzSearchSource({
+      searchArtist: async () => ({
+        artists: [{ id: 'nirvana-uk', name: 'Nirvana', score: 100, disambiguation }],
+      }),
+    })
+
+    const [result] = await source.search('nirvana', 20)
+
+    expect(result).toEqual({
+      name: 'Nirvana',
+      mbid: 'nirvana-uk',
+      ...expected,
+      images: [],
+      genres: [],
+      sourceId: 'musicbrainz',
+      sourceUrl: 'https://musicbrainz.org/artist/nirvana-uk',
+      externalId: 'nirvana-uk',
+    })
+    expect(Object.hasOwn(result ?? {}, 'disambiguation')).toBe('disambiguation' in expected)
+  })
+
   it('caps broad MusicBrainz result sets to eight items', async () => {
     const source = createMusicBrainzSearchSource({
       searchArtist: async () => ({

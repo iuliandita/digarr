@@ -365,12 +365,14 @@ function SlskdReleaseTypes({
   value,
   onChange,
 }: {
-  value: string
+  value: string | undefined
   onChange: (value: string) => void
 }) {
   const { t } = useI18n()
   const helpId = useId()
-  const picked = value ? value.split(',') : [...DEFAULT_SLSKD_RELEASE_TYPES]
+  // undefined means never set (server default); '' means the user unticked everything.
+  const picked =
+    value === undefined ? [...DEFAULT_SLSKD_RELEASE_TYPES] : value.split(',').filter(Boolean)
   return (
     <fieldset aria-describedby={helpId}>
       <legend className="text-xs text-muted mb-1">{t('settings.slskdReleaseTypes')}</legend>
@@ -392,6 +394,11 @@ function SlskdReleaseTypes({
           </label>
         ))}
       </div>
+      {picked.length === 0 && (
+        <p role="alert" className="mt-1 text-xs text-reject">
+          {t('settings.slskdReleaseTypesRequired')}
+        </p>
+      )}
       <p id={helpId} className="mt-1 text-xs text-muted">
         {t('settings.slskdReleaseTypesHelp')}
       </p>
@@ -780,7 +787,7 @@ function AddTargetDialog({
 
           {selectedType.value === 'slskd' && (
             <SlskdReleaseTypes
-              value={config.releaseTypes ?? ''}
+              value={config.releaseTypes}
               onChange={(releaseTypes) => setConfig((previous) => ({ ...previous, releaseTypes }))}
             />
           )}

@@ -5,6 +5,28 @@ import { envConfig } from '@/config/env'
 import { BlockedTargetError, guardedFetch } from '@/core/net/guarded-fetch'
 import { errMsg } from '@/core/validation'
 
+// openid-client wraps errors thrown by customFetch in its own generic ClientError,
+// so testConnection walks the cause chain to recover this diagnostic.
+class OidcIssuerPolicyError extends Error {
+  constructor() {
+    super(
+      'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.',
+    )
+    this.name = 'OidcIssuerPolicyError'
+  }
+}
+
+function findIssuerPolicyError(err: unknown): OidcIssuerPolicyError | null {
+  const seen = new Set<unknown>()
+  let current = err
+  while (current instanceof Error && !seen.has(current)) {
+    if (current instanceof OidcIssuerPolicyError) return current
+    seen.add(current)
+    current = current.cause
+  }
+  return null
+}
+
 const ipPinningFetch: oidcClient.CustomFetch = async (url, options) => {
   try {
     return await guardedFetch(url, options as unknown as RequestInit, {
@@ -15,9 +37,7 @@ const ipPinningFetch: oidcClient.CustomFetch = async (url, options) => {
       err instanceof BlockedTargetError &&
       (err.reason === 'blocked_host' || err.reason === 'blocked_ip')
     ) {
-      throw new Error(
-        'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.',
-      )
+      throw new OidcIssuerPolicyError()
     }
     throw err
   }
@@ -131,7 +151,7 @@ export class OidcService {
       await this.getDiscovery()
       return { success: true, message: 'OIDC discovery successful' }
     } catch (err: unknown) {
-      return { success: false, message: errMsg(err) }
+      return { success: false, message: errMsg(findIssuerPolicyError(err) ?? err) }
     }
   }
 

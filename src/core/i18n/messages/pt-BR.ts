@@ -548,7 +548,7 @@ export const ptBR = {
   'jobHistory.pipeline': 'Fluxo de descoberta',
   'jobHistory.librarySync': 'Sincronização da biblioteca',
   'jobHistory.seedArtist': 'Semente: {artist}',
-  'jobHistory.seedUnresolved': 'semente não encontrada no MusicBrainz',
+  'jobHistory.seedUnresolved': 'semente ambígua ou não encontrada no MusicBrainz',
   'jobHistory.targetAddArtist': 'Adicionar {artist}',
   'jobHistory.targetAddAlbum': 'Adicionar álbum de {artist}',
   'jobHistory.failuresOnly': 'Somente falhas',
@@ -1549,7 +1549,8 @@ export const ptBR = {
     'Para importações vinculadas, use a pasta de downloads concluídos que o Lidarr consegue ler.',
   'settings.slskdReleaseTypes': 'Tipos de lançamento para enfileirar',
   'settings.slskdReleaseTypesHelp':
-    'As aprovações de artistas enfileiram só os tipos marcados. Um EP é ignorado se um álbum tem o mesmo título, e um single se um álbum ou EP tem. Remixes, mixes de DJ e trilhas sonoras nunca são enfileirados.',
+    'As aprovações de artistas enfileiram só os tipos marcados. Lançamentos ao vivo e coletâneas precisam da própria marcação, seja qual for o tipo principal. Títulos repetidos só são descartados entre os lançamentos marcados: um EP é ignorado quando um álbum ou EP anterior com o mesmo título é enfileirado, e um single quando um álbum, EP ou single anterior com esse título é. Remixes, mixes de DJ e trilhas sonoras nunca são enfileirados.',
+  'settings.slskdReleaseTypesRequired': 'Marque pelo menos um tipo de lançamento.',
   'settings.slskdReleaseTypeAlbum': 'Álbuns',
   'settings.slskdReleaseTypeEp': 'EPs',
   'settings.slskdReleaseTypeSingle': 'Singles',

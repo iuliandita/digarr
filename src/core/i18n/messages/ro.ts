@@ -545,7 +545,7 @@ export const ro = {
   'jobHistory.pipeline': 'Rulare de descoperire',
   'jobHistory.librarySync': 'Sincronizarea bibliotecii',
   'jobHistory.seedArtist': 'Punct de plecare: {artist}',
-  'jobHistory.seedUnresolved': 'punctul de plecare nu a fost găsit în MusicBrainz',
+  'jobHistory.seedUnresolved': 'punctul de plecare este ambiguu sau nu a fost găsit în MusicBrainz',
   'jobHistory.targetAddArtist': 'Adaugă {artist}',
   'jobHistory.targetAddAlbum': 'Adaugă album de {artist}',
   'jobHistory.failuresOnly': 'Doar eșecuri',
@@ -1546,7 +1546,8 @@ export const ro = {
     'Pentru importuri asociate, folosește directorul descărcărilor finalizate pe care Lidarr îl poate citi.',
   'settings.slskdReleaseTypes': 'Tipuri de lansări de pus în coadă',
   'settings.slskdReleaseTypesHelp':
-    'Aprobările de artiști pun în coadă doar tipurile bifate. Un EP este omis dacă un album are același titlu, iar un single dacă îl are un album sau un EP. Remixurile, mixurile DJ și coloanele sonore nu sunt puse niciodată în coadă.',
+    'Aprobările de artiști pun în coadă doar tipurile bifate. Lansările live și compilațiile trebuie bifate separat, indiferent de tipul lor principal. Titlurile duplicate sunt eliminate doar între lansările bifate: un EP este omis când în coadă intră un album sau un EP anterior cu același titlu, iar un single când intră un album, un EP sau un single anterior cu același titlu. Remixurile, mixurile DJ și coloanele sonore nu sunt puse niciodată în coadă.',
+  'settings.slskdReleaseTypesRequired': 'Bifează cel puțin un tip de lansare.',
   'settings.slskdReleaseTypeAlbum': 'Albume',
   'settings.slskdReleaseTypeEp': 'EP-uri',
   'settings.slskdReleaseTypeSingle': 'Single-uri',

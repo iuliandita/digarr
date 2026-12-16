@@ -549,7 +549,7 @@ export const fr = {
   'jobHistory.pipeline': 'Flux de découverte',
   'jobHistory.librarySync': 'Synchronisation de la bibliothèque',
   'jobHistory.seedArtist': 'Point de départ : {artist}',
-  'jobHistory.seedUnresolved': 'point de départ introuvable sur MusicBrainz',
+  'jobHistory.seedUnresolved': 'point de départ ambigu ou introuvable sur MusicBrainz',
   'jobHistory.targetAddArtist': 'Ajouter {artist}',
   'jobHistory.targetAddAlbum': 'Ajouter un album de {artist}',
   'jobHistory.failuresOnly': 'Échecs uniquement',
@@ -1554,7 +1554,8 @@ export const fr = {
     'Pour les imports liés, indique le dossier des téléchargements terminés accessible à Lidarr.',
   'settings.slskdReleaseTypes': 'Types de sorties à mettre en file',
   'settings.slskdReleaseTypesHelp':
-    "Les approbations d'artistes ne mettent en file que les types cochés. Un EP est ignoré si un album porte le même titre, et un single si un album ou un EP le porte. Les remixes, mix de DJ et bandes originales ne sont jamais mis en file.",
+    "Les approbations d'artistes ne mettent en file que les types cochés. Les sorties live et les compilations doivent être cochées à part, quel que soit leur type principal. Les titres en double ne sont écartés que parmi les sorties cochées : un EP est ignoré si un album ou un EP précédent du même titre est mis en file, et un single si c'est le cas d'un album, d'un EP ou d'un single précédent. Les remixes, mix de DJ et bandes originales ne sont jamais mis en file.",
+  'settings.slskdReleaseTypesRequired': 'Coche au moins un type de sortie.',
   'settings.slskdReleaseTypeAlbum': 'Albums',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': 'Singles',
