@@ -374,7 +374,7 @@
         "src/core/i18n/messages/pt-BR.ts": "a802c02de4bb4204e1cff31efcf9622c4275910b8f83199c68f5cba16bed98e0",
         "src/core/i18n/messages/ro.ts": "bc6814141a0678666eecc0bc4381bb00624e7fa3552824e74dc76253512d8689",
         "src/core/i18n/messages/ru.ts": "548bb25719bd49bef913c51e127cbbbaacb26866bf22d58817327f89c04a7ec5",
-        "src/core/i18n/messages/source-lock.json": "153c0da954789551efbe663f16c0a6167c830a3c9fdcbc3dbbe585446475a835",
+        "src/core/i18n/messages/source-lock.json": "374ccca5fc5ecabda467109c903e128982a8741fcc85c57fce8fb2cda31ac9f1",
         "src/core/i18n/messages/tr.ts": "86545acb8279e4e9d41312b5cf8a143aac4aa53ef27d4b60605e1a29dba9233a",
         "src/core/i18n/messages/types.ts": "c718007b119a617d179556aae299d41aa2d2bccf49b99847d93ec24a68d71052",
         "src/core/i18n/messages/uk.ts": "ac69931c836bb2941aeef7b5e71497039757f21566a99f62443af40bd11b2ddc",
@@ -546,14 +546,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "6ee863b3e1697d020eee2eef929fb17ae81e396545b5bc4cd3cfcb34cd532f11",
+      "digest": "12a342744223d0e8f75f00794fc9455269a93319b4d80f84c410a2adf2aa1e52",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
         "note": "search passes the result mbid to quick discover; job history shows an unmatched seed",
         "breaking": "none",
         "migration": "",
-        "digest": "6ee863b3e1697d020eee2eef929fb17ae81e396545b5bc4cd3cfcb34cd532f11"
+        "digest": "12a342744223d0e8f75f00794fc9455269a93319b4d80f84c410a2adf2aa1e52"
       }
     },
     "features": {
