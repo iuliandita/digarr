@@ -662,11 +662,7 @@ export function settingsRoutes(deps: AppDependencies) {
     if (body === null || typeof body !== 'object' || Array.isArray(body)) {
       return problem(c, 'probe-invalid-input', 'Invalid probe input', 400, 'Expected a JSON object')
     }
-    if (
-      (service === 'lidarr' || service === 'audiomuse') &&
-      body.skipTlsVerify !== undefined &&
-      typeof body.skipTlsVerify !== 'boolean'
-    ) {
+    if (body.skipTlsVerify !== undefined && typeof body.skipTlsVerify !== 'boolean') {
       return problem(
         c,
         'probe-invalid-input',

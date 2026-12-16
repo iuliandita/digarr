@@ -1169,8 +1169,9 @@ describe('SettingsPage', () => {
     fireEvent.change(screen.getByLabelText('API Key'), { target: { value: 'slskd-key' } })
     const downloadPath = screen.getByLabelText('Download root as seen by Lidarr')
     expect(downloadPath).not.toBeRequired()
+    await screen.findByRole('option', { name: 'Primary Lidarr' })
     fireEvent.change(screen.getByLabelText('Lidarr Target'), { target: { value: '11' } })
-    expect(downloadPath).toBeRequired()
+    await waitFor(() => expect(downloadPath).toBeRequired())
     expect(screen.getByRole('button', { name: 'Add Target' })).toBeDisabled()
     fireEvent.change(downloadPath, { target: { value: '/downloads' } })
 
