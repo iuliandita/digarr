@@ -23,6 +23,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 - Quick Discover on a genre page now sends the artist's MusicBrainz ID with the name, so the artist you clicked is used even when others share the name (#1324).
 - The settings connection test for Jellyfin, Emby and Subsonic now rejects a `skipTlsVerify` value that is not true or false, as Lidarr and AudioMuse already did. Before, a string such as "false" turned TLS verification off for that test (#1313).
 - Quick Discover from Search now adds the artist you clicked even when other MusicBrainz artists share the name, such as Nirvana. The Search page sends the result's MusicBrainz ID, so the name is not searched again. A seed that is ambiguous or still can't be found shows "seed ambiguous or not found on MusicBrainz" in Job History instead of completing silently (#1306, #1324).
+- Job History now shows the "seed ambiguous or not found on MusicBrainz" note for Quick Discover runs in the list, not only in the run details. The job list dropped that flag (#1321).
+- With `DIGARR_OIDC_ALLOW_LOCAL` or `DIGARR_MEDIA_SERVER_ALLOW_LOCAL` set, Digarr still refuses the AWS IPv6 metadata address `fd00:ec2::254` and the Alibaba Cloud metadata address `100.100.100.200`. Both sit inside the IPv6 ULA and tailnet/CGNAT ranges those settings allow (#1322).
+- Quick Discover passes the seed's MusicBrainz ID to Last.fm when looking up similar artists, so Last.fm no longer picks a different artist with the same name (#1324).
+- On an expanded recommendation card, two top tracks with the same name and length no longer both show the playing state (#1311).
 
 ## v2.4.0 - 2026-11-29
 

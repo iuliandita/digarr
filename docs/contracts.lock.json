@@ -186,7 +186,7 @@
         "src/db/queries/dashboard.ts": "5c93c4c55114c1799ffb65b2bb14b32ad4109bbf803c096117a4407b2765b041",
         "src/db/queries/gap-fill.ts": "2e5aae971156d2c14842552496b76541184489140ae51b7854208bfaaf9abf6a",
         "src/db/queries/genres.ts": "623e351944c65a8b03ac3361cbe49f073a424f791fd4170719db6f78afa8c934",
-        "src/db/queries/jobs.ts": "61e50909a2acdb5465c395b43255c3872cb9c5ba75b053bfd540020eea2d3e13",
+        "src/db/queries/jobs.ts": "b68d08fe6448d38e3ce0f95301dd0169913908518d62b7b3a37c1e8fa9294064",
         "src/db/queries/library-albums.ts": "64e2581dc7fa3465acd12c1fc996b16eaf897353ff5c1ee17a086488cdbf8116",
         "src/db/queries/library-health.ts": "0e6e71f30c0649fe848df896997f7961ad0b7708322be644687deb39d53b646d",
         "src/db/queries/musicbrainz-cache.ts": "3be5ba92494e5563bcd78c1bbd958d5aa7a00a15e2ebe31fa81e60a1f2c5191f",
@@ -206,29 +206,29 @@
         "src/db/schema.ts": "e56becb441196945a28697233a175b543198670d1b2162aa031375191be824ab",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "be23a139880bacbcd2781140762ba2cf4069afab3446529191911e9a08c6c1e2",
+      "digest": "89eada4d34fcbf51537b11b097c022ba2165834a31ffd0fb113c3a89087375d3",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "biome 2.6.11 formatting only, no behavior change",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md"],
+        "note": "job list metadata allowlist now includes seedUnresolved; read-only query, no schema change",
         "breaking": "none",
-        "migration": "formatting only: upgrade needs no action, rollback is safe, backup format and restore behavior are unchanged",
-        "digest": "be23a139880bacbcd2781140762ba2cf4069afab3446529191911e9a08c6c1e2"
+        "migration": "no upgrade step, rollback is safe and only hides the flag again, backup contents are unchanged",
+        "digest": "89eada4d34fcbf51537b11b097c022ba2165834a31ffd0fb113c3a89087375d3"
       }
     },
     "configuration": {
       "files": {
-        ".env.example": "609dd23e144ad259b0d7167235cb02c205e7c5699a613ef2526cf94eaf90421f",
+        ".env.example": "089aa4166486798480184808e04a33c32d11232468d0296f8e821a9f17d8da97",
         "src/config/env.ts": "9f4aefba529e65f8e5583b3fece0808a047fb476ca02a7ae6ec9a90d6d65298c"
       },
-      "digest": "8081f0cb5e3becdaf99628f33d04f822c1ef03ab8eff4deec12cd00603338461",
+      "digest": "b8142bb6c2caaab40872b62498614bddee866d24c0776c78453cb4df8a2288c0",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md", "CHANGELOG.md"],
-        "note": "New opt-in DIGARR_OIDC_ALLOW_LOCAL boolean (default false) documented in the OIDC guide, env example, boolean-settings list and changelog.",
+        "docs": [".env.example", "deploy/docker/.env.example"],
+        "note": "documented DIGARR_OIDC_ALLOW_LOCAL in the OIDC section of both env examples",
         "breaking": "none",
         "migration": "",
-        "digest": "8081f0cb5e3becdaf99628f33d04f822c1ef03ab8eff4deec12cd00603338461"
+        "digest": "b8142bb6c2caaab40872b62498614bddee866d24c0776c78453cb4df8a2288c0"
       }
     },
     "authentication": {
@@ -284,7 +284,7 @@
         "src/server/deps.ts": "3752f852fd2fe6d1b50297f06459434a9e13a59a7763d7984324bff9282d5e98",
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
-        "src/server/helpers/openapi-doc.ts": "43abc92350f0ad9bb6299ba24c2850336737cc2e7f64685a80d007efe9f09aed",
+        "src/server/helpers/openapi-doc.ts": "f52a037eb8844731eeff5e69436dba89af7f0f052e51e770cf143bde37bcb3c1",
         "src/server/helpers/openapi-routes.ts": "31f1e74ede77f613b1ceda15a21c61ae2a604cdc1c24eeced8b6a97692e9590b",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
@@ -314,7 +314,7 @@
         "src/server/routes/mcp.ts": "70a7adf523f6fb5ad2aef55c61545d3f91826480fcfa18432acda9b6a670fc0b",
         "src/server/routes/media.ts": "900304a477a47ea0433eed2b4cd846c1fe0fe458484eed680eecd30a4f50284e",
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
-        "src/server/routes/pipeline.ts": "0545ecc915202e564fb6be13ddb8371f405adf6273dc14ec6d41a45af8086656",
+        "src/server/routes/pipeline.ts": "e101691c35ff853c0c531e24e7e56ef99e763dfa10c364ae4aed69ed565a80fc",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "285e8a017fcdb49ee000099c00c7c4d7a1607e87b120444b0d81ca2c410c5846",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "58b3edf17874f86f6b14b94b044feeb959ed17f196a0dc9d6309c48c25c93a06",
+      "digest": "687060a3245335b7cf71d14d8f7e6efd1d9087d4bfae4dddbd44720f88786298",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "biome 2.6.11 formatting only, no behavior change",
+        "outcome": "docs-updated",
+        "docs": ["docs/API.md", "src/server/helpers/openapi-doc.ts", "CHANGELOG.md"],
+        "note": "probe docs say every probe rejects non-boolean skipTlsVerify; quick discover forwards the seed mbid to last.fm",
         "breaking": "none",
         "migration": "",
-        "digest": "58b3edf17874f86f6b14b94b044feeb959ed17f196a0dc9d6309c48c25c93a06"
+        "digest": "687060a3245335b7cf71d14d8f7e6efd1d9087d4bfae4dddbd44720f88786298"
       }
     },
     "interface": {
@@ -773,28 +773,28 @@
         "src/core/targets/slskd.ts": "f94139fb1512be10ff4fcae5ef86b32f439172c9bd2f2b4dab6a62d9298783ee",
         "src/core/targets/spotify-playlist.ts": "e06e528ed1284642ac79cee57551a02b5fd07208ee0b55248ead3b5e42f3527e",
         "src/core/targets/test-connection.ts": "6bea49fc22e8aa4902fbe1f7f77576f8723188fc7f6d0ee0fe561e3444a17327",
-        "src/core/targets/types.ts": "58e4a5a1326d9eea501cc66c187c64721537a0308b1f5980e81a856864988116",
+        "src/core/targets/types.ts": "bffd655744b5a20a48ce97b7fbfd3247f3d269a3522957c0de682e3774a70afe",
         "src/core/text/exact-name.ts": "a06de043b60922ceed1cb2596608d1b90cf6849c3fb9480e1c3ac59b5d575aba",
         "src/core/text/strip-control-chars.ts": "5d8ac1fa99a60c972c95346163f53335b80a517dd29a4e21066bc1460f3cc2f8",
         "src/core/types.ts": "ac7edd76cbd5b52cc1a99277ea12e2a5235a9e6f2dc127e43349582a2e609380",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
-        "src/core/validation.ts": "cbbc3e8a301ea94f134e2655232b5d7582b4afb9b9c3e21141ba8ae5c9a46cae",
+        "src/core/validation.ts": "c67443ddbaa236bfbe3d31c29668531e20fce1c7cb53b206c2e392ac419d8af1",
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "689595f157deff18ddcbda1b5507adb9314299652dcfc0fa85cf6eb1784cad25",
+      "digest": "399cce26cdc6555b53042ec4d25e06e2268e6caed873df90f03de7b5537ddb03",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/API.md", "CHANGELOG.md"],
         "note": "search results carry optional musicbrainz disambiguation",
         "breaking": "none",
         "migration": "",
-        "digest": "689595f157deff18ddcbda1b5507adb9314299652dcfc0fa85cf6eb1784cad25"
+        "digest": "399cce26cdc6555b53042ec4d25e06e2268e6caed873df90f03de7b5537ddb03"
       }
     },
     "deployment": {
       "files": {
-        "deploy/docker/.env.example": "6aa013f0aac443ee8cbdfa81ae4b02ec168ca608ba7d8d5ed37729d34ce62d54",
+        "deploy/docker/.env.example": "69b6dc3e8c4167ba381f1ea1b519f9e55be690b55cdc7bd8c1084618cf5acd48",
         "deploy/docker/Dockerfile": "d142ff6b773117269d159abb37dc297328ac90b29980739de66310523878f0c0",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
@@ -829,14 +829,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "792aeba716c9a96949dda5a8a69a698c5d74e2a98e60a3e9b8ea5cfaa7a18e20",
+      "digest": "ffb261b3a17cf8e873a29ce0621d5ba4465f133f167b7159141cd170ab52625c",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/guides/synology.md"],
-        "note": "compose postgres digest bumped; the synology guide and CONTRIBUTING carry the same digest",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "moved DIGARR_OIDC_ALLOW_LOCAL from the server section to the oidc section of the docker env example",
         "breaking": "none",
         "migration": "",
-        "digest": "792aeba716c9a96949dda5a8a69a698c5d74e2a98e60a3e9b8ea5cfaa7a18e20"
+        "digest": "ffb261b3a17cf8e873a29ce0621d5ba4465f133f167b7159141cd170ab52625c"
       }
     },
     "release": {
@@ -852,19 +852,19 @@
         ".github/workflows/prune-nightly.yml": "d69c24eac71f1eb18bf2903fe0a1300c4371912e7d560c4135245ace8ac00b6c",
         ".github/workflows/release-readiness.yml": "cfaeb114759d5dc4254394d574755baf3111ef1128eff8fea6c20dd172e1ed4f",
         ".github/workflows/release.yml": "2c4027cd61f9aa0d6ba273ce36662d027f73df939c28051cbcf2c3c6253e22ad",
-        ".github/workflows/security.yml": "fab47fe0e065aeb6268f41eb48ebe426b92a64369fd14aa525990bae79412471",
+        ".github/workflows/security.yml": "8651fe1f9fe12793a9ade88d7d5b56bfc2bed2ca99a350235de508ae4889ba8d",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
         "package.json": "5d58a8be394d792893912f353e2c6d00a49196fa31224a7ea5d3c70cdefd2d53",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "7ffb48a6cfcdcc80c9e95216e4bb48227f0f095a7add07c9aa6cb1d610267f07",
+      "digest": "4c8788678d3f507770c27a0c81801e5a2871496fda682a49bc4b34c5c41c8943",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "nightly and release log in to docker hub before qemu and buildx setup so image pulls are authenticated; step order only",
+        "note": "security workflow schedule guard now also blocks scheduled trivy image and codeql runs in forks; ci only",
         "breaking": "none",
         "migration": "",
-        "digest": "7ffb48a6cfcdcc80c9e95216e4bb48227f0f095a7add07c9aa6cb1d610267f07"
+        "digest": "4c8788678d3f507770c27a0c81801e5a2871496fda682a49bc4b34c5c41c8943"
       }
     },
     "maintenance": {
