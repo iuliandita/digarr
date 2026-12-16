@@ -588,8 +588,8 @@ function TopTracks({ artistId }: { artistId: number }) {
   return (
     <div className="space-y-1.5 mt-3">
       <div className="text-xs font-medium text-muted">{t('recommendation.topTracks')}</div>
-      {tracks.map((track) => {
-        const trackKey = `${track.name}-${track.durationMs}`
+      {tracks.map((track, index) => {
+        const trackKey = `${index}-${track.name}-${track.durationMs}`
         return (
           <div key={trackKey} className="flex items-center gap-2 text-sm">
             {track.hasPreview ? (

@@ -1522,6 +1522,14 @@ export const tr = {
   'settings.slskdLidarrDownloadPathRequired': 'Lidarr bağlantısı varsa gerekli',
   'settings.slskdLidarrDownloadPathHint':
     'Bağlı içe aktarmalar için Lidarr tarafından okunabilen tamamlanmış indirmeler klasörünü kullan.',
+  'settings.slskdReleaseTypes': 'Kuyruğa alınacak sürüm türleri',
+  'settings.slskdReleaseTypesHelp':
+    'Sanatçı onayları yalnızca işaretli türleri kuyruğa alır. Aynı adlı bir albüm varsa EP, aynı adlı bir albüm veya EP varsa single atlanır. Remiksler, DJ miksleri ve film müzikleri asla kuyruğa alınmaz.',
+  'settings.slskdReleaseTypeAlbum': 'Albümler',
+  'settings.slskdReleaseTypeEp': "EP'ler",
+  'settings.slskdReleaseTypeSingle': "Single'lar",
+  'settings.slskdReleaseTypeCompilation': 'Derlemeler',
+  'settings.slskdReleaseTypeLive': 'Canlı',
   'settings.plexToken': 'Plex belirteci',
   'settings.plexLibrary': 'Müzik kitaplığı',
   'settings.plexLibraryAuto': 'Otomatik (ilk müzik kitaplığı)',

@@ -6,13 +6,7 @@ import { createHttpClient, HttpError } from './http'
 const BASE_URL = 'https://api.listenbrainz.org'
 
 export type ListenBrainzRange =
-  | 'week'
-  | 'month'
-  | 'year'
-  | 'this_week'
-  | 'this_month'
-  | 'this_year'
-  | 'all_time'
+  'week' | 'month' | 'year' | 'this_week' | 'this_month' | 'this_year' | 'all_time'
 
 export type TopArtist = {
   name: string

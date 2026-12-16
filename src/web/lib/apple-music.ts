@@ -8,8 +8,6 @@ import { getApplePreviewSongs } from './api'
 
 export type { AppleSong, AppleSongLookup }
 
-// The server already drops clips from any other host; the audio proxy checks it again.
-export const APPLE_PREVIEW_HOST = 'https://audio-ssl.itunes.apple.com/'
 // The server spends at most four seconds on Apple; allow for the round trip.
 const APPLE_LOOKUP_TIMEOUT_MS = 5000
 

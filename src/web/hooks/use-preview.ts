@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { APPLE_PREVIEW_HOST } from '@/core/clients/apple-preview'
 import { parseDeezerArtistId } from '@/core/validation'
 import { getDeezerPreview } from '../lib/api'
-import { APPLE_PREVIEW_HOST, lookupAppleSongs } from '../lib/apple-music'
+import { lookupAppleSongs } from '../lib/apple-music'
 import { useI18n } from '../lib/i18n'
 import { clampVolume, readStoredVolume, writeStoredVolume } from '../lib/preview-volume'
 import type { ApplePreviewsPreference } from './use-apple-previews'
@@ -17,13 +18,7 @@ export type PreviewSource = {
 }
 
 export type PlayOutcome =
-  | 'started'
-  | 'paused'
-  | 'resumed'
-  | 'no-source'
-  | 'blocked'
-  | 'failed'
-  | 'superseded'
+  'started' | 'paused' | 'resumed' | 'no-source' | 'blocked' | 'failed' | 'superseded'
 export type PreviewFailureReason =
   | 'missing-links'
   | 'no-match'
@@ -266,6 +261,24 @@ export function usePreview(options: PreviewOptions = {}) {
     failureRef.current = failure
     setFailureEvent(failure)
   }, [])
+  const reportPlayError = useCallback(
+    (
+      mbid: string,
+      error: unknown,
+      opts?: { suppressErrorToast?: boolean; skipEmit?: boolean },
+    ): 'blocked' | 'failed' => {
+      const blocked =
+        typeof error === 'object' &&
+        error !== null &&
+        'name' in error &&
+        error.name === 'NotAllowedError'
+      if (!opts?.skipEmit) emitFailure(mbid, blocked ? 'blocked' : 'playback-failed')
+      if (!opts?.suppressErrorToast)
+        toast.error(t(blocked ? 'preview.playbackBlocked' : 'preview.reason.playback-failed'))
+      return blocked ? 'blocked' : 'failed'
+    },
+    [emitFailure, t],
+  )
   const globalPlayIdRef = useRef(0)
   const [globalPlayId, setGlobalPlayId] = useState(0)
   const [playbackEndedCount, setPlaybackEndedCount] = useState(0)
@@ -399,15 +412,7 @@ export function usePreview(options: PreviewOptions = {}) {
             await audio.play()
           } catch (error) {
             if (requestId !== requestIdRef.current) return 'superseded'
-            const blocked =
-              typeof error === 'object' &&
-              error !== null &&
-              'name' in error &&
-              error.name === 'NotAllowedError'
-            emitFailure(mbid, blocked ? 'blocked' : 'playback-failed')
-            if (!opts?.suppressErrorToast)
-              toast.error(t(blocked ? 'preview.playbackBlocked' : 'preview.reason.playback-failed'))
-            return blocked ? 'blocked' : 'failed'
+            return reportPlayError(mbid, error, opts)
           }
           if (requestId !== requestIdRef.current) return 'superseded'
           setStateAndRef((s) => ({ ...s, playing: true }))
@@ -507,17 +512,10 @@ export function usePreview(options: PreviewOptions = {}) {
           setStateAndRef((s) => ({ ...s, source, loading: false, playing: true }))
         } catch (error) {
           if (!isCurrent()) return 'superseded'
-          const blocked =
-            typeof error === 'object' &&
-            error !== null &&
-            'name' in error &&
-            error.name === 'NotAllowedError'
-          if (!audioFailed) emitFailure(mbid, blocked ? 'blocked' : 'playback-failed')
+          const wasFailed = audioFailed
           audioFailed = true
           setStateAndRef(() => INITIAL_STATE)
-          if (!opts?.suppressErrorToast)
-            toast.error(t(blocked ? 'preview.playbackBlocked' : 'preview.reason.playback-failed'))
-          return blocked ? 'blocked' : 'failed'
+          return reportPlayError(mbid, error, { ...opts, skipEmit: wasFailed })
         }
         return 'started'
       }
@@ -531,6 +529,7 @@ export function usePreview(options: PreviewOptions = {}) {
       clearFailure,
       emitFailure,
       issueSpotifyCommand,
+      reportPlayError,
       setStateAndRef,
       stop,
       t,

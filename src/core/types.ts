@@ -100,14 +100,7 @@ export type ScoredArtist = ResolvedArtist & {
 }
 
 export type PipelineStage =
-  | 'collect'
-  | 'analyze'
-  | 'discover'
-  | 'resolve'
-  | 'score'
-  | 'filter'
-  | 'store'
-  | 'complete'
+  'collect' | 'analyze' | 'discover' | 'resolve' | 'score' | 'filter' | 'store' | 'complete'
 
 export type PipelineProgress = {
   stage: PipelineStage

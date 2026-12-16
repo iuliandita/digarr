@@ -22,6 +22,8 @@ concurrency:
 jobs:
   report:
     runs-on: ubuntu-26.04
+    # Upstream release state only; forks have no release PRs or tags.
+    if: github.repository == 'iuliandita/digarr'
     permissions:
       contents: read
       issues: write
