@@ -847,24 +847,24 @@
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
         ".github/workflows/evals.yml": "8749d4f5e81b7888f8ae794f89972553cb5c01eb8220e7adcf7df09fa96ff8ec",
         ".github/workflows/labeler.yml": "6c75156590df3e60b3020f26cc8b26569de2600466c4e4d2aa78b37c2086516c",
-        ".github/workflows/nightly.yml": "a75195a5c8f91a34a7b92fb11752122b7b6a077ab11d23998fc8b6671ac29697",
+        ".github/workflows/nightly.yml": "d6346121aaf90cef3282905d991754f73820aaf521f1a2bdc79e3ace2c8df4f0",
         ".github/workflows/promote-stable.yml": "72f3bbbf15813399b9d1a6ee39a0230c244ffa6a073e822861692ed18c5ac719",
         ".github/workflows/prune-nightly.yml": "d69c24eac71f1eb18bf2903fe0a1300c4371912e7d560c4135245ace8ac00b6c",
         ".github/workflows/release-readiness.yml": "cfaeb114759d5dc4254394d574755baf3111ef1128eff8fea6c20dd172e1ed4f",
-        ".github/workflows/release.yml": "158c37a80e6ca1b2ebb6c720ea38c869b50afaa72c3ff78878bc4599f7b8e86f",
+        ".github/workflows/release.yml": "2c4027cd61f9aa0d6ba273ce36662d027f73df939c28051cbcf2c3c6253e22ad",
         ".github/workflows/security.yml": "fab47fe0e065aeb6268f41eb48ebe426b92a64369fd14aa525990bae79412471",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
         "package.json": "5d58a8be394d792893912f353e2c6d00a49196fa31224a7ea5d3c70cdefd2d53",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "ebba2bbd17fd934a2933de5fa77f25a8d475427c2ab3e818024b9b8b9fbe62e0",
+      "digest": "7ffb48a6cfcdcc80c9e95216e4bb48227f0f095a7add07c9aa6cb1d610267f07",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Adds github.repository guards so upstream-only scheduled, publishing and issue-filing jobs skip in forks; upstream runs, release outputs and pull request checks are unchanged. Fork behaviour is documented in docs/MAINTENANCE.md.",
+        "note": "nightly and release log in to docker hub before qemu and buildx setup so image pulls are authenticated; step order only",
         "breaking": "none",
         "migration": "",
-        "digest": "ebba2bbd17fd934a2933de5fa77f25a8d475427c2ab3e818024b9b8b9fbe62e0"
+        "digest": "7ffb48a6cfcdcc80c9e95216e4bb48227f0f095a7add07c9aa6cb1d610267f07"
       }
     },
     "maintenance": {
