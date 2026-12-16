@@ -539,6 +539,7 @@ export const ja = {
   'jobHistory.pipeline': 'パイプライン',
   'jobHistory.librarySync': 'ライブラリ同期',
   'jobHistory.seedArtist': 'シード: {artist}',
+  'jobHistory.seedUnresolved': 'シードがMusicBrainzで見つかりません',
   'jobHistory.targetAddArtist': '{artist} を追加',
   'jobHistory.targetAddAlbum': '{artist} のアルバムを追加',
   'jobHistory.failuresOnly': '失敗のみ',

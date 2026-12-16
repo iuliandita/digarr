@@ -703,12 +703,17 @@ describe('quick-discover seed policy and completed storage counts', () => {
     return { deps, storeDb, existing }
   }
 
-  async function run(deps: AppDependencies, failed = false, userId = 1) {
+  async function run(
+    deps: AppDependencies,
+    failed = false,
+    userId = 1,
+    body: Record<string, string> = { artistName: 'Seed Artist' },
+  ) {
     await createSession(userId, SESSION_TOKEN)
     const response = await createApp(deps).request('/api/v1/pipeline/quick-discover', {
       method: 'POST',
       headers: { Authorization: `Bearer ${SESSION_TOKEN}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ artistName: 'Seed Artist' }),
+      body: JSON.stringify(body),
     })
     expect(response.status).toBe(200)
     await vi.waitFor(() =>
@@ -804,6 +809,26 @@ describe('quick-discover seed policy and completed storage counts', () => {
       expect(storeDb.upsertArtistAndRecommendation).toHaveBeenCalledTimes(userId === 1 ? 0 : 1)
     },
   )
+
+  it.each([
+    { mbid: 'AAAAAAAA-0000-4000-8000-000000001306', resolves: true },
+    { mbid: undefined, resolves: false },
+  ])('resolves the seed by mbid $mbid and flags an unresolved seed', async ({ mbid, resolves }) => {
+    const { deps, storeDb } = fixture()
+    if (!resolves) vi.mocked(resolve).mockResolvedValue([])
+    await run(deps, false, 1, { artistName: 'Seed Artist', ...(mbid ? { mbid } : {}) })
+    const seed = vi.mocked(resolve).mock.calls[0]?.[0][0]
+    expect(seed?.mbid).toBe(mbid?.toLowerCase())
+    expect(storeDb.upsertArtistAndRecommendation).toHaveBeenCalledTimes(resolves ? 1 : 0)
+    expect(deps.jobRecorder?.complete).toHaveBeenCalledWith(1, {
+      metadata: {
+        seedArtist: 'Seed Artist',
+        artistsDiscovered: 0,
+        artistsStored: resolves ? 1 : 0,
+        ...(resolves ? {} : { seedUnresolved: true }),
+      },
+    })
+  })
 
   it.each([
     'seed policy read',
