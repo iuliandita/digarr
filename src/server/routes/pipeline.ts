@@ -414,7 +414,7 @@ export function pipelineRoutes(deps: AppDependencies) {
         if (lastfmApiKey && lastfmApiKey !== '***') {
           const lfm = createLastFmClient(lastfmUsername, lastfmApiKey)
           try {
-            const similar = await lfm.getSimilarArtists(trimmedArtistName)
+            const similar = await lfm.getSimilarArtists(trimmedArtistName, seedResolved[0]?.mbid)
             discovered.push(...similar)
           } catch (err: unknown) {
             console.warn('Last.fm similar artists lookup failed:', errMsg(err))

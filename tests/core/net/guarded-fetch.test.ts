@@ -164,10 +164,22 @@ describe('guardedFetch', () => {
       },
     )
 
-    it.each([['169.254.169.254'], ['fe80::1'], ['0.0.0.0']])('still blocks %s', async (address) => {
+    it.each([
+      ['169.254.169.254'],
+      ['fe80::1'],
+      ['0.0.0.0'],
+      ['fd00:ec2::254'],
+      ['FD00:0EC2:0:0:0:0:0:0254'],
+      ['100.100.100.200'],
+      ['::ffff:100.100.100.200'],
+    ])('still blocks %s', async (address) => {
       lookupMock.mockResolvedValue({ address, family: 4 })
       expect(await reasonOf(guardedFetch('http://x.example/', {}, { policy: 'local' }))).toBe(
         'blocked_ip',
+      )
+      const literal = address.includes(':') ? `[${address}]` : address
+      expect(await reasonOf(guardedFetch(`http://${literal}/`, {}, { policy: 'local' }))).toBe(
+        'blocked_host',
       )
       expect(fetchMock).not.toHaveBeenCalled()
     })
@@ -179,6 +191,8 @@ describe('checkTargetUrl', () => {
     ['http://127.0.0.1:32400', 'lan', 'blocked_host'],
     ['http://localhost:32400', 'lan', 'blocked_host'],
     ['http://169.254.169.254/', 'local', 'blocked_host'],
+    ['http://[fd00:ec2::254]/', 'local', 'blocked_host'],
+    ['http://100.100.100.200/', 'local', 'blocked_host'],
     ['ftp://plex.example', 'local', 'unsupported_protocol'],
     ['not a url', 'lan', 'unsupported_protocol'],
   ] as const)('rejects %s under %s', (url, policy, reason) => {
