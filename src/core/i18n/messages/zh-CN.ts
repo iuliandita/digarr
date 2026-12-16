@@ -498,7 +498,7 @@ export const zhCN = {
   'jobHistory.pipeline': '流水线',
   'jobHistory.librarySync': '资料库同步',
   'jobHistory.seedArtist': '种子：{artist}',
-  'jobHistory.seedUnresolved': '未在 MusicBrainz 中找到种子',
+  'jobHistory.seedUnresolved': '种子在 MusicBrainz 中有歧义或未找到',
   'jobHistory.targetAddArtist': '添加 {artist}',
   'jobHistory.targetAddAlbum': '添加 {artist} 的专辑',
   'jobHistory.failuresOnly': '仅显示失败',
@@ -1415,7 +1415,8 @@ export const zhCN = {
   'settings.slskdLidarrDownloadPathHint': '关联导入时，请使用 Lidarr 可读取的已完成下载根目录。',
   'settings.slskdReleaseTypes': '要加入队列的发行类型',
   'settings.slskdReleaseTypesHelp':
-    '艺术家审批只会把勾选的类型加入队列。已有同名专辑时会跳过 EP，已有同名专辑或 EP 时会跳过单曲。混音版、DJ 混音和原声带永远不会加入队列。',
+    '艺术家审批只会把勾选的类型加入队列。现场和合辑无论主类型是什么，都需要单独勾选。同名去重只在勾选的发行之间进行：同名专辑或更早的同名 EP 加入队列时会跳过 EP，同名专辑、EP 或更早的同名单曲加入队列时会跳过单曲。混音版、DJ 混音和原声带永远不会加入队列。',
+  'settings.slskdReleaseTypesRequired': '请至少勾选一种发行类型。',
   'settings.slskdReleaseTypeAlbum': '专辑',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': '单曲',

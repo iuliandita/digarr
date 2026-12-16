@@ -545,7 +545,7 @@ export const nl = {
   'jobHistory.pipeline': 'Ontdekkingsrun',
   'jobHistory.librarySync': 'Bibliotheeksynchronisatie',
   'jobHistory.seedArtist': 'Startpunt: {artist}',
-  'jobHistory.seedUnresolved': 'startpunt niet gevonden op MusicBrainz',
+  'jobHistory.seedUnresolved': 'startpunt dubbelzinnig of niet gevonden op MusicBrainz',
   'jobHistory.targetAddArtist': '{artist} toevoegen',
   'jobHistory.targetAddAlbum': 'Album van {artist} toevoegen',
   'jobHistory.failuresOnly': 'Alleen mislukte',
@@ -1542,7 +1542,8 @@ export const nl = {
     'Gebruik voor gekoppelde imports de map met voltooide downloads die Lidarr kan lezen.',
   'settings.slskdReleaseTypes': 'Releasetypes om in de wachtrij te zetten',
   'settings.slskdReleaseTypesHelp':
-    'Artiestgoedkeuringen zetten alleen de aangevinkte typen in de wachtrij. Een EP wordt overgeslagen als een album dezelfde titel heeft, een single als een album of EP die heeft. Remixes, dj-mixen en soundtracks komen nooit in de wachtrij.',
+    'Artiestgoedkeuringen zetten alleen de aangevinkte typen in de wachtrij. Live-releases en compilaties moet je apart aanvinken, ongeacht hun hoofdtype. Dubbele titels worden alleen binnen de aangevinkte releases overgeslagen: een EP wordt overgeslagen als een album of eerdere EP met dezelfde titel in de wachtrij komt, een single als dat geldt voor een album, EP of eerdere single. Remixes, dj-mixen en soundtracks komen nooit in de wachtrij.',
+  'settings.slskdReleaseTypesRequired': 'Vink minstens één releasetype aan.',
   'settings.slskdReleaseTypeAlbum': 'Albums',
   'settings.slskdReleaseTypeEp': "EP's",
   'settings.slskdReleaseTypeSingle': 'Singles',

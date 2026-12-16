@@ -11,11 +11,19 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 - `DIGARR_OIDC_ALLOW_LOCAL=true` lets Digarr use an OIDC identity provider on a private LAN address, loopback, a tailnet or IPv6 ULA. It is off by default, so issuers must still resolve to a public address until you set it, and cloud metadata and link-local addresses stay blocked either way. The refusal message now names the setting (#1293).
 - Each slskd target has a **Release types to queue** setting for artist approvals: albums, EPs, singles, compilations and live releases. The default stays albums and EPs, so existing targets behave as before. Same-title EPs and singles still collapse into an album or EP you also picked, and Remix, DJ-mix and Soundtrack releases stay excluded (#1291).
 
+### Changed
+
+- The slskd **Release types to queue** help now says that Live and Compilation releases need their own tick whatever their primary type, and that same-title skipping only happens among ticked releases: an EP is skipped when an album or earlier EP with that title is queued, a single when an album, EP or earlier single is (#1324).
+- Search results show the MusicBrainz disambiguation under the artist name, such as "1960s band from the UK", so artists that share a name can be told apart. `GET /api/v1/search` returns it as an optional `disambiguation` field (#1324).
+
 ### Fixed
 
+- Testing an OIDC issuer that resolves to a private address now returns the refusal that names `DIGARR_OIDC_ALLOW_LOCAL=true` instead of a generic "something went wrong", and Settings > Auth shows the server's reason after "OIDC connection failed" (#1323).
+- Unticking every slskd release type now leaves all boxes empty and shows "Pick at least one release type." until you tick one. Before, the form ticked Albums and EPs again while Save stayed disabled (#1324).
+- Quick Discover on a genre page now sends the artist's MusicBrainz ID with the name, so the artist you clicked is used even when others share the name (#1324).
 - The settings connection test for Jellyfin, Emby and Subsonic now rejects a `skipTlsVerify` value that is not true or false, as Lidarr and AudioMuse already did. Before, a string such as "false" turned TLS verification off for that test (#1313).
-- Quick Discover from Search now adds the artist you clicked even when other MusicBrainz artists share the name, such as Nirvana. The Search page sends the result's MusicBrainz ID, so the name is not searched again. A seed that still can't be matched shows "seed not matched on MusicBrainz" in Job History instead of completing silently (#1306).
-- Job History now shows the "seed not matched on MusicBrainz" note for Quick Discover runs in the list, not only in the run details. The job list dropped that flag (#1321).
+- Quick Discover from Search now adds the artist you clicked even when other MusicBrainz artists share the name, such as Nirvana. The Search page sends the result's MusicBrainz ID, so the name is not searched again. A seed that is ambiguous or still can't be found shows "seed ambiguous or not found on MusicBrainz" in Job History instead of completing silently (#1306, #1324).
+- Job History now shows the "seed ambiguous or not found on MusicBrainz" note for Quick Discover runs in the list, not only in the run details. The job list dropped that flag (#1321).
 - With `DIGARR_OIDC_ALLOW_LOCAL` or `DIGARR_MEDIA_SERVER_ALLOW_LOCAL` set, Digarr still refuses the AWS IPv6 metadata address `fd00:ec2::254` and the Alibaba Cloud metadata address `100.100.100.200`. Both sit inside the IPv6 ULA and tailnet/CGNAT ranges those settings allow (#1322).
 - Quick Discover passes the seed's MusicBrainz ID to Last.fm when looking up similar artists, so Last.fm no longer picks a different artist with the same name (#1324).
 - On an expanded recommendation card, two top tracks with the same name and length no longer both show the playing state (#1311).

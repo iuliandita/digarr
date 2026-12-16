@@ -541,7 +541,7 @@ export const uk = {
   'jobHistory.pipeline': 'Запуск пошуку',
   'jobHistory.librarySync': 'Синхронізація бібліотеки',
   'jobHistory.seedArtist': 'Вихідний виконавець: {artist}',
-  'jobHistory.seedUnresolved': 'вихідного виконавця не знайдено в MusicBrainz',
+  'jobHistory.seedUnresolved': 'вихідний виконавець неоднозначний або не знайдений у MusicBrainz',
   'jobHistory.targetAddArtist': 'Додати {artist}',
   'jobHistory.targetAddAlbum': 'Додати альбом: {artist}',
   'jobHistory.failuresOnly': 'Лише помилки',
@@ -1541,7 +1541,8 @@ export const uk = {
     'Для пов’язаних імпортів використовуй папку завершених завантажень, яку може читати Lidarr.',
   'settings.slskdReleaseTypes': 'Типи релізів для черги',
   'settings.slskdReleaseTypesHelp':
-    'Схвалення виконавця ставить у чергу лише позначені типи. EP пропускається, якщо є альбом з такою самою назвою, а сингл - якщо таку назву має альбом або EP. Реміксі, DJ-мікси та саундтреки в чергу не потрапляють ніколи.',
+    'Схвалення виконавця ставить у чергу лише позначені типи. Концертні релізи та збірки треба позначати окремо, незалежно від їхнього основного типу. Повтори за назвою відсіюються лише серед позначених релізів: EP пропускається, якщо в чергу потрапляє альбом або раніший EP з такою самою назвою, а сингл - якщо потрапляє альбом, EP або раніший сингл з такою назвою. Ремікси, DJ-мікси та саундтреки в чергу не потрапляють ніколи.',
+  'settings.slskdReleaseTypesRequired': 'Познач принаймні один тип релізу.',
   'settings.slskdReleaseTypeAlbum': 'Альбоми',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': 'Сингли',
