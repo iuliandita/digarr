@@ -364,8 +364,10 @@ rate-limited lookups are not cached as misses.
 
 **POST /api/v1/pipeline/quick-discover** body:
 ```json
-{ "artistName": "Radiohead" }
+{ "artistName": "Radiohead", "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711" }
 ```
+
+`mbid` is optional. When it is set, the seed is looked up by that MusicBrainz ID and the name is not searched again. Without it, a name shared by several MusicBrainz artists cannot be resolved and no seed is stored; the job then completes with `seedUnresolved: true` in its metadata, shown in Job History. The Search page sends the result's MBID when it has one ([#1306](https://github.com/iuliandita/digarr/issues/1306)).
 
 In v2.0.0, Quick Discover treats the submitted artist as an explicit add-to-queue request: it resolves the seed through MusicBrainz and retains its score of `1.0`. Before storage, both the seed and similar results follow the same library, existing-recommendation, permanent-block, owner-scoped rejection-cooldown, and score-threshold checks. The seed can remain pending even when no similar artists are found; a newly saved seed is excluded from the later similar results.
 

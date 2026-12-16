@@ -25,6 +25,8 @@ concurrency:
 jobs:
   report:
     runs-on: ubuntu-26.04
+    # Tracks upstream's Unraid companion templates and files the issue upstream.
+    if: github.repository == 'iuliandita/digarr'
     permissions:
       contents: read
       issues: write

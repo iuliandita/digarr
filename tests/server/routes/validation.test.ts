@@ -361,15 +361,18 @@ describe('validation: oauth initiate', () => {
 })
 
 describe('validation: quick-discover', () => {
-  it('rejects empty artistName', async () => {
-    const { app, headers } = await authedApp()
-    const res = await app.request('/api/v1/pipeline/quick-discover', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify({ artistName: '' }),
-    })
-    expect(res.status).toBe(400)
-  })
+  it.each([{ artistName: '' }, { artistName: 'Nirvana', mbid: 'not-an-mbid' }])(
+    'rejects %o',
+    async (body) => {
+      const { app, headers } = await authedApp()
+      const res = await app.request('/api/v1/pipeline/quick-discover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      })
+      expect(res.status).toBe(400)
+    },
+  )
 })
 
 describe('validation: admin restore', () => {

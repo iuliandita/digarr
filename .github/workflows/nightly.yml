@@ -32,6 +32,8 @@ env:
 jobs:
   nightly:
     runs-on: ubuntu-26.04
+    # Only upstream publishes :nightly images.
+    if: github.repository == 'iuliandita/digarr'
     timeout-minutes: 60
     steps:
       - name: Checkout
