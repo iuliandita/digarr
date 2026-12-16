@@ -68,8 +68,10 @@ jobs:
         variant: [alpine, debian]
     # Heavy (builds the image): main-only + weekly schedule, so develop PRs stay
     # cheap. Also skip when DOCKERHUB secrets are unavailable (fork PRs, dependabot).
+    # Scheduled runs use the default branch ref, so the upstream check must gate them too.
     if: >-
-      ((github.event_name == 'schedule' && github.repository == 'iuliandita/digarr') || github.ref == 'refs/heads/main' || github.base_ref == 'main') &&
+      (github.event_name != 'schedule' || github.repository == 'iuliandita/digarr') &&
+      (github.event_name == 'schedule' || github.ref == 'refs/heads/main' || github.base_ref == 'main') &&
       (github.event_name != 'pull_request' || (!github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]'))
     permissions:
       security-events: write
@@ -126,7 +128,10 @@ jobs:
   codeql:
     runs-on: ubuntu-26.04
     # Heavy (full analysis): main-only + weekly schedule, so develop PRs stay cheap.
-    if: (github.event_name == 'schedule' && github.repository == 'iuliandita/digarr') || github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    # Scheduled runs use the default branch ref, so the upstream check must gate them too.
+    if: >-
+      (github.event_name != 'schedule' || github.repository == 'iuliandita/digarr') &&
+      (github.event_name == 'schedule' || github.ref == 'refs/heads/main' || github.base_ref == 'main')
     permissions:
       security-events: write
     steps:
