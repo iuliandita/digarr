@@ -166,6 +166,8 @@ type AppleEmbedProps = {
   autoload?: EmbedAutoload
 }
 
+const APPLE_EMBED_SONGS = 3
+
 /**
  * Apple's compact song player, shown in place of the Spotify embed for users
  * with the `applePreviews` preference. Like the Spotify embed it stays a local
@@ -176,8 +178,6 @@ type AppleEmbedProps = {
  * it plays clips; an embed that already has a session in this
  * browser plays whole songs, which Digarr neither provides nor prevents.
  */
-const APPLE_EMBED_SONGS = 3
-
 function AppleEmbed({ appleMusicUrl, artistName, autoload }: AppleEmbedProps) {
   const { t } = useI18n()
   const preview = useContext(PreviewContext)
