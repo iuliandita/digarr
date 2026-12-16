@@ -1539,6 +1539,14 @@ export const nl = {
   'settings.slskdLidarrDownloadPathRequired': 'verplicht als je Lidarr koppelt',
   'settings.slskdLidarrDownloadPathHint':
     'Gebruik voor gekoppelde imports de map met voltooide downloads die Lidarr kan lezen.',
+  'settings.slskdReleaseTypes': 'Releasetypes om in de wachtrij te zetten',
+  'settings.slskdReleaseTypesHelp':
+    'Artiestgoedkeuringen zetten alleen de aangevinkte typen in de wachtrij. Een EP wordt overgeslagen als een album dezelfde titel heeft, een single als een album of EP die heeft. Remixes, dj-mixen en soundtracks komen nooit in de wachtrij.',
+  'settings.slskdReleaseTypeAlbum': 'Albums',
+  'settings.slskdReleaseTypeEp': "EP's",
+  'settings.slskdReleaseTypeSingle': 'Singles',
+  'settings.slskdReleaseTypeCompilation': 'Compilaties',
+  'settings.slskdReleaseTypeLive': 'Live',
   'settings.plexToken': 'Plex-token',
   'settings.plexLibrary': 'Muziekbibliotheek',
   'settings.plexLibraryAuto': 'Automatisch (eerste muziekbibliotheek)',

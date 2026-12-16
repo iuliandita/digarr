@@ -1538,6 +1538,14 @@ export const uk = {
   'settings.slskdLidarrDownloadPathRequired': 'обов’язково при підключенні Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'Для пов’язаних імпортів використовуй папку завершених завантажень, яку може читати Lidarr.',
+  'settings.slskdReleaseTypes': 'Типи релізів для черги',
+  'settings.slskdReleaseTypesHelp':
+    'Схвалення виконавця ставить у чергу лише позначені типи. EP пропускається, якщо є альбом з такою самою назвою, а сингл - якщо таку назву має альбом або EP. Реміксі, DJ-мікси та саундтреки в чергу не потрапляють ніколи.',
+  'settings.slskdReleaseTypeAlbum': 'Альбоми',
+  'settings.slskdReleaseTypeEp': 'EP',
+  'settings.slskdReleaseTypeSingle': 'Сингли',
+  'settings.slskdReleaseTypeCompilation': 'Збірки',
+  'settings.slskdReleaseTypeLive': 'Концертні',
   'settings.plexToken': 'Токен Plex',
   'settings.plexLibrary': 'Музична бібліотека',
   'settings.plexLibraryAuto': 'Автоматично (перша музична бібліотека)',

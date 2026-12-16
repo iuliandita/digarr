@@ -1520,6 +1520,14 @@ export const ja = {
   'settings.slskdLidarrDownloadPathRequired': 'Lidarrと連携する場合は必須',
   'settings.slskdLidarrDownloadPathHint':
     '連携インポートには、Lidarrが読み取れる完了済みダウンロードのルートフォルダーを指定します。',
+  'settings.slskdReleaseTypes': 'キューに入れるリリース種別',
+  'settings.slskdReleaseTypesHelp':
+    'アーティスト承認では、チェックした種別だけをキューに入れます。同じタイトルのアルバムがあるEP、同じタイトルのアルバムまたはEPがあるシングルはスキップされます。リミックス、DJミックス、サウンドトラックはキューに入りません。',
+  'settings.slskdReleaseTypeAlbum': 'アルバム',
+  'settings.slskdReleaseTypeEp': 'EP',
+  'settings.slskdReleaseTypeSingle': 'シングル',
+  'settings.slskdReleaseTypeCompilation': 'コンピレーション',
+  'settings.slskdReleaseTypeLive': 'ライブ',
   'settings.plexToken': 'Plex トークン',
   'settings.plexLibrary': '音楽ライブラリ',
   'settings.plexLibraryAuto': '自動検出（最初の音楽ライブラリ）',

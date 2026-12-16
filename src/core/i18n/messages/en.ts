@@ -1524,6 +1524,14 @@ export const en = {
   'settings.slskdLidarrDownloadPathRequired': 'required when linked to Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'For linked imports, use the completed downloads root that Lidarr can read.',
+  'settings.slskdReleaseTypes': 'Release types to queue',
+  'settings.slskdReleaseTypesHelp':
+    'Artist approvals queue only the ticked types. An EP is skipped when an album has the same title, and a single when an album or EP does. Remixes, DJ mixes and soundtracks are never queued.',
+  'settings.slskdReleaseTypeAlbum': 'Albums',
+  'settings.slskdReleaseTypeEp': 'EPs',
+  'settings.slskdReleaseTypeSingle': 'Singles',
+  'settings.slskdReleaseTypeCompilation': 'Compilations',
+  'settings.slskdReleaseTypeLive': 'Live',
   'settings.plexToken': 'Plex Token',
   'settings.plexLibrary': 'Music library',
   'settings.plexLibraryAuto': 'Auto-detect (first music library)',
