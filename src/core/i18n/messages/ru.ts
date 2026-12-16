@@ -546,6 +546,7 @@ export const ru = {
   'jobHistory.pipeline': 'Пайплайн',
   'jobHistory.librarySync': 'Синхронизация библиотеки',
   'jobHistory.seedArtist': 'Исходный исполнитель: {artist}',
+  'jobHistory.seedUnresolved': 'исходный исполнитель не найден в MusicBrainz',
   'jobHistory.targetAddArtist': 'Добавить {artist}',
   'jobHistory.targetAddAlbum': 'Добавить альбом: {artist}',
   'jobHistory.failuresOnly': 'Только ошибки',

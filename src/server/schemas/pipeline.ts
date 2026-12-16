@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { MBID_RE } from '@/core/validation'
 
 // normalizeDiscoveryModeRequest is the authoritative parser for the body
 // shape; schema here catches gross mismatches (wrong types on the top-level
@@ -15,4 +16,10 @@ export const discoveryModeRunSchema = z
 
 export const quickDiscoverSchema = z.object({
   artistName: z.string().trim().min(1).max(200),
+  // A search result already names one artist; resolving the name again drops shared names.
+  mbid: z
+    .string()
+    .regex(MBID_RE)
+    .transform((mbid) => mbid.toLowerCase())
+    .optional(),
 })

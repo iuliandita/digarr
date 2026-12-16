@@ -548,6 +548,7 @@ export const ptBR = {
   'jobHistory.pipeline': 'Fluxo de descoberta',
   'jobHistory.librarySync': 'Sincronização da biblioteca',
   'jobHistory.seedArtist': 'Semente: {artist}',
+  'jobHistory.seedUnresolved': 'semente não encontrada no MusicBrainz',
   'jobHistory.targetAddArtist': 'Adicionar {artist}',
   'jobHistory.targetAddAlbum': 'Adicionar álbum de {artist}',
   'jobHistory.failuresOnly': 'Somente falhas',

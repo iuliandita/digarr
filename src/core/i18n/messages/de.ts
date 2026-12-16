@@ -550,6 +550,7 @@ export const de = {
   'jobHistory.pipeline': 'Entdeckungslauf',
   'jobHistory.librarySync': 'Bibliothekssynchronisierung',
   'jobHistory.seedArtist': 'Ausgangskünstler: {artist}',
+  'jobHistory.seedUnresolved': 'Ausgangskünstler nicht in MusicBrainz gefunden',
   'jobHistory.targetAddArtist': '{artist} hinzufügen',
   'jobHistory.targetAddAlbum': 'Album von {artist} hinzufügen',
   'jobHistory.failuresOnly': 'Nur Fehler',
