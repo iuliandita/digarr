@@ -549,6 +549,7 @@ export const es = {
   'jobHistory.pipeline': 'Proceso de descubrimiento',
   'jobHistory.librarySync': 'Sincronización de biblioteca',
   'jobHistory.seedArtist': 'Semilla: {artist}',
+  'jobHistory.seedUnresolved': 'semilla no encontrada en MusicBrainz',
   'jobHistory.targetAddArtist': 'Añadir {artist}',
   'jobHistory.targetAddAlbum': 'Añadir álbum de {artist}',
   'jobHistory.failuresOnly': 'Solo fallos',

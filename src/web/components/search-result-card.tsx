@@ -60,7 +60,7 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
   async function handleQuickDiscover() {
     setQueuing(true)
     try {
-      await quickDiscover(result.name)
+      await quickDiscover(result.name, result.mbid)
       setQueued(true)
       toast.success(t('searchResultCard.queuedSuccess').replace('{0}', result.name))
     } catch {

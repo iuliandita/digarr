@@ -545,6 +545,7 @@ export const nl = {
   'jobHistory.pipeline': 'Ontdekkingsrun',
   'jobHistory.librarySync': 'Bibliotheeksynchronisatie',
   'jobHistory.seedArtist': 'Startpunt: {artist}',
+  'jobHistory.seedUnresolved': 'startpunt niet gevonden op MusicBrainz',
   'jobHistory.targetAddArtist': '{artist} toevoegen',
   'jobHistory.targetAddAlbum': 'Album van {artist} toevoegen',
   'jobHistory.failuresOnly': 'Alleen mislukte',

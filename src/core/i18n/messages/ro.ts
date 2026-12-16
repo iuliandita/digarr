@@ -545,6 +545,7 @@ export const ro = {
   'jobHistory.pipeline': 'Rulare de descoperire',
   'jobHistory.librarySync': 'Sincronizarea bibliotecii',
   'jobHistory.seedArtist': 'Punct de plecare: {artist}',
+  'jobHistory.seedUnresolved': 'punctul de plecare nu a fost găsit în MusicBrainz',
   'jobHistory.targetAddArtist': 'Adaugă {artist}',
   'jobHistory.targetAddAlbum': 'Adaugă album de {artist}',
   'jobHistory.failuresOnly': 'Doar eșecuri',

@@ -536,6 +536,7 @@ export const tr = {
   'jobHistory.pipeline': 'Keşif çalıştırması',
   'jobHistory.librarySync': 'Kütüphane eşitleme',
   'jobHistory.seedArtist': 'Başlangıç: {artist}',
+  'jobHistory.seedUnresolved': "başlangıç MusicBrainz'de bulunamadı",
   'jobHistory.targetAddArtist': '{artist} ekle',
   'jobHistory.targetAddAlbum': '{artist} albümünü ekle',
   'jobHistory.failuresOnly': 'Yalnızca başarısızlar',

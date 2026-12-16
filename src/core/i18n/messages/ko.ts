@@ -533,6 +533,7 @@ export const ko = {
   'jobHistory.pipeline': '파이프라인',
   'jobHistory.librarySync': '라이브러리 동기화',
   'jobHistory.seedArtist': '시드: {artist}',
+  'jobHistory.seedUnresolved': '시드를 MusicBrainz에서 찾지 못함',
   'jobHistory.targetAddArtist': '{artist} 추가',
   'jobHistory.targetAddAlbum': '{artist}의 앨범 추가',
   'jobHistory.failuresOnly': '실패만',

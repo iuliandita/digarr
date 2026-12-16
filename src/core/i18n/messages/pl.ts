@@ -545,6 +545,7 @@ export const pl = {
   'jobHistory.pipeline': 'Proces odkrywania',
   'jobHistory.librarySync': 'Synchronizacja biblioteki',
   'jobHistory.seedArtist': 'Punkt wyjścia: {artist}',
+  'jobHistory.seedUnresolved': 'nie znaleziono punktu wyjścia w MusicBrainz',
   'jobHistory.targetAddArtist': 'Dodaj {artist}',
   'jobHistory.targetAddAlbum': 'Dodaj album: {artist}',
   'jobHistory.failuresOnly': 'Tylko nieudane',

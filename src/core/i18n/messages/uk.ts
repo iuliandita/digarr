@@ -541,6 +541,7 @@ export const uk = {
   'jobHistory.pipeline': 'Запуск пошуку',
   'jobHistory.librarySync': 'Синхронізація бібліотеки',
   'jobHistory.seedArtist': 'Вихідний виконавець: {artist}',
+  'jobHistory.seedUnresolved': 'вихідного виконавця не знайдено в MusicBrainz',
   'jobHistory.targetAddArtist': 'Додати {artist}',
   'jobHistory.targetAddAlbum': 'Додати альбом: {artist}',
   'jobHistory.failuresOnly': 'Лише помилки',
