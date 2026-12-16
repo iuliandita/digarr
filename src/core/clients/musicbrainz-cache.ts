@@ -1,9 +1,5 @@
 export type MusicBrainzCacheKind =
-  | 'artist'
-  | 'artist-relations'
-  | 'artist-search'
-  | 'release-groups'
-  | 'recordings'
+  'artist' | 'artist-relations' | 'artist-search' | 'release-groups' | 'recordings'
 
 export type MusicBrainzCacheEntry = { status: 200; body: unknown } | { status: 404; body: null }
 export type MusicBrainzCacheHit = MusicBrainzCacheEntry & { fetchedAt: number; expiresAt: number }

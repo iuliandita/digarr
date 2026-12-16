@@ -32,11 +32,7 @@ export type GenreArtistEntry = {
 }
 
 export type SourceCapability =
-  | 'topArtists'
-  | 'similarArtists'
-  | 'genreArtists'
-  | 'recentListening'
-  | 'listeningActivity'
+  'topArtists' | 'similarArtists' | 'genreArtists' | 'recentListening' | 'listeningActivity'
 
 export type DiscoverySummary = {
   seedsQueried: number

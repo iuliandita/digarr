@@ -167,11 +167,11 @@
         "src/core/ops/initial-admin.ts": "f9e930634acdc8f062cbe5e38ec830ccaacf4947195c8fd7f2b067efc736c722",
         "src/core/ops/legacy-listening-connections.ts": "0556c226322ec7e5fe543f2760a7452cbeca263ee5b5ac4d1cf7a2f0a1dd6b01",
         "src/core/ops/maintenance.ts": "63514a654f08d9caddcbdc8547504d9e188467887b32e913d4b3d125cb39ce20",
-        "src/core/ops/migrate-backend.ts": "024368e3da8aaa6aff92bd05025e49f9b4297a654050f85663bc0190987e57fe",
+        "src/core/ops/migrate-backend.ts": "67c1e71bf6ed7e58ec384d1b83b9886291a670e758deae3f71accfb8658f2689",
         "src/core/ops/types.ts": "0743c3fa4f69fd4f17d85f75cdb12c7fe7f9556d401fa7b95387afcf6dc458fd",
         "src/core/ops/upgrade.ts": "5d6a23878b79422c183c21c80a76921d1b9c4057924ccd82b63cd3599c30aaa0",
         "src/db/backend.ts": "9fa10571c5dd38ac40c4fc4fe9b5ce2b79466c051632ef6612942eef135bf9b9",
-        "src/db/connect.ts": "7e65dfe7b73c741af9482a8f6648fc661a326275e4e1fa252bbad0f23a40cd9d",
+        "src/db/connect.ts": "54bf2134abe69d42781a032006f5d7900e7f72c9a1b8ace48d9ea79973c7281b",
         "src/db/index.ts": "b7542782e276e575fc784669a6269da82ac84a07f8f69eab514c87dc8eb4ed2e",
         "src/db/migrate.ts": "e3867b5c4b9cdce075a79760894ac087a6ac67b37c78530eb458055ee94dc9f3",
         "src/db/postgres-options.ts": "8da91c2b7548ee6b0ea0e5c817fb865f6f8e04d9951517f4337b9ed483a1f423",
@@ -199,21 +199,21 @@
         "src/db/queries/sessions.ts": "ae5de14afbd4fe5a8d7315cb1232a785e59a3c0a569c27fc8ccc1de8b4b74ebd",
         "src/db/queries/settings.ts": "86660c18b1c95247e4c16141c77f631c82face72b6e40c31e36655fe7cd1eb26",
         "src/db/queries/setup.ts": "3dfd9376b0020674c222e481d0546aa5d38cb77ca37a7ad46ab57e3a221785a5",
-        "src/db/queries/slskd-jobs.ts": "fab637cf124846376531e53c6f399eb234f4f6bc71fa0f46861a9ab2a81f4f84",
+        "src/db/queries/slskd-jobs.ts": "52944d8ec2333ca370f68c4791f89b628c2a2012804b4ab15da7b94e78738151",
         "src/db/queries/subscriptions.ts": "64f3bb457240921a82ba1de0ed12059a15bb65649e312686a3275ac53a1333f4",
         "src/db/queries/targets.ts": "9cdc79b2dc51f9ff3ce481f0f4b18ae33c3c356475b18f9b39b4b3639e1760dd",
         "src/db/queries/users.ts": "f5ce2a210b6c7c2b957166a03799bf5f8295abc2920d675a09556fb048e44218",
-        "src/db/schema.ts": "85280800ad3160980623e47e5d5239815d73376c09e467d7f5d03b1389fdc747",
+        "src/db/schema.ts": "e56becb441196945a28697233a175b543198670d1b2162aa031375191be824ab",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "f66dc3d1f355fb7a69d17ca79b6d184e97ecaa4b775606eeaa67a88f8ec3505a",
+      "digest": "be23a139880bacbcd2781140762ba2cf4069afab3446529191911e9a08c6c1e2",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "The cache retains rebuildable release-group entries for 30 days using existing timestamps; the table is excluded from backups.",
+        "note": "biome 2.6.11 formatting only, no behavior change",
         "breaking": "none",
-        "migration": "No schema migration or backup change: upgrade and rollback keep the existing musicbrainz_cache table, which holds only rebuildable entries.",
-        "digest": "f66dc3d1f355fb7a69d17ca79b6d184e97ecaa4b775606eeaa67a88f8ec3505a"
+        "migration": "formatting only: upgrade needs no action, rollback is safe, backup format and restore behavior are unchanged",
+        "digest": "be23a139880bacbcd2781140762ba2cf4069afab3446529191911e9a08c6c1e2"
       }
     },
     "configuration": {
@@ -241,7 +241,7 @@
         "src/core/provider-auth.ts": "77ad75b128a06c5f44e1b0c239f94c25ad1c7698c55637ea1e9bbf78a273200d",
         "src/core/sessions.ts": "22edb84bdcc5c09129e174ca141cc08eabf2181859c99da319cbf71a39848ad3",
         "src/server/helpers/auth-problems.ts": "5af2038ed6b0ea66d63589383a24a87208ea0cca018b4d3ded5b686960e0b86a",
-        "src/server/helpers/oauth-token-exchange.ts": "7c71732d2180b280a85dbb055626c4838fff5a314120df24af7c879f56f2c7ee",
+        "src/server/helpers/oauth-token-exchange.ts": "6121b4d0a6dfabcb5864cc859ef0feac7f33553748a8e357f69b96dcd0eb8485",
         "src/server/helpers/oauth-transaction-cookie.ts": "00209e8915bb68bb1d14da106259aa942f2290901d11a7962ab4508e5ce0a019",
         "src/server/helpers/oidc-transaction-cookie.ts": "190d3b607282965f4c5cf4aa69fa7eeda5ec791aa353b16722e4a193f98912ff",
         "src/server/helpers/session-auth.ts": "d7ce109a9f7d7bcd610a21395d06faaae4f7686ed44c7f34fcc4cf6101e0e56a",
@@ -269,14 +269,14 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "cd4b5bb7a165c3351785896c4766a0c83960983f1fd913083aaabc704b9ba7dd",
+      "digest": "9b0d526e3c6a51a45982cb77c6fe8a05dad1c223f5ba6f3389112bd9ab0a4a67",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/AUTHENTICATION.md"],
-        "note": "OIDC issuer requests use the local address policy only when DIGARR_OIDC_ALLOW_LOCAL=true; default stays public-only and metadata/link-local stays blocked. Guide updated.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "biome 2.6.11 formatting only, no behavior change",
         "breaking": "none",
         "migration": "",
-        "digest": "cd4b5bb7a165c3351785896c4766a0c83960983f1fd913083aaabc704b9ba7dd"
+        "digest": "9b0d526e3c6a51a45982cb77c6fe8a05dad1c223f5ba6f3389112bd9ab0a4a67"
       }
     },
     "api": {
@@ -316,7 +316,7 @@
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
         "src/server/routes/pipeline.ts": "0545ecc915202e564fb6be13ddb8371f405adf6273dc14ec6d41a45af8086656",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
-        "src/server/routes/recommendations.ts": "3b2e835aa89201c0b9579af9496da265b9933e31f6934d32daaa0ba35c5a0acc",
+        "src/server/routes/recommendations.ts": "285e8a017fcdb49ee000099c00c7c4d7a1607e87b120444b0d81ca2c410c5846",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
         "src/server/routes/settings.ts": "45a4cd5b02f03dd2c48c879b26afa20bea2ac4ab2a3776a38d4c9cb63c0d8225",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "81d86c52d0ff1d42a5fde5bd975700910d9aa5aec21e3d5beef5747a2f0df276",
+      "digest": "58b3edf17874f86f6b14b94b044feeb959ed17f196a0dc9d6309c48c25c93a06",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/API.md"],
-        "note": "slskd target config accepts releaseTypes (non-empty list of album, ep, single, compilation, live)",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "biome 2.6.11 formatting only, no behavior change",
         "breaking": "none",
         "migration": "",
-        "digest": "81d86c52d0ff1d42a5fde5bd975700910d9aa5aec21e3d5beef5747a2f0df276"
+        "digest": "58b3edf17874f86f6b14b94b044feeb959ed17f196a0dc9d6309c48c25c93a06"
       }
     },
     "interface": {
@@ -432,7 +432,7 @@
         "src/web/components/library-unreconciled-row.tsx": "10d04871a8b494730d439b6dd635d5273b83eb06bfdc2626ee120a4881f13795",
         "src/web/components/lidarr-tags.tsx": "4b244d11d1b6bdb1cf8fed2e7f015bfc9bdbeb4ac9687b4a6c4c203ce47d3a2c",
         "src/web/components/missing-albums-dialog.tsx": "a026d772c018ce069f442571d9e85fb3988d82d0a34e07181a69e4cafb9dde4f",
-        "src/web/components/monitoring-options.tsx": "e7b92559caa013ff83c07bf5cd0576f9cafecb512b5f0efef406ee86b418f148",
+        "src/web/components/monitoring-options.tsx": "ae88f90b8eee7c20523e29c7fd652cac184a6a4d56abfe529525d4ba1a81b6dd",
         "src/web/components/mood-prompt-bar.tsx": "44885cd062cd33559d06b452cd1bc6c3b1b28a1b3edac75b0da51d4753aa2f86",
         "src/web/components/oauth-callback-notice.tsx": "0672ae55a10cce7adf2eeaeff1cc14f716fedde97b69a74293d7f1522e5181de",
         "src/web/components/pending-playability-summary.tsx": "1b4d8fc800ffdce283254b094e593fca177687eef65122bc8725dba6b0fd053d",
@@ -480,7 +480,7 @@
         "src/web/hooks/use-library-album-coverage.ts": "2c1ef8446e4029c59ac7c780ce42421f7006328c05097dd5d33214cdcb191e9e",
         "src/web/hooks/use-menu.ts": "e8bdda8e9e25ab8d124f2da354460abdb78915476d1af0efecc1d84a615bfb44",
         "src/web/hooks/use-popular-albums-availability.ts": "bf13931fa629db7626129492b1ca2c1bde2b9494cf5a9b857b953e9aefdb08af",
-        "src/web/hooks/use-preview.ts": "33a2c0439c7d1d5746dd4703697ca949f937a6454377df9a35f5db0543bea6cb",
+        "src/web/hooks/use-preview.ts": "1695164c8b3e0469da728da766ff35d67f85ede2aa04ee0d6b35e50ab198bbed",
         "src/web/hooks/use-pull-to-refresh.ts": "3f2712e5eeedb351704404d837f6b82290fd4414de60274d3c70988253004a76",
         "src/web/hooks/use-spotify-autoload.ts": "8bda2af616b5f01bc62114ee3c48c0df533b4dc60dc98ba3e973797f0a940511",
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
@@ -546,14 +546,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "1b81f73972295fa50fbade6c4e9204a91bb5bccc0514108a32ecff2d64215783",
+      "digest": "e40f15d28e424fe42667dd3223a2f4419ca8a14c74170d6f3febe30a8fba1ac6",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md", "CHANGELOG.md"],
-        "note": "slskd target form gets a release types checkbox group with 7 new strings in all locales",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "biome 2.6.11 formatting only, no behavior change",
         "breaking": "none",
         "migration": "",
-        "digest": "1b81f73972295fa50fbade6c4e9204a91bb5bccc0514108a32ecff2d64215783"
+        "digest": "e40f15d28e424fe42667dd3223a2f4419ca8a14c74170d6f3febe30a8fba1ac6"
       }
     },
     "features": {
@@ -577,11 +577,11 @@
         "src/core/clients/lastfm.ts": "acd83e0dd5719b905c096dd7eadbbc1ca12d599b5a9270e49d04da0f5f0fa31b",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
         "src/core/clients/lidarr.ts": "fd7a99d543b25f8cfa15a6537c129275d991e353ae99aa3f00a90bd6364910d3",
-        "src/core/clients/listenbrainz.ts": "9f6ff6f4435d74b920428e912a5a5dcd0d8c2416f20e94faaed94709b14de094",
+        "src/core/clients/listenbrainz.ts": "96869e9c405e3e03f49678b029df456c13621246031af9d354816e6800ed782c",
         "src/core/clients/media-browser.ts": "556e6aa096a51e2921536f218cac57496930dda20a1400a495f1ae47d8772bff",
         "src/core/clients/media-server-policy.ts": "9427a10634e92cb28fc40203cc1fbef444079bf5328fe8cfe89e394ae3f74831",
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
-        "src/core/clients/musicbrainz-cache.ts": "4b87553af7ce5e4715bcb281f1b3540692c4d2b2a5b8030cdddfafb0e7d5353b",
+        "src/core/clients/musicbrainz-cache.ts": "663d8eee45ba2ede56f33a403c296fd2b71c6d5a33a3aaf2d6930a8db19d3a5e",
         "src/core/clients/musicbrainz-special-purpose.ts": "eb55a4d4ceeef6fa754cf839e3cb170ca396be8d2e8a00eca4cfa31e1d3470eb",
         "src/core/clients/musicbrainz.ts": "fb9b326069988f14ae33e81f642b081adb6a195207fcc298d1639e76897ccbbc",
         "src/core/clients/musicinfo.ts": "15df66753c13778af9a78d20e06bc4035aa48dc54f4bb39d6ed607fdef6d96ab",
@@ -610,7 +610,7 @@
         "src/core/discovery-modes/modes/labels.ts": "a9ebf278f6d1b72a975b605db0d4714365c8fb74a4e5201aeb99ecd44a16ac14",
         "src/core/discovery-modes/modes/listenbrainz.ts": "1b00efe31dadfbc710692b4f69f70dd427ed351dba264e67eb939193b11a5a9a",
         "src/core/discovery-modes/modes/release-radar.ts": "eaba874cc8a26ecfc94a450094b3b39286e817d31f3eb1962ca536c1e6c1cab5",
-        "src/core/discovery-modes/modes/runtime.ts": "b2f52eeb674e0fda51e4e52978310c8917367e650d0882af20db409f9e8faf25",
+        "src/core/discovery-modes/modes/runtime.ts": "40f7963e31b10ae179507b168dfa4c3c38d1df35e273a1866de1c808a2e8b821",
         "src/core/discovery-modes/modes/similar-artist-web.ts": "866b8090cbc461e444360f8f220c93168a0f6283b38b5d3a022175d3119e2624",
         "src/core/discovery-modes/modes/spotify-followed-artists.ts": "b81463e0080b7dad8c399bfa258be294f3bddbbba8da49ab5435870d215e6341",
         "src/core/discovery-modes/modes/spotify-saved-albums.ts": "82727b351929c132a2e69d2a3916645038e065238cb61ec3b3e8d4fe06cbcb89",
@@ -629,7 +629,7 @@
         "src/core/jobs/record-failure-safely.ts": "c990c18f0b969001a691ea8daf8643463d9a153eeb89db5620332eb1e99111be",
         "src/core/jobs/recorder.ts": "2f3b7d5447f6a9bc639633f31386551b7d3d44e3bd68ed3cb64d062a5faec163",
         "src/core/jobs/stuck-detector.ts": "d6aa66ee6fc07f76aeb0b36daa4d99e4e9de7479838712fd51cea7e92f64c9d2",
-        "src/core/jobs/types.ts": "cc8125e8f1a705b7cb6db315c5969589210dec0daccf678f64955f0921e7f961",
+        "src/core/jobs/types.ts": "9bdfe7e06d6c8e60038632cd3e75889fc3fc04ef0a1ac7674341da59607f3bdc",
         "src/core/library/album-coverage.ts": "c616bad6cfba9de0f9742abca9b614fad4ec3d11e6f0e3c30d01017dc7e92360",
         "src/core/library/album-reconciler.ts": "3862980b3177704c66eda1b2938496f3fba7b55013ed55a2cc98353daa35e95c",
         "src/core/library/health-scheduler.ts": "af286aae6e92bc4e712b15d1b2c2081fb7d7d4e2bb6680eaf766354d793cc410",
@@ -704,7 +704,7 @@
         "src/core/plugins/registry.ts": "7111fe83217fe96c0a679e8472f60095868bca1736b1a57ab4a2f2e8122f542e",
         "src/core/plugins/spotify.ts": "11c70bd47b76b3599b9b49de420505371338db38af689d4a7213df8d1b7ead5d",
         "src/core/plugins/subsonic.ts": "bcfe9ead0bda81542a653fede71e48c6442f36253dbbd62a2927e73cc0621d1a",
-        "src/core/plugins/types.ts": "d104ca2a33bdf88f16f11e33d31690614e1e8b9c97142dd91b6def3047bc8fec",
+        "src/core/plugins/types.ts": "4a8b5e75abee2b0538174a754a7eb31799bde76f46f7960f9cc1938be55655f3",
         "src/core/providers/anthropic.ts": "6ae2f50b49b4d374167fe29a9cac7fdb3f9c9be76faf546804ce5a32e51eb28b",
         "src/core/providers/gemini.ts": "a72a215dc47829ff5c8ebe89cd11075cc7aa90085163718a4bd15abb257cdf80",
         "src/core/providers/ollama.ts": "4a15373a3fd24a64a536af6b07d4327ea2b41853c099ea3aee93eaf38a74b474",
@@ -776,20 +776,20 @@
         "src/core/targets/types.ts": "58e4a5a1326d9eea501cc66c187c64721537a0308b1f5980e81a856864988116",
         "src/core/text/exact-name.ts": "a06de043b60922ceed1cb2596608d1b90cf6849c3fb9480e1c3ac59b5d575aba",
         "src/core/text/strip-control-chars.ts": "5d8ac1fa99a60c972c95346163f53335b80a517dd29a4e21066bc1460f3cc2f8",
-        "src/core/types.ts": "2199cb41bce4cf7253461dcc3a62df288e6eda26f9618186722ba71c4ae91730",
+        "src/core/types.ts": "ac7edd76cbd5b52cc1a99277ea12e2a5235a9e6f2dc127e43349582a2e609380",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
         "src/core/validation.ts": "cbbc3e8a301ea94f134e2655232b5d7582b4afb9b9c3e21141ba8ae5c9a46cae",
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "28d448e814148ff2e362806f41d59806346ca00a2a37835ded47d00cee011440",
+      "digest": "d5fe1b2a7e4866e27b4200c8abbb7684c0cbdc91fd63c1dc33a20364b7a78cea",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md", "CHANGELOG.md"],
-        "note": "slskd artist approvals queue per-target release types, default albums and EPs, same-title dedupe extended to singles",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "biome 2.6.11 formatting only, no behavior change",
         "breaking": "none",
         "migration": "",
-        "digest": "28d448e814148ff2e362806f41d59806346ca00a2a37835ded47d00cee011440"
+        "digest": "d5fe1b2a7e4866e27b4200c8abbb7684c0cbdc91fd63c1dc33a20364b7a78cea"
       }
     },
     "deployment": {

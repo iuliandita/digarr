@@ -87,15 +87,7 @@ function summarizeTargetActions(
 
 type ApprovalMode = 'single_target' | 'combined_lidarr_slskd'
 type MonitorOption =
-  | 'all'
-  | 'new'
-  | 'missing'
-  | 'existing'
-  | 'latest'
-  | 'first'
-  | 'none'
-  | 'selected'
-  | 'popular'
+  'all' | 'new' | 'missing' | 'existing' | 'latest' | 'first' | 'none' | 'selected' | 'popular'
 type TargetActionStatus = 'added' | 'queued' | 'failed' | 'waiting'
 
 type ApprovalArtist = {
