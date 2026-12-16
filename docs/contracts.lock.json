@@ -299,7 +299,7 @@
         "src/server/routes/analytics.ts": "d140cb662f4663fe763968f1376561a5415ef6a626e204a6b834f40b7be0a0cb",
         "src/server/routes/approval-requests.ts": "1aadd4a8d41d49c363ddf4e1066b5dd3d50b668c40570ed57465c781139ba6e4",
         "src/server/routes/artist-blocks.ts": "1123ac482bbf96ae5226a8f568233d6193ed3e4260b12cbaddc47dff4d5b54c0",
-        "src/server/routes/artists.ts": "5dde043845a769649f267acf8e39bb1a20bc3fe54d91dfddbf404df68c5e8ae6",
+        "src/server/routes/artists.ts": "b8a0a9850fb024c60bb97cbfc6da8c37acdfd0f960c8e6aed18491736188835e",
         "src/server/routes/batches.ts": "083c7b475b11e1afa34adfffa357bf398098faaa6ea4ca7a6f5c9df470f4fe7d",
         "src/server/routes/dashboard.ts": "ed7401ae574d24d0a68ee80e46ace07f625ed379f25bd27e6a3a745714f8f8d8",
         "src/server/routes/discovery-modes.ts": "f84e434fd2bdf8b9a3c92ba5d983d3acd76abe8bec15c440bd67b5b8e491c7d4",
@@ -307,7 +307,7 @@
         "src/server/routes/genres.ts": "fbaf9454ecec0f6dfcf49b95c41807b14c4aa3dba2233e0aa3e18da4e5ff3723",
         "src/server/routes/health.ts": "35dc74f5a76a2c6d2ed738a977ad6af2857b5e029808a71f86978bcdcc52934f",
         "src/server/routes/jobs.ts": "e63cba1b86075418235c1e06f2460baa1210d28bd76185bdac376ff697f46dca",
-        "src/server/routes/library.ts": "10f81cf07084a0e82367b5449edd2847ddae8adc130f03f7414000f375a1ec31",
+        "src/server/routes/library.ts": "153fe54f850a39d1cc6e3ed190532afdc6d9241163ae03b21f63a64a5c45e1aa",
         "src/server/routes/lidarr.ts": "e14cf7f69f34bfd2c86a7b6e931075a3e2c05360bfefd8914c378d7aecddb725",
         "src/server/routes/listening-images.ts": "872e674cc8a9bb4cd5b1eb60160dd096e6abd6379cb85d464e484f7a6b2c36b5",
         "src/server/routes/listening.ts": "07cc8c4f308bfaa175ca088db30b961219c729d0386f6df55732f40fded1eeb8",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "13818dbee7f4689589798a86f0ed55124f0c34bd03124286a89b59476abadb67",
+      "digest": "3617fe5c1e9e73a3ac0f5c8aa3598730d229249910fe88972a497951d98fb427",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
         "note": "connection probe rejects a non-boolean skipTlsVerify for every service type, not only lidarr and audiomuse",
         "breaking": "none",
         "migration": "",
-        "digest": "13818dbee7f4689589798a86f0ed55124f0c34bd03124286a89b59476abadb67"
+        "digest": "3617fe5c1e9e73a3ac0f5c8aa3598730d229249910fe88972a497951d98fb427"
       }
     },
     "interface": {
@@ -443,14 +443,14 @@
         "src/web/components/preview-player.tsx": "cb3296a28109152268cbf32c8cf4a074c82a9dfee512c3d41f8d695c37041ff3",
         "src/web/components/preview-settings.tsx": "1a7d62e44cc99f4b23d21b0f7daf4aeac5e0b2313d58cb14ca47934d7126a8a9",
         "src/web/components/recently-approved.tsx": "2e24fc51efc7f0647b857ce0d2b1d6e3c874176ed2898bec596c1b55c2b05673",
-        "src/web/components/recommendation-card.tsx": "d1e4e45bf004cbbd17a3bc9ecfa1ee448f2d4f45313e2504d2e321cf4e4456d1",
+        "src/web/components/recommendation-card.tsx": "ddfcd4baa0773bd4f9538c71715fa4263091fc683613305e5f55f8e4958c952d",
         "src/web/components/rejection-picker.tsx": "26a40ef12a55193ac37d1eeaa62a1085e28b5296f23ccfb8fffb38c332cd5e51",
         "src/web/components/scrobbler-write-back-settings.tsx": "7c308c1fc2ec672331111449668dba47af02ca4b17ad344b4a48baca78613295",
         "src/web/components/search-result-card.tsx": "871ba22b843de8a2a489472369705cb50cf68cce7232b0beba0257c46adb32bd",
         "src/web/components/service-card.tsx": "3794ef7b29c4acc4521de23bd960af497d10aef280181182176e619c921156ad",
         "src/web/components/service-icons.tsx": "992cb94a89d6f75f346d346861f68330be2a69e2e26bc68a1e470273ba346aa4",
         "src/web/components/stat-card.tsx": "21ec088cabf923156445bea2f492714077d45e9231c57aa3a1c6e467355a201f",
-        "src/web/components/streaming-links.tsx": "77f2f2617c70af613aa45db02450c36f90a54028eb76f3d3c3cce574531e0d38",
+        "src/web/components/streaming-links.tsx": "1707a9eda8f9429eba51fbbd2e0c5e7a1f881ad67a1035b002de372c0cd5fd83",
         "src/web/components/subscription-form.tsx": "62165ec6e944a02ab6f43d775f774c6bd55a958424ab2257199580564bef01d9",
         "src/web/components/subscription-presets.tsx": "3a033e7ad150601a70937d8cb9bae9612e1b9c47f2accb032d060e2918b9c93f",
         "src/web/components/swipe-card.tsx": "1a781f8b890869b94e7d21cdf1bf565567fed7a5543780f8ed7bb24ab59be0a7",
@@ -480,14 +480,14 @@
         "src/web/hooks/use-library-album-coverage.ts": "2c1ef8446e4029c59ac7c780ce42421f7006328c05097dd5d33214cdcb191e9e",
         "src/web/hooks/use-menu.ts": "e8bdda8e9e25ab8d124f2da354460abdb78915476d1af0efecc1d84a615bfb44",
         "src/web/hooks/use-popular-albums-availability.ts": "bf13931fa629db7626129492b1ca2c1bde2b9494cf5a9b857b953e9aefdb08af",
-        "src/web/hooks/use-preview.ts": "d3a69390eeb3e3050d2263f0368a4deedf15dab7d4287dab7be95e94afa21ef0",
+        "src/web/hooks/use-preview.ts": "33a2c0439c7d1d5746dd4703697ca949f937a6454377df9a35f5db0543bea6cb",
         "src/web/hooks/use-pull-to-refresh.ts": "3f2712e5eeedb351704404d837f6b82290fd4414de60274d3c70988253004a76",
         "src/web/hooks/use-spotify-autoload.ts": "8bda2af616b5f01bc62114ee3c48c0df533b4dc60dc98ba3e973797f0a940511",
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
         "src/web/hooks/use-swipe.ts": "d17f0c75cd42e8d91e31585bcf7d3ed9e5fbe939093a030d25cf2ce41adef250",
         "src/web/index.css": "c0962454f9269457a0fdb4b09efe98b1a42a3f99e6bd20f665988dbfbb13c892",
         "src/web/lib/api.ts": "da1eab8739d301911a4de3a481945a67f10c780ea0ebba8cb2f9740d67caebfe",
-        "src/web/lib/apple-music.ts": "40203c0087b81f49e515b0bc896eea83f42d337d4075003ee6b2a86f0cdadda2",
+        "src/web/lib/apple-music.ts": "95f57c9fdf0f3499cbdeaa55766e62e205147cf12c608fdaa2be527dd15a194d",
         "src/web/lib/approval.ts": "0c9308835f714b2815ccde73e6a0286037b6d0ea65dfd3778738e81736f04f14",
         "src/web/lib/constants.ts": "caf03680f9edcca8f43ae1c6201e34a73c4a7a9f4a8a74f3c291eb043d7ef928",
         "src/web/lib/discover-cache.ts": "e48189ccbed22ea5037185abb5d87517f973c60a3e99aa50d28a8b78e55ef69e",
@@ -546,14 +546,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "12a342744223d0e8f75f00794fc9455269a93319b4d80f84c410a2adf2aa1e52",
+      "digest": "12ac61763067742f14d4e80799747b5105b5a198413bc2d0e923464852425a2d",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "search passes the result mbid to quick discover; job history shows an unmatched seed",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "shared apple preview host constant and one play-error helper; the top tracks row key now includes its index so duplicate rows no longer share playing state; no documented UI or workflow changes",
         "breaking": "none",
         "migration": "",
-        "digest": "12a342744223d0e8f75f00794fc9455269a93319b4d80f84c410a2adf2aa1e52"
+        "digest": "12ac61763067742f14d4e80799747b5105b5a198413bc2d0e923464852425a2d"
       }
     },
     "features": {
@@ -561,6 +561,7 @@
         "src/core/albums/popular.ts": "7031aba588fd166665df4d142308060b4e86b19ab1773b4d9f2a744d46e2ded6",
         "src/core/approvals/policy.ts": "df0179f13037054a6c8042ef16249b1a588016ff2e5665a9428ac38c51ab0eb9",
         "src/core/artists/external-links.ts": "9b96691aa96e4b6c948a73cef895a985b74768150c89f6174d5d545231c539fb",
+        "src/core/clients/apple-preview.ts": "ad301d19f3cf1f44a9d50fab84214a1245147637cfb85dea08528d57ce5cf066",
         "src/core/clients/audiodb.ts": "fbc94fd431033224a093ef0d79691a9187339ee9ee992eb46d89caa065f9c801",
         "src/core/clients/audiomuse.ts": "8a3449ccde85f583a709e0a396996746b44fb7dc0c5606d7bb4134443b17d2d1",
         "src/core/clients/bandcamp.ts": "7ca5e968ea34da9199108b0feff8d33d90752a721752fa9b5f6855bfb8e08729",
@@ -571,7 +572,7 @@
         "src/core/clients/fanart.ts": "d01e3b7138cdcc7b29c19e6f670678fbdca818c3b7eb63f75300da6849c5d1c1",
         "src/core/clients/http.ts": "620b9072cc310a99a5878cefbc2a6cccb173deea4bb99ed32afa5fa404ed74c4",
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
-        "src/core/clients/itunes.ts": "5e6887b9d45eaba0901202f95a43b17199cb3fa3786a354e9bc8d8552f7fbedc",
+        "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
         "src/core/clients/lastfm.ts": "acd83e0dd5719b905c096dd7eadbbc1ca12d599b5a9270e49d04da0f5f0fa31b",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
@@ -580,7 +581,7 @@
         "src/core/clients/media-browser.ts": "556e6aa096a51e2921536f218cac57496930dda20a1400a495f1ae47d8772bff",
         "src/core/clients/media-server-policy.ts": "9427a10634e92cb28fc40203cc1fbef444079bf5328fe8cfe89e394ae3f74831",
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
-        "src/core/clients/musicbrainz-cache.ts": "c4c258fb046a76090600913346592030d0c0510e9315f645c9ef01d0a5b47856",
+        "src/core/clients/musicbrainz-cache.ts": "4b87553af7ce5e4715bcb281f1b3540692c4d2b2a5b8030cdddfafb0e7d5353b",
         "src/core/clients/musicbrainz-special-purpose.ts": "eb55a4d4ceeef6fa754cf839e3cb170ca396be8d2e8a00eca4cfa31e1d3470eb",
         "src/core/clients/musicbrainz.ts": "fb9b326069988f14ae33e81f642b081adb6a195207fcc298d1639e76897ccbbc",
         "src/core/clients/musicinfo.ts": "15df66753c13778af9a78d20e06bc4035aa48dc54f4bb39d6ed607fdef6d96ab",
@@ -670,7 +671,7 @@
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
         "src/core/pipeline/orchestrator.ts": "c732978043c01108492c8a6d96116eb82a974ab1039736165105d7ccdfed43d6",
         "src/core/pipeline/recently-played.ts": "1470f3b9f79ddb0539388c2f6670993f36c70e3eb169d9c6c649068e216ef6e5",
-        "src/core/pipeline/resolve.ts": "02cbcb86b4375980a5cded31117ac77b41b45a995668abe901414fa97407cd8b",
+        "src/core/pipeline/resolve.ts": "bda48aa6b67a3335d061ba6486bb57ebed6fb3975316771847a12e8b9388625d",
         "src/core/pipeline/scheduled-run.ts": "8a6c933e8f86261184e0fdd656997f6f0e2e176165f14ed3991bfd485abd8f81",
         "src/core/pipeline/score.ts": "53ff3e1f2d247b2cfc4ad0609e0e631642032432ac009abf9863810527cf34f1",
         "src/core/pipeline/store.ts": "cd251208ace286ca722a880c376fb10ba4cfd3ec9272b04fc3a827cf10474ed0",
@@ -773,6 +774,7 @@
         "src/core/targets/spotify-playlist.ts": "e06e528ed1284642ac79cee57551a02b5fd07208ee0b55248ead3b5e42f3527e",
         "src/core/targets/test-connection.ts": "6bea49fc22e8aa4902fbe1f7f77576f8723188fc7f6d0ee0fe561e3444a17327",
         "src/core/targets/types.ts": "aa30ac0f2a8472ed620c951ffb5f6d519c048d11d05f9fab35eb1609141615ac",
+        "src/core/text/exact-name.ts": "a06de043b60922ceed1cb2596608d1b90cf6849c3fb9480e1c3ac59b5d575aba",
         "src/core/text/strip-control-chars.ts": "5d8ac1fa99a60c972c95346163f53335b80a517dd29a4e21066bc1460f3cc2f8",
         "src/core/types.ts": "2199cb41bce4cf7253461dcc3a62df288e6eda26f9618186722ba71c4ae91730",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
@@ -780,14 +782,14 @@
         "src/index.ts": "07e4ecee0c32e6b46a49fc869c3e86afdb3887f309dd1ad08c78c191568a2eef",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "3d79c5b2e5594c327cba52f5061360ab3f3267c653e4463b224fe5a3471ec3f1",
+      "digest": "7a2efdd10f6ad21ef48fd6777db6f4d7ac41c7f7d697225968ed1fdd48f09eda",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/ARCHITECTURE.md", "docs/OPERATIONS.md", "CHANGELOG.md"],
-        "note": "Document catalog retention and freshness, background warming, coverage batching, global retry behavior, startup maintenance timing, the mirror tradeoff, and preview provider selection. Badge catalogs have reserved refresh capacity and shared loads follow the highest waiting priority on pages and retries. Cache catalog 404s for one day and defer uncacheable refreshes for one minute. Cap global reset hints at 10 seconds and retry failed or interrupted library maintenance at boot.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "shared exact-name normalizer and apple preview host constant, plus a comment on musicbrainz cache timings; matching behavior and cache lifetimes unchanged",
         "breaking": "none",
         "migration": "",
-        "digest": "3d79c5b2e5594c327cba52f5061360ab3f3267c653e4463b224fe5a3471ec3f1"
+        "digest": "7a2efdd10f6ad21ef48fd6777db6f4d7ac41c7f7d697225968ed1fdd48f09eda"
       }
     },
     "deployment": {

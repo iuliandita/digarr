@@ -409,6 +409,27 @@ describe('RecommendationCard', () => {
     expect(screen.getByText('Owned')).toBeInTheDocument()
   })
 
+  it('marks only the clicked row as playing when two top tracks share a name and length', async () => {
+    const dup = {
+      name: 'Creep',
+      previewUrl: 'https://cdns-preview-a.dzcdn.net/a.mp3',
+      durationMs: 238_000,
+    }
+    mockGetArtistTopTracks.mockResolvedValue({ tracks: [dup, { ...dup }] })
+    withPreview(
+      <RecommendationCard
+        recommendation={makeRec()}
+        onApprove={onApprove}
+        onReject={onReject}
+        expanded
+      />,
+    )
+    const playButtons = await screen.findAllByRole('button', { name: 'Play preview' })
+    expect(playButtons).toHaveLength(2)
+    fireEvent.click(playButtons[1] as HTMLElement)
+    expect(screen.getAllByRole('button', { name: 'Stop preview' })).toHaveLength(1)
+  })
+
   it('switches exclusively between the inline Apple player, top tracks, and global preview', async () => {
     const previewUrl = 'https://cdns-preview-a.dzcdn.net/preview.mp3?signature=fresh'
     const clip = 'https://audio-ssl.itunes.apple.com/preview.m4a'
