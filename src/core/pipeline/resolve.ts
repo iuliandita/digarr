@@ -4,6 +4,7 @@ import type { MBArtist, MBSearchResult } from '@/core/clients/musicbrainz'
 import { parseYear } from '@/core/clients/musicbrainz'
 import { isSpecialPurposeArtist } from '@/core/clients/musicbrainz-special-purpose'
 import type { Translator } from '@/core/i18n/translator'
+import { normalizeExactName } from '@/core/text/exact-name'
 import type { DiscoveredArtist, PipelineProgress, ResolvedArtist } from '@/core/types'
 import { PipelineCancelledError } from './cancel'
 
@@ -42,10 +43,6 @@ function genreOverlapScore(discoveryGenres: string[], mbTags: Array<{ name: stri
   const mbGenres = new Set(mbTags.map((t) => t.name.toLowerCase()))
   const matches = discoveryGenres.filter((g) => mbGenres.has(g.toLowerCase()))
   return matches.length / discoveryGenres.length
-}
-
-function normalizeArtistName(name: string): string {
-  return name.normalize('NFC').toLowerCase().trim().replace(/\s+/gu, ' ')
 }
 
 export function prefilterArtistCandidates(
@@ -96,7 +93,7 @@ export async function resolve(
       existing.push(artist)
       byMbid.set(key, existing)
     } else {
-      const key = normalizeArtistName(artist.name)
+      const key = normalizeExactName(artist.name)
       const existing = byName.get(key) ?? []
       existing.push(artist)
       byName.set(key, existing)
@@ -193,7 +190,7 @@ export async function resolve(
       try {
         const searchResult = await mb.searchArtist(firstName)
         const discoveryGenres = discoveries.flatMap((d) => d.genres ?? [])
-        const expectedName = normalizeArtistName(firstName)
+        const expectedName = normalizeExactName(firstName)
 
         let bestCandidate: MBArtist | null = null
         let bestOverlap = -Infinity
@@ -211,7 +208,7 @@ export async function resolve(
 
             // Genre similarity cannot establish that a search hit is the requested artist.
             const names = [mbArtist.name, ...(mbArtist.aliases ?? []).map((alias) => alias.name)]
-            if (!names.some((name) => normalizeArtistName(name) === expectedName)) continue
+            if (!names.some((name) => normalizeExactName(name) === expectedName)) continue
 
             const overlap = genreOverlapScore(discoveryGenres, mbArtist.tags ?? [])
             if (overlap > bestOverlap) {

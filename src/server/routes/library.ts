@@ -223,6 +223,11 @@ export function libraryRoutes(deps: LibraryRouteDeps) {
     return c.json({ ...result, items: hideInternalUnreconciledReasons(result.items) })
   })
 
+  const requireAlbumCoverage = () => {
+    if (!deps.albumCoverage) throw new Error('Album coverage service not configured')
+    return deps.albumCoverage
+  }
+
   app.get('/api/v1/library/album-coverage/:artistMbid', async (c) => {
     const auth = requireSessionUser(c)
     if (!auth.ok) return auth.response
@@ -230,8 +235,7 @@ export function libraryRoutes(deps: LibraryRouteDeps) {
     if (!isValidMbid(artistMbid)) {
       return c.json({ error: 'artistMbid must be a valid UUID' }, 400)
     }
-    if (!deps.albumCoverage) throw new Error('Album coverage service not configured')
-    const coverage = await deps.albumCoverage.getCoverageForArtist(auth.userId, artistMbid)
+    const coverage = await requireAlbumCoverage().getCoverageForArtist(auth.userId, artistMbid)
     return c.json(coverage)
   })
 
@@ -251,9 +255,8 @@ export function libraryRoutes(deps: LibraryRouteDeps) {
     async (c) => {
       const auth = requireSessionUser(c)
       if (!auth.ok) return auth.response
-      if (!deps.albumCoverage) throw new Error('Album coverage service not configured')
       const { artistMbids } = c.req.valid('json')
-      return c.json(await deps.albumCoverage.getCoverageBatch(auth.userId, artistMbids))
+      return c.json(await requireAlbumCoverage().getCoverageBatch(auth.userId, artistMbids))
     },
   )
 
