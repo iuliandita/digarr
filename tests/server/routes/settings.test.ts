@@ -1765,6 +1765,23 @@ describe('AudioMuse admin settings', () => {
     },
   )
 
+  it.each(['lidarr', 'jellyfin', 'emby', 'subsonic'])(
+    'rejects a non-boolean skipTlsVerify for %s before any request',
+    async (service) => {
+      const fetch = vi.fn()
+      vi.stubGlobal('fetch', fetch)
+      const res = await authedJson(
+        createApp(makeDeps()),
+        `/api/v1/settings/test/${service}`,
+        'POST',
+        { url: 'https://media.example', apiKey: 'k', skipTlsVerify: 'false' },
+      )
+      expect(res.status).toBe(400)
+      expect((await res.json()).detail).toBe('skipTlsVerify must be a boolean')
+      expect(fetch).not.toHaveBeenCalled()
+    },
+  )
+
   it('returns an actionable probe failure without upstream secrets', async () => {
     const fetch = vi
       .fn()

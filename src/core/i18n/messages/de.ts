@@ -1554,6 +1554,14 @@ export const de = {
   'settings.slskdLidarrDownloadPathRequired': 'erforderlich bei Verknüpfung mit Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'Für verknüpfte Importe das Verzeichnis abgeschlossener Downloads verwenden, auf das Lidarr zugreifen kann.',
+  'settings.slskdReleaseTypes': 'Zu queuende Veröffentlichungstypen',
+  'settings.slskdReleaseTypesHelp':
+    'Künstlerfreigaben queuen nur die markierten Typen. Eine EP wird übersprungen, wenn ein Album denselben Titel hat, eine Single, wenn ein Album oder eine EP ihn hat. Remixe, DJ-Mixe und Soundtracks werden nie gequeued.',
+  'settings.slskdReleaseTypeAlbum': 'Alben',
+  'settings.slskdReleaseTypeEp': 'EPs',
+  'settings.slskdReleaseTypeSingle': 'Singles',
+  'settings.slskdReleaseTypeCompilation': 'Compilations',
+  'settings.slskdReleaseTypeLive': 'Live',
   'settings.plexToken': 'Plex-Token',
   'settings.plexLibrary': 'Musikbibliothek',
   'settings.plexLibraryAuto': 'Automatisch (erste Musikbibliothek)',

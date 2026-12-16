@@ -1544,6 +1544,14 @@ export const ro = {
   'settings.slskdLidarrDownloadPathRequired': 'obligatoriu când conectezi Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'Pentru importuri asociate, folosește directorul descărcărilor finalizate pe care Lidarr îl poate citi.',
+  'settings.slskdReleaseTypes': 'Tipuri de lansări de pus în coadă',
+  'settings.slskdReleaseTypesHelp':
+    'Aprobările de artiști pun în coadă doar tipurile bifate. Un EP este omis dacă un album are același titlu, iar un single dacă îl are un album sau un EP. Remixurile, mixurile DJ și coloanele sonore nu sunt puse niciodată în coadă.',
+  'settings.slskdReleaseTypeAlbum': 'Albume',
+  'settings.slskdReleaseTypeEp': 'EP-uri',
+  'settings.slskdReleaseTypeSingle': 'Single-uri',
+  'settings.slskdReleaseTypeCompilation': 'Compilații',
+  'settings.slskdReleaseTypeLive': 'Live',
   'settings.plexToken': 'Token Plex',
   'settings.plexLibrary': 'Bibliotecă muzicală',
   'settings.plexLibraryAuto': 'Detectare automată (prima bibliotecă muzicală)',

@@ -1547,6 +1547,14 @@ export const ru = {
   'settings.slskdLidarrDownloadPathRequired': 'обязательно при подключении Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'Для связанных импортов укажи папку завершённых загрузок, которую может читать Lidarr.',
+  'settings.slskdReleaseTypes': 'Типы релизов для очереди',
+  'settings.slskdReleaseTypesHelp':
+    'Одобрение артиста ставит в очередь только отмеченные типы. EP пропускается, если есть альбом с таким же названием, а сингл - если такое название есть у альбома или EP. Ремиксы, DJ-миксы и саундтреки в очередь не попадают никогда.',
+  'settings.slskdReleaseTypeAlbum': 'Альбомы',
+  'settings.slskdReleaseTypeEp': 'EP',
+  'settings.slskdReleaseTypeSingle': 'Синглы',
+  'settings.slskdReleaseTypeCompilation': 'Сборники',
+  'settings.slskdReleaseTypeLive': 'Концертные',
   'settings.plexToken': 'Токен Plex',
   'settings.plexLibrary': 'Музыкальная библиотека',
   'settings.plexLibraryAuto': 'Автоматически (первая музыкальная библиотека)',

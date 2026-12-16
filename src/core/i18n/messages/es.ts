@@ -1552,6 +1552,14 @@ export const es = {
   'settings.slskdLidarrDownloadPathRequired': 'obligatorio si vinculas Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'Para importar, usa la carpeta de descargas completadas que Lidarr puede leer.',
+  'settings.slskdReleaseTypes': 'Tipos de lanzamiento a poner en cola',
+  'settings.slskdReleaseTypesHelp':
+    'Las aprobaciones de artistas solo ponen en cola los tipos marcados. Un EP se omite si un álbum tiene el mismo título, y un sencillo si lo tiene un álbum o un EP. Los remixes, mezclas de DJ y bandas sonoras nunca se ponen en cola.',
+  'settings.slskdReleaseTypeAlbum': 'Álbumes',
+  'settings.slskdReleaseTypeEp': 'EP',
+  'settings.slskdReleaseTypeSingle': 'Sencillos',
+  'settings.slskdReleaseTypeCompilation': 'Recopilatorios',
+  'settings.slskdReleaseTypeLive': 'En directo',
   'settings.plexToken': 'Token de Plex',
   'settings.plexLibrary': 'Biblioteca de música',
   'settings.plexLibraryAuto': 'Detección automática (primera biblioteca de música)',

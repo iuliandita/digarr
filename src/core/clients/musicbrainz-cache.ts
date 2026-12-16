@@ -11,6 +11,9 @@ export type MusicBrainzCacheStore = {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+// Two clocks per entry. The TTL below is how long a stored row may still be served; the
+// release-group freshness window is how old a served catalog can be before callers that
+// need current data queue a refresh. Stale-but-unexpired catalogs keep serving meanwhile.
 export const RELEASE_GROUP_FRESH_MS = DAY_MS
 
 export const MUSICBRAINZ_CACHE_TTL_MS: Record<MusicBrainzCacheKind, number> = {

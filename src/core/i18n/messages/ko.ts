@@ -1501,6 +1501,14 @@ export const ko = {
   'settings.slskdLidarrDownloadPathRequired': 'Lidarr 연결 시 필수',
   'settings.slskdLidarrDownloadPathHint':
     '연결된 가져오기에는 Lidarr가 읽을 수 있는 완료된 다운로드의 루트 폴더를 사용하세요.',
+  'settings.slskdReleaseTypes': '대기열에 넣을 릴리스 유형',
+  'settings.slskdReleaseTypesHelp':
+    '아티스트 승인은 선택한 유형만 대기열에 넣습니다. 제목이 같은 앨범이 있으면 EP를, 제목이 같은 앨범이나 EP가 있으면 싱글을 건너뜁니다. 리믹스, DJ 믹스, 사운드트랙은 대기열에 넣지 않습니다.',
+  'settings.slskdReleaseTypeAlbum': '앨범',
+  'settings.slskdReleaseTypeEp': 'EP',
+  'settings.slskdReleaseTypeSingle': '싱글',
+  'settings.slskdReleaseTypeCompilation': '컴필레이션',
+  'settings.slskdReleaseTypeLive': '라이브',
   'settings.plexToken': 'Plex 토큰',
   'settings.plexLibrary': '음악 라이브러리',
   'settings.plexLibraryAuto': '자동 감지 (첫 번째 음악 라이브러리)',
