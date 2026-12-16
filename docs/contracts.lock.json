@@ -318,7 +318,7 @@
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "3b2e835aa89201c0b9579af9496da265b9933e31f6934d32daaa0ba35c5a0acc",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
-        "src/server/routes/settings.ts": "7300bc32503db72eca8bea7a05c71021028277579938d86640fdade66eac84bb",
+        "src/server/routes/settings.ts": "8a90a0793c06f3903430201827657fd17f21221e8473fc377d84d9cf6a9636be",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
         "src/server/routes/subscriptions.ts": "77fb5edc614cceed10db76e8cd3a19deed7f6267d6ccd906bcc8780fd112a674",
         "src/server/routes/targets.ts": "b3682f7c1d2166ee234af764b65537100d1be73c66364cdec4b63c6ac4824c0d",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "3e6619501cb1845a9d0271646559cb3ffe6dcbac4812cacde29147e1129bea93",
+      "digest": "84a67cb1f744287cb9b3682c955b261408124d3faa51761a0c7e7148f62681d5",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/API.md", "CHANGELOG.md"],
-        "note": "quick-discover accepts an optional mbid and records seedUnresolved in job metadata",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "hono v5 types c.req.json() as unknown; the settings probe route now passes an explicit ProbeBody type. type-only change, request and response contract of POST /api/v1/settings/test/:service unchanged",
         "breaking": "none",
         "migration": "",
-        "digest": "3e6619501cb1845a9d0271646559cb3ffe6dcbac4812cacde29147e1129bea93"
+        "digest": "84a67cb1f744287cb9b3682c955b261408124d3faa51761a0c7e7148f62681d5"
       }
     },
     "interface": {
