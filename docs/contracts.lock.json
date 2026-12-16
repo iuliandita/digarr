@@ -798,7 +798,7 @@
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
         "deploy/docker/docker-compose.pglite.yml": "83e76e3512f45394aa3d292836be823320a45b36a2ed2ee89636e5b0c8534813",
         "deploy/docker/docker-compose.pgport.yml": "e6d731113776f1bfdffa5b5c42e9b2f55447798948c6d19d89fbeb2f17dc3930",
-        "deploy/docker/docker-compose.yml": "2b01a0512138126daa4e293050e970af8e62c0ce64e568b0b30d67bcc4630cd1",
+        "deploy/docker/docker-compose.yml": "c32013ba6989edc52484d48f0ea72ce7ceeed0ad6be8259ee129ca2c3df22bc9",
         "deploy/docker/healthcheck.sh": "1db32d2d089d637d2f33c9e34154da9882abb695abc23be4fee4b98a6e28fbf1",
         "deploy/helm/digarr/Chart.yaml": "ddc59d8186e486a85242433188a06e201d264e54e0742c624fd269f7867bf9e4",
         "deploy/helm/digarr/templates/NOTES.txt": "3c56eebb9f2f6a1da5ecaed21d6bf1cc5ed1dfae0e2048a2c0883ac389e8fb64",
@@ -827,14 +827,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "b6557651cc504c3d0641474878877a84960c90bb680397b5470d051b0e54ce29",
+      "digest": "792aeba716c9a96949dda5a8a69a698c5d74e2a98e60a3e9b8ea5cfaa7a18e20",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "Env example gains the commented, default-off DIGARR_OIDC_ALLOW_LOCAL entry; no image, port, volume, Helm or Unraid changes.",
+        "docs": ["docs/guides/synology.md"],
+        "note": "compose postgres digest bumped; the synology guide and CONTRIBUTING carry the same digest",
         "breaking": "none",
         "migration": "",
-        "digest": "b6557651cc504c3d0641474878877a84960c90bb680397b5470d051b0e54ce29"
+        "digest": "792aeba716c9a96949dda5a8a69a698c5d74e2a98e60a3e9b8ea5cfaa7a18e20"
       }
     },
     "release": {
