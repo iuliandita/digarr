@@ -49,6 +49,8 @@ jobs:
   resolve:
     name: Resolve promotion candidate
     runs-on: ubuntu-26.04
+    # Forks have no releases to promote; :stable lives in the upstream registries.
+    if: github.repository == 'iuliandita/digarr'
     outputs:
       tag: ${{ steps.pick.outputs.tag }}
       eligible: ${{ steps.pick.outputs.eligible }}
