@@ -574,7 +574,7 @@
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
         "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
-        "src/core/clients/lastfm.ts": "5987f3b6d4ee8f6ec8032757182d2b5611dedab3e17eeffbbae251d35859ab8b",
+        "src/core/clients/lastfm.ts": "7d6be9d5d1e52e4b5daa249efde801c32c128057b79789e3b323c28a5a978315",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
         "src/core/clients/lidarr.ts": "fd7a99d543b25f8cfa15a6537c129275d991e353ae99aa3f00a90bd6364910d3",
         "src/core/clients/listenbrainz.ts": "96869e9c405e3e03f49678b029df456c13621246031af9d354816e6800ed782c",
@@ -782,14 +782,14 @@
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "86a7a538ed2e11b4c713ec77abae4d237faae8087c89d3f0d4d5e59c56151f2f",
+      "digest": "ad6ae1aefd0df12562da276137a19fe46ba2bd872d47617d3b32884057f071f5",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "last.fm similar retries by name on unknown mbid; blocked target errors carry the address",
+        "note": "last.fm error bodies sent with an http error status are parsed too, so the unknown-mbid name retry works for either form",
         "breaking": "none",
         "migration": "",
-        "digest": "86a7a538ed2e11b4c713ec77abae4d237faae8087c89d3f0d4d5e59c56151f2f"
+        "digest": "ad6ae1aefd0df12562da276137a19fe46ba2bd872d47617d3b32884057f071f5"
       }
     },
     "deployment": {
