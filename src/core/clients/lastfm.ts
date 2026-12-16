@@ -90,6 +90,19 @@ type LfmArtistTopTagsResponse = {
   }
 }
 
+// Last.fm error 6: "The artist you supplied could not be found".
+const LASTFM_INVALID_ARTIST = 6
+
+class LastFmApiError extends Error {
+  constructor(
+    readonly code: number,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'LastFmApiError'
+  }
+}
+
 export function createLastFmClient(username: string, apiKey: string) {
   const http = createHttpClient({ baseUrl: BASE_URL })
 
@@ -106,7 +119,8 @@ export function createLastFmClient(username: string, apiKey: string) {
       const res = await http.get<T>(buildUrl(params))
       if (res && typeof res === 'object' && 'error' in res) {
         const msg = (res as { message?: unknown }).message
-        throw new Error(
+        throw new LastFmApiError(
+          Number(res.error),
           `Last.fm error ${String(res.error)}: ${typeof msg === 'string' ? msg : 'request failed'}`,
         )
       }
@@ -117,7 +131,16 @@ export function createLastFmClient(username: string, apiKey: string) {
   async function getSimilarArtists(artist: string, mbid?: string): Promise<DiscoveredArtist[]> {
     const params: Record<string, string> = { method: 'artist.getSimilar', artist }
     if (mbid) params.mbid = mbid
-    const res = await get<LfmSimilarArtistsResponse>(params)
+    let res: LfmSimilarArtistsResponse
+    try {
+      res = await get<LfmSimilarArtistsResponse>(params)
+    } catch (err) {
+      // Last.fm does not know every MusicBrainz ID; retry once by name.
+      if (!mbid || !(err instanceof LastFmApiError) || err.code !== LASTFM_INVALID_ARTIST) {
+        throw err
+      }
+      res = await get<LfmSimilarArtistsResponse>({ method: 'artist.getSimilar', artist })
+    }
     return (res.similarartists?.artist ?? []).map((a) => ({
       name: a.name,
       mbid: a.mbid || undefined,

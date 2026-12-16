@@ -65,8 +65,11 @@ export function AuthTab({ settings, onSaved }: { settings: Settings; onSaved: ()
         err instanceof ApiError && err.data && typeof err.data === 'object'
           ? (err.data as Record<string, unknown>).detail
           : undefined
-      const base = t('settings.oidcTestFailed')
-      toast.error(typeof detail === 'string' && detail.trim() ? `${base}: ${detail.trim()}` : base)
+      toast.error(
+        typeof detail === 'string' && detail.trim()
+          ? t('settings.oidcTestFailedDetail').replace('{detail}', () => detail.trim())
+          : t('settings.oidcTestFailed'),
+      )
     } finally {
       setTestingOidc(false)
     }

@@ -20,14 +20,24 @@ describe('OidcService.testConnection through real discovery', () => {
     vi.unstubAllGlobals()
   })
 
+  const allowLocalHint =
+    'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.'
+  const neverAllowed =
+    'OIDC issuer resolves to a blocked address (cloud metadata, link-local or reserved) that is never allowed, even with DIGARR_OIDC_ALLOW_LOCAL=true.'
+
   it.each([
+    ['private issuer', 'false', '192.168.1.10', allowLocalHint],
+    ['metadata issuer', 'false', '169.254.169.254', neverAllowed],
+    ['metadata issuer with allow-local', 'true', '169.254.169.254', neverAllowed],
+    ['local-range metadata issuer with allow-local', 'true', '100.100.100.200', neverAllowed],
     [
-      'private issuer',
-      '192.168.1.10',
-      'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.',
+      'public issuer with a broken discovery document',
+      'false',
+      '93.184.216.34',
+      'something went wrong',
     ],
-    ['public issuer with a broken discovery document', '93.184.216.34', 'something went wrong'],
-  ])('%s -> %s', async (_label, address, message) => {
+  ])('%s (allow-local %s, %s) -> %s', async (_label, allowLocal, address, message) => {
+    vi.stubEnv('DIGARR_OIDC_ALLOW_LOCAL', allowLocal)
     vi.mocked(dns.lookup).mockResolvedValue({ address, family: 4 } as never)
     const fetchMock = vi.fn(async () => {
       throw new Error('boom')

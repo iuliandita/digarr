@@ -410,8 +410,9 @@ export function pipelineRoutes(deps: AppDependencies) {
           source: string
         }> = []
 
-        // Get similar from Last.fm
-        if (lastfmApiKey && lastfmApiKey !== '***') {
+        // Get similar from Last.fm. An explicit mbid that MusicBrainz could not confirm
+        // skips the lookup: a name-only fallback may pick a same-name artist.
+        if (lastfmApiKey && lastfmApiKey !== '***' && !(seedMbid && seedUnresolved)) {
           const lfm = createLastFmClient(lastfmUsername, lastfmApiKey)
           try {
             const similar = await lfm.getSimilarArtists(trimmedArtistName, seedResolved[0]?.mbid)

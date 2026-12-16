@@ -1021,21 +1021,34 @@ describe('SettingsPage', () => {
   it.each([
     [
       'the server detail',
+      'en',
       { detail: 'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true' },
       'OIDC connection failed: OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true',
     ],
-    ['the plain message without a detail', {}, 'OIDC connection failed'],
-  ])('shows %s when the OIDC test fails', async (_label, data, message) => {
+    ['the plain message without a detail', 'en', {}, 'OIDC connection failed'],
+    [
+      'the translated detail message',
+      'ja',
+      { detail: 'issuer blocked $&' },
+      'OIDC の接続に失敗しました：issuer blocked $&',
+    ],
+  ])('shows %s when the OIDC test fails (%s)', async (_label, locale, data, message) => {
+    const { loadMessages } = await import('@/web/lib/locale-catalogs')
+    const messages = await loadMessages(locale as 'en' | 'ja')
+    mockGetStoredLocale.mockReturnValue(locale)
     setupMocks()
+    mockGetCurrentUser.mockResolvedValue({ ...ADMIN, preferredLocale: locale })
     const { ApiError } = await vi.importActual<typeof import('@/web/lib/api')>('@/web/lib/api')
     mockTestService.mockRejectedValue(new ApiError(502, data))
     renderPage(<SettingsPage />, ['/settings?tab=auth'])
 
-    fireEvent.change(await screen.findByLabelText('Issuer URL'), {
+    fireEvent.change(await screen.findByLabelText(messages['settings.fieldIssuerUrl']), {
       target: { value: 'https://auth.internal.test' },
     })
-    fireEvent.change(screen.getByLabelText('Client ID'), { target: { value: 'digarr' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Test Connection' }))
+    fireEvent.change(screen.getByLabelText(messages['settings.fieldClientId']), {
+      target: { value: 'digarr' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: messages['settings.testConnection'] }))
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message))
   })

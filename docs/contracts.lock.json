@@ -235,7 +235,7 @@
       "files": {
         "src/core/auth.ts": "483e0d8de413de2e5a91ae4daa99130279785adc090dd2e66b106595b65f2b54",
         "src/core/auth/cidr.ts": "37369afbd185498e1f20403e44fc877c2bf6e1af38948c1702d67b695c89c50b",
-        "src/core/auth/oidc.ts": "b4c6ebaf63d59e5d2d89aacb5f6ce62ae5cad07298855afddd91150aa52e6e6b",
+        "src/core/auth/oidc.ts": "6a6fe9cb72d072be61b0399fefe2007029554cfe610dc528a504bb248cc49a27",
         "src/core/crypto.ts": "ee435124132851a3a20065c8125429687fd8b24ab66f7ab50ec183425a6d68f4",
         "src/core/oauth.ts": "23c54d509bf27770574221d6d3b5d8ea68e9a030aaa74b1a3ace37c55abd2385",
         "src/core/provider-auth.ts": "77ad75b128a06c5f44e1b0c239f94c25ad1c7698c55637ea1e9bbf78a273200d",
@@ -269,14 +269,14 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "27fff7f4556a005c5204eb8b12aac4179ea2c69434db50947146babb14e89f91",
+      "digest": "f401799fa325eee3c71409a75efb2529dbf6935e51c347b59a9d4880658f9bcb",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "oidc probe returns the private-issuer policy message through openid-client's wrapped error",
+        "docs": ["docs/AUTHENTICATION.md", "CHANGELOG.md"],
+        "note": "oidc refusal names the never-allowed case separately from the allow-local hint",
         "breaking": "none",
         "migration": "",
-        "digest": "27fff7f4556a005c5204eb8b12aac4179ea2c69434db50947146babb14e89f91"
+        "digest": "f401799fa325eee3c71409a75efb2529dbf6935e51c347b59a9d4880658f9bcb"
       }
     },
     "api": {
@@ -311,10 +311,10 @@
         "src/server/routes/lidarr.ts": "e14cf7f69f34bfd2c86a7b6e931075a3e2c05360bfefd8914c378d7aecddb725",
         "src/server/routes/listening-images.ts": "872e674cc8a9bb4cd5b1eb60160dd096e6abd6379cb85d464e484f7a6b2c36b5",
         "src/server/routes/listening.ts": "07cc8c4f308bfaa175ca088db30b961219c729d0386f6df55732f40fded1eeb8",
-        "src/server/routes/mcp.ts": "70a7adf523f6fb5ad2aef55c61545d3f91826480fcfa18432acda9b6a670fc0b",
+        "src/server/routes/mcp.ts": "0b1ec3b03d372b60cbacb8679fe2f1a6e826ae83de9972ce440a3e008cfb8ba9",
         "src/server/routes/media.ts": "900304a477a47ea0433eed2b4cd846c1fe0fe458484eed680eecd30a4f50284e",
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
-        "src/server/routes/pipeline.ts": "e101691c35ff853c0c531e24e7e56ef99e763dfa10c364ae4aed69ed565a80fc",
+        "src/server/routes/pipeline.ts": "4f31d88da42321eee597ae9c500d989b38f14cbf0cd42f0081c9d4893a3595c1",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "285e8a017fcdb49ee000099c00c7c4d7a1607e87b120444b0d81ca2c410c5846",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "687060a3245335b7cf71d14d8f7e6efd1d9087d4bfae4dddbd44720f88786298",
+      "digest": "d869bc393282645d2ba0c65e67920c2d375da4e65328ba8c31790cc48e8e0abf",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/API.md", "src/server/helpers/openapi-doc.ts", "CHANGELOG.md"],
-        "note": "probe docs say every probe rejects non-boolean skipTlsVerify; quick discover forwards the seed mbid to last.fm",
+        "docs": ["CHANGELOG.md"],
+        "note": "mcp search_artists adds optional disambiguation; quick discover skips last.fm for unconfirmed mbid seeds",
         "breaking": "none",
         "migration": "",
-        "digest": "687060a3245335b7cf71d14d8f7e6efd1d9087d4bfae4dddbd44720f88786298"
+        "digest": "d869bc393282645d2ba0c65e67920c2d375da4e65328ba8c31790cc48e8e0abf"
       }
     },
     "interface": {
@@ -361,24 +361,24 @@
         "public/theme-init.js": "3bfcc4d824b970658531580ecabe21007196f596a7e6b5b568c22e586767e8f0",
         "spotify-embed-bridge.html": "8b5dcf38aa1bea0cf155cc1a2d705776e9def3aa719424d8f8f0f61748ded443",
         "src/core/i18n/locales.ts": "897165c00a1ba9e1b95224f94453841e9194f4ddc5e0b6c83239f85f8a32a727",
-        "src/core/i18n/messages/de.ts": "368fd79bcf41ce419c84feacb42ac12346e52d65ccaac31aa14fa43e2c20ee5f",
-        "src/core/i18n/messages/en.ts": "8cd8aa8b9de8c8d7b56ed39b7bf026dfc52f05c4bb9980399b364660e6a4972a",
-        "src/core/i18n/messages/es.ts": "df83a9e6657f9c917bb20da7f63862c962536a5b450e807a7b6042bed5035623",
-        "src/core/i18n/messages/fr.ts": "0e721fbfe27f1ac45b2c85aef66cc52c065cbfbc72eedfe0e25a2579c5033d86",
+        "src/core/i18n/messages/de.ts": "89e0de58c4d98e083f743274e1378e7a1c572c4bbb5d92a00ed936fa121f29d3",
+        "src/core/i18n/messages/en.ts": "ea043ca1449c514cc322ae88ab4fd921aad6a853c128d0b7efd1fec413c076ba",
+        "src/core/i18n/messages/es.ts": "eb3983b8e306cb8f5f3034aaae1cc4278f5155d30b328b43e30ce5d3eaf84eb9",
+        "src/core/i18n/messages/fr.ts": "bb9069afd908b008f29049041435e6557333fe54434ccc4f58fa5c134f8aac90",
         "src/core/i18n/messages/index.ts": "5695f25bdf4e5ffeb5a37d37667a36a0b5517a9f721322856efd950738e6615f",
-        "src/core/i18n/messages/it.ts": "97385ef3e6eb14af0de01687514e1f1d636bcb25ad616a587f48a729dd3a1665",
-        "src/core/i18n/messages/ja.ts": "08d88bc195019e61cdfb646b39b947d3d8499440c173dcd1a5b2faee07353ba9",
-        "src/core/i18n/messages/ko.ts": "cc88727e58023c96fb19617ae09f881707bae5442476762a85ec6e1015e957f8",
-        "src/core/i18n/messages/nl.ts": "8b543c0035bd4a773a84953aec5fb4b2cc206f3f21c206bdb663ceeee233f7e0",
-        "src/core/i18n/messages/pl.ts": "06e868323fba61cf1426aefab4425da064194ceed9c76ba9a554e8cddb678f75",
-        "src/core/i18n/messages/pt-BR.ts": "a5b9902cd11fa334c34826c142c6997f0d9189e98d11ff49914dfd757c829f62",
-        "src/core/i18n/messages/ro.ts": "1f468421a1c3751c3e2db15c86ded4b796f6d49e4f88bbc73bb618079e2cdec0",
-        "src/core/i18n/messages/ru.ts": "d911d0d7fc69e2fd66b450a61bdd7d82e3aad9895c3c483f3ae3f29b3491c98b",
-        "src/core/i18n/messages/source-lock.json": "bdcd840211934391f26e99fe635ca3fdfc28ba4bc1d7788d3dbcb59bf10a506a",
-        "src/core/i18n/messages/tr.ts": "1c3e3f1e4f5bd090de00c850982bd803734dfbf16bd929d33a384fcdee473b75",
+        "src/core/i18n/messages/it.ts": "69303cd0aad2705d5a14c17a78bb529b03e10f76a364632dd235833480bee11e",
+        "src/core/i18n/messages/ja.ts": "16cbd62d5886eedf6e863783d6388f4e7ecf61f89da85f3e3c72969c6629ac0c",
+        "src/core/i18n/messages/ko.ts": "b48736c606ac9f404bf3c5a7432a4006952582459c2e5c2f0c0de754c0f2847b",
+        "src/core/i18n/messages/nl.ts": "d0a51ae2f79deab6265a72e91725e58e591b31638ac2de1fb067abd718807f00",
+        "src/core/i18n/messages/pl.ts": "326991b43810f4a64b23b7b2a0490aa453bc471216242eb320f2165f8fdb9137",
+        "src/core/i18n/messages/pt-BR.ts": "3e4226e404258a9ea94826f975fe9cec220c1ef72bcad94f21bb2a2ad57199b7",
+        "src/core/i18n/messages/ro.ts": "9723cce76e012fd61190cc08fd6a9b28a07f8d938612258d6d24d2ad1da17bb9",
+        "src/core/i18n/messages/ru.ts": "cad3bb339a69b35f1e03699c93e0024bd54cf3d55dbaf379f40062b1bb74f31a",
+        "src/core/i18n/messages/source-lock.json": "dddefb8eb5b5d18c2f261d53ca5a6bcc024277613989b9b8bc40a4654ccab22e",
+        "src/core/i18n/messages/tr.ts": "f6c2014bdda045046d21503395f4a5d6f20bc364d9d3926093da330027d2ea01",
         "src/core/i18n/messages/types.ts": "c718007b119a617d179556aae299d41aa2d2bccf49b99847d93ec24a68d71052",
-        "src/core/i18n/messages/uk.ts": "4ce8572d58839b0a7e677bb1af53f1723d2ce441bcb95dcc43eb2019a1b74726",
-        "src/core/i18n/messages/zh-CN.ts": "60b30c221a75e8254a00d8aa67fd38ed556e301f120fcb8265dbda84c5bde656",
+        "src/core/i18n/messages/uk.ts": "95f25f9aa5efff6c59b6cccca07d07edbeb08d9ded81e1984032bda745667199",
+        "src/core/i18n/messages/zh-CN.ts": "bcc677c79e1fe136b1874612ea74c29702f5383d0a69ab967e0c7848b95d2205",
         "src/core/i18n/prompt-locale.ts": "9fb5643f128f2ee1a0f3c094704a40844b2d2d6e4912a9a501650daa522efe04",
         "src/core/i18n/protected-terms.ts": "826362e0adb7850002887c6e2d4cf8c5428c1140f6414ab03d71b2d38d803c6d",
         "src/core/i18n/translator.ts": "37a576b6327c38d0c652d1504b574bc98ddfa2b4b774df4210a426dba330809f",
@@ -525,7 +525,7 @@
         "src/web/pages/search.tsx": "acc6f09b8c4d79d8167ace54404a4e46db01c06c95123ef9e902ef0d16f8f2e7",
         "src/web/pages/settings/account-tab.tsx": "e6edcdb0bf6ef7c9ed0756efff69ee6bfbc06f9536143e9a9278ac4905c2eb61",
         "src/web/pages/settings/artist-images-card.tsx": "78d64e3e7c14ac2aeb6d2295a5bcdd949d812b202184bca5bf884bfbfe35a2e9",
-        "src/web/pages/settings/auth-tab.tsx": "2a058e757063a31fc10a5edab0bc0a4e930a50a7f31d44fe9d808037b57d4c1d",
+        "src/web/pages/settings/auth-tab.tsx": "4a90161e7b320ddaaef920ff178c2dc1d159007bcd578c7ec857af182ca64c92",
         "src/web/pages/settings/connection-picker.tsx": "49360515b4df1d7ffb5b9b6c0affd640727cdcddcf4c364098b6a8f01a782e4e",
         "src/web/pages/settings/connections-tab.tsx": "dd04c3c5d366326a489ff6bdfe06a0b819719ba6e74d949e2040cc3b43f1998b",
         "src/web/pages/settings/index.tsx": "ce0a3ad9ef3243fbf446d2bf50021136362c66e8967e227cc91159c1d9ba01ae",
@@ -546,14 +546,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "4b30f75e7290f9467d166d5cc1c9eb0cadfe37b84672a51688d54e99e20aed2e",
+      "digest": "db52169debf33cfd96aca85161bb533be16585e56442671d8aefa54ca303f5f5",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "release types empty state and hint, oidc test detail, genre quick discover mbid, search disambiguation, locale wording",
+        "note": "neutral seed-unresolved wording and a translated oidc failure detail message",
         "breaking": "none",
         "migration": "",
-        "digest": "4b30f75e7290f9467d166d5cc1c9eb0cadfe37b84672a51688d54e99e20aed2e"
+        "digest": "db52169debf33cfd96aca85161bb533be16585e56442671d8aefa54ca303f5f5"
       }
     },
     "features": {
@@ -574,7 +574,7 @@
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
         "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
-        "src/core/clients/lastfm.ts": "acd83e0dd5719b905c096dd7eadbbc1ca12d599b5a9270e49d04da0f5f0fa31b",
+        "src/core/clients/lastfm.ts": "5987f3b6d4ee8f6ec8032757182d2b5611dedab3e17eeffbbae251d35859ab8b",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
         "src/core/clients/lidarr.ts": "fd7a99d543b25f8cfa15a6537c129275d991e353ae99aa3f00a90bd6364910d3",
         "src/core/clients/listenbrainz.ts": "96869e9c405e3e03f49678b029df456c13621246031af9d354816e6800ed782c",
@@ -649,7 +649,7 @@
         "src/core/library/sync.ts": "3b52fb42138d6bd6280211953c4593c21eb5a9c92e3df5a90676714f7cf71d75",
         "src/core/library/types.ts": "fa19ec5162fcfadb2ce061f938e4afe73fe1f076c6f359ad97935f47e2f35bbe",
         "src/core/lifecycle.ts": "ebff2573fe7b8faf00e868d1c58c5fa26e10c4f32b0c179e2d8638bcab61067b",
-        "src/core/net/guarded-fetch.ts": "68e085a701a6e3dda36e65e8d0a835e3f7fd60555346c2a1931de968d4bee38b",
+        "src/core/net/guarded-fetch.ts": "ea7d6c19c902d460d911fae21dcbd338ac5d4a5254ca06241fada9da41afbb50",
         "src/core/notifications/channels/apprise.ts": "e7e4f6a6f17c8b4b712c520c5382ea17196ebb27cae60f32c55be471c96255d9",
         "src/core/notifications/channels/ntfy.ts": "5c5b7747a209a1f7f557a2e2f956d908f480372269a8185223eedf91ac77a0bb",
         "src/core/notifications/channels/telegram.ts": "fa3cdab2724e026fa5528924bf7638aea01ee188232b3cad0d3cd0b9a8660221",
@@ -782,14 +782,14 @@
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "399cce26cdc6555b53042ec4d25e06e2268e6caed873df90f03de7b5537ddb03",
+      "digest": "86a7a538ed2e11b4c713ec77abae4d237faae8087c89d3f0d4d5e59c56151f2f",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/API.md", "CHANGELOG.md"],
-        "note": "search results carry optional musicbrainz disambiguation",
+        "docs": ["CHANGELOG.md"],
+        "note": "last.fm similar retries by name on unknown mbid; blocked target errors carry the address",
         "breaking": "none",
         "migration": "",
-        "digest": "399cce26cdc6555b53042ec4d25e06e2268e6caed873df90f03de7b5537ddb03"
+        "digest": "86a7a538ed2e11b4c713ec77abae4d237faae8087c89d3f0d4d5e59c56151f2f"
       }
     },
     "deployment": {

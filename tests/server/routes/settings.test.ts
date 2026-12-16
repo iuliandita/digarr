@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { lookup } from 'node:dns/promises'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { decryptField, encryptField, initEncryption } from '@/core/crypto'
 import { clearAllSessions, createSession } from '@/core/sessions'
 import type { SettingsRow } from '@/db/queries/settings'
@@ -49,6 +49,15 @@ const { mockCreateEmbyClient } = vi.hoisted(() => ({
     testConnection: vi.fn(async () => ({
       success: true,
       message: 'Connected to Emby',
+    })),
+  })),
+}))
+
+const { mockCreateLidarrClient } = vi.hoisted(() => ({
+  mockCreateLidarrClient: vi.fn(() => ({
+    testConnection: vi.fn(async () => ({
+      success: true,
+      message: 'Connected to Lidarr',
     })),
   })),
 }))
@@ -142,6 +151,10 @@ vi.mock('@/core/clients/lastfm', () => ({
       message: 'Connected to Last.fm as testuser',
     })),
   })),
+}))
+
+vi.mock('@/core/clients/lidarr', () => ({
+  createLidarrClient: mockCreateLidarrClient,
 }))
 
 vi.mock('@/core/clients/emby', () => ({
@@ -1242,6 +1255,13 @@ describe('POST /api/v1/settings/test/:service', () => {
     { service: 'emby', body: { url: 'http://invalid-emby:9999', apiKey: 'key', userId: 'user-1' } },
   ])('returns a message or probe problem for $service', async ({ service, body: input }) => {
     vi.mocked(lookup).mockResolvedValue({ address: '93.184.216.34', family: 4 })
+    const fetch = vi.fn(async () => {
+      throw new Error('unexpected network request')
+    })
+    vi.stubGlobal('fetch', fetch)
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+    })
     const res = await authedJson(
       createApp(makeDeps()),
       `/api/v1/settings/test/${service}`,
@@ -1252,6 +1272,7 @@ describe('POST /api/v1/settings/test/:service', () => {
     const body = await res.json()
     if (res.status === 200) expect(typeof body.message).toBe('string')
     else expect(body.type).toBe('/problems/probe-failed')
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('includes optional probe metadata on successful connection tests', async () => {
