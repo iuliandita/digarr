@@ -82,6 +82,28 @@ function mergePreferenceUpdate(
   return merged
 }
 
+// Unvalidated client input for POST /settings/test/:service. Fields the
+// handler type-checks at runtime are `unknown`; the rest carry the types the
+// probe branches already assumed when c.req.json() returned `any`.
+type ProbeBody = {
+  url?: string
+  token?: string
+  apiKey?: string
+  username?: string
+  password?: string
+  userId?: string
+  provider?: string
+  baseUrl?: string
+  model?: string
+  issuerUrl?: string
+  clientId?: string
+  clientSecret?: string
+  skipTlsVerify?: boolean
+  sectionId?: unknown
+  accountId?: unknown
+  libraryId?: unknown
+}
+
 type ProbeTestResult = {
   success: boolean
   message: string
@@ -636,7 +658,7 @@ export function settingsRoutes(deps: AppDependencies) {
       )
     }
 
-    const body = await c.req.json().catch(() => null)
+    const body = await c.req.json<ProbeBody>().catch(() => null)
     if (body === null || typeof body !== 'object' || Array.isArray(body)) {
       return problem(c, 'probe-invalid-input', 'Invalid probe input', 400, 'Expected a JSON object')
     }

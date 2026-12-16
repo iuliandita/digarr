@@ -318,7 +318,7 @@
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "3b2e835aa89201c0b9579af9496da265b9933e31f6934d32daaa0ba35c5a0acc",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
-        "src/server/routes/settings.ts": "10b78dcb68413bd12965b8a8eb5bcd9256539bade8cd9e1554e53474397d7956",
+        "src/server/routes/settings.ts": "45a4cd5b02f03dd2c48c879b26afa20bea2ac4ab2a3776a38d4c9cb63c0d8225",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
         "src/server/routes/subscriptions.ts": "77fb5edc614cceed10db76e8cd3a19deed7f6267d6ccd906bcc8780fd112a674",
         "src/server/routes/targets.ts": "b3682f7c1d2166ee234af764b65537100d1be73c66364cdec4b63c6ac4824c0d",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "728de694330f7016a7e283c907f3777d9b00e514e7de36845e9213a3164e9146",
+      "digest": "13818dbee7f4689589798a86f0ed55124f0c34bd03124286a89b59476abadb67",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "settings probe rejects a non-boolean skipTlsVerify for every service, not only lidarr and audiomuse",
+        "note": "connection probe rejects a non-boolean skipTlsVerify for every service type, not only lidarr and audiomuse",
         "breaking": "none",
         "migration": "",
-        "digest": "728de694330f7016a7e283c907f3777d9b00e514e7de36845e9213a3164e9146"
+        "digest": "13818dbee7f4689589798a86f0ed55124f0c34bd03124286a89b59476abadb67"
       }
     },
     "interface": {
@@ -839,30 +839,30 @@
     },
     "release": {
       "files": {
-        ".github/workflows/backmerge-develop.yml": "dbeadfb762d4809374ee416b401bd9bcbb10dc0837da28d3e870753be5facbc4",
+        ".github/workflows/backmerge-develop.yml": "d4482851eebb0812cd8d6dba0d01133060264baf025ea69ab6c75ceddfdbddaf",
         ".github/workflows/ci.yml": "a360f5e9a89439ed76d8b6db02833802eb929733439720ec618ee762b5d90dc0",
-        ".github/workflows/compatibility.yml": "25311b14a3bc7915f374050de216a983d3128e8721b13377eee7b6353dbbb76f",
-        ".github/workflows/docs-companions.yml": "b80b20db460104105666b4b30766f17e4f540c7a6ee817401017e1be707c7e25",
+        ".github/workflows/compatibility.yml": "4328390befadb6ac12994deb67809c54b5dbc90d81f1f8c9b9e5de6d90466704",
+        ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
         ".github/workflows/evals.yml": "8749d4f5e81b7888f8ae794f89972553cb5c01eb8220e7adcf7df09fa96ff8ec",
         ".github/workflows/labeler.yml": "6c75156590df3e60b3020f26cc8b26569de2600466c4e4d2aa78b37c2086516c",
-        ".github/workflows/nightly.yml": "3624d149898c4c000603dbe823bb4a0543e41df720f3fdf3b2204eb8a338cdf9",
-        ".github/workflows/promote-stable.yml": "3c513dba307612279ed195dfbe714690e39d569eec772f16b4166c2ad2e07f61",
-        ".github/workflows/prune-nightly.yml": "45356050bb6f8e31b798be6334a9957f2647caf723292220f1b0baa4b5edbe7d",
-        ".github/workflows/release-readiness.yml": "1a536b7881b23b189eb62cac05d9ca52ae3325dc37a370880d08fe129969d457",
+        ".github/workflows/nightly.yml": "a75195a5c8f91a34a7b92fb11752122b7b6a077ab11d23998fc8b6671ac29697",
+        ".github/workflows/promote-stable.yml": "72f3bbbf15813399b9d1a6ee39a0230c244ffa6a073e822861692ed18c5ac719",
+        ".github/workflows/prune-nightly.yml": "d69c24eac71f1eb18bf2903fe0a1300c4371912e7d560c4135245ace8ac00b6c",
+        ".github/workflows/release-readiness.yml": "cfaeb114759d5dc4254394d574755baf3111ef1128eff8fea6c20dd172e1ed4f",
         ".github/workflows/release.yml": "158c37a80e6ca1b2ebb6c720ea38c869b50afaa72c3ff78878bc4599f7b8e86f",
-        ".github/workflows/security.yml": "32ee73eb627604f066ec36892664b0ff7f3ce19a5f0c57ce6ccfa922c9ad6198",
-        ".github/workflows/stale.yml": "bc0a50e08f4f55ebe963eda2084335765639d03fc5d52292eea09ef0e9368297",
+        ".github/workflows/security.yml": "fab47fe0e065aeb6268f41eb48ebe426b92a64369fd14aa525990bae79412471",
+        ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
         "package.json": "5d58a8be394d792893912f353e2c6d00a49196fa31224a7ea5d3c70cdefd2d53",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "5fbc107b222a1322c5ce428a877d56e5fd4e3c176fcf80e869ba813cd2a1284a",
+      "digest": "ebba2bbd17fd934a2933de5fa77f25a8d475427c2ab3e818024b9b8b9fbe62e0",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "ci and release workflow pin bumps only: setup-node v7.2.0, node 26.15.0, chart tool v4.3.3, ci postgres digest; release outputs unchanged",
+        "note": "Adds github.repository guards so upstream-only scheduled, publishing and issue-filing jobs skip in forks; upstream runs, release outputs and pull request checks are unchanged. Fork behaviour is documented in docs/MAINTENANCE.md.",
         "breaking": "none",
         "migration": "",
-        "digest": "5fbc107b222a1322c5ce428a877d56e5fd4e3c176fcf80e869ba813cd2a1284a"
+        "digest": "ebba2bbd17fd934a2933de5fa77f25a8d475427c2ab3e818024b9b8b9fbe62e0"
       }
     },
     "maintenance": {

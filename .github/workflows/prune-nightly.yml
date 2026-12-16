@@ -31,6 +31,8 @@ env:
 jobs:
   prune:
     runs-on: ubuntu-26.04
+    # Forks publish no nightly images to prune.
+    if: github.repository == 'iuliandita/digarr'
     timeout-minutes: 15
     steps:
       - name: Prune old nightly-<sha> versions
