@@ -260,7 +260,7 @@ export function pipelineRoutes(deps: AppDependencies) {
       )
     }
 
-    const { artistName } = c.req.valid('json')
+    const { artistName, mbid: seedMbid } = c.req.valid('json')
     const trimmedArtistName = artistName
 
     const settings = await deps.getSettings()
@@ -380,6 +380,7 @@ export function pipelineRoutes(deps: AppDependencies) {
           [
             {
               name: trimmedArtistName,
+              ...(seedMbid ? { mbid: seedMbid } : {}),
               similarityScore: 1.0,
               aiReasoning: 'Directly added from mood discovery.',
               source: 'mood',
@@ -387,6 +388,7 @@ export function pipelineRoutes(deps: AppDependencies) {
           ],
           mb,
         )
+        const seedUnresolved = seedResolved.length === 0
         const seedScored = score(seedResolved, [], prefs.scoringWeights, new Map())
         for (const artist of seedScored) artist.score = 1.0
         await storeAndCount(
@@ -484,6 +486,7 @@ export function pipelineRoutes(deps: AppDependencies) {
               seedArtist: trimmedArtistName,
               artistsDiscovered: discovered.length,
               artistsStored,
+              ...(seedUnresolved ? { seedUnresolved } : {}),
               ...(aiUsage ? { aiUsage } : {}),
             },
           })

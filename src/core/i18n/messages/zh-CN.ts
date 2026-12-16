@@ -498,6 +498,7 @@ export const zhCN = {
   'jobHistory.pipeline': '流水线',
   'jobHistory.librarySync': '资料库同步',
   'jobHistory.seedArtist': '种子：{artist}',
+  'jobHistory.seedUnresolved': '未在 MusicBrainz 中找到种子',
   'jobHistory.targetAddArtist': '添加 {artist}',
   'jobHistory.targetAddAlbum': '添加 {artist} 的专辑',
   'jobHistory.failuresOnly': '仅显示失败',

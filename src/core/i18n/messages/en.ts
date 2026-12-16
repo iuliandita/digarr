@@ -533,6 +533,7 @@ export const en = {
   'jobHistory.pipeline': 'Pipeline',
   'jobHistory.librarySync': 'Library Sync',
   'jobHistory.seedArtist': 'Seed: {artist}',
+  'jobHistory.seedUnresolved': 'seed not matched on MusicBrainz',
   'jobHistory.targetAddArtist': 'Add {artist}',
   'jobHistory.targetAddAlbum': 'Add album by {artist}',
   'jobHistory.failuresOnly': 'Failures only',
