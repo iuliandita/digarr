@@ -533,7 +533,7 @@ export const en = {
   'jobHistory.pipeline': 'Pipeline',
   'jobHistory.librarySync': 'Library Sync',
   'jobHistory.seedArtist': 'Seed: {artist}',
-  'jobHistory.seedUnresolved': 'seed not matched on MusicBrainz',
+  'jobHistory.seedUnresolved': 'seed ambiguous or not found on MusicBrainz',
   'jobHistory.targetAddArtist': 'Add {artist}',
   'jobHistory.targetAddAlbum': 'Add album by {artist}',
   'jobHistory.failuresOnly': 'Failures only',
@@ -1527,7 +1527,8 @@ export const en = {
     'For linked imports, use the completed downloads root that Lidarr can read.',
   'settings.slskdReleaseTypes': 'Release types to queue',
   'settings.slskdReleaseTypesHelp':
-    'Artist approvals queue only the ticked types. An EP is skipped when an album has the same title, and a single when an album or EP does. Remixes, DJ mixes and soundtracks are never queued.',
+    'Artist approvals queue only the ticked types. Live and compilation releases need their own tick, whatever their primary type. Title dedupe applies only among ticked releases: an EP is skipped when an album or earlier EP with the same title is queued, and a single when an album, EP or earlier single is. Remixes, DJ mixes and soundtracks are never queued.',
+  'settings.slskdReleaseTypesRequired': 'Pick at least one release type.',
   'settings.slskdReleaseTypeAlbum': 'Albums',
   'settings.slskdReleaseTypeEp': 'EPs',
   'settings.slskdReleaseTypeSingle': 'Singles',

@@ -533,7 +533,7 @@ export const ko = {
   'jobHistory.pipeline': '파이프라인',
   'jobHistory.librarySync': '라이브러리 동기화',
   'jobHistory.seedArtist': '시드: {artist}',
-  'jobHistory.seedUnresolved': '시드를 MusicBrainz에서 찾지 못함',
+  'jobHistory.seedUnresolved': '시드가 MusicBrainz에서 모호하거나 찾을 수 없음',
   'jobHistory.targetAddArtist': '{artist} 추가',
   'jobHistory.targetAddAlbum': '{artist}의 앨범 추가',
   'jobHistory.failuresOnly': '실패만',
@@ -1503,7 +1503,8 @@ export const ko = {
     '연결된 가져오기에는 Lidarr가 읽을 수 있는 완료된 다운로드의 루트 폴더를 사용하세요.',
   'settings.slskdReleaseTypes': '대기열에 넣을 릴리스 유형',
   'settings.slskdReleaseTypesHelp':
-    '아티스트 승인은 선택한 유형만 대기열에 넣습니다. 제목이 같은 앨범이 있으면 EP를, 제목이 같은 앨범이나 EP가 있으면 싱글을 건너뜁니다. 리믹스, DJ 믹스, 사운드트랙은 대기열에 넣지 않습니다.',
+    '아티스트 승인은 선택한 유형만 대기열에 넣습니다. 라이브와 컴필레이션은 기본 유형과 관계없이 따로 선택해야 합니다. 같은 제목 중복 제거는 선택한 릴리스 사이에서만 적용됩니다. 제목이 같은 앨범이나 앞선 EP가 대기열에 들어가면 EP를, 제목이 같은 앨범, EP 또는 앞선 싱글이 들어가면 싱글을 건너뜁니다. 리믹스, DJ 믹스, 사운드트랙은 대기열에 넣지 않습니다.',
+  'settings.slskdReleaseTypesRequired': '릴리스 유형을 하나 이상 선택하세요.',
   'settings.slskdReleaseTypeAlbum': '앨범',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': '싱글',

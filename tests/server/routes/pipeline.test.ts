@@ -11,6 +11,7 @@ import type { ResolvedArtist } from '@/core/types'
 const mocks = vi.hoisted(() => ({
   audiodbClient: { getArtistImages: vi.fn(), searchArtistByName: vi.fn() },
   fanartClient: { getArtistImages: vi.fn() },
+  lastfmClient: { getSimilarArtists: vi.fn(async () => []) },
   lidarrClient: { lookupArtist: vi.fn() },
   musicBrainzClient: { lookupArtist: vi.fn(), searchArtist: vi.fn() },
   musicinfoClient: { lookupArtistImages: vi.fn() },
@@ -26,6 +27,11 @@ vi.mock('@/core/clients/audiodb', async (importOriginal) => {
 vi.mock('@/core/clients/fanart', () => ({
   createFanartClient: vi.fn(() => mocks.fanartClient),
 }))
+
+vi.mock('@/core/clients/lastfm', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/core/clients/lastfm')>()
+  return { ...original, createLastFmClient: vi.fn(() => mocks.lastfmClient) }
+})
 
 vi.mock('@/core/clients/lidarr', () => ({
   createLidarrClient: vi.fn(() => mocks.lidarrClient),
@@ -61,6 +67,7 @@ vi.mock('@/db/queries/artists', () => ({
 }))
 
 import type { SettingsRow } from '@/db/queries/settings'
+import { getUserConnections } from '@/db/queries/users'
 import { DEFAULT_PREFERENCES } from '@/db/schema'
 import type { AppDependencies } from '@/server'
 import { createApp } from '@/server'
@@ -829,6 +836,26 @@ describe('quick-discover seed policy and completed storage counts', () => {
       },
     })
   })
+
+  it.each([
+    { resolves: true, mbid: seedMbid },
+    { resolves: false, mbid: undefined },
+  ])(
+    'passes the resolved seed mbid $mbid to Last.fm similar artists',
+    async ({ resolves, mbid }) => {
+      const { deps } = fixture()
+      if (!resolves) vi.mocked(resolve).mockResolvedValue([])
+      vi.mocked(getUserConnections).mockResolvedValueOnce({
+        lastfmUsername: 'listener',
+        lastfmApiKey: 'lastfm-key',
+      } as never)
+      await run(deps)
+      expect(mocks.lastfmClient.getSimilarArtists).toHaveBeenCalledExactlyOnceWith(
+        'Seed Artist',
+        mbid,
+      )
+    },
+  )
 
   it.each([
     'seed policy read',

@@ -536,7 +536,7 @@ export const tr = {
   'jobHistory.pipeline': 'Keşif çalıştırması',
   'jobHistory.librarySync': 'Kütüphane eşitleme',
   'jobHistory.seedArtist': 'Başlangıç: {artist}',
-  'jobHistory.seedUnresolved': "başlangıç MusicBrainz'de bulunamadı",
+  'jobHistory.seedUnresolved': "başlangıç MusicBrainz'de belirsiz veya bulunamadı",
   'jobHistory.targetAddArtist': '{artist} ekle',
   'jobHistory.targetAddAlbum': '{artist} albümünü ekle',
   'jobHistory.failuresOnly': 'Yalnızca başarısızlar',
@@ -1524,7 +1524,8 @@ export const tr = {
     'Bağlı içe aktarmalar için Lidarr tarafından okunabilen tamamlanmış indirmeler klasörünü kullan.',
   'settings.slskdReleaseTypes': 'Kuyruğa alınacak sürüm türleri',
   'settings.slskdReleaseTypesHelp':
-    'Sanatçı onayları yalnızca işaretli türleri kuyruğa alır. Aynı adlı bir albüm varsa EP, aynı adlı bir albüm veya EP varsa single atlanır. Remiksler, DJ miksleri ve film müzikleri asla kuyruğa alınmaz.',
+    'Sanatçı onayları yalnızca işaretli türleri kuyruğa alır. Canlı kayıtlar ve derlemeler, ana türleri ne olursa olsun ayrıca işaretlenmelidir. Aynı adlı sürümler yalnızca işaretli sürümler arasında elenir: aynı adlı bir albüm veya önceki bir EP kuyruğa alınırsa EP, aynı adlı bir albüm, EP veya önceki bir single kuyruğa alınırsa single atlanır. Remiksler, DJ miksleri ve film müzikleri asla kuyruğa alınmaz.',
+  'settings.slskdReleaseTypesRequired': 'En az bir sürüm türü seç.',
   'settings.slskdReleaseTypeAlbum': 'Albümler',
   'settings.slskdReleaseTypeEp': "EP'ler",
   'settings.slskdReleaseTypeSingle': "Single'lar",

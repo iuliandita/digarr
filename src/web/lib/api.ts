@@ -947,6 +947,7 @@ function getDownloadFilename(contentDisposition: string | null, fallbackFilename
 export type SearchResult = {
   name: string
   mbid?: string
+  disambiguation?: string
   images: { url: string; source: string }[]
   genres: string[]
   popularity?: number

@@ -549,7 +549,7 @@ export const it = {
   'jobHistory.pipeline': 'Pipeline di scoperta',
   'jobHistory.librarySync': 'Sincronizzazione libreria',
   'jobHistory.seedArtist': 'Seme: {artist}',
-  'jobHistory.seedUnresolved': 'seme non trovato su MusicBrainz',
+  'jobHistory.seedUnresolved': 'seme ambiguo o non trovato su MusicBrainz',
   'jobHistory.targetAddArtist': 'Aggiungi {artist}',
   'jobHistory.targetAddAlbum': 'Aggiungi album di {artist}',
   'jobHistory.failuresOnly': 'Solo errori',
@@ -1552,7 +1552,8 @@ export const it = {
     'Per le importazioni collegate, usa la cartella dei download completati accessibile a Lidarr.',
   'settings.slskdReleaseTypes': 'Tipi di uscita da mettere in coda',
   'settings.slskdReleaseTypesHelp':
-    'Le approvazioni degli artisti mettono in coda solo i tipi selezionati. Un EP viene saltato se un album ha lo stesso titolo, un singolo se lo ha un album o un EP. Remix, DJ mix e colonne sonore non vengono mai messi in coda.',
+    'Le approvazioni degli artisti mettono in coda solo i tipi selezionati. Le uscite live e le compilation vanno selezionate a parte, qualunque sia il loro tipo principale. I titoli doppi vengono scartati solo tra le uscite selezionate: un EP viene saltato se finisce in coda un album o un EP precedente con lo stesso titolo, un singolo se ci finisce un album, un EP o un singolo precedente con quel titolo. Remix, DJ mix e colonne sonore non vengono mai messi in coda.',
+  'settings.slskdReleaseTypesRequired': 'Seleziona almeno un tipo di uscita.',
   'settings.slskdReleaseTypeAlbum': 'Album',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': 'Singoli',

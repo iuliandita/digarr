@@ -53,7 +53,8 @@ function renderPage(ui: ReactElement, initialEntries: string[] = ['/']) {
 // Mock API
 // ---------------------------------------------------------------------------
 
-vi.mock('@/web/lib/api', () => ({
+vi.mock('@/web/lib/api', async () => ({
+  ApiError: (await vi.importActual<typeof import('@/web/lib/api')>('@/web/lib/api')).ApiError,
   getPersonalNotificationChannels: vi.fn().mockResolvedValue({ channels: [] }),
   updatePersonalNotificationChannels: vi.fn(),
   getSettings: vi.fn(),
@@ -1017,6 +1018,28 @@ describe('SettingsPage', () => {
     expect(await screen.findByRole('button', { name: 'Link SSO account' })).toBeInTheDocument()
   })
 
+  it.each([
+    [
+      'the server detail',
+      { detail: 'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true' },
+      'OIDC connection failed: OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true',
+    ],
+    ['the plain message without a detail', {}, 'OIDC connection failed'],
+  ])('shows %s when the OIDC test fails', async (_label, data, message) => {
+    setupMocks()
+    const { ApiError } = await vi.importActual<typeof import('@/web/lib/api')>('@/web/lib/api')
+    mockTestService.mockRejectedValue(new ApiError(502, data))
+    renderPage(<SettingsPage />, ['/settings?tab=auth'])
+
+    fireEvent.change(await screen.findByLabelText('Issuer URL'), {
+      target: { value: 'https://auth.internal.test' },
+    })
+    fireEvent.change(screen.getByLabelText('Client ID'), { target: { value: 'digarr' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Test Connection' }))
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message))
+  })
+
   it('keeps email and password under one Security section and hides SSO when it is off', async () => {
     setupMocks()
     mockGetCurrentUser.mockResolvedValue({ ...ADMIN, authProvider: 'local', oidcSubject: null })
@@ -1190,6 +1213,80 @@ describe('SettingsPage', () => {
         },
       })
     })
+  })
+
+  it('posts only the slskd release types left ticked', async () => {
+    setupMocks()
+    renderPage(<SettingsPage />)
+    await screen.findByRole('button', { name: 'Connections' })
+
+    await openAddTarget('slskd')
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Soulseek' } })
+    fireEvent.change(screen.getByLabelText('URL'), { target: { value: 'http://slskd:5030' } })
+    fireEvent.change(screen.getByLabelText('API Key'), { target: { value: 'slskd-key' } })
+    expect(screen.getByRole('checkbox', { name: 'Albums' })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'EPs' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add Target' }))
+
+    await waitFor(() =>
+      expect(mockCreateTargetApi).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'slskd',
+          config: expect.objectContaining({ releaseTypes: ['album'] }),
+        }),
+      ),
+    )
+  })
+
+  it('leaves every slskd release type unticked and blocks saving once all are cleared', async () => {
+    setupMocks()
+    renderPage(<SettingsPage />)
+    await screen.findByRole('button', { name: 'Connections' })
+
+    await openAddTarget('slskd')
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Soulseek' } })
+    fireEvent.change(screen.getByLabelText('URL'), { target: { value: 'http://slskd:5030' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Albums' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'EPs' }))
+
+    for (const name of ['Albums', 'EPs', 'Singles', 'Compilations', 'Live']) {
+      expect(screen.getByRole('checkbox', { name })).not.toBeChecked()
+    }
+    expect(screen.getByText('Pick at least one release type.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Target' })).toBeDisabled()
+  })
+
+  it('round-trips stored slskd release types through the edit form', async () => {
+    setupMocks()
+    mockListTargets.mockResolvedValue([
+      {
+        id: 7,
+        userId: 1,
+        type: 'slskd',
+        name: 'Soulseek',
+        enabled: true,
+        owned: true,
+        config: { url: 'http://slskd:5030', releaseTypes: ['album', 'live'] },
+      },
+    ])
+    renderPage(<SettingsPage />)
+    await openTargetsTab()
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+
+    const live = await screen.findByRole('checkbox', { name: 'Live' })
+    expect(live).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'EPs' })).not.toBeChecked()
+    fireEvent.click(live)
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    await waitFor(() =>
+      expect(mockUpdateTargetApi).toHaveBeenCalledWith(
+        7,
+        expect.objectContaining({
+          config: expect.objectContaining({ releaseTypes: ['album'] }),
+        }),
+      ),
+    )
   })
 
   it('creates a Navidrome playlist target', async () => {

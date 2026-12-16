@@ -35,6 +35,7 @@ export function createMusicBrainzSearchSource(mbClient: {
       return artists.map((artist) => ({
         name: artist.name,
         mbid: artist.id,
+        ...(artist.disambiguation ? { disambiguation: artist.disambiguation } : {}),
         images: [],
         genres: (artist.tags ?? []).map((t) => t.name),
         sourceId: 'musicbrainz',

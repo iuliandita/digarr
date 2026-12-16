@@ -550,7 +550,7 @@ export const de = {
   'jobHistory.pipeline': 'Entdeckungslauf',
   'jobHistory.librarySync': 'Bibliothekssynchronisierung',
   'jobHistory.seedArtist': 'Ausgangskünstler: {artist}',
-  'jobHistory.seedUnresolved': 'Ausgangskünstler nicht in MusicBrainz gefunden',
+  'jobHistory.seedUnresolved': 'Ausgangskünstler in MusicBrainz mehrdeutig oder nicht gefunden',
   'jobHistory.targetAddArtist': '{artist} hinzufügen',
   'jobHistory.targetAddAlbum': 'Album von {artist} hinzufügen',
   'jobHistory.failuresOnly': 'Nur Fehler',
@@ -1554,9 +1554,10 @@ export const de = {
   'settings.slskdLidarrDownloadPathRequired': 'erforderlich bei Verknüpfung mit Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'Für verknüpfte Importe das Verzeichnis abgeschlossener Downloads verwenden, auf das Lidarr zugreifen kann.',
-  'settings.slskdReleaseTypes': 'Zu queuende Veröffentlichungstypen',
+  'settings.slskdReleaseTypes': 'Veröffentlichungstypen für die Warteschlange',
   'settings.slskdReleaseTypesHelp':
-    'Künstlerfreigaben queuen nur die markierten Typen. Eine EP wird übersprungen, wenn ein Album denselben Titel hat, eine Single, wenn ein Album oder eine EP ihn hat. Remixe, DJ-Mixe und Soundtracks werden nie gequeued.',
+    'Künstlerfreigaben stellen nur die markierten Typen in die Warteschlange. Live- und Compilation-Veröffentlichungen brauchen unabhängig vom Haupttyp ein eigenes Häkchen. Gleiche Titel werden nur unter markierten Veröffentlichungen zusammengefasst: Eine EP wird übersprungen, wenn ein Album oder eine frühere EP mit demselben Titel in die Warteschlange gestellt wird, eine Single, wenn dasselbe für ein Album, eine EP oder eine frühere Single gilt. Remixe, DJ-Mixe und Soundtracks werden nie in die Warteschlange gestellt.',
+  'settings.slskdReleaseTypesRequired': 'Wähle mindestens einen Veröffentlichungstyp aus.',
   'settings.slskdReleaseTypeAlbum': 'Alben',
   'settings.slskdReleaseTypeEp': 'EPs',
   'settings.slskdReleaseTypeSingle': 'Singles',

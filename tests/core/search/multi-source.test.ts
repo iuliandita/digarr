@@ -254,6 +254,28 @@ describe('multiSourceSearch', () => {
     expect(results[0]?.sources.map((s) => s.id).sort()).toEqual(['a', 'b'])
   })
 
+  it.each([
+    ['first', true],
+    ['second', false],
+  ])('keeps the MusicBrainz disambiguation when it merges %s', async (_label, mbFirst) => {
+    const mb = makeSource('musicbrainz', [
+      {
+        name: 'Nirvana',
+        mbid: mbid1,
+        disambiguation: '1960s band from the UK',
+        images: [],
+        genres: [],
+        sourceId: 'musicbrainz',
+      },
+    ])
+    const deezer = makeSource('deezer', [
+      { name: 'Nirvana', mbid: mbid1, images: [], genres: [], sourceId: 'deezer' },
+    ])
+    const results = await multiSourceSearch('nirvana', mbFirst ? [mb, deezer] : [deezer, mb])
+    expect(results).toHaveLength(1)
+    expect(results[0]?.disambiguation).toBe('1960s band from the UK')
+  })
+
   it('keeps a name-only row separate when two MBID rows share the name', async () => {
     const withMbids = makeSource('a', [
       { name: 'Nirvana', mbid: mbid1, images: [], genres: [], sourceId: 'a' },

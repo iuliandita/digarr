@@ -546,7 +546,7 @@ export const ru = {
   'jobHistory.pipeline': 'Пайплайн',
   'jobHistory.librarySync': 'Синхронизация библиотеки',
   'jobHistory.seedArtist': 'Исходный исполнитель: {artist}',
-  'jobHistory.seedUnresolved': 'исходный исполнитель не найден в MusicBrainz',
+  'jobHistory.seedUnresolved': 'исходный исполнитель неоднозначен или не найден в MusicBrainz',
   'jobHistory.targetAddArtist': 'Добавить {artist}',
   'jobHistory.targetAddAlbum': 'Добавить альбом: {artist}',
   'jobHistory.failuresOnly': 'Только ошибки',
@@ -1549,7 +1549,8 @@ export const ru = {
     'Для связанных импортов укажи папку завершённых загрузок, которую может читать Lidarr.',
   'settings.slskdReleaseTypes': 'Типы релизов для очереди',
   'settings.slskdReleaseTypesHelp':
-    'Одобрение артиста ставит в очередь только отмеченные типы. EP пропускается, если есть альбом с таким же названием, а сингл - если такое название есть у альбома или EP. Ремиксы, DJ-миксы и саундтреки в очередь не попадают никогда.',
+    'Одобрение артиста ставит в очередь только отмеченные типы. Концертные релизы и сборники нужно отмечать отдельно, независимо от их основного типа. Повторы по названию отсеиваются только среди отмеченных релизов: EP пропускается, если в очередь попадает альбом или более ранний EP с таким же названием, а сингл - если попадает альбом, EP или более ранний сингл с таким названием. Ремиксы, DJ-миксы и саундтреки в очередь не попадают никогда.',
+  'settings.slskdReleaseTypesRequired': 'Отметь хотя бы один тип релиза.',
   'settings.slskdReleaseTypeAlbum': 'Альбомы',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': 'Синглы',

@@ -539,7 +539,7 @@ export const ja = {
   'jobHistory.pipeline': 'パイプライン',
   'jobHistory.librarySync': 'ライブラリ同期',
   'jobHistory.seedArtist': 'シード: {artist}',
-  'jobHistory.seedUnresolved': 'シードがMusicBrainzで見つかりません',
+  'jobHistory.seedUnresolved': 'シードがMusicBrainzで曖昧、または見つかりません',
   'jobHistory.targetAddArtist': '{artist} を追加',
   'jobHistory.targetAddAlbum': '{artist} のアルバムを追加',
   'jobHistory.failuresOnly': '失敗のみ',
@@ -1523,7 +1523,8 @@ export const ja = {
     '連携インポートには、Lidarrが読み取れる完了済みダウンロードのルートフォルダーを指定します。',
   'settings.slskdReleaseTypes': 'キューに入れるリリース種別',
   'settings.slskdReleaseTypesHelp':
-    'アーティスト承認では、チェックした種別だけをキューに入れます。同じタイトルのアルバムがあるEP、同じタイトルのアルバムまたはEPがあるシングルはスキップされます。リミックス、DJミックス、サウンドトラックはキューに入りません。',
+    'アーティスト承認では、チェックした種別だけをキューに入れます。ライブとコンピレーションは、主な種別に関係なくそれぞれのチェックが必要です。同じタイトルの重複除外は、チェックしたリリースの間でのみ行われます。同じタイトルのアルバムまたは先行するEPがキューに入る場合はEPを、アルバム、EP、または先行するシングルがキューに入る場合はシングルをスキップします。リミックス、DJミックス、サウンドトラックはキューに入りません。',
+  'settings.slskdReleaseTypesRequired': 'リリース種別を1つ以上選択してください。',
   'settings.slskdReleaseTypeAlbum': 'アルバム',
   'settings.slskdReleaseTypeEp': 'EP',
   'settings.slskdReleaseTypeSingle': 'シングル',
