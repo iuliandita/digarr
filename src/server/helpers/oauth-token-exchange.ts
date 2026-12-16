@@ -1,13 +1,10 @@
 import { redactSecrets } from '@/core/validation'
 
 export type TokenExchangeError =
-  | 'token_exchange_unreachable'
-  | 'token_exchange_failed'
-  | 'token_exchange_malformed'
+  'token_exchange_unreachable' | 'token_exchange_failed' | 'token_exchange_malformed'
 
 export type TokenExchangeResult =
-  | { ok: true; data: Record<string, unknown> }
-  | { ok: false; error: TokenExchangeError }
+  { ok: true; data: Record<string, unknown> } | { ok: false; error: TokenExchangeError }
 
 export type TokenExchangeOptions = {
   /** Provider id, used only for log lines. */

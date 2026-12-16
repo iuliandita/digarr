@@ -10,10 +10,7 @@ import {
 /** A known precondition failure (not a crash). `code` lets the HTTP layer map it
  *  to a meaningful status. Messages never contain credentials. */
 export type MigrateErrorCode =
-  | 'pipeline_running'
-  | 'same_database'
-  | 'target_not_empty'
-  | 'encryption_mismatch'
+  'pipeline_running' | 'same_database' | 'target_not_empty' | 'encryption_mismatch'
 
 export class MigrateBackendError extends Error {
   constructor(

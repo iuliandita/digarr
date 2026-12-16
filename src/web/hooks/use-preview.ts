@@ -17,13 +17,7 @@ export type PreviewSource = {
 }
 
 export type PlayOutcome =
-  | 'started'
-  | 'paused'
-  | 'resumed'
-  | 'no-source'
-  | 'blocked'
-  | 'failed'
-  | 'superseded'
+  'started' | 'paused' | 'resumed' | 'no-source' | 'blocked' | 'failed' | 'superseded'
 export type PreviewFailureReason =
   | 'missing-links'
   | 'no-match'
