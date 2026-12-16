@@ -446,7 +446,7 @@
         "src/web/components/recommendation-card.tsx": "ddfcd4baa0773bd4f9538c71715fa4263091fc683613305e5f55f8e4958c952d",
         "src/web/components/rejection-picker.tsx": "26a40ef12a55193ac37d1eeaa62a1085e28b5296f23ccfb8fffb38c332cd5e51",
         "src/web/components/scrobbler-write-back-settings.tsx": "7c308c1fc2ec672331111449668dba47af02ca4b17ad344b4a48baca78613295",
-        "src/web/components/search-result-card.tsx": "3695a19253b7c1e8184b60642419ca83478315ab2c05f3883760477f79b7539f",
+        "src/web/components/search-result-card.tsx": "1f249ee28e37e29775be950b3d2dd24d437b14a1f9b854c8d373d44f3c3230de",
         "src/web/components/service-card.tsx": "3794ef7b29c4acc4521de23bd960af497d10aef280181182176e619c921156ad",
         "src/web/components/service-icons.tsx": "992cb94a89d6f75f346d346861f68330be2a69e2e26bc68a1e470273ba346aa4",
         "src/web/components/stat-card.tsx": "21ec088cabf923156445bea2f492714077d45e9231c57aa3a1c6e467355a201f",
@@ -546,14 +546,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "db52169debf33cfd96aca85161bb533be16585e56442671d8aefa54ca303f5f5",
+      "digest": "889f5343cda3eee94227b733b4f38dbf19972c253f12f5959431c665dc5f52b6",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "neutral seed-unresolved wording and a translated oidc failure detail message",
+        "note": "search card wraps long musicbrainz disambiguation instead of truncating it; unreleased changelog folds in-cycle fixes into their features",
         "breaking": "none",
         "migration": "",
-        "digest": "db52169debf33cfd96aca85161bb533be16585e56442671d8aefa54ca303f5f5"
+        "digest": "889f5343cda3eee94227b733b4f38dbf19972c253f12f5959431c665dc5f52b6"
       }
     },
     "features": {
