@@ -1,5 +1,9 @@
 import * as z from 'zod'
-import { LIDARR_NEW_ITEM_MONITOR_TYPES, TARGET_TYPES } from '@/core/targets/types'
+import {
+  LIDARR_NEW_ITEM_MONITOR_TYPES,
+  SLSKD_RELEASE_TYPES,
+  TARGET_TYPES,
+} from '@/core/targets/types'
 import { idParamSchema } from './validator'
 
 // URL must be http(s). Private-IP / SSRF checks live in handlers and
@@ -22,6 +26,12 @@ export const targetConfigSchema = z
     monitorNewItems: z.enum(LIDARR_NEW_ITEM_MONITOR_TYPES).optional(),
     // Lidarr only: false adds and monitors without asking Lidarr to search.
     searchOnAdd: z.boolean().optional(),
+    // slskd only: release types an artist approval queues (default album + ep).
+    releaseTypes: z
+      .array(z.enum(SLSKD_RELEASE_TYPES))
+      .min(1)
+      .max(SLSKD_RELEASE_TYPES.length)
+      .optional(),
   })
   .catchall(z.unknown())
 

@@ -79,7 +79,7 @@ import { createTidalSearchSource } from './core/search/sources/tidal'
 import { setSessionStore } from './core/sessions'
 import { sleep } from './core/sleep'
 import { createSlskdOrchestrator } from './core/slskd/orchestrator'
-import { createSlskdRunner } from './core/slskd/runner'
+import { createSlskdRunner, resolveSlskdReleaseTypes } from './core/slskd/runner'
 import { createCsvImportAdapter } from './core/subscriptions/adapters/csv-import'
 import { createDeezerAdapter } from './core/subscriptions/adapters/deezer'
 import { createGenreAdapter } from './core/subscriptions/adapters/genre'
@@ -765,6 +765,7 @@ async function getEnabledTargetsForResolvedUser(
       )
       const musicBrainz = createMusicBrainzClient()
       const runner = createSlskdRunner({
+        releaseTypes: resolveSlskdReleaseTypes(row.config.releaseTypes),
         resolveReleaseGroups: async (artistMbid) => {
           const releaseGroups = await musicBrainz.getReleaseGroups(artistMbid)
           return releaseGroups.map((releaseGroup) => ({

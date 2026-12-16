@@ -1552,6 +1552,14 @@ export const fr = {
   'settings.slskdLidarrDownloadPathRequired': 'requis si tu lies Lidarr',
   'settings.slskdLidarrDownloadPathHint':
     'Pour les imports liés, indique le dossier des téléchargements terminés accessible à Lidarr.',
+  'settings.slskdReleaseTypes': 'Types de sorties à mettre en file',
+  'settings.slskdReleaseTypesHelp':
+    "Les approbations d'artistes ne mettent en file que les types cochés. Un EP est ignoré si un album porte le même titre, et un single si un album ou un EP le porte. Les remixes, mix de DJ et bandes originales ne sont jamais mis en file.",
+  'settings.slskdReleaseTypeAlbum': 'Albums',
+  'settings.slskdReleaseTypeEp': 'EP',
+  'settings.slskdReleaseTypeSingle': 'Singles',
+  'settings.slskdReleaseTypeCompilation': 'Compilations',
+  'settings.slskdReleaseTypeLive': 'Live',
   'settings.plexToken': 'Jeton Plex',
   'settings.plexLibrary': 'Bibliothèque musicale',
   'settings.plexLibraryAuto': 'Détection automatique (première bibliothèque musicale)',
