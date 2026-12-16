@@ -840,7 +840,7 @@
     "release": {
       "files": {
         ".github/workflows/backmerge-develop.yml": "dbeadfb762d4809374ee416b401bd9bcbb10dc0837da28d3e870753be5facbc4",
-        ".github/workflows/ci.yml": "209edf75a05cb9c0cb34a262be21ad3d9a6da5dbc997d55769be3fd4b21c6304",
+        ".github/workflows/ci.yml": "a360f5e9a89439ed76d8b6db02833802eb929733439720ec618ee762b5d90dc0",
         ".github/workflows/compatibility.yml": "25311b14a3bc7915f374050de216a983d3128e8721b13377eee7b6353dbbb76f",
         ".github/workflows/docs-companions.yml": "b80b20db460104105666b4b30766f17e4f540c7a6ee817401017e1be707c7e25",
         ".github/workflows/evals.yml": "8749d4f5e81b7888f8ae794f89972553cb5c01eb8220e7adcf7df09fa96ff8ec",
@@ -849,20 +849,20 @@
         ".github/workflows/promote-stable.yml": "3c513dba307612279ed195dfbe714690e39d569eec772f16b4166c2ad2e07f61",
         ".github/workflows/prune-nightly.yml": "45356050bb6f8e31b798be6334a9957f2647caf723292220f1b0baa4b5edbe7d",
         ".github/workflows/release-readiness.yml": "1a536b7881b23b189eb62cac05d9ca52ae3325dc37a370880d08fe129969d457",
-        ".github/workflows/release.yml": "dd56d4f809b85b2836de24e1bd318a0b3ef9c2cd910eda3b419279e70aaf3dc1",
+        ".github/workflows/release.yml": "158c37a80e6ca1b2ebb6c720ea38c869b50afaa72c3ff78878bc4599f7b8e86f",
         ".github/workflows/security.yml": "32ee73eb627604f066ec36892664b0ff7f3ce19a5f0c57ce6ccfa922c9ad6198",
         ".github/workflows/stale.yml": "bc0a50e08f4f55ebe963eda2084335765639d03fc5d52292eea09ef0e9368297",
         "package.json": "5d58a8be394d792893912f353e2c6d00a49196fa31224a7ea5d3c70cdefd2d53",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "ef386b7d7b11044174c83223ddde9d5cd37c4a653e5b41853c461b08cdf88624",
+      "digest": "5fbc107b222a1322c5ce428a877d56e5fd4e3c176fcf80e869ba813cd2a1284a",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Workflow-only node-version pin bump from 26.13.1 to 26.14.0; no user-visible, release-process or deployment change.",
+        "note": "ci and release workflow pin bumps only: setup-node v7.2.0, node 26.15.0, chart tool v4.3.3, ci postgres digest; release outputs unchanged",
         "breaking": "none",
         "migration": "",
-        "digest": "ef386b7d7b11044174c83223ddde9d5cd37c4a653e5b41853c461b08cdf88624"
+        "digest": "5fbc107b222a1322c5ce428a877d56e5fd4e3c176fcf80e869ba813cd2a1284a"
       }
     },
     "maintenance": {
