@@ -793,7 +793,7 @@
     "deployment": {
       "files": {
         "deploy/docker/.env.example": "6aa013f0aac443ee8cbdfa81ae4b02ec168ca608ba7d8d5ed37729d34ce62d54",
-        "deploy/docker/Dockerfile": "d142ff6b773117269d159abb37dc297328ac90b29980739de66310523878f0c0",
+        "deploy/docker/Dockerfile": "277007678627d1a61542f88b15798b8ff1dfd69c5ee09fa1b8e3fd92ebf389c9",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
         "deploy/docker/docker-compose.pglite.yml": "83e76e3512f45394aa3d292836be823320a45b36a2ed2ee89636e5b0c8534813",
@@ -827,14 +827,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "792aeba716c9a96949dda5a8a69a698c5d74e2a98e60a3e9b8ea5cfaa7a18e20",
+      "digest": "d73c13dc7e1f2026e886839e0ec0db7a3acb6d94050b38f08583b69cbdc67776",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/guides/synology.md"],
-        "note": "compose postgres digest bumped; the synology guide and CONTRIBUTING carry the same digest",
+        "docs": ["CHANGELOG.md"],
+        "note": "alpine runtime runs apk upgrade instead of pinning only openssl minimums, so fixed os packages land at build time",
         "breaking": "none",
         "migration": "",
-        "digest": "792aeba716c9a96949dda5a8a69a698c5d74e2a98e60a3e9b8ea5cfaa7a18e20"
+        "digest": "d73c13dc7e1f2026e886839e0ec0db7a3acb6d94050b38f08583b69cbdc67776"
       }
     },
     "release": {

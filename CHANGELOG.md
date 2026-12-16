@@ -12,6 +12,7 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ### Fixed
 
+- The Alpine image now upgrades its OS packages at build time, as the Debian image already did. It picks up the OpenSSL and BusyBox fixes the weekly scan reported (CVE-2026-107494, CVE-2026-124709, CVE-2026-140044) (#1315).
 - Quick Discover from Search now adds the artist you clicked even when other MusicBrainz artists share the name, such as Nirvana. The Search page sends the result's MusicBrainz ID, so the name is not searched again. A seed that still can't be matched shows "seed not matched on MusicBrainz" in Job History instead of completing silently (#1306).
 
 ## v2.4.0 - 2026-11-29
