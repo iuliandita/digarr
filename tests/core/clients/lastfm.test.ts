@@ -88,6 +88,50 @@ describe('createLastFmClient', () => {
       )
     })
 
+    const MBID = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+    const notFound = { error: 6, message: 'The artist you supplied could not be found' }
+
+    it.each([
+      {
+        name: 'mbid + error 6 retries by name',
+        mbid: MBID,
+        firstError: notFound,
+        calls: 2,
+        outcome: 'resolves',
+      },
+      {
+        name: 'mbid + other error does not retry',
+        mbid: MBID,
+        firstError: { error: 29, message: 'Rate limit exceeded' },
+        calls: 1,
+        outcome: 'Rate limit exceeded',
+      },
+      {
+        name: 'no mbid + error 6 does not retry',
+        mbid: undefined,
+        firstError: notFound,
+        calls: 1,
+        outcome: 'could not be found',
+      },
+    ])('$name', async ({ mbid, firstError, calls, outcome }) => {
+      mockGet.mockResolvedValueOnce(firstError)
+      if (calls === 2) {
+        mockGet.mockResolvedValueOnce({
+          similarartists: { artist: [{ name: 'Portishead', match: '0.8', mbid: '' }] },
+        })
+      }
+      const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)
+      const call = client.getSimilarArtists('Radiohead', mbid)
+      if (outcome === 'resolves') {
+        await expect(call).resolves.toMatchObject([{ name: 'Portishead' }])
+        expect(mockGet.mock.calls[1]?.[0]).toContain('artist=Radiohead')
+        expect(mockGet.mock.calls[1]?.[0]).not.toContain('mbid=')
+      } else {
+        await expect(call).rejects.toThrow(outcome)
+      }
+      expect(mockGet).toHaveBeenCalledTimes(calls)
+    })
+
     it('returns empty array when no similar artists found', async () => {
       mockGet.mockResolvedValueOnce({ similarartists: { artist: [] } })
       const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)

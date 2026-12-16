@@ -838,21 +838,25 @@ describe('quick-discover seed policy and completed storage counts', () => {
   })
 
   it.each([
-    { resolves: true, mbid: seedMbid },
-    { resolves: false, mbid: undefined },
+    { requestMbid: undefined, resolves: true, lookup: [seedMbid] },
+    { requestMbid: undefined, resolves: false, lookup: [undefined] },
+    { requestMbid: 'AAAAAAAA-0000-4000-8000-000000001328', resolves: true, lookup: [seedMbid] },
+    { requestMbid: 'AAAAAAAA-0000-4000-8000-000000001328', resolves: false, lookup: [] },
   ])(
-    'passes the resolved seed mbid $mbid to Last.fm similar artists',
-    async ({ resolves, mbid }) => {
+    'Last.fm similar lookup for request mbid $requestMbid, seed resolved $resolves',
+    async ({ requestMbid, resolves, lookup }) => {
       const { deps } = fixture()
       if (!resolves) vi.mocked(resolve).mockResolvedValue([])
       vi.mocked(getUserConnections).mockResolvedValueOnce({
         lastfmUsername: 'listener',
         lastfmApiKey: 'lastfm-key',
       } as never)
-      await run(deps)
-      expect(mocks.lastfmClient.getSimilarArtists).toHaveBeenCalledExactlyOnceWith(
-        'Seed Artist',
-        mbid,
+      await run(deps, false, 1, {
+        artistName: 'Seed Artist',
+        ...(requestMbid ? { mbid: requestMbid } : {}),
+      })
+      expect(mocks.lastfmClient.getSimilarArtists.mock.calls).toEqual(
+        lookup.map((mbid) => ['Seed Artist', mbid]),
       )
     },
   )

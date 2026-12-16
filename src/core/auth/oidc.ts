@@ -3,17 +3,25 @@ import type { Configuration } from 'openid-client'
 import * as oidcClient from 'openid-client'
 import { envConfig } from '@/config/env'
 import { BlockedTargetError, guardedFetch } from '@/core/net/guarded-fetch'
-import { errMsg } from '@/core/validation'
+import { errMsg, isLocalServiceIp } from '@/core/validation'
 
 // openid-client wraps errors thrown by customFetch in its own generic ClientError,
 // so testConnection walks the cause chain to recover this diagnostic.
 class OidcIssuerPolicyError extends Error {
-  constructor() {
+  constructor(localSettingWouldAllow: boolean) {
     super(
-      'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.',
+      localSettingWouldAllow
+        ? 'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.'
+        : 'OIDC issuer resolves to a blocked address (cloud metadata, link-local or reserved) that is never allowed, even with DIGARR_OIDC_ALLOW_LOCAL=true.',
     )
     this.name = 'OidcIssuerPolicyError'
   }
+}
+
+// Only suggest DIGARR_OIDC_ALLOW_LOCAL when it is off and the `local` policy would accept the target.
+function localSettingWouldAllow(address: string | undefined): boolean {
+  if (envConfig.oidcAllowLocal) return false
+  return address === undefined || address === 'localhost' || isLocalServiceIp(address)
 }
 
 function findIssuerPolicyError(err: unknown): OidcIssuerPolicyError | null {
@@ -37,7 +45,7 @@ const ipPinningFetch: oidcClient.CustomFetch = async (url, options) => {
       err instanceof BlockedTargetError &&
       (err.reason === 'blocked_host' || err.reason === 'blocked_ip')
     ) {
-      throw new OidcIssuerPolicyError()
+      throw new OidcIssuerPolicyError(localSettingWouldAllow(err.address))
     }
     throw err
   }

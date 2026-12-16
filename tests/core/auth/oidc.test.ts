@@ -654,7 +654,11 @@ describe('OIDC issuer address policy', () => {
     if (allowed) {
       await expect(call).resolves.toBeInstanceOf(Response)
     } else {
-      await expect(call).rejects.toThrow('OIDC issuer resolves to a private/internal IP')
+      await expect(call).rejects.toThrow(
+        ip === '169.254.169.254'
+          ? 'OIDC issuer resolves to a blocked address'
+          : 'OIDC issuer resolves to a private/internal IP',
+      )
     }
   })
 })

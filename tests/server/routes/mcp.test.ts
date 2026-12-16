@@ -1002,6 +1002,43 @@ describe('MCP endpoint', () => {
     expect((await call('get_job_status', { id: 5 }, await mint('read', 2))).isError).toBe(true)
   })
 
+  it.each([
+    {
+      disambiguation: '1960s band from the UK',
+      expected: { disambiguation: '1960s band from the UK' },
+    },
+    { disambiguation: undefined, expected: {} },
+  ])(
+    'search_artists returns disambiguation $disambiguation',
+    async ({ disambiguation, expected }) => {
+      const artist = {
+        name: 'Nirvana',
+        mbid: 'nirvana-uk',
+        ...(disambiguation ? { disambiguation } : {}),
+        images: [],
+        genres: [],
+        sources: [{ id: 'musicbrainz' }],
+        inLibrary: false,
+        inRecommendations: false,
+      }
+      Object.assign(deps, { search: { search: vi.fn(async () => [artist]) } })
+      const results = data(
+        await call('search_artists', { query: 'Nirvana' }, await mint('read')),
+      ).results
+      expect(results).toEqual([
+        {
+          name: 'Nirvana',
+          mbid: 'nirvana-uk',
+          ...expected,
+          genres: [],
+          sources: [{ id: 'musicbrainz' }],
+          inLibrary: false,
+          inRecommendations: false,
+        },
+      ])
+    },
+  )
+
   it('shares the failed-token budget and rejects browser origins outside the configured origin', async () => {
     for (let i = 0; i < 20; i++) {
       const response = await app.request('/api/v1/auth/validate', {
