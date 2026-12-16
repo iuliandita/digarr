@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { HttpError } from '@/core/clients/http'
 import { createLastFmClient } from '@/core/clients/lastfm'
 
 // Mock the HTTP client module so we never hit a real server.
@@ -100,6 +101,14 @@ describe('createLastFmClient', () => {
         outcome: 'resolves',
       },
       {
+        name: 'mbid + error 6 on HTTP 404 retries by name',
+        mbid: MBID,
+        firstError: notFound,
+        firstStatus: 404,
+        calls: 2,
+        outcome: 'resolves',
+      },
+      {
         name: 'mbid + other error does not retry',
         mbid: MBID,
         firstError: { error: 29, message: 'Rate limit exceeded' },
@@ -113,8 +122,14 @@ describe('createLastFmClient', () => {
         calls: 1,
         outcome: 'could not be found',
       },
-    ])('$name', async ({ mbid, firstError, calls, outcome }) => {
-      mockGet.mockResolvedValueOnce(firstError)
+    ])('$name', async ({ mbid, firstError, firstStatus, calls, outcome }) => {
+      if (firstStatus) {
+        mockGet.mockRejectedValueOnce(
+          new HttpError(firstStatus, JSON.stringify(firstError), 'https://ws.audioscrobbler.com/'),
+        )
+      } else {
+        mockGet.mockResolvedValueOnce(firstError)
+      }
       if (calls === 2) {
         mockGet.mockResolvedValueOnce({
           similarartists: { artist: [{ name: 'Portishead', match: '0.8', mbid: '' }] },

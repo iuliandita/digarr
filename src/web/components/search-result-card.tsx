@@ -88,7 +88,7 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
               {result.name}
             </h3>
             {result.disambiguation && (
-              <p className="text-xs text-muted truncate">{result.disambiguation}</p>
+              <p className="text-xs text-muted break-words">{result.disambiguation}</p>
             )}
           </div>
           <div className="flex items-center gap-1 shrink-0">

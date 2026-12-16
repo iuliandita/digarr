@@ -1,7 +1,7 @@
 import PQueue from 'p-queue'
 import type { DiscoveredArtist, ServiceTestResult } from '@/core/types'
 import { errMsg } from '@/core/validation'
-import { createHttpClient } from './http'
+import { createHttpClient, HttpError } from './http'
 
 const BASE_URL = 'https://ws.audioscrobbler.com/2.0/'
 
@@ -113,17 +113,33 @@ export function createLastFmClient(username: string, apiKey: string) {
     return `?${searchParams.toString()}`
   }
 
-  // Last.fm reports errors as `{error, message}`, sometimes with HTTP 200.
+  function apiError(body: unknown): LastFmApiError | null {
+    if (!body || typeof body !== 'object' || !('error' in body)) return null
+    const { error, message } = body as { error: unknown; message?: unknown }
+    return new LastFmApiError(
+      Number(error),
+      `Last.fm error ${String(error)}: ${typeof message === 'string' ? message : 'request failed'}`,
+    )
+  }
+
+  // Last.fm reports errors as `{error, message}`, with HTTP 200 or an error status depending on the method.
   function get<T>(params: Record<string, string>): Promise<T> {
     return queue.add(async () => {
-      const res = await http.get<T>(buildUrl(params))
-      if (res && typeof res === 'object' && 'error' in res) {
-        const msg = (res as { message?: unknown }).message
-        throw new LastFmApiError(
-          Number(res.error),
-          `Last.fm error ${String(res.error)}: ${typeof msg === 'string' ? msg : 'request failed'}`,
-        )
+      let res: T
+      try {
+        res = await http.get<T>(buildUrl(params))
+      } catch (err) {
+        if (!(err instanceof HttpError)) throw err
+        let body: unknown
+        try {
+          body = JSON.parse(err.body)
+        } catch {
+          throw err
+        }
+        throw apiError(body) ?? err
       }
+      const error = apiError(res)
+      if (error) throw error
       return res
     }) as Promise<T>
   }
