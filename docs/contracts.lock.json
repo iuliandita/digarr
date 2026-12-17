@@ -843,7 +843,7 @@
       "files": {
         ".github/workflows/backmerge-develop.yml": "286043ccd7bd34868d51d5a489a4c9b66b707cc18d342cabf6119496b379194f",
         ".github/workflows/ci.yml": "a360f5e9a89439ed76d8b6db02833802eb929733439720ec618ee762b5d90dc0",
-        ".github/workflows/compatibility.yml": "4328390befadb6ac12994deb67809c54b5dbc90d81f1f8c9b9e5de6d90466704",
+        ".github/workflows/compatibility.yml": "f78de19a0e8f41eedb4ed25150a70e47c81750ef203eade5a03861f73597bd86",
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
         ".github/workflows/evals.yml": "8749d4f5e81b7888f8ae794f89972553cb5c01eb8220e7adcf7df09fa96ff8ec",
         ".github/workflows/labeler.yml": "6c75156590df3e60b3020f26cc8b26569de2600466c4e4d2aa78b37c2086516c",
@@ -857,14 +857,14 @@
         "package.json": "48fe31e3a271fdc362e8eae2eaa435efa20a602b127bac5fe54ab2cceb7e58a4",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "1a7e7bdce0393a9e9f5fe65656e1c29b5ba2388069555249a429c3ebeecc076c",
+      "digest": "862ed47846a1a9a677a3b4d2f6b7c813084d7b9ad68fe2bd6b801c553cdebb7f",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "back-merges merge through the github api so they are signed, and the weekly readiness report finds the develop cut point for releases cut from main; maintainer workflows only, no runtime, image or deploy change",
+        "note": "advisory macos ci job installs pinned colima, lima and docker release binaries instead of brew source builds and no longer hides failures; no runtime, image or deploy change",
         "breaking": "none",
         "migration": "",
-        "digest": "1a7e7bdce0393a9e9f5fe65656e1c29b5ba2388069555249a429c3ebeecc076c"
+        "digest": "862ed47846a1a9a677a3b4d2f6b7c813084d7b9ad68fe2bd6b801c553cdebb7f"
       }
     },
     "maintenance": {
