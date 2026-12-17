@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it, vi } from 'vitest'
-import type { SearchResult, SearchSource } from '@/core/search/multi-source'
+import type { MergedSearchResult, SearchResult, SearchSource } from '@/core/search/multi-source'
 import { multiSourceSearch } from '@/core/search/multi-source'
 
 function makeSource(id: string, results: SearchResult[], available = true): SearchSource {
@@ -274,6 +274,60 @@ describe('multiSourceSearch', () => {
     const results = await multiSourceSearch('nirvana', mbFirst ? [mb, deezer] : [deezer, mb])
     expect(results).toHaveLength(1)
     expect(results[0]?.disambiguation).toBe('1960s band from the UK')
+  })
+
+  it.each<[string, Partial<SearchResult>, Partial<SearchResult>, Partial<MergedSearchResult>]>([
+    ['popularity only on the second row', {}, { popularity: 5 }, { popularity: 5 }],
+    ['popularity only on the first row', { popularity: 5 }, {}, { popularity: 5 }],
+    ['the higher popularity', { popularity: 3 }, { popularity: 7 }, { popularity: 7 }],
+    ['a lone negative popularity', {}, { popularity: -1 }, { popularity: -1 }],
+    ['listeners only on the second row', {}, { listeners: 9 }, { listeners: 9 }],
+    ['the higher listeners', { listeners: 9 }, { listeners: 4 }, { listeners: 9 }],
+    [
+      'the later disambiguation over an empty one',
+      { disambiguation: '' },
+      { disambiguation: 'b' },
+      { disambiguation: 'b' },
+    ],
+    [
+      'the first non-empty disambiguation',
+      { disambiguation: 'a' },
+      { disambiguation: 'b' },
+      { disambiguation: 'a' },
+    ],
+    [
+      'deduplicated images in order',
+      { images: [{ url: 'u1', source: 'a' }] },
+      {
+        images: [
+          { url: 'u2', source: 'b' },
+          { url: 'u1', source: 'b' },
+          { url: 'u2', source: 'b' },
+        ],
+      },
+      {
+        images: [
+          { url: 'u1', source: 'a' },
+          { url: 'u2', source: 'b' },
+        ],
+      },
+    ],
+    [
+      'deduplicated genres in order',
+      { genres: ['x'] },
+      { genres: ['y', 'x', 'y'] },
+      { genres: ['x', 'y'] },
+    ],
+  ])('merges same-MBID rows keeping %s', async (_label, first, second, expected) => {
+    const base = { name: 'Nirvana', mbid: mbid1, images: [], genres: [] }
+    const src = makeSource('a', [
+      { ...base, sourceId: 'a', ...first },
+      { ...base, sourceId: 'b', ...second },
+    ])
+    const results = await multiSourceSearch('nirvana', [src])
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject(expected)
+    expect(results[0]?.sources.map((s) => s.id)).toEqual(['a', 'b'])
   })
 
   it('keeps a name-only row separate when two MBID rows share the name', async () => {

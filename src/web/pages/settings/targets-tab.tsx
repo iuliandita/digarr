@@ -223,7 +223,7 @@ function normalizeTargetConfig(
     normalizedConfig.searchIntervalSeconds = Number(config.searchIntervalSeconds || 3)
   }
   if (type === 'slskd' && config.releaseTypes) {
-    normalizedConfig.releaseTypes = config.releaseTypes.split(',').filter(Boolean)
+    normalizedConfig.releaseTypes = parseReleaseTypes(config.releaseTypes)
   }
   if (type === 'slskd' && config.lidarrTargetId === '') normalizedConfig.lidarrTargetId = null
   if (type === 'slskd' && typeof normalizedConfig.lidarrTargetId === 'string') {
@@ -361,6 +361,11 @@ const RELEASE_TYPE_LABELS = {
   live: 'settings.slskdReleaseTypeLive',
 } as const
 
+// form config is string-valued, so the release-type list travels as a comma string.
+function parseReleaseTypes(value: string): string[] {
+  return value.split(',').filter(Boolean)
+}
+
 function SlskdReleaseTypes({
   value,
   onChange,
@@ -371,8 +376,7 @@ function SlskdReleaseTypes({
   const { t } = useI18n()
   const helpId = useId()
   // undefined means never set (server default); '' means the user unticked everything.
-  const picked =
-    value === undefined ? [...DEFAULT_SLSKD_RELEASE_TYPES] : value.split(',').filter(Boolean)
+  const picked = value === undefined ? [...DEFAULT_SLSKD_RELEASE_TYPES] : parseReleaseTypes(value)
   return (
     <fieldset aria-describedby={helpId}>
       <legend className="text-xs text-muted mb-1">{t('settings.slskdReleaseTypes')}</legend>

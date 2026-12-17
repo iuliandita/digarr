@@ -16,6 +16,7 @@ import {
 } from '@/core/targets/lidarr-retry'
 import { withApprovalLock, withApprovalLocks } from '@/core/targets/lidarr-retry-worker'
 import { targetDbId } from '@/core/targets/types'
+import { normalizeExactName } from '@/core/text/exact-name'
 import { conciseErrMsg, errMsg } from '@/core/validation'
 import {
   ApprovalRequestCooldownError,
@@ -945,8 +946,7 @@ function createRecommendationRoutes(
         }
 
         const sameArtist = (name: string) =>
-          name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase() ===
-          rec.artist.name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
+          normalizeExactName(name) === normalizeExactName(rec.artist.name)
         let feedbackTrack: FeedbackTrack | undefined
         if (body.auditionTrackId !== undefined) {
           try {

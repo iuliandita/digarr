@@ -6,22 +6,11 @@ import { SearchResultCard } from '@/web/components/search-result-card'
 import type { SearchResult } from '@/web/lib/api'
 import { I18nProvider } from '@/web/lib/i18n'
 import { PreviewContext } from '@/web/lib/preview-context'
+import { makePreviewStub } from '../helpers/preview'
 
 vi.mock('@/web/lib/api', () => ({ quickDiscover: vi.fn() }))
 
-const preview = {
-  play: vi.fn(),
-  stop: vi.fn(),
-  startLocalPlayback: vi.fn(() => 0),
-  isCurrentPlayback: vi.fn(() => true),
-  hasPreview: () => false,
-  currentMbid: null,
-  playing: false,
-  globalPlayId: 0,
-  volume: 1,
-  setVolume: vi.fn(),
-  applePreviews: 'off',
-} as unknown as NonNullable<React.ContextType<typeof PreviewContext>>
+const preview = makePreviewStub()
 
 const base: SearchResult = {
   name: 'Nirvana',

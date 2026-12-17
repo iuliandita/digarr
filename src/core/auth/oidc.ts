@@ -8,9 +8,9 @@ import { errMsg, isLocalServiceIp } from '@/core/validation'
 // openid-client wraps errors thrown by customFetch in its own generic ClientError,
 // so testConnection walks the cause chain to recover this diagnostic.
 class OidcIssuerPolicyError extends Error {
-  constructor(localSettingWouldAllow: boolean) {
+  constructor(suggestSetting: boolean) {
     super(
-      localSettingWouldAllow
+      suggestSetting
         ? 'OIDC issuer resolves to a private/internal IP. Set DIGARR_OIDC_ALLOW_LOCAL=true to allow private, loopback and tailnet issuers.'
         : 'OIDC issuer resolves to a blocked address (cloud metadata, link-local or reserved) that is never allowed, even with DIGARR_OIDC_ALLOW_LOCAL=true.',
     )
