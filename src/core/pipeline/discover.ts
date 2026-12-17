@@ -17,7 +17,7 @@ function normalizeName(name: string): string {
  * but output a similarly-named different artist. Checks substring containment
  * in both directions (covers "Sonic Youth" in "Sonic Youth Junior").
  */
-function hasNameConfusion(recName: string, topArtistNames: string[]): boolean {
+export function hasNameConfusion(recName: string, topArtistNames: string[]): boolean {
   const recNorm = normalizeName(recName)
   for (const topName of topArtistNames) {
     const topNorm = normalizeName(topName)
@@ -67,7 +67,7 @@ function fullNamePattern(name: string): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'gu')
 }
 
-function reasoningMentionsTopArtist(
+export function reasoningMentionsTopArtist(
   reasoning: string,
   recName: string,
   topArtistNames: string[],

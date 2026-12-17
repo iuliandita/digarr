@@ -361,7 +361,8 @@ async function buildResolvedArtist(
   promoteSuggestedAlbums = false,
 ): Promise<ResolvedArtist> {
   if (isSpecialPurposeArtist(mbArtist.id)) throw new Error('Special-purpose artist')
-  const tags = (mbArtist.tags ?? []).map((t) => t.name)
+  // Most-voted first, so callers can take the top few.
+  const tags = [...(mbArtist.tags ?? [])].sort((a, b) => b.count - a.count).map((t) => t.name)
   const streamingUrls = mb.extractStreamingUrls(mbArtist.relations ?? [])
 
   // Album-kind: a discovery from release-radar already knows the real

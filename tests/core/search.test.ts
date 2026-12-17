@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { buildSearchSourceCatalog } from '@/core/search/catalog'
 import { createDeezerSearchSource } from '@/core/search/sources/deezer'
-import { createMusicBrainzSearchSource } from '@/core/search/sources/musicbrainz'
+import {
+  createMusicBrainzSearchSource,
+  selectMusicBrainzGenres,
+} from '@/core/search/sources/musicbrainz'
 import { createTidalSearchSource } from '@/core/search/sources/tidal'
 
 describe('search source catalog', () => {
@@ -100,6 +103,28 @@ describe('MusicBrainz search source', () => {
 
     expect(results.map((result) => result.name)).toEqual(['Radiohead', 'The Radiohead Project'])
     expect(results[0]?.genres).toEqual(['alternative'])
+  })
+
+  it.each([
+    [
+      'drops unvoted tags and the long tail, ordered by votes',
+      [
+        { name: 'rock', count: 26 },
+        { name: 'cowpunk', count: -1 },
+        { name: 'grunge', count: 70 },
+        { name: 'psytrance', count: 1 },
+        { name: '90s', count: 0 },
+        { name: 'alternative rock', count: 31 },
+      ],
+      ['grunge', 'alternative rock', 'rock'],
+    ],
+    [
+      'caps at ten genres',
+      Array.from({ length: 12 }, (_, i) => ({ name: `g${i}`, count: 12 - i })),
+      Array.from({ length: 10 }, (_, i) => `g${i}`),
+    ],
+  ])('selects genres: %s', (_label, tags, expected) => {
+    expect(selectMusicBrainzGenres(tags)).toEqual(expected)
   })
 
   it.each([

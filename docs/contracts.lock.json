@@ -314,7 +314,7 @@
         "src/server/routes/mcp.ts": "0b1ec3b03d372b60cbacb8679fe2f1a6e826ae83de9972ce440a3e008cfb8ba9",
         "src/server/routes/media.ts": "900304a477a47ea0433eed2b4cd846c1fe0fe458484eed680eecd30a4f50284e",
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
-        "src/server/routes/pipeline.ts": "4f31d88da42321eee597ae9c500d989b38f14cbf0cd42f0081c9d4893a3595c1",
+        "src/server/routes/pipeline.ts": "0bc63e48c45c0ce79857b2669ae1c923c8e7f3d016a46faefa83e0177052d48a",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "8b3c3777e3ad9c39503d09522d84c5666b12d5f78d6c83349afb07050835b56b",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "0d0b9497cfedc05e110b095caa6a0811fdfb2eae70a4a67de5330964b8f5b01f",
+      "digest": "3071bd779e4e7109832fc166fe72e179de9b45635d3a5257ee2b9776e3941f87",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "uses the shared exact-name normalizer, same transform",
+        "note": "quick discover request and response shapes are unchanged; only the ai profile and rec filtering inside the background job changed",
         "breaking": "none",
         "migration": "",
-        "digest": "0d0b9497cfedc05e110b095caa6a0811fdfb2eae70a4a67de5330964b8f5b01f"
+        "digest": "3071bd779e4e7109832fc166fe72e179de9b45635d3a5257ee2b9776e3941f87"
       }
     },
     "interface": {
@@ -574,7 +574,7 @@
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
         "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
-        "src/core/clients/lastfm.ts": "af868bb835ec30755ab387efeec9d0851708a4fcbdd09aec5322da249fccc9df",
+        "src/core/clients/lastfm.ts": "b5c56317e3de4be789d1d25d4b6403d3643cf8e0f76d48f07f5587cac320adac",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
         "src/core/clients/lidarr.ts": "fd7a99d543b25f8cfa15a6537c129275d991e353ae99aa3f00a90bd6364910d3",
         "src/core/clients/listenbrainz.ts": "96869e9c405e3e03f49678b029df456c13621246031af9d354816e6800ed782c",
@@ -664,14 +664,14 @@
         "src/core/pipeline/auto-approve-deps.ts": "2732cc75e8a3ca8a0b9bdf10f4bda29c6f3a3c30cb9cb509f3097517091454c7",
         "src/core/pipeline/auto-approve.ts": "38f1afa9a16b2d2a5ac3ac9e527bf23de59f7901b884fb519b79b26a3b340a70",
         "src/core/pipeline/cancel.ts": "6d28ad56bac72093e4558b8269cab606ba2dff0f058dc0ffdddba040666cffe1",
-        "src/core/pipeline/discover.ts": "1a26a7e67eb80aa0dadcafa50c43b9fde04b18cdeda67e59730eedbbcc33eac0",
+        "src/core/pipeline/discover.ts": "f03047b7ba1fe11fe4908ee0d496acbe8204d7029915a2def18f5b3c738a8fd6",
         "src/core/pipeline/enrich.ts": "3744493e0cbad7c12aa697af3f9b8b429506e8a57566f1b3bbc0ad509ba318ff",
         "src/core/pipeline/filter.ts": "593a7c3fc65f2f6e704a1e9701c53d38e8aa421bff232c86ffce26e243bf9ff9",
         "src/core/pipeline/genre-backfill.ts": "aa1dee05dfe3588e304070f80db1d31afc36cc851247f703732967b70e431230",
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
         "src/core/pipeline/orchestrator.ts": "c732978043c01108492c8a6d96116eb82a974ab1039736165105d7ccdfed43d6",
         "src/core/pipeline/recently-played.ts": "1470f3b9f79ddb0539388c2f6670993f36c70e3eb169d9c6c649068e216ef6e5",
-        "src/core/pipeline/resolve.ts": "bda48aa6b67a3335d061ba6486bb57ebed6fb3975316771847a12e8b9388625d",
+        "src/core/pipeline/resolve.ts": "4b2d3becee21e27e3a3b51b9dc7f366c9257f7a12cebdd5c3ae409062712fec7",
         "src/core/pipeline/scheduled-run.ts": "8a6c933e8f86261184e0fdd656997f6f0e2e176165f14ed3991bfd485abd8f81",
         "src/core/pipeline/score.ts": "53ff3e1f2d247b2cfc4ad0609e0e631642032432ac009abf9863810527cf34f1",
         "src/core/pipeline/store.ts": "cd251208ace286ca722a880c376fb10ba4cfd3ec9272b04fc3a827cf10474ed0",
@@ -720,11 +720,11 @@
         "src/core/scrobbler-write-back.ts": "23f0bcdd53b4e7d93a698b6764bdb9420355cb112b76690311381262b83334e5",
         "src/core/search/catalog.ts": "25f07b63544c954435e9ce1d2b908137f4aac834613893a9f33f6ba86780eca4",
         "src/core/search/enrich.ts": "f9338f83f54adffc5557e715b10b977e1b203f1a222ba788611789a27eee37ab",
-        "src/core/search/multi-source.ts": "1316804ed6f269f162a60dc07c704811714f197a692edd1f938aebe03027078d",
+        "src/core/search/multi-source.ts": "e3a2b62f839ae228a770b6e37fbeb3d4779e33d78abf7463a03e1fe0914e60c5",
         "src/core/search/relevance.ts": "1cb5314282187c74d205e7db0fce7d7b85e01053cba8b35d56f5b7cbab1b2e3f",
         "src/core/search/sources/bandcamp.ts": "8600f3f41d1b4937a4fc2540082669e6193d445e6b3e6672ff5ea5c82cb11199",
         "src/core/search/sources/deezer.ts": "1658c028a61594689096c4aa9ad1a7cec3c37fbdc7739532834e5f070eefa8d8",
-        "src/core/search/sources/musicbrainz.ts": "3efac9479a4a2e539ac7c9bb768d524e21ab34fab1b4b79702d9101fa7472d93",
+        "src/core/search/sources/musicbrainz.ts": "e7eb6f1cdc3bd1013cb20cb1a059f4d010c51abf774314e3bde4aa76a5f5c8f6",
         "src/core/search/sources/spotify.ts": "539fa2146fb28d98489f61c35198ae5b7c8d35dff674ba186737c910aedbbd4e",
         "src/core/search/sources/tidal.ts": "9cb3766d9e888589153a75f904f49eee0d6586612ef078cd488e992e80f0ee38",
         "src/core/sleep.ts": "3352e179fc1eba280f637324234c8dbed6e670bd0dc60ecb31fa9e2450ca7955",
@@ -782,14 +782,14 @@
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "8fafb15b05684d95f1ba11824b4818664f48d85c593b4a5654ccb9a2d5562c8b",
+      "digest": "1dd57f8f81613b93ee5cf823c4385ae64f1e7ec95d75211734dcc6378c83221a",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "last.fm 200 error bodies with non-numeric codes still throw; internal error handling only",
+        "note": "internal ranking, genre filtering and same-name guards; no documented feature or setting changes",
         "breaking": "none",
         "migration": "",
-        "digest": "8fafb15b05684d95f1ba11824b4818664f48d85c593b4a5654ccb9a2d5562c8b"
+        "digest": "1dd57f8f81613b93ee5cf823c4385ae64f1e7ec95d75211734dcc6378c83221a"
       }
     },
     "deployment": {
