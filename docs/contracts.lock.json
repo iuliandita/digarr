@@ -893,16 +893,17 @@
         "scripts/lib/docs-contracts.ts": "59eebd0fd90430ffbe0408af122ecf275ec2544d694aa616cdd4d07ac8b4a6fc",
         "scripts/recommendation-quality.ts": "c1916747ce26ba33a5baa3076ac02df4d754489e56b465d9c88924dc7d82b555",
         "scripts/recover-oidc-binding.ts": "f71b07c52a0c0d463d81a815e49cec7d19b88fe8bb6c7e5c13ca9d34280aca8f",
+        "scripts/release-signed-branch.ts": "5a76df71ded6077539208e6ae562dddd370871b519c0e5e0f3337518e327a149",
         "scripts/sync-deploy-digests.ts": "c6cf0b81715fc6f1c275b39584aeb9f4ed11ff8b9fcddd53be0963c54cd4c57e"
       },
-      "digest": "001dccfcf16d4b181bb24c2f9851516071a6ddbfefbb8ab4cde5f11e9ba7afc8",
+      "digest": "27dcd91b89f9cba52f25d2ae69feb9afc4452e8f78c771d872c040278040f555",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "i18n-check same-as-source allowlist covers loanword labels for the new release type strings",
+        "docs": ["docs/MAINTENANCE.md"],
+        "note": "release-signed-branch.ts is the documented fallback for a release pr blocked by main's signed-commit ruleset",
         "breaking": "none",
         "migration": "",
-        "digest": "001dccfcf16d4b181bb24c2f9851516071a6ddbfefbb8ab4cde5f11e9ba7afc8"
+        "digest": "27dcd91b89f9cba52f25d2ae69feb9afc4452e8f78c771d872c040278040f555"
       }
     }
   }
