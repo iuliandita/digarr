@@ -825,18 +825,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "3623599ef6354f4a2447410e0c8884bcf094e53e35adc09acf77a702da492da5",
+        "deploy/k8s/rendered.yaml": "719a136a56b80ea7a5f9776d914f99cdaa5f7877bb9b143ec0db770409d405ca",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "21ffac5c7f862a304fec4bc64e49c70fbc32348a7304236fbdc49c4dcd000339",
+      "digest": "7c897fba37ff3651886b5ef0e975aaa19f86aae6d15f6a59173f0bf6da657f58",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
         "note": "chart, rendered manifest and compose examples bumped to 2.5.0; image pins follow via sync-deploy-digests",
         "breaking": "none",
         "migration": "",
-        "digest": "21ffac5c7f862a304fec4bc64e49c70fbc32348a7304236fbdc49c4dcd000339"
+        "digest": "7c897fba37ff3651886b5ef0e975aaa19f86aae6d15f6a59173f0bf6da657f58"
       }
     },
     "release": {
