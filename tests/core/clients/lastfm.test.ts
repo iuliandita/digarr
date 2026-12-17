@@ -50,6 +50,12 @@ describe('createLastFmClient', () => {
       )
     })
 
+    it('throws on an HTTP 200 error body with a non-numeric code', async () => {
+      mockGet.mockResolvedValueOnce({ error: 'oops', message: 'odd' })
+      const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)
+      await expect(client.getSimilarArtists('Nobody')).rejects.toThrow('Last.fm error oops')
+    })
+
     it.each([
       {
         name: 'a non-numeric error body on 403 rethrows the HttpError',

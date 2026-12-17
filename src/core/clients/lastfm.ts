@@ -144,6 +144,9 @@ export function createLastFmClient(username: string, apiKey: string) {
       }
       const error = apiError(res)
       if (error) throw error
+      if (res && typeof res === 'object' && 'error' in res) {
+        throw new Error(`Last.fm error ${String((res as { error: unknown }).error)}`)
+      }
       return res
     }) as Promise<T>
   }
