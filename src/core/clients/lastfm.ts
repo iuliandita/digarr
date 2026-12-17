@@ -36,6 +36,10 @@ type LfmSimilarArtistsResponse = {
   }
 }
 
+type LfmArtistInfoResponse = {
+  artist?: { mbid?: string }
+}
+
 type LfmTopArtistsResponse = {
   topartists: {
     artist: Array<{ name: string; mbid: string; playcount: string }>
@@ -163,6 +167,13 @@ export function createLastFmClient(username: string, apiKey: string) {
         throw err
       }
       res = await get<LfmSimilarArtistsResponse>({ method: 'artist.getSimilar', artist })
+      // A name maps to Last.fm's most popular same-name artist; drop its neighbours.
+      // A failed lookup keeps the results, as before the check existed.
+      const info = await get<LfmArtistInfoResponse>({ method: 'artist.getInfo', artist }).catch(
+        () => undefined,
+      )
+      const infoMbid = info?.artist?.mbid?.trim().toLowerCase()
+      if (infoMbid && infoMbid !== mbid.trim().toLowerCase()) return []
     }
     return (res.similarartists?.artist ?? []).map((a) => ({
       name: a.name,

@@ -6,7 +6,7 @@ import { encryptField, initEncryption } from '@/core/crypto'
 import { resolve } from '@/core/pipeline/resolve'
 import { store } from '@/core/pipeline/store'
 import { createSession } from '@/core/sessions'
-import type { ResolvedArtist } from '@/core/types'
+import type { ResolvedArtist, TasteProfile } from '@/core/types'
 
 const mocks = vi.hoisted(() => ({
   audiodbClient: { getArtistImages: vi.fn(), searchArtistByName: vi.fn() },
@@ -634,7 +634,8 @@ describe('quick-discover seed policy and completed storage counts', () => {
       artists.map((artist) => ({
         mbid: artist.name === 'Seed Artist' ? seedMbid : artist.name,
         name: artist.name,
-        tags: [],
+        ...(artist.name === 'Seed Artist' ? { disambiguation: 'UK band' } : {}),
+        tags: artist.name === 'Seed Artist' ? ['trip hop', 'electronic'] : [],
         genres: [],
         streamingUrls: {},
         discoveries: [artist],
@@ -665,8 +666,14 @@ describe('quick-discover seed policy and completed storage counts', () => {
         existing.add(artist.mbid)
       }),
     }
-    const getRecommendations = vi.fn(async () =>
-      similarNames.map((artistName) => ({ artistName, confidence: 0.8, reasoning: 'Similar' })),
+    const getRecommendations = vi.fn(async (_profile: TasteProfile) =>
+      similarNames.map((artistName) => ({
+        artistName,
+        confidence: 0.8,
+        reasoning: 'Similar',
+        genres: ['dub'],
+        suggestedAlbum: 'Debut',
+      })),
     )
     const deps = makeDeps({
       getUserCount: vi.fn(async () => 1),
@@ -707,7 +714,7 @@ describe('quick-discover seed policy and completed storage counts', () => {
       storeDb: storeDb as unknown as AppDependencies['storeDb'],
       getBatch: vi.fn(async (id) => ({ id, status: 'completed', stats: batches.get(id) }) as never),
     })
-    return { deps, storeDb, existing }
+    return { deps, storeDb, existing, getRecommendations }
   }
 
   async function run(
@@ -756,12 +763,25 @@ describe('quick-discover seed policy and completed storage counts', () => {
   it.each([
     { names: [], stored: 1 },
     { names: ['Similar Artist'], stored: 2 },
-    { names: ['Seed Artist', 'Similar Artist'], stored: 2 },
+    { names: ['Seed Artist', 'Similar Artist'], stored: 2, discovered: 1 },
+    { names: [' seed  ARTIST '], stored: 1, discovered: 0 },
     { names: ['Below Threshold'], stored: 1 },
+    { names: ['Seed Artist Tribute'], stored: 1, discovered: 0 },
+    { names: ['The Seed Artist'], stored: 1, discovered: 0 },
+    // Typed as an alias: MusicBrainz resolves the seed to another canonical name.
+    { names: ['Seed Canonical'], canonical: 'Seed Canonical', stored: 1, discovered: 0 },
   ])(
     'counts eligible writes and keeps direct-add confidence for $names',
-    async ({ names, stored }) => {
+    async ({ names, stored, discovered = names.length, canonical }) => {
       const { deps, storeDb } = fixture(names)
+      const resolveSeed = vi.mocked(resolve).getMockImplementation()
+      if (canonical && resolveSeed) {
+        vi.mocked(resolve).mockImplementation(async (...args) =>
+          (await resolveSeed(...args)).map((artist) =>
+            artist.mbid === seedMbid ? { ...artist, name: canonical } : artist,
+          ),
+        )
+      }
       if (names.includes('Below Threshold')) {
         vi.mocked(resolve).mockImplementation(async (artists) =>
           artists.map((artist) => ({
@@ -781,10 +801,14 @@ describe('quick-discover seed policy and completed storage counts', () => {
         expect.objectContaining({ score: 1, userId: 1 }),
       )
       expect(vi.mocked(resolve).mock.calls[0]).toHaveLength(2)
+      for (const artist of vi.mocked(resolve).mock.calls[1]?.[0] ?? []) {
+        if (artist.source === 'ai')
+          expect(artist).toMatchObject({ genres: ['dub'], suggestedAlbum: 'Debut' })
+      }
       expect(deps.jobRecorder?.complete).toHaveBeenCalledWith(1, {
         metadata: {
           seedArtist: 'Seed Artist',
-          artistsDiscovered: names.length,
+          artistsDiscovered: discovered,
           artistsStored: stored,
         },
       })
@@ -843,9 +867,9 @@ describe('quick-discover seed policy and completed storage counts', () => {
     { requestMbid: 'AAAAAAAA-0000-4000-8000-000000001328', resolves: true, lookup: [seedMbid] },
     { requestMbid: 'AAAAAAAA-0000-4000-8000-000000001328', resolves: false, lookup: [] },
   ])(
-    'Last.fm similar lookup for request mbid $requestMbid, seed resolved $resolves',
+    'Last.fm and AI lookups for request mbid $requestMbid, seed resolved $resolves',
     async ({ requestMbid, resolves, lookup }) => {
-      const { deps } = fixture()
+      const { deps, getRecommendations } = fixture()
       if (!resolves) vi.mocked(resolve).mockResolvedValue([])
       vi.mocked(getUserConnections).mockResolvedValueOnce({
         lastfmUsername: 'listener',
@@ -857,6 +881,33 @@ describe('quick-discover seed policy and completed storage counts', () => {
       })
       expect(mocks.lastfmClient.getSimilarArtists.mock.calls).toEqual(
         lookup.map((mbid) => ['Seed Artist', mbid]),
+      )
+      expect(getRecommendations.mock.calls.map(([profile]) => profile)).toEqual(
+        lookup.map((mbid) =>
+          expect.objectContaining({
+            topArtists: [
+              {
+                name: 'Seed Artist',
+                ...(mbid
+                  ? {
+                      mbid,
+                      disambiguation: 'UK band',
+                      genres: ['trip hop', 'electronic'],
+                      genreSource: 'artist-cache',
+                    }
+                  : {}),
+                playCount: 100,
+                source: 'listenbrainz',
+              },
+            ],
+            topGenres: mbid
+              ? [
+                  { name: 'trip hop', weight: 1 },
+                  { name: 'electronic', weight: 0.5 },
+                ]
+              : [],
+          }),
+        ),
       )
     },
   )

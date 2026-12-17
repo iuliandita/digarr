@@ -98,6 +98,28 @@ describe('buildRecommendationPrompt()', () => {
     expect(turn).toContain('All reasoning fields must be written in Français.')
   })
 
+  it('adds the mbid and disambiguation to a row only when a disambiguation is set', () => {
+    const turn = buildRecommendationUserTurn({
+      ...sampleProfile,
+      topArtists: [
+        ...sampleProfile.topArtists,
+        {
+          name: 'Nirvana',
+          mbid: 'uk-mbid',
+          disambiguation: '1960s band from the UK',
+          playCount: 100,
+          source: 'listenbrainz',
+        },
+      ],
+    })
+    expect(turn).toContain(
+      '- {"artistName":"Boards of Canada","source":"listenbrainz","seedWeight":500,"genres":null,"genreSource":null}\n',
+    )
+    expect(turn).toContain(
+      '- {"artistName":"Nirvana","mbid":"uk-mbid","disambiguation":"1960s band from the UK","source":"listenbrainz",',
+    )
+  })
+
   it('anchors reasoning to the exact artist name while allowing comparisons', () => {
     const prompt = buildRecommendationPrompt(sampleProfile)
     expect(prompt).toContain('Include the exact artistName in the first sentence')

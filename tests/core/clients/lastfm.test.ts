@@ -130,7 +130,8 @@ describe('createLastFmClient', () => {
         name: 'mbid + error 6 retries by name',
         mbid: MBID,
         firstError: notFound,
-        calls: 2,
+        info: { artist: { mbid: MBID.toUpperCase() } },
+        calls: 3,
         outcome: 'resolves',
       },
       {
@@ -138,7 +139,24 @@ describe('createLastFmClient', () => {
         mbid: MBID,
         firstError: notFound,
         firstStatus: 404,
-        calls: 2,
+        info: { artist: {} },
+        calls: 3,
+        outcome: 'resolves',
+      },
+      {
+        name: 'name retry drops results when getInfo reports another mbid',
+        mbid: MBID,
+        firstError: notFound,
+        info: { artist: { mbid: '5b11f4ce-a62d-471e-81fc-a69a8278c7da' } },
+        calls: 3,
+        outcome: 'empty',
+      },
+      {
+        name: 'name retry keeps results when getInfo fails',
+        mbid: MBID,
+        firstError: notFound,
+        info: notFound,
+        calls: 3,
         outcome: 'resolves',
       },
       {
@@ -155,7 +173,7 @@ describe('createLastFmClient', () => {
         calls: 1,
         outcome: 'could not be found',
       },
-    ])('$name', async ({ mbid, firstError, firstStatus, calls, outcome }) => {
+    ])('$name', async ({ mbid, firstError, firstStatus, info, calls, outcome }) => {
       if (firstStatus) {
         mockGet.mockRejectedValueOnce(
           new HttpError(firstStatus, JSON.stringify(firstError), 'https://ws.audioscrobbler.com/'),
@@ -163,17 +181,22 @@ describe('createLastFmClient', () => {
       } else {
         mockGet.mockResolvedValueOnce(firstError)
       }
-      if (calls === 2) {
+      if (calls === 3) {
         mockGet.mockResolvedValueOnce({
           similarartists: { artist: [{ name: 'Portishead', match: '0.8', mbid: '' }] },
         })
+        mockGet.mockResolvedValueOnce(info)
       }
       const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)
       const call = client.getSimilarArtists('Radiohead', mbid)
-      if (outcome === 'resolves') {
-        await expect(call).resolves.toMatchObject([{ name: 'Portishead' }])
+      if (outcome === 'resolves' || outcome === 'empty') {
+        await expect(call).resolves.toEqual(
+          outcome === 'empty' ? [] : [expect.objectContaining({ name: 'Portishead' })],
+        )
         expect(mockGet.mock.calls[1]?.[0]).toContain('artist=Radiohead')
         expect(mockGet.mock.calls[1]?.[0]).not.toContain('mbid=')
+        expect(mockGet.mock.calls[2]?.[0]).toContain('method=artist.getInfo')
+        expect(mockGet.mock.calls[2]?.[0]).toContain('artist=Radiohead')
       } else {
         await expect(call).rejects.toThrow(outcome)
       }
