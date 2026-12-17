@@ -825,18 +825,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "eeb32b72466c56dc486f9ca4aa18942ae43d9794a043d72874bb297380f3daba",
+        "deploy/k8s/rendered.yaml": "3623599ef6354f4a2447410e0c8884bcf094e53e35adc09acf77a702da492da5",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "309514da7d49167e8efcf6fa0fc12aa04c5259b989d5a438b662079ea0cc39f3",
+      "digest": "21ffac5c7f862a304fec4bc64e49c70fbc32348a7304236fbdc49c4dcd000339",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "alpine runtime runs apk upgrade instead of pinning only openssl minimums, so fixed os packages land at build time",
+        "note": "chart, rendered manifest and compose examples bumped to 2.5.0; image pins follow via sync-deploy-digests",
         "breaking": "none",
         "migration": "",
-        "digest": "309514da7d49167e8efcf6fa0fc12aa04c5259b989d5a438b662079ea0cc39f3"
+        "digest": "21ffac5c7f862a304fec4bc64e49c70fbc32348a7304236fbdc49c4dcd000339"
       }
     },
     "release": {
@@ -854,17 +854,17 @@
         ".github/workflows/release.yml": "2c4027cd61f9aa0d6ba273ce36662d027f73df939c28051cbcf2c3c6253e22ad",
         ".github/workflows/security.yml": "8651fe1f9fe12793a9ade88d7d5b56bfc2bed2ca99a350235de508ae4889ba8d",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
-        "package.json": "5d58a8be394d792893912f353e2c6d00a49196fa31224a7ea5d3c70cdefd2d53",
+        "package.json": "48fe31e3a271fdc362e8eae2eaa435efa20a602b127bac5fe54ab2cceb7e58a4",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "4c8788678d3f507770c27a0c81801e5a2871496fda682a49bc4b34c5c41c8943",
+      "digest": "7cd83a9a71f239c4f1252c40a3351a4f5dde260fb80674ef20dc6e503b8f47ca",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "security workflow schedule guard now also blocks scheduled trivy image and codeql runs in forks; ci only",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
+        "note": "v2.5.0 release notes, upgrade notes, banner and roadmap",
         "breaking": "none",
         "migration": "",
-        "digest": "4c8788678d3f507770c27a0c81801e5a2871496fda682a49bc4b34c5c41c8943"
+        "digest": "7cd83a9a71f239c4f1252c40a3351a4f5dde260fb80674ef20dc6e503b8f47ca"
       }
     },
     "maintenance": {
