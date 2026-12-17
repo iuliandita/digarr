@@ -100,8 +100,8 @@ export function createSlskdRunner(deps: SlskdRunnerDeps) {
     const primaryOf = (release: SlskdRunnerReleaseGroup) => release.type.toLowerCase()
     // distinct albums can share a title (self-titled records), so albums never collapse;
     // an EP collapses into a same-title album, a single into a same-title album or EP.
-    const titlesOf = (...primaries: string[]) =>
-      new Set(wanted.filter((r) => primaries.includes(primaryOf(r))).map(titleOf))
+    const titlesOf = (primary: string) =>
+      new Set(wanted.filter((r) => primaryOf(r) === primary).map(titleOf))
     const albumTitles = titlesOf('album')
     const epTitles = titlesOf('ep')
     const seen = new Set<string>()

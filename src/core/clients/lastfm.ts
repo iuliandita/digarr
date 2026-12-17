@@ -103,6 +103,19 @@ class LastFmApiError extends Error {
   }
 }
 
+/** A Last.fm `{error, message}` body as an error; null when `error` is not an integer code. */
+function apiError(body: unknown, httpStatus?: number): LastFmApiError | null {
+  if (!body || typeof body !== 'object' || !('error' in body)) return null
+  const { error, message } = body as { error: unknown; message?: unknown }
+  const code = typeof error === 'string' && /^\d+$/.test(error) ? Number(error) : error
+  if (typeof code !== 'number' || !Number.isInteger(code)) return null
+  const status = httpStatus === undefined ? '' : ` (HTTP ${httpStatus})`
+  return new LastFmApiError(
+    code,
+    `Last.fm error ${code}${status}: ${typeof message === 'string' ? message : 'request failed'}`,
+  )
+}
+
 export function createLastFmClient(username: string, apiKey: string) {
   const http = createHttpClient({ baseUrl: BASE_URL })
 
@@ -111,15 +124,6 @@ export function createLastFmClient(username: string, apiKey: string) {
   function buildUrl(params: Record<string, string>): string {
     const searchParams = new URLSearchParams({ ...params, api_key: apiKey, format: 'json' })
     return `?${searchParams.toString()}`
-  }
-
-  function apiError(body: unknown): LastFmApiError | null {
-    if (!body || typeof body !== 'object' || !('error' in body)) return null
-    const { error, message } = body as { error: unknown; message?: unknown }
-    return new LastFmApiError(
-      Number(error),
-      `Last.fm error ${String(error)}: ${typeof message === 'string' ? message : 'request failed'}`,
-    )
   }
 
   // Last.fm reports errors as `{error, message}`, with HTTP 200 or an error status depending on the method.
@@ -136,7 +140,7 @@ export function createLastFmClient(username: string, apiKey: string) {
         } catch {
           throw err
         }
-        throw apiError(body) ?? err
+        throw apiError(body, err.status) ?? err
       }
       const error = apiError(res)
       if (error) throw error

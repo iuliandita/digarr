@@ -57,13 +57,17 @@ function popularityTieBreaker(result: MergedSearchResult): number {
 function mergeInto(target: MergedSearchResult, extra: MergedSearchResult): void {
   if (!target.disambiguation && extra.disambiguation) target.disambiguation = extra.disambiguation
   const urls = new Set(target.images.map((i) => i.url))
-  for (const img of extra.images) if (!urls.has(img.url)) target.images.push(img)
+  for (const img of extra.images) {
+    if (urls.has(img.url)) continue
+    target.images.push(img)
+    urls.add(img.url)
+  }
   for (const g of extra.genres) if (!target.genres.includes(g)) target.genres.push(g)
   if (extra.popularity !== undefined) {
-    target.popularity = Math.max(target.popularity ?? 0, extra.popularity)
+    target.popularity = Math.max(target.popularity ?? extra.popularity, extra.popularity)
   }
   if (extra.listeners !== undefined) {
-    target.listeners = Math.max(target.listeners ?? 0, extra.listeners)
+    target.listeners = Math.max(target.listeners ?? extra.listeners, extra.listeners)
   }
   for (const src of extra.sources) {
     if (!target.sources.some((s) => s.id === src.id)) target.sources.push(src)
@@ -116,69 +120,21 @@ export async function multiSourceSearch(
   for (const result of allResults) {
     const key = result.mbid ?? `name:${result.name.toLowerCase().trim()}`
 
-    const existing = byKey.get(key)
-    if (existing) {
-      if (!existing.disambiguation && result.disambiguation) {
-        existing.disambiguation = result.disambiguation
-      }
-      // Merge images (deduplicate by url)
-      const existingUrls = new Set(existing.images.map((i) => i.url))
-      for (const img of result.images) {
-        if (!existingUrls.has(img.url)) {
-          existing.images.push(img)
-          existingUrls.add(img.url)
-        }
-      }
-      // Merge genres (deduplicate)
-      const existingGenres = new Set(existing.genres)
-      for (const g of result.genres) {
-        if (!existingGenres.has(g)) {
-          existing.genres.push(g)
-          existingGenres.add(g)
-        }
-      }
-      // Take highest popularity/listeners
-      if (result.popularity !== undefined) {
-        existing.popularity =
-          existing.popularity === undefined
-            ? result.popularity
-            : Math.max(existing.popularity, result.popularity)
-      }
-      if (result.listeners !== undefined) {
-        existing.listeners =
-          existing.listeners === undefined
-            ? result.listeners
-            : Math.max(existing.listeners, result.listeners)
-      }
-      // Add source entry if not already present
-      if (!existing.sources.some((s) => s.id === result.sourceId)) {
-        existing.sources.push({
-          id: result.sourceId,
-          url: result.sourceUrl,
-          externalId: result.externalId,
-        })
-      }
-    } else {
-      const merged: MergedSearchResult = {
-        name: result.name,
-        mbid: result.mbid,
-        ...(result.disambiguation ? { disambiguation: result.disambiguation } : {}),
-        images: [...result.images],
-        genres: [...result.genres],
-        popularity: result.popularity,
-        listeners: result.listeners,
-        sources: [
-          {
-            id: result.sourceId,
-            url: result.sourceUrl,
-            externalId: result.externalId,
-          },
-        ],
-        inLibrary: result.mbid ? libraryMbids.has(result.mbid) : false,
-        inRecommendations: result.mbid ? recMbids.has(result.mbid) : false,
-      }
-      byKey.set(key, merged)
+    const merged: MergedSearchResult = {
+      name: result.name,
+      mbid: result.mbid,
+      ...(result.disambiguation ? { disambiguation: result.disambiguation } : {}),
+      images: [...result.images],
+      genres: [...result.genres],
+      popularity: result.popularity,
+      listeners: result.listeners,
+      sources: [{ id: result.sourceId, url: result.sourceUrl, externalId: result.externalId }],
+      inLibrary: result.mbid ? libraryMbids.has(result.mbid) : false,
+      inRecommendations: result.mbid ? recMbids.has(result.mbid) : false,
     }
+    const existing = byKey.get(key)
+    if (existing) mergeInto(existing, merged)
+    else byKey.set(key, merged)
   }
 
   // A name-only row (source gave no MBID) duplicates an MBID row for the same artist: fold it in.

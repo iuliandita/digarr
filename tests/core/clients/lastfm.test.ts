@@ -49,6 +49,33 @@ describe('createLastFmClient', () => {
         'The artist you supplied could not be found',
       )
     })
+
+    it.each([
+      {
+        name: 'a non-numeric error body on 403 rethrows the HttpError',
+        status: 403,
+        body: { error: 'forbidden', message: 'nope' },
+        expected: { name: 'HttpError', message: 'HTTP 403' },
+      },
+      {
+        name: 'error 29 on 429 carries the HTTP status',
+        status: 429,
+        body: { error: 29, message: 'Rate limit exceeded' },
+        expected: {
+          name: 'LastFmApiError',
+          message: 'Last.fm error 29 (HTTP 429): Rate limit exceeded',
+        },
+      },
+    ])('$name', async ({ status, body, expected }) => {
+      mockGet.mockRejectedValueOnce(
+        new HttpError(status, JSON.stringify(body), 'https://ws.audioscrobbler.com/'),
+      )
+      const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)
+      const err = await client.getSimilarArtists('Nobody').catch((e: unknown) => e)
+      expect(err).toBeInstanceOf(Error)
+      expect((err as Error).name).toBe(expected.name)
+      expect((err as Error).message).toContain(expected.message)
+    })
   })
 
   describe('getSimilarArtists(artist)', () => {

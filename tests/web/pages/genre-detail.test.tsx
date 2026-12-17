@@ -18,22 +18,11 @@ vi.mock('@/web/lib/api', () => ({
 import { getGenre, getGenreArtists, quickDiscover } from '@/web/lib/api'
 import { PreviewContext } from '@/web/lib/preview-context'
 import { GenreDetailPage } from '@/web/pages/genre-detail'
+import { makePreviewStub } from '../helpers/preview'
 import { createTestQueryClient } from '../helpers/query'
 import { installMemoryLocalStorage } from '../helpers/storage'
 
-const preview = {
-  play: vi.fn(),
-  stop: vi.fn(),
-  startLocalPlayback: vi.fn(() => 0),
-  isCurrentPlayback: vi.fn(() => true),
-  hasPreview: () => false,
-  currentMbid: null,
-  playing: false,
-  globalPlayId: 0,
-  volume: 1,
-  setVolume: vi.fn(),
-  applePreviews: 'off',
-} as unknown as NonNullable<React.ContextType<typeof PreviewContext>>
+const preview = makePreviewStub()
 
 describe('GenreDetailPage quick discover', () => {
   beforeEach(() => {

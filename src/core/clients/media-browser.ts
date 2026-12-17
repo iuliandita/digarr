@@ -3,6 +3,7 @@
 // and identical item shapes; only auth headers and Jellyfin's username
 // resolution differ, so those stay in the per-client factories.
 
+import { normalizeExactName } from '@/core/text/exact-name'
 import type { LibraryTrack } from '@/core/types'
 
 export type MediaBrowserArtist = {
@@ -78,9 +79,7 @@ export function mapLibraryTracks(
     throw new Error('Media server returned an invalid track collection')
   }
 
-  const normalize = (value: string) =>
-    value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
-  const requestedArtist = normalize(artistName)
+  const requestedArtist = normalizeExactName(artistName)
   const tracks: LibraryTrack[] = []
   for (const item of items.slice(0, limit) as RawItem[]) {
     if (
@@ -106,7 +105,8 @@ export function mapLibraryTracks(
     if (credits.length === 0 && typeof item.AlbumArtist === 'string' && item.AlbumArtist.trim()) {
       credits.push(item.AlbumArtist)
     }
-    const artist = credits.find((credit) => normalize(credit) === requestedArtist) ?? credits[0]
+    const artist =
+      credits.find((credit) => normalizeExactName(credit) === requestedArtist) ?? credits[0]
     if (!artist) continue
     const duration =
       typeof item.RunTimeTicks === 'number' &&

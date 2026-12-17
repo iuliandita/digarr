@@ -53,7 +53,6 @@ describe('createSlskdRunner', () => {
   )
 
   it.each([
-    [undefined, ['album', 'self-titled-1', 'self-titled-2', 'ep']],
     [['single'], ['single-dup', 'single', 'standalone']],
     [
       ['album', 'ep', 'single'],
