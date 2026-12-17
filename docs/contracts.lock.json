@@ -841,7 +841,7 @@
     },
     "release": {
       "files": {
-        ".github/workflows/backmerge-develop.yml": "d4482851eebb0812cd8d6dba0d01133060264baf025ea69ab6c75ceddfdbddaf",
+        ".github/workflows/backmerge-develop.yml": "286043ccd7bd34868d51d5a489a4c9b66b707cc18d342cabf6119496b379194f",
         ".github/workflows/ci.yml": "a360f5e9a89439ed76d8b6db02833802eb929733439720ec618ee762b5d90dc0",
         ".github/workflows/compatibility.yml": "4328390befadb6ac12994deb67809c54b5dbc90d81f1f8c9b9e5de6d90466704",
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
@@ -857,14 +857,14 @@
         "package.json": "48fe31e3a271fdc362e8eae2eaa435efa20a602b127bac5fe54ab2cceb7e58a4",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "7cd83a9a71f239c4f1252c40a3351a4f5dde260fb80674ef20dc6e503b8f47ca",
+      "digest": "cccaed4686bee2d44e5e92770feb15afa5a51966f092ce136a628520ee88c905",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
-        "note": "v2.5.0 release notes, upgrade notes, banner and roadmap",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "back-merges now merge through the github api so main sees signed commits; maintainer workflow and a fallback release script only, no runtime, image or deploy change",
         "breaking": "none",
         "migration": "",
-        "digest": "7cd83a9a71f239c4f1252c40a3351a4f5dde260fb80674ef20dc6e503b8f47ca"
+        "digest": "cccaed4686bee2d44e5e92770feb15afa5a51966f092ce136a628520ee88c905"
       }
     },
     "maintenance": {
