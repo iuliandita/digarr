@@ -109,6 +109,7 @@ function jobStats(job: JobSummary, t: (key: MessageKey) => string): string {
   if (meta.artistsDiscovered != null)
     parts.push(`${meta.artistsDiscovered} ${t('jobHistory.discovered')}`)
   if (meta.artistsStored != null) parts.push(`${meta.artistsStored} ${t('jobHistory.stored')}`)
+  if (meta.seedUnresolved === true) parts.push(t('jobHistory.seedUnresolved'))
   if (meta.artistsFound != null) parts.push(`${meta.artistsFound} ${t('common.found')}`)
   if (meta.artistsNew != null) parts.push(`${meta.artistsNew} ${t('jobHistory.new')}`)
   if (meta.trackCount != null) parts.push(`${meta.trackCount} ${t('jobHistory.tracks')}`)

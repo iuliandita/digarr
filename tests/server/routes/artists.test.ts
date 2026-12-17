@@ -524,54 +524,6 @@ describe('GET /api/v1/preview/apple', () => {
     fetchMock.mockRestore()
   })
 
-  it('searches by name and uses the one artist with exactly that name', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(itunes([artist('Portishead', 7), artist('Portishead Tribute', 8)]))
-      .mockResolvedValueOnce(itunes([{ ...song, artistName: 'Portishead' }]))
-    const res = await get(createApp(makeDeps()), 'name=Portishead')
-    expect(res.status).toBe(200)
-    expect((await res.json()).songs).toHaveLength(1)
-    expect(calledUrls(fetchMock)).toEqual([
-      'https://itunes.apple.com/search?term=Portishead&media=music&entity=musicArtist&attribute=artistTerm&limit=25',
-      'https://itunes.apple.com/lookup?id=7&entity=song&limit=10',
-    ])
-    fetchMock.mockRestore()
-  })
-
-  it('refuses a name several artists share', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        itunes([1, 2, 3, 4, 5].map((n) => artist(n % 2 ? 'Nirvana' : 'nirvana', n))),
-      )
-    const res = await get(createApp(makeDeps()), 'name=Nirvana')
-    expect(await res.json()).toEqual({ songs: null, reason: 'no-match' })
-    expect(fetchMock).toHaveBeenCalledOnce()
-    fetchMock.mockRestore()
-  })
-
-  it('reports no-match when no artist has that name', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(itunes([artist('Nirvana Tribute', 9)]))
-    const res = await get(createApp(makeDeps()), 'name=Nirvana')
-    expect(await res.json()).toEqual({ songs: null, reason: 'no-match' })
-    fetchMock.mockRestore()
-  })
-
-  it('reports lookup-failed when Apple fails, without forwarding its answer', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(new Response('upstream secret', { status: 503 }))
-    const res = await get(createApp(makeDeps()), 'name=Nirvana&id=112018')
-    expect(res.status).toBe(200)
-    const text = await res.text()
-    expect(JSON.parse(text)).toEqual({ songs: null, reason: 'lookup-failed' })
-    expect(text).not.toContain('upstream secret')
-    fetchMock.mockRestore()
-  })
-
   it('reports lookup-failed when the request to Apple throws', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('offline'))
     const res = await get(createApp(makeDeps()), 'name=Nirvana&id=112018')

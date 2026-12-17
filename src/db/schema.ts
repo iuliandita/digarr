@@ -660,11 +660,7 @@ export type PlaylistConfig = {
 }
 
 export type PlaylistStrategy =
-  | 'weekly_digest'
-  | 'genre_focus'
-  | 'mood_mix'
-  | 'rediscover'
-  | 'audition'
+  'weekly_digest' | 'genre_focus' | 'mood_mix' | 'rediscover' | 'audition'
 
 export type Preferences = {
   dashboardLayout?: DashboardLayout

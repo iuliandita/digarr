@@ -1,12 +1,7 @@
 import type { JobMetadata } from '@/db/schema'
 
 export type JobType =
-  | 'pipeline'
-  | 'quick_discover'
-  | 'subscription'
-  | 'target'
-  | 'playlist'
-  | 'library_sync'
+  'pipeline' | 'quick_discover' | 'subscription' | 'target' | 'playlist' | 'library_sync'
 export type SourceStatus = 'ok' | 'error' | 'skipped'
 
 export type SourceResult = {

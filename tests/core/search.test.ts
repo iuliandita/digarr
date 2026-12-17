@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildSearchSourceCatalog } from '@/core/search/catalog'
 import { createDeezerSearchSource } from '@/core/search/sources/deezer'
-import { createMusicBrainzSearchSource } from '@/core/search/sources/musicbrainz'
+import {
+  createMusicBrainzSearchSource,
+  selectMusicBrainzGenres,
+} from '@/core/search/sources/musicbrainz'
+import { createSpotifySearchSource } from '@/core/search/sources/spotify'
 import { createTidalSearchSource } from '@/core/search/sources/tidal'
 
 describe('search source catalog', () => {
@@ -83,6 +87,27 @@ describe('Deezer search source', () => {
   })
 })
 
+describe('Spotify search source', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it.each([
+    [25, '10'],
+    [3, '3'],
+  ])('asks for limit %i as %s, within the API range of 1-10', async (limit, sent) => {
+    const fetchMock = vi.fn(async () => Response.json({ artists: { items: [] } }))
+    vi.stubGlobal('fetch', fetchMock)
+    const source = createSpotifySearchSource({
+      getToken: async () => 'token',
+      baseUrl: 'https://spotify.test',
+    })
+
+    await source.search('nirvana', limit)
+
+    const [url] = fetchMock.mock.calls[0] as unknown as [string]
+    expect(new URL(url).searchParams.get('limit')).toBe(sent)
+  })
+})
+
 describe('MusicBrainz search source', () => {
   it('keeps the exact artist first and drops low-relevance matches', async () => {
     const source = createMusicBrainzSearchSource({
@@ -100,6 +125,54 @@ describe('MusicBrainz search source', () => {
 
     expect(results.map((result) => result.name)).toEqual(['Radiohead', 'The Radiohead Project'])
     expect(results[0]?.genres).toEqual(['alternative'])
+  })
+
+  it.each([
+    [
+      'drops unvoted tags and the long tail, ordered by votes',
+      [
+        { name: 'rock', count: 26 },
+        { name: 'cowpunk', count: -1 },
+        { name: 'grunge', count: 70 },
+        { name: 'psytrance', count: 1 },
+        { name: '90s', count: 0 },
+        { name: 'alternative rock', count: 31 },
+      ],
+      ['grunge', 'alternative rock', 'rock'],
+    ],
+    [
+      'caps at ten genres',
+      Array.from({ length: 12 }, (_, i) => ({ name: `g${i}`, count: 12 - i })),
+      Array.from({ length: 10 }, (_, i) => `g${i}`),
+    ],
+  ])('selects genres: %s', (_label, tags, expected) => {
+    expect(selectMusicBrainzGenres(tags)).toEqual(expected)
+  })
+
+  it.each([
+    ['1960s band from the UK', { disambiguation: '1960s band from the UK' }],
+    ['', {}],
+    [undefined, {}],
+  ])('carries disambiguation %j through to the result', async (disambiguation, expected) => {
+    const source = createMusicBrainzSearchSource({
+      searchArtist: async () => ({
+        artists: [{ id: 'nirvana-uk', name: 'Nirvana', score: 100, disambiguation }],
+      }),
+    })
+
+    const [result] = await source.search('nirvana', 20)
+
+    expect(result).toEqual({
+      name: 'Nirvana',
+      mbid: 'nirvana-uk',
+      ...expected,
+      images: [],
+      genres: [],
+      sourceId: 'musicbrainz',
+      sourceUrl: 'https://musicbrainz.org/artist/nirvana-uk',
+      externalId: 'nirvana-uk',
+    })
+    expect(Object.hasOwn(result ?? {}, 'disambiguation')).toBe('disambiguation' in expected)
   })
 
   it('caps broad MusicBrainz result sets to eight items', async () => {

@@ -6,7 +6,7 @@ import { Hint } from '../../components/hint'
 import { Button } from '../../components/ui/button'
 import { Disclosure } from '../../components/ui/disclosure'
 import { Input } from '../../components/ui/input'
-import { getAuthMeta, testService, updateSettings } from '../../lib/api'
+import { ApiError, getAuthMeta, testService, updateSettings } from '../../lib/api'
 import { useI18n } from '../../lib/i18n'
 import { savedSecretPlaceholder, unmaskSecret } from './shared'
 import type { Settings } from './types'
@@ -60,8 +60,16 @@ export function AuthTab({ settings, onSaved }: { settings: Settings; onSaved: ()
         clientSecret: oidcClientSecret || undefined,
       })
       toast.success(t('settings.oidcTestSuccess'))
-    } catch {
-      toast.error(t('settings.oidcTestFailed'))
+    } catch (err) {
+      const detail =
+        err instanceof ApiError && err.data && typeof err.data === 'object'
+          ? (err.data as Record<string, unknown>).detail
+          : undefined
+      toast.error(
+        typeof detail === 'string' && detail.trim()
+          ? t('settings.oidcTestFailedDetail').replace('{detail}', () => detail.trim())
+          : t('settings.oidcTestFailed'),
+      )
     } finally {
       setTestingOidc(false)
     }

@@ -22,6 +22,8 @@ concurrency:
 jobs:
   backmerge:
     runs-on: ubuntu-26.04
+    # Upstream release flow only; a fork syncing main must not push to its develop.
+    if: github.repository == 'iuliandita/digarr'
     permissions:
       actions: write # dispatch nightly.yml after a clean back-merge
       contents: write

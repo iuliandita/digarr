@@ -51,7 +51,7 @@ export async function listJobs(
           FROM jsonb_each(${jobRuns.metadata}) WHERE key IN (
             'trigger', 'seedArtist', 'adapterType', 'writeBackService', 'artistName',
             'action', 'playlistName', 'source', 'artistsDiscovered', 'artistsStored',
-            'artistsFound', 'artistsNew', 'trackCount', 'discoveryMode'))`,
+            'artistsFound', 'artistsNew', 'trackCount', 'discoveryMode', 'seedUnresolved'))`,
         sourceResults: sql<Record<string, SourceResult> | null>`(
           SELECT jsonb_object_agg(key, jsonb_build_object('status', value->'status'))
           FROM jsonb_each(${jobRuns.sourceResults}))`,

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
+import { DEFAULT_SLSKD_RELEASE_TYPES, SLSKD_RELEASE_TYPES } from '@/core/targets/types'
 import { Hint } from '../../components/hint'
 import { LidarrTags } from '../../components/lidarr-tags'
 import { Button } from '../../components/ui/button'
@@ -221,6 +222,9 @@ function normalizeTargetConfig(
   if (type === 'slskd' && 'searchIntervalSeconds' in config) {
     normalizedConfig.searchIntervalSeconds = Number(config.searchIntervalSeconds || 3)
   }
+  if (type === 'slskd' && config.releaseTypes) {
+    normalizedConfig.releaseTypes = parseReleaseTypes(config.releaseTypes)
+  }
   if (type === 'slskd' && config.lidarrTargetId === '') normalizedConfig.lidarrTargetId = null
   if (type === 'slskd' && typeof normalizedConfig.lidarrTargetId === 'string') {
     const lidarrTargetId = Number.parseInt(normalizedConfig.lidarrTargetId, 10)
@@ -242,6 +246,7 @@ function buildTargetConfigPatch(
 ): Record<string, unknown> | undefined {
   if (targetType.fields.length === 0) return undefined
   const editable = new Set(targetType.fields.map((field) => field.key))
+  if (targetType.value === 'slskd') editable.add('releaseTypes')
   return normalizeTargetConfig(
     targetType.value,
     Object.fromEntries(Object.entries(config).filter(([key]) => editable.has(key))),
@@ -345,6 +350,63 @@ function LidarrSearchOnAdd({
         {t('settings.targetLidarrSearchOnAddHelp')}
       </p>
     </div>
+  )
+}
+
+const RELEASE_TYPE_LABELS = {
+  album: 'settings.slskdReleaseTypeAlbum',
+  ep: 'settings.slskdReleaseTypeEp',
+  single: 'settings.slskdReleaseTypeSingle',
+  compilation: 'settings.slskdReleaseTypeCompilation',
+  live: 'settings.slskdReleaseTypeLive',
+} as const
+
+// form config is string-valued, so the release-type list travels as a comma string.
+function parseReleaseTypes(value: string): string[] {
+  return value.split(',').filter(Boolean)
+}
+
+function SlskdReleaseTypes({
+  value,
+  onChange,
+}: {
+  value: string | undefined
+  onChange: (value: string) => void
+}) {
+  const { t } = useI18n()
+  const helpId = useId()
+  // undefined means never set (server default); '' means the user unticked everything.
+  const picked = value === undefined ? [...DEFAULT_SLSKD_RELEASE_TYPES] : parseReleaseTypes(value)
+  return (
+    <fieldset aria-describedby={helpId}>
+      <legend className="text-xs text-muted mb-1">{t('settings.slskdReleaseTypes')}</legend>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {SLSKD_RELEASE_TYPES.map((type) => (
+          <label key={type} className="flex items-center gap-2 text-sm text-text">
+            <input
+              type="checkbox"
+              checked={picked.includes(type)}
+              onChange={(e) =>
+                onChange(
+                  SLSKD_RELEASE_TYPES.filter((item) =>
+                    item === type ? e.target.checked : picked.includes(item),
+                  ).join(','),
+                )
+              }
+            />
+            {t(RELEASE_TYPE_LABELS[type])}
+          </label>
+        ))}
+      </div>
+      {picked.length === 0 && (
+        <p role="alert" className="mt-1 text-xs text-reject">
+          {t('settings.slskdReleaseTypesRequired')}
+        </p>
+      )}
+      <p id={helpId} className="mt-1 text-xs text-muted">
+        {t('settings.slskdReleaseTypesHelp')}
+      </p>
+    </fieldset>
   )
 }
 
@@ -499,6 +561,7 @@ function AddTargetDialog({
   const requiresLidarrDownloadPath = type === 'slskd' && Number(config.lidarrTargetId) > 0
   const missingLidarrDownloadPath = requiresLidarrDownloadPath && !config.lidarrDownloadPath?.trim()
   const hideConnectionFields = isLidarr && useServerConnection
+  const noSlskdReleaseTypes = type === 'slskd' && config.releaseTypes === ''
   // The saved key is masked out of the form, so any typed key is a change.
   const instanceChanged =
     isEditing &&
@@ -506,7 +569,7 @@ function AddTargetDialog({
       Boolean(config.apiKey))
 
   async function handleSave() {
-    if (!type || !selectedType || missingLidarrDownloadPath) return
+    if (!type || !selectedType || missingLidarrDownloadPath || noSlskdReleaseTypes) return
     setSaving(true)
     try {
       if (initialTarget) {
@@ -727,6 +790,13 @@ function AddTargetDialog({
           )}
 
           {selectedType.value === 'slskd' && (
+            <SlskdReleaseTypes
+              value={config.releaseTypes}
+              onChange={(releaseTypes) => setConfig((previous) => ({ ...previous, releaseTypes }))}
+            />
+          )}
+
+          {selectedType.value === 'slskd' && (
             <div className="rounded-md border border-border bg-bg/60 p-3 space-y-2">
               <p className="text-xs text-muted">{t('settings.slskdModeHelp')}</p>
               <p className="text-xs text-muted">{t('settings.slskdLidarrDownloadPathHint')}</p>
@@ -754,6 +824,7 @@ function AddTargetDialog({
                 !type ||
                 !userId ||
                 missingLidarrDownloadPath ||
+                noSlskdReleaseTypes ||
                 !users.some((user) => user.id === userId)
               }
             >

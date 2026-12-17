@@ -6,6 +6,7 @@ import {
   getIntegrationHealth,
   getJobHealth,
   getLatestPlaylistGeneration,
+  listJobs,
   updateJobMetadata,
 } from '@/db/queries/jobs'
 import { jobRuns, subscriptions, targets, users } from '@/db/schema'
@@ -407,6 +408,20 @@ describe('job queries on migrated PGlite', () => {
     })
 
     expect(await getIntegrationHealth(db)).toEqual([])
+  })
+
+  it.each([
+    { name: 'unmatched seed', metadata: { seedArtist: 'Seed', seedUnresolved: true } },
+    { name: 'matched seed', metadata: { seedArtist: 'Seed' } },
+  ])('lists quick discover runs with the seed match flag for $name', async ({ metadata }) => {
+    await db.insert(jobRuns).values({
+      type: 'quick_discover',
+      status: 'completed',
+      metadata: { ...metadata, aiUsage: { inputTokens: 1 } },
+    })
+
+    const { items } = await listJobs(db)
+    expect(items[0]?.metadata).toEqual(metadata)
   })
 
   it('merges metadata and returns only safe generation fields', async () => {

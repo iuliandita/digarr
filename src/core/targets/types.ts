@@ -15,6 +15,10 @@ export const TARGET_TYPES = [
 ] as const
 export type TargetType = (typeof TARGET_TYPES)[number]
 
+export const SLSKD_RELEASE_TYPES = ['album', 'ep', 'single', 'compilation', 'live'] as const
+export type SlskdReleaseType = (typeof SLSKD_RELEASE_TYPES)[number]
+export const DEFAULT_SLSKD_RELEASE_TYPES: readonly SlskdReleaseType[] = ['album', 'ep']
+
 /** Lidarr's `monitorNewItems` values, set per Lidarr target. */
 export const LIDARR_NEW_ITEM_MONITOR_TYPES = ['all', 'none', 'new'] as const
 export type LidarrNewItemMonitor = (typeof LIDARR_NEW_ITEM_MONITOR_TYPES)[number]

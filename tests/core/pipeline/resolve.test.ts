@@ -106,8 +106,10 @@ describe('resolve()', () => {
   it('looks up a known MBID directly and maps streaming URLs, tags, genres, and progress', async () => {
     const mb = radioheadMb({
       tags: [
-        { name: 'alternative rock', count: 10 },
         { name: 'art rock', count: 8 },
+        { name: 'unvoted', count: 0 },
+        { name: 'alternative rock', count: 10 },
+        { name: 'downvoted', count: -1 },
       ],
     })
     const onProgress = vi.fn()
@@ -119,8 +121,8 @@ describe('resolve()', () => {
       mbid: 'mbid-rh',
       streamingUrls: { spotify: 'https://open.spotify.com/artist/abc' },
     })
-    expect(result[0]?.tags).toContain('alternative rock')
-    expect(result[0]?.genres).toContain('art rock')
+    expect(result[0]?.tags).toEqual(['alternative rock', 'art rock'])
+    expect(result[0]?.genres).toEqual(['alternative rock', 'art rock'])
     expect(mb.lookupArtist).toHaveBeenCalledWith('mbid-rh')
     expect(mb.searchArtist).not.toHaveBeenCalled()
     expect(onProgress.mock.calls.some(([event]) => event.stage === 'resolve')).toBe(true)

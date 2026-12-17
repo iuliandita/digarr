@@ -4,6 +4,8 @@ import { errMsg } from '@/core/validation'
 import { createHttpClient } from './http'
 
 const BASE_URL = 'https://api.spotify.com/v1'
+// Spotify's search endpoint accepts limit 1-10; a larger value is a 400.
+export const SPOTIFY_SEARCH_MAX_LIMIT = 10
 
 export type SpotifyTimeRange = 'short_term' | 'medium_term' | 'long_term'
 
@@ -166,7 +168,7 @@ export function createSpotifyClient(accessToken: string, options?: { baseUrl?: s
     const params = new URLSearchParams({
       q: query,
       type: 'track',
-      limit: String(limit),
+      limit: String(Math.min(limit, SPOTIFY_SEARCH_MAX_LIMIT)),
     })
     const res = await get<SpotifySearchTracksResponse>(`/search?${params}`)
     return res.tracks.items.map((item) => ({

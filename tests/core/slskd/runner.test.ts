@@ -52,6 +52,65 @@ describe('createSlskdRunner', () => {
     },
   )
 
+  it.each([
+    [['single'], ['single-dup', 'single', 'standalone']],
+    [
+      ['album', 'ep', 'single'],
+      ['album', 'self-titled-1', 'self-titled-2', 'ep', 'standalone'],
+    ],
+    [['compilation'], ['compilation', 'compilation-ep']],
+    [['live'], ['live']],
+    [
+      ['album', 'live'],
+      ['album', 'self-titled-1', 'self-titled-2', 'live'],
+    ],
+    [
+      ['ep', 'single'],
+      ['same-title-ep', 'ep', 'standalone'],
+    ],
+  ] as const)('queues release types %j', async (releaseTypes, expected) => {
+    const createJob = vi.fn().mockResolvedValue({ id: 9, state: 'pending' })
+    const release = (
+      releaseGroupMbid: string,
+      releaseTitle: string,
+      type: string,
+      secondaryTypes: string[] = [],
+    ) => ({ releaseGroupMbid, releaseTitle, type, secondaryTypes })
+    const runner = createSlskdRunner({
+      releaseTypes,
+      createJob,
+      findActiveJob: vi.fn().mockResolvedValue(null),
+      resolveReleaseGroups: vi
+        .fn()
+        .mockResolvedValue([
+          release('single-dup', 'Fimbulvinter', 'Single'),
+          release('same-title-ep', 'Fimbulvinter', 'EP'),
+          release('album', 'Fimbulvinter', 'Album'),
+          release('self-titled-1', 'Weezer', 'Album'),
+          release('self-titled-2', 'Weezer', 'Album'),
+          release('ep', 'Rival Dealer', 'EP'),
+          release('single', 'Rival Dealer', 'Single'),
+          release('standalone', 'Standalone', 'Single'),
+          release('single-repeat', 'standalone', 'Single'),
+          release('compilation', 'Collected', 'Album', ['Compilation']),
+          release('compilation-ep', 'Collected Rarities', 'EP', ['Compilation']),
+          release('live', 'On Stage', 'Album', ['Live']),
+          release('live-compilation', 'On Stage Hits', 'Album', ['Live', 'Compilation']),
+          release('remix', 'Remixed', 'Album', ['Remix']),
+          release('soundtrack', 'Score', 'Album', ['Soundtrack']),
+          release('other', 'Other Release', 'Other'),
+        ]),
+    })
+
+    await runner.queueArtist({
+      sourceType: 'standalone_approval',
+      userId: 1,
+      targetId: 4,
+      artist: { mbid: 'artist-mbid', name: 'Artist' },
+    })
+    expect(createJob.mock.calls.map(([job]) => job.releaseGroupMbid)).toEqual(expected)
+  })
+
   it('queues nothing when no release has known studio album or EP types and a usable title', async () => {
     const createJob = vi.fn()
     const findActiveJob = vi.fn()

@@ -1,11 +1,11 @@
 // Apple's public iTunes Search API, asked from the server so that previews
 // never make the browser contact Apple. It needs no account or key.
 
+import { normalizeExactName } from '@/core/text/exact-name'
+import { APPLE_PREVIEW_HOST } from './apple-preview'
 import { createHttpClient } from './http'
 
 const DEFAULT_BASE_URL = 'https://itunes.apple.com'
-/** Apple serves 30-second clips from this host only; other preview URLs are dropped. */
-export const APPLE_PREVIEW_HOST = 'https://audio-ssl.itunes.apple.com/'
 // Whole-lookup budget: short enough that playback still follows the user's click.
 const LOOKUP_BUDGET_MS = 4000
 // Wide enough to see every artist with the same name, so duplicates are refused.
@@ -38,9 +38,6 @@ type RawSong = {
   artistName?: unknown
   previewUrl?: unknown
 }
-
-export const normalizeArtistName = (name: string) =>
-  name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 
 function resultsOf<T>(body: RawResults): T[] | null {
   return Array.isArray(body?.results) ? (body.results as T[]) : null
@@ -108,7 +105,7 @@ export function createItunesClient(config?: {
     })
     const artists = resultsOf<RawArtist>(await get(`/search?${params.toString()}`, deadline))
     if (!artists) throw new Error('Unexpected Apple search response')
-    const wanted = normalizeArtistName(artistName)
+    const wanted = normalizeExactName(artistName)
     const ids = new Set<number>()
     for (const artist of artists) {
       if (
@@ -116,7 +113,7 @@ export function createItunesClient(config?: {
         Number.isSafeInteger(artist.artistId) &&
         artist.artistId > 0 &&
         typeof artist.artistName === 'string' &&
-        normalizeArtistName(artist.artistName) === wanted
+        normalizeExactName(artist.artistName) === wanted
       ) {
         ids.add(artist.artistId)
       }
@@ -138,7 +135,7 @@ export function createItunesClient(config?: {
   }): Promise<AppleSongLookup> {
     const artistId =
       query.artistId && ARTIST_ID_PATTERN.test(query.artistId) ? query.artistId : undefined
-    const key = artistId ? `id:${artistId}` : `name:${normalizeArtistName(query.artistName)}`
+    const key = artistId ? `id:${artistId}` : `name:${normalizeExactName(query.artistName)}`
     const cached = cache.get(key)
     if (cached && cached.expiresAt > now()) return cached.lookup
     if (cached) cache.delete(key)

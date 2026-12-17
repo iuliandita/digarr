@@ -16,8 +16,7 @@ import { postgresConnectionOptions } from './postgres-options'
 const MIGRATIONS_FOLDER = path.join(process.cwd(), 'drizzle')
 
 export type MigrationTargetSpec =
-  | { backend: 'pglite'; path: string }
-  | { backend: 'postgres'; dsn: string }
+  { backend: 'pglite'; path: string } | { backend: 'postgres'; dsn: string }
 
 export interface TargetConnection {
   backend: 'pglite' | 'postgres'
@@ -51,12 +50,7 @@ export function assertSafePglitePath(p: string): string {
 
 // Code-only classification (never the message, which can embed the DSN).
 export type TargetConnectionErrorCode =
-  | 'unreachable'
-  | 'auth_failed'
-  | 'timeout'
-  | 'db_missing'
-  | 'invalid_path'
-  | 'unknown'
+  'unreachable' | 'auth_failed' | 'timeout' | 'db_missing' | 'invalid_path' | 'unknown'
 
 export function classifyTargetError(err: unknown): TargetConnectionErrorCode {
   const code =

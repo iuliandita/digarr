@@ -20,6 +20,8 @@ export type TasteProfile = {
   topArtists: Array<{
     name: string
     mbid?: string
+    /** MusicBrainz disambiguation; when set, the prompt row also carries the mbid. */
+    disambiguation?: string
     playCount: number
     tasteWeight?: number
     preferenceBasis?: 'rank' | 'membership' | 'source-weight'
@@ -100,14 +102,7 @@ export type ScoredArtist = ResolvedArtist & {
 }
 
 export type PipelineStage =
-  | 'collect'
-  | 'analyze'
-  | 'discover'
-  | 'resolve'
-  | 'score'
-  | 'filter'
-  | 'store'
-  | 'complete'
+  'collect' | 'analyze' | 'discover' | 'resolve' | 'score' | 'filter' | 'store' | 'complete'
 
 export type PipelineProgress = {
   stage: PipelineStage

@@ -19,8 +19,7 @@ export async function getDiscoveryModeSkipTlsVerify(): Promise<boolean> {
 }
 
 export type DiscoveryModeTokenResult =
-  | { ok: true; token: string }
-  | { ok: false; reason: ProviderAuthReason; message: string }
+  { ok: true; token: string } | { ok: false; reason: ProviderAuthReason; message: string }
 
 /**
  * Resolve a provider token for a discovery run, keeping the real failure

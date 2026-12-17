@@ -323,6 +323,7 @@ function createServer(deps: AppDependencies, c: Context<HonoEnv>, operations: Ho
         results: matches.map((artist) => ({
           name: artist.name,
           mbid: artist.mbid,
+          ...(artist.disambiguation ? { disambiguation: artist.disambiguation } : {}),
           genres: artist.genres,
           popularity: artist.popularity,
           listeners: artist.listeners,

@@ -3,15 +3,7 @@ import { useI18n } from '../lib/i18n'
 import { Button } from './ui/button'
 
 export type MonitorOption =
-  | 'all'
-  | 'new'
-  | 'missing'
-  | 'existing'
-  | 'latest'
-  | 'first'
-  | 'selected'
-  | 'popular'
-  | 'none'
+  'all' | 'new' | 'missing' | 'existing' | 'latest' | 'first' | 'selected' | 'popular' | 'none'
 
 type Props = {
   onApprove: (option: MonitorOption, selectedAlbumIds?: string[]) => void

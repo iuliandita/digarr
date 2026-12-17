@@ -1,6 +1,6 @@
 # API Reference
 
-This reference covers v2.4.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
+This reference covers v2.5.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
 
 Except for [MCP](#mcp), all endpoints require either a `digarr_session` cookie or an
 `Authorization: Bearer <token>` header unless marked as public. Personal API tokens are recommended for scripts; bearer sessions
@@ -364,8 +364,10 @@ rate-limited lookups are not cached as misses.
 
 **POST /api/v1/pipeline/quick-discover** body:
 ```json
-{ "artistName": "Radiohead" }
+{ "artistName": "Radiohead", "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711" }
 ```
+
+`mbid` is optional. When it is set, the seed is looked up by that MusicBrainz ID and the name is not searched again. Without it, a name shared by several MusicBrainz artists cannot be resolved and no seed is stored; the job then completes with `seedUnresolved: true` in its metadata, shown in Job History. The Search page sends the result's MBID when it has one ([#1306](https://github.com/iuliandita/digarr/issues/1306)).
 
 In v2.0.0, Quick Discover treats the submitted artist as an explicit add-to-queue request: it resolves the seed through MusicBrainz and retains its score of `1.0`. Before storage, both the seed and similar results follow the same library, existing-recommendation, permanent-block, owner-scoped rejection-cooldown, and score-threshold checks. The seed can remain pending even when no similar artists are found; a newly saved seed is excluded from the later similar results.
 
@@ -795,7 +797,7 @@ Lidarr target config has two shapes. `{"useServerConnection":true}` uses the Lid
 
 Example create bodies: `{"type":"lidarr","name":"Music","userId":2,"config":{"useServerConnection":true}}` and `{"type":"lidarr","name":"Other Lidarr","userId":2,"config":{"url":"http://lidarr2:8686","apiKey":"<key>","rootFolderId":3}}`.
 
-slskd config accepts `searchIntervalSeconds` (default 3, clamped to 1-60 seconds). Search creation is spaced per target; HTTP 409/429 defers jobs with a 10-minute exponential cooldown capped at 60 minutes without failing them or consuming an acquisition attempt.
+slskd config accepts `releaseTypes`, a non-empty array of `album`, `ep`, `single`, `compilation` and `live` that selects which release types artist approvals queue (default `["album", "ep"]`; see [Importing slskd downloads into Lidarr](OPERATIONS.md#importing-slskd-downloads-into-lidarr)). It also accepts `searchIntervalSeconds` (default 3, clamped to 1-60 seconds). Search creation is spaced per target; HTTP 409/429 defers jobs with a 10-minute exponential cooldown capped at 60 minutes without failing them or consuming an acquisition attempt.
 
 For linked slskd targets with `lidarrDownloadPath`, the saved connection test also probes the enabled same-owner Lidarr directory. Its response keeps `success` and `message`, with `details.messageKey` and `details.params` (positional strings, possibly empty): `settings.slskdPathOk`, `settings.slskdPathUnavailable`, `settings.slskdPathIncomplete`, `settings.slskdLinkedLidarrUnavailable`, `settings.slskdPathTimeout` (timeout seconds), `settings.slskdPathHttpError` (HTTP status), or `settings.slskdPathUnreachable` (redacted upstream error). Clients can translate those keys, substituting `{0}` from `params`. `message` stays the English rendering. Messages contain no configured paths or credentials. The directory probe and incomplete-folder heuristic have the [documented limits](OPERATIONS.md#importing-slskd-downloads-into-lidarr).
 
@@ -995,6 +997,8 @@ Each source includes a `stability` field (`stable` or `experimental`). TIDAL and
 - `q` - required search string
 - `sources` - optional comma-separated source IDs
 - `limit` - integer, clamped to 1-50 (default 20). Non-integer values return `400`
+
+The response is `{ results }`. Each result has `name`, `images`, `genres`, `sources`, `inLibrary` and `inRecommendations`, plus optional `mbid`, `popularity`, `listeners` and `disambiguation` (MusicBrainz's note that tells same-named artists apart, present only when MusicBrainz has one).
 
 When one enabled source fails, Digarr still returns results from the healthy sources when possible.
 
@@ -1299,7 +1303,7 @@ Settings notes:
   `403` for non-admin callers, and `502` when the upstream service probe fails
 - The `502` body's `detail` field carries the upstream failure message (secrets redacted,
   capped at 300 chars) so the caller can see e.g. which model name the provider rejected
-- Send a JSON object for probes: `{}` uses saved credentials where supported. Missing, empty, malformed, or non-object payloads return `400` problem+json with type `/problems/probe-invalid-input` before saved credentials are read. Access checks run first. Where supported, non-empty connection and credential strings override saved values. Except for the explicit AudioMuse token/URL clearing rules above, empty strings (including URLs, API keys, tokens, usernames, passwords, provider, and model) fall back to saved values, so a successful probe may test the previous configuration rather than the empty values supplied. For Lidarr, omitted `skipTlsVerify` uses the saved value, defaulting to false when unset. Explicit `true` or `false` overrides it; other supplied types return `400` without running a probe.
+- Send a JSON object for probes: `{}` uses saved credentials where supported. Missing, empty, malformed, or non-object payloads return `400` problem+json with type `/problems/probe-invalid-input` before saved credentials are read. Access checks run first. Where supported, non-empty connection and credential strings override saved values. Except for the explicit AudioMuse token/URL clearing rules above, empty strings (including URLs, API keys, tokens, usernames, passwords, provider, and model) fall back to saved values, so a successful probe may test the previous configuration rather than the empty values supplied. Every probe rejects a supplied `skipTlsVerify` that is not a boolean with `400` before running. For Lidarr, omitted `skipTlsVerify` uses the saved value, defaulting to false when unset, and explicit `true` or `false` overrides it.
 - Probe selectors have separate clearing rules: Plex `sectionId: ""` selects automatic library detection, and `accountId: null` tests library-only access. Jellyfin/Emby `libraryId: ""` selects all libraries. Omitted selectors reuse saved values; `sectionId: null` and `libraryId: null` also reuse saved values. These probe rules differ from saving null selectors through settings PATCH.
 - The `plex` probe additionally returns the selected library and every music-type library on
   the server: `{ "sectionId": "5", "sections": [{ "key": "5", "title": "Music" }] }`. Save the

@@ -37,7 +37,7 @@ FROM ${RUNTIME_IMAGE}
 # The app never needs privilege elevation; dropping setuid/setgid bits removes the
 # mount/su paths that unfixed util-linux CVEs could reach (#863).
 RUN if [ -f /etc/alpine-release ]; then \
-    apk add --no-cache 'libcrypto3>=3.5.8-r0' 'libssl3>=3.5.8-r0'; \
+    apk upgrade --no-cache; \
     elif [ -f /etc/debian_version ]; then \
     apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \
     rm -rf /var/lib/apt/lists/*; \
