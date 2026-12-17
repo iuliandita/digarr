@@ -24,6 +24,7 @@ import { score } from '@/core/pipeline/score'
 import { store } from '@/core/pipeline/store'
 import { getAudioMuseConfig } from '@/core/plugins/audiomuse'
 import { resolveProviderToken } from '@/core/provider-auth'
+import { normalizeExactName } from '@/core/text/exact-name'
 import type { DiscoveredArtist, ScoredArtist } from '@/core/types'
 import { errMsg, logAndSanitize } from '@/core/validation'
 import { upsertArtist } from '@/db/queries/artists'
@@ -439,8 +440,12 @@ export function pipelineRoutes(deps: AppDependencies) {
                 {
                   name: trimmedArtistName,
                   ...(seed ? { mbid: seed.mbid } : {}),
+                  ...(seed?.disambiguation ? { disambiguation: seed.disambiguation } : {}),
                   playCount: 100,
                   source: 'listenbrainz' as const,
+                  ...(seedTags.length > 0
+                    ? { genres: seedTags, genreSource: 'artist-cache' as const }
+                    : {}),
                 },
               ],
               // Resolved tags are most-voted first; weight by rank, top tag 1.0.
@@ -454,7 +459,10 @@ export function pipelineRoutes(deps: AppDependencies) {
             })
             aiUsage = provider.lastUsage ?? null
             const seedNames = [trimmedArtistName]
+            const seedName = normalizeExactName(trimmedArtistName)
             for (const rec of aiRecs) {
+              // The seed's own name can resolve to a same-name artist; the guards below skip exact matches.
+              if (normalizeExactName(rec.artistName) === seedName) continue
               if (hasNameConfusion(rec.artistName, seedNames)) continue
               if (reasoningMentionsTopArtist(rec.reasoning, rec.artistName, seedNames)) continue
               discovered.push({

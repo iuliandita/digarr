@@ -134,6 +134,7 @@ export function buildRecommendationUserTurn(profile: TasteProfile): string {
       (a) =>
         `- ${JSON.stringify({
           artistName: a.name,
+          ...(a.disambiguation ? { mbid: a.mbid, disambiguation: a.disambiguation } : {}),
           source: a.source,
           seedWeight: a.playCount,
           ...(a.tasteWeight !== undefined ? { tasteWeight: a.tasteWeight } : {}),

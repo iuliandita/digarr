@@ -314,7 +314,7 @@
         "src/server/routes/mcp.ts": "0b1ec3b03d372b60cbacb8679fe2f1a6e826ae83de9972ce440a3e008cfb8ba9",
         "src/server/routes/media.ts": "900304a477a47ea0433eed2b4cd846c1fe0fe458484eed680eecd30a4f50284e",
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
-        "src/server/routes/pipeline.ts": "0bc63e48c45c0ce79857b2669ae1c923c8e7f3d016a46faefa83e0177052d48a",
+        "src/server/routes/pipeline.ts": "1834e5d7b7d0b30d2c217127faad3734b5357ef5fc90baf459e649bc525f2a98",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "8b3c3777e3ad9c39503d09522d84c5666b12d5f78d6c83349afb07050835b56b",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "3071bd779e4e7109832fc166fe72e179de9b45635d3a5257ee2b9776e3941f87",
+      "digest": "68a0d29c4344f3880f20f218e6916c59b2b2e5377bb47b2c3790f34a6d96f190",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "quick discover request and response shapes are unchanged; only the ai profile and rec filtering inside the background job changed",
+        "note": "quick discover request and response shapes are unchanged; only the AI prompt seed row and AI rec filtering change internally",
         "breaking": "none",
         "migration": "",
-        "digest": "3071bd779e4e7109832fc166fe72e179de9b45635d3a5257ee2b9776e3941f87"
+        "digest": "68a0d29c4344f3880f20f218e6916c59b2b2e5377bb47b2c3790f34a6d96f190"
       }
     },
     "interface": {
@@ -671,7 +671,7 @@
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
         "src/core/pipeline/orchestrator.ts": "c732978043c01108492c8a6d96116eb82a974ab1039736165105d7ccdfed43d6",
         "src/core/pipeline/recently-played.ts": "1470f3b9f79ddb0539388c2f6670993f36c70e3eb169d9c6c649068e216ef6e5",
-        "src/core/pipeline/resolve.ts": "4b2d3becee21e27e3a3b51b9dc7f366c9257f7a12cebdd5c3ae409062712fec7",
+        "src/core/pipeline/resolve.ts": "b5d94071090893fbb4c4a91624d5c3a847019883433d7d294b1dccb2ce738558",
         "src/core/pipeline/scheduled-run.ts": "8a6c933e8f86261184e0fdd656997f6f0e2e176165f14ed3991bfd485abd8f81",
         "src/core/pipeline/score.ts": "53ff3e1f2d247b2cfc4ad0609e0e631642032432ac009abf9863810527cf34f1",
         "src/core/pipeline/store.ts": "cd251208ace286ca722a880c376fb10ba4cfd3ec9272b04fc3a827cf10474ed0",
@@ -710,7 +710,7 @@
         "src/core/providers/ollama.ts": "4a15373a3fd24a64a536af6b07d4327ea2b41853c099ea3aee93eaf38a74b474",
         "src/core/providers/openai-compatible.ts": "b3ba55273c7c5c7439018ea746df8ba9590ab036c31a6f36cb9d6484f011d170",
         "src/core/providers/openai.ts": "e7bb201fff1357aa23b36efb8d4a5a02c49653db64a240ef2b4303c907d8ab7c",
-        "src/core/providers/prompt.ts": "dec07279f384915d533f48771ee3f81251652f40adee01753746ad5b29d24182",
+        "src/core/providers/prompt.ts": "fb6b865e22ce6f4c62684bd69a15996e4eaeeca86e18d28e91889d3939041524",
         "src/core/providers/registry.ts": "e8fe8065a20d9f3dca9181e18b3766b675d589435dac5beb85d583a550f75ec4",
         "src/core/providers/retry.ts": "479bb4ea06df767bc8a2f49a0f7753ff8eeb6fa11c0d1f9f472bb364496a9623",
         "src/core/providers/timeout.ts": "f80df304b79e899e2b670c18a08930edd4a1147daef76d9752aac7288a359441",
@@ -720,7 +720,7 @@
         "src/core/scrobbler-write-back.ts": "23f0bcdd53b4e7d93a698b6764bdb9420355cb112b76690311381262b83334e5",
         "src/core/search/catalog.ts": "25f07b63544c954435e9ce1d2b908137f4aac834613893a9f33f6ba86780eca4",
         "src/core/search/enrich.ts": "f9338f83f54adffc5557e715b10b977e1b203f1a222ba788611789a27eee37ab",
-        "src/core/search/multi-source.ts": "e3a2b62f839ae228a770b6e37fbeb3d4779e33d78abf7463a03e1fe0914e60c5",
+        "src/core/search/multi-source.ts": "fe1e30525b17fd2d2bfcee32d8dc1ecf03545fa26fce507f213f1277f16c2636",
         "src/core/search/relevance.ts": "1cb5314282187c74d205e7db0fce7d7b85e01053cba8b35d56f5b7cbab1b2e3f",
         "src/core/search/sources/bandcamp.ts": "8600f3f41d1b4937a4fc2540082669e6193d445e6b3e6672ff5ea5c82cb11199",
         "src/core/search/sources/deezer.ts": "1658c028a61594689096c4aa9ad1a7cec3c37fbdc7739532834e5f070eefa8d8",
@@ -776,20 +776,20 @@
         "src/core/targets/types.ts": "bffd655744b5a20a48ce97b7fbfd3247f3d269a3522957c0de682e3774a70afe",
         "src/core/text/exact-name.ts": "a06de043b60922ceed1cb2596608d1b90cf6849c3fb9480e1c3ac59b5d575aba",
         "src/core/text/strip-control-chars.ts": "5d8ac1fa99a60c972c95346163f53335b80a517dd29a4e21066bc1460f3cc2f8",
-        "src/core/types.ts": "ac7edd76cbd5b52cc1a99277ea12e2a5235a9e6f2dc127e43349582a2e609380",
+        "src/core/types.ts": "50824fe3e91ee6f647d49b3eae0feb2adbf63d6782e9256375b2dff7ed65ff17",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
         "src/core/validation.ts": "c67443ddbaa236bfbe3d31c29668531e20fce1c7cb53b206c2e392ac419d8af1",
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "1dd57f8f81613b93ee5cf823c4385ae64f1e7ec95d75211734dcc6378c83221a",
+      "digest": "f4e69a47959b93d333cfaf5dc5ae34a5e82118d25c4be7330ea41120ac34892b",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "internal ranking, genre filtering and same-name guards; no documented feature or setting changes",
+        "note": "internal ranking, folding, prompt and stored-genre details for same-name artists; no user-facing docs describe them; changelog covers the behavior",
         "breaking": "none",
         "migration": "",
-        "digest": "1dd57f8f81613b93ee5cf823c4385ae64f1e7ec95d75211734dcc6378c83221a"
+        "digest": "f4e69a47959b93d333cfaf5dc5ae34a5e82118d25c4be7330ea41120ac34892b"
       }
     },
     "deployment": {

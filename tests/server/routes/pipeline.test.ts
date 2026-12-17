@@ -634,6 +634,7 @@ describe('quick-discover seed policy and completed storage counts', () => {
       artists.map((artist) => ({
         mbid: artist.name === 'Seed Artist' ? seedMbid : artist.name,
         name: artist.name,
+        ...(artist.name === 'Seed Artist' ? { disambiguation: 'UK band' } : {}),
         tags: artist.name === 'Seed Artist' ? ['trip hop', 'electronic'] : [],
         genres: [],
         streamingUrls: {},
@@ -762,7 +763,8 @@ describe('quick-discover seed policy and completed storage counts', () => {
   it.each([
     { names: [], stored: 1 },
     { names: ['Similar Artist'], stored: 2 },
-    { names: ['Seed Artist', 'Similar Artist'], stored: 2 },
+    { names: ['Seed Artist', 'Similar Artist'], stored: 2, discovered: 1 },
+    { names: [' seed  ARTIST '], stored: 1, discovered: 0 },
     { names: ['Below Threshold'], stored: 1 },
     { names: ['Seed Artist Tribute'], stored: 1, discovered: 0 },
   ])(
@@ -875,7 +877,14 @@ describe('quick-discover seed policy and completed storage counts', () => {
             topArtists: [
               {
                 name: 'Seed Artist',
-                ...(mbid ? { mbid } : {}),
+                ...(mbid
+                  ? {
+                      mbid,
+                      disambiguation: 'UK band',
+                      genres: ['trip hop', 'electronic'],
+                      genreSource: 'artist-cache',
+                    }
+                  : {}),
                 playCount: 100,
                 source: 'listenbrainz',
               },

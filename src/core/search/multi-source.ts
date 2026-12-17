@@ -46,6 +46,8 @@ type SearchOptions = {
 }
 
 const SOURCE_TIMEOUT_MS = 5000
+// Sources fetch at least this many, so same-name folding sees every candidate under a small limit.
+const SOURCE_FETCH_FLOOR = 25
 // A name-only row folds into one of several same-name MBID rows only when its MB evidence dominates.
 const FOLD_VOTE_RATIO = 5
 const FOLD_MIN_VOTES = 10
@@ -110,7 +112,10 @@ export async function multiSourceSearch(
     availableSources.map((source) =>
       queue.add(async () => {
         try {
-          const results = await withTimeout(source.search(query, limit), SOURCE_TIMEOUT_MS)
+          const results = await withTimeout(
+            source.search(query, Math.max(limit, SOURCE_FETCH_FLOOR)),
+            SOURCE_TIMEOUT_MS,
+          )
           allResults.push(...results)
         } catch (err: unknown) {
           console.warn(`[search] source "${source.id}" failed:`, errMsg(err))
@@ -172,14 +177,16 @@ export async function multiSourceSearch(
   }
 
   const merged = Array.from(byKey.values())
+  // A name-only row left beside same-name MBID rows cannot be told apart, so it ranks below them.
+  const unmatchedSameName = (row: MergedSearchResult) =>
+    !row.mbid && mbidRowsByName.has(normalizeKey(row.name))
 
   merged.sort((a, b) => {
     const relevanceDiff = computeNameRelevance(query, b.name) - computeNameRelevance(query, a.name)
     if (relevanceDiff !== 0) return relevanceDiff
 
-    // An unmatched row cannot be resolved to an artist, so it ranks below matched ones.
-    const mbidDiff = Number(Boolean(b.mbid)) - Number(Boolean(a.mbid))
-    if (mbidDiff !== 0) return mbidDiff
+    const unmatchedDiff = Number(unmatchedSameName(a)) - Number(unmatchedSameName(b))
+    if (unmatchedDiff !== 0) return unmatchedDiff
 
     const sourceDiff = b.sources.length - a.sources.length
     if (sourceDiff !== 0) return sourceDiff
