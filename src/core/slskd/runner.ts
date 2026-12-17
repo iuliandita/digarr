@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto'
 import type { MBReleaseGroup } from '@/core/clients/musicbrainz'
 import { normalizeAlbumTitle } from '@/core/library/normalize'
+import {
+  DEFAULT_SLSKD_RELEASE_TYPES,
+  SLSKD_RELEASE_TYPES,
+  type SlskdReleaseType,
+} from '@/core/targets/types'
 
 export type SlskdRunnerReleaseGroup = Pick<MBReleaseGroup, 'type' | 'secondaryTypes'> & {
   releaseGroupMbid: string
@@ -33,6 +38,8 @@ export type SlskdRunnerQueueAlbumInput = {
 }
 
 export type SlskdRunnerDeps = {
+  // Per-target selection; unset keeps the albums + EPs default.
+  releaseTypes?: readonly SlskdReleaseType[]
   resolveReleaseGroups: (artistMbid: string) => Promise<SlskdRunnerReleaseGroup[]>
   findActiveJob: (workKey: string) => Promise<{ id: number } | null>
   createJob: (input: {
@@ -60,26 +67,51 @@ export function buildSlskdWorkKey(
   return `slskd:${hash}`
 }
 
+export function resolveSlskdReleaseTypes(value: unknown): readonly SlskdReleaseType[] {
+  const picked = Array.isArray(value)
+    ? SLSKD_RELEASE_TYPES.filter((type) => value.includes(type))
+    : []
+  return picked.length > 0 ? picked : DEFAULT_SLSKD_RELEASE_TYPES
+}
+
+// Primary type album/ep/single with no secondary types counts as itself. Compilation
+// and Live are MusicBrainz secondary types on any of those primaries and need their own
+// selection. Any other secondary type (Remix, DJ-mix, Soundtrack...) or primary
+// (Other, Broadcast) is never queued, and neither is missing secondary-type data.
+function matchesSelection(release: SlskdRunnerReleaseGroup, selected: ReadonlySet<string>) {
+  const primary = release.type.toLowerCase()
+  if (primary !== 'album' && primary !== 'ep' && primary !== 'single') return false
+  const secondary = release.secondaryTypes?.map((type) => type.toLowerCase())
+  if (!secondary) return false
+  if (secondary.length === 0) return selected.has(primary)
+  return secondary.every(
+    (type) => (type === 'compilation' || type === 'live') && selected.has(type),
+  )
+}
+
 export function createSlskdRunner(deps: SlskdRunnerDeps) {
   async function queueArtist(input: SlskdRunnerQueueInput): Promise<{ success: boolean }> {
     const candidates = await deps.resolveReleaseGroups(input.artist.mbid)
-    const isAlbum = (release: SlskdRunnerReleaseGroup) => release.type.toLowerCase() === 'album'
-    const studio = candidates.filter(
-      (release) =>
-        (isAlbum(release) || release.type.toLowerCase() === 'ep') &&
-        release.secondaryTypes?.length === 0 &&
-        normalizeAlbumTitle(release.releaseTitle),
+    const selected = new Set<string>(deps.releaseTypes ?? DEFAULT_SLSKD_RELEASE_TYPES)
+    const wanted = candidates.filter(
+      (release) => matchesSelection(release, selected) && normalizeAlbumTitle(release.releaseTitle),
     )
-    // distinct albums can share a title (self-titled records), so only EPs collapse
-    const albumTitles = new Set(
-      studio.filter(isAlbum).map((release) => normalizeAlbumTitle(release.releaseTitle)),
-    )
-    const epTitles = new Set<string>()
-    const releaseGroups = studio.filter((release) => {
-      if (isAlbum(release)) return true
-      const title = normalizeAlbumTitle(release.releaseTitle)
-      if (albumTitles.has(title) || epTitles.has(title)) return false
-      epTitles.add(title)
+    const titleOf = (release: SlskdRunnerReleaseGroup) => normalizeAlbumTitle(release.releaseTitle)
+    const primaryOf = (release: SlskdRunnerReleaseGroup) => release.type.toLowerCase()
+    // distinct albums can share a title (self-titled records), so albums never collapse;
+    // an EP collapses into a same-title album, a single into a same-title album or EP.
+    const titlesOf = (primary: string) =>
+      new Set(wanted.filter((r) => primaryOf(r) === primary).map(titleOf))
+    const albumTitles = titlesOf('album')
+    const epTitles = titlesOf('ep')
+    const seen = new Set<string>()
+    const releaseGroups = wanted.filter((release) => {
+      const primary = primaryOf(release)
+      if (primary === 'album') return true
+      const title = titleOf(release)
+      if (albumTitles.has(title) || seen.has(`${primary}:${title}`)) return false
+      if (primary === 'single' && epTitles.has(title)) return false
+      seen.add(`${primary}:${title}`)
       return true
     })
 

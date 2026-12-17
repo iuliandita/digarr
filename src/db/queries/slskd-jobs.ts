@@ -8,10 +8,7 @@ import type { Database } from '@/db'
 import { SLSKD_ACTIVE_JOB_STATES, slskdJobs } from '@/db/schema'
 
 export type SlskdJobState =
-  | (typeof SLSKD_ACTIVE_JOB_STATES)[number]
-  | 'completed'
-  | 'failed'
-  | 'cancelled'
+  (typeof SLSKD_ACTIVE_JOB_STATES)[number] | 'completed' | 'failed' | 'cancelled'
 
 export type CreateSlskdJobInput = {
   userId?: number | null

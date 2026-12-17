@@ -15,6 +15,11 @@ import { buildDiscoveryModeJobMetadata } from '@/core/discovery-modes/run'
 import { detectPromptLocale } from '@/core/i18n/prompt-locale'
 import { recordFailureSafely } from '@/core/jobs/record-failure-safely'
 import { buildAutoApproveDeps } from '@/core/pipeline/auto-approve-deps'
+import {
+  hasNameConfusion,
+  normalizeName,
+  reasoningMentionsTopArtist,
+} from '@/core/pipeline/discover'
 import { filter } from '@/core/pipeline/filter'
 import { createArtistImageClients } from '@/core/pipeline/image-clients'
 import type { PipelineDeps } from '@/core/pipeline/orchestrator'
@@ -23,7 +28,8 @@ import { score } from '@/core/pipeline/score'
 import { store } from '@/core/pipeline/store'
 import { getAudioMuseConfig } from '@/core/plugins/audiomuse'
 import { resolveProviderToken } from '@/core/provider-auth'
-import type { ScoredArtist } from '@/core/types'
+import { normalizeExactName } from '@/core/text/exact-name'
+import type { DiscoveredArtist, ScoredArtist } from '@/core/types'
 import { errMsg, logAndSanitize } from '@/core/validation'
 import { upsertArtist } from '@/db/queries/artists'
 import { getUserConnections } from '@/db/queries/users'
@@ -40,6 +46,9 @@ import { createPipelineSSEStream } from '@/server/sse'
 import type { HonoEnv } from '@/server/types'
 
 let rescanRunning = false
+
+// Seed tags sent to the AI as top genres for quick discover.
+const QUICK_DISCOVER_SEED_GENRES = 5
 
 export function pipelineRoutes(deps: AppDependencies) {
   const router = new Hono<HonoEnv>()
@@ -260,7 +269,7 @@ export function pipelineRoutes(deps: AppDependencies) {
       )
     }
 
-    const { artistName } = c.req.valid('json')
+    const { artistName, mbid: seedMbid } = c.req.valid('json')
     const trimmedArtistName = artistName
 
     const settings = await deps.getSettings()
@@ -380,6 +389,7 @@ export function pipelineRoutes(deps: AppDependencies) {
           [
             {
               name: trimmedArtistName,
+              ...(seedMbid ? { mbid: seedMbid } : {}),
               similarityScore: 1.0,
               aiReasoning: 'Directly added from mood discovery.',
               source: 'mood',
@@ -387,6 +397,7 @@ export function pipelineRoutes(deps: AppDependencies) {
           ],
           mb,
         )
+        const seedUnresolved = seedResolved.length === 0
         const seedScored = score(seedResolved, [], prefs.scoringWeights, new Map())
         for (const artist of seedScored) artist.score = 1.0
         await storeAndCount(
@@ -401,27 +412,24 @@ export function pipelineRoutes(deps: AppDependencies) {
         )
 
         // Find similar artists via Last.fm + AI
-        const discovered: Array<{
-          name: string
-          similarityScore: number
-          aiReasoning?: string
-          source: string
-        }> = []
+        const discovered: DiscoveredArtist[] = []
 
-        // Get similar from Last.fm
-        if (lastfmApiKey && lastfmApiKey !== '***') {
+        // Get similar from Last.fm. An explicit mbid that MusicBrainz could not confirm
+        // skips the lookup: a name-only fallback may pick a same-name artist.
+        if (lastfmApiKey && lastfmApiKey !== '***' && !(seedMbid && seedUnresolved)) {
           const lfm = createLastFmClient(lastfmUsername, lastfmApiKey)
           try {
-            const similar = await lfm.getSimilarArtists(trimmedArtistName)
+            const similar = await lfm.getSimilarArtists(trimmedArtistName, seedResolved[0]?.mbid)
             discovered.push(...similar)
           } catch (err: unknown) {
             console.warn('Last.fm similar artists lookup failed:', errMsg(err))
           }
         }
 
-        // Get AI recommendations focused on this artist
+        // Get AI recommendations focused on this artist. Like Last.fm, an explicit mbid
+        // MusicBrainz could not confirm skips it: the bare name may mean a same-name artist.
         let aiUsage: unknown = null
-        if (settings.aiProvider && settings.aiModel) {
+        if (settings.aiProvider && settings.aiModel && !(seedMbid && seedUnresolved)) {
           try {
             const provider = await deps.providerRegistry.create(settings.aiProvider as string, {
               apiKey: (settings.aiApiKey as string) ?? null,
@@ -429,21 +437,46 @@ export function pipelineRoutes(deps: AppDependencies) {
               baseUrl: (settings.aiBaseUrl as string) ?? null,
               timeoutSeconds: envConfig.aiTimeoutSeconds ?? null,
             })
+            const seed = seedResolved[0]
+            const seedTags = seed?.tags.slice(0, QUICK_DISCOVER_SEED_GENRES) ?? []
             const aiRecs = await provider.getRecommendations({
               topArtists: [
-                { name: trimmedArtistName, playCount: 100, source: 'listenbrainz' as const },
+                {
+                  name: trimmedArtistName,
+                  ...(seed ? { mbid: seed.mbid } : {}),
+                  ...(seed?.disambiguation ? { disambiguation: seed.disambiguation } : {}),
+                  playCount: 100,
+                  source: 'listenbrainz' as const,
+                  ...(seedTags.length > 0
+                    ? { genres: seedTags, genreSource: 'artist-cache' as const }
+                    : {}),
+                },
               ],
-              topGenres: [],
+              // Resolved tags are most-voted first; weight by rank, top tag 1.0.
+              topGenres: seedTags.map((name, i) => ({
+                name,
+                weight: (seedTags.length - i) / seedTags.length,
+              })),
               listeningPatterns: { totalListens: 0, recentTrend: 'stable' as const },
               responseLocale,
               promptLocale,
             })
             aiUsage = provider.lastUsage ?? null
+            // The submitted name may be an alias of the resolved artist: guard against both.
+            const seedNames = [trimmedArtistName, ...(seed ? [seed.name] : [])]
+            const seedKey = (name: string) => normalizeName(normalizeExactName(name))
+            const seedKeys = new Set(seedNames.map(seedKey))
             for (const rec of aiRecs) {
+              // The seed's own name can resolve to a same-name artist; the guards below skip exact matches.
+              if (seedKeys.has(seedKey(rec.artistName))) continue
+              if (hasNameConfusion(rec.artistName, seedNames)) continue
+              if (reasoningMentionsTopArtist(rec.reasoning, rec.artistName, seedNames)) continue
               discovered.push({
                 name: rec.artistName,
                 similarityScore: rec.confidence,
                 aiReasoning: rec.reasoning,
+                suggestedAlbum: rec.suggestedAlbum,
+                genres: rec.genres,
                 source: 'ai' as const,
               })
             }
@@ -484,6 +517,7 @@ export function pipelineRoutes(deps: AppDependencies) {
               seedArtist: trimmedArtistName,
               artistsDiscovered: discovered.length,
               artistsStored,
+              ...(seedUnresolved ? { seedUnresolved } : {}),
               ...(aiUsage ? { aiUsage } : {}),
             },
           })

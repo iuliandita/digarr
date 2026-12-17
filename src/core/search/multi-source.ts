@@ -13,6 +13,8 @@ export type SearchSource = {
 export type SearchResult = {
   name: string
   mbid?: string
+  /** MusicBrainz's note telling same-named artists apart. */
+  disambiguation?: string
   images: { url: string; source: string }[]
   genres: string[]
   popularity?: number
@@ -20,11 +22,20 @@ export type SearchResult = {
   sourceId: string
   sourceUrl?: string
   externalId?: string
+  /** Internal: sum of positive MusicBrainz tag votes, for name-only folding. Never returned. */
+  mbTagVotes?: number
+  /**
+   * Internal: highest mbTagVotes among the other same-name artists in the full MusicBrainz
+   * response, including rows the source did not return; set only when such a rival exists.
+   * Never returned.
+   */
+  mbRivalVotes?: number
 }
 
 export type MergedSearchResult = {
   name: string
   mbid?: string
+  disambiguation?: string
   images: { url: string; source: string }[]
   genres: string[]
   popularity?: number
@@ -41,6 +52,17 @@ type SearchOptions = {
 }
 
 const SOURCE_TIMEOUT_MS = 5000
+// Sources are asked for at least this many (each may cap lower), so a small limit does not
+// starve same-name folding of candidates.
+const SOURCE_FETCH_FLOOR = 25
+// A name-only row folds into one of several same-name MBID rows only when its MB evidence dominates.
+const FOLD_VOTE_RATIO = 5
+const FOLD_MIN_VOTES = 10
+
+/** Name key for merging rows without an MBID and for same-name folding. */
+export function searchNameKey(name: string): string {
+  return name.toLowerCase().trim()
+}
 
 function popularityTieBreaker(result: MergedSearchResult): number {
   const popularity = result.popularity ?? 0
@@ -52,14 +74,19 @@ function popularityTieBreaker(result: MergedSearchResult): number {
 }
 
 function mergeInto(target: MergedSearchResult, extra: MergedSearchResult): void {
+  if (!target.disambiguation && extra.disambiguation) target.disambiguation = extra.disambiguation
   const urls = new Set(target.images.map((i) => i.url))
-  for (const img of extra.images) if (!urls.has(img.url)) target.images.push(img)
+  for (const img of extra.images) {
+    if (urls.has(img.url)) continue
+    target.images.push(img)
+    urls.add(img.url)
+  }
   for (const g of extra.genres) if (!target.genres.includes(g)) target.genres.push(g)
   if (extra.popularity !== undefined) {
-    target.popularity = Math.max(target.popularity ?? 0, extra.popularity)
+    target.popularity = Math.max(target.popularity ?? extra.popularity, extra.popularity)
   }
   if (extra.listeners !== undefined) {
-    target.listeners = Math.max(target.listeners ?? 0, extra.listeners)
+    target.listeners = Math.max(target.listeners ?? extra.listeners, extra.listeners)
   }
   for (const src of extra.sources) {
     if (!target.sources.some((s) => s.id === src.id)) target.sources.push(src)
@@ -97,7 +124,10 @@ export async function multiSourceSearch(
     availableSources.map((source) =>
       queue.add(async () => {
         try {
-          const results = await withTimeout(source.search(query, limit), SOURCE_TIMEOUT_MS)
+          const results = await withTimeout(
+            source.search(query, Math.max(limit, SOURCE_FETCH_FLOOR)),
+            SOURCE_TIMEOUT_MS,
+          )
           allResults.push(...results)
         } catch (err: unknown) {
           console.warn(`[search] source "${source.id}" failed:`, errMsg(err))
@@ -108,93 +138,74 @@ export async function multiSourceSearch(
 
   // Merge results: key by MBID when available, lowercase-trimmed name as fallback
   const byKey = new Map<string, MergedSearchResult>()
+  const tagVotes = new Map<MergedSearchResult, number>()
+  const rivalVotes = new Map<MergedSearchResult, number>()
 
   for (const result of allResults) {
-    const key = result.mbid ?? `name:${result.name.toLowerCase().trim()}`
+    const key = result.mbid ?? `name:${searchNameKey(result.name)}`
 
+    const merged: MergedSearchResult = {
+      name: result.name,
+      mbid: result.mbid,
+      ...(result.disambiguation ? { disambiguation: result.disambiguation } : {}),
+      images: [...result.images],
+      genres: [...result.genres],
+      popularity: result.popularity,
+      listeners: result.listeners,
+      sources: [{ id: result.sourceId, url: result.sourceUrl, externalId: result.externalId }],
+      inLibrary: result.mbid ? libraryMbids.has(result.mbid) : false,
+      inRecommendations: result.mbid ? recMbids.has(result.mbid) : false,
+    }
     const existing = byKey.get(key)
-    if (existing) {
-      // Merge images (deduplicate by url)
-      const existingUrls = new Set(existing.images.map((i) => i.url))
-      for (const img of result.images) {
-        if (!existingUrls.has(img.url)) {
-          existing.images.push(img)
-          existingUrls.add(img.url)
-        }
-      }
-      // Merge genres (deduplicate)
-      const existingGenres = new Set(existing.genres)
-      for (const g of result.genres) {
-        if (!existingGenres.has(g)) {
-          existing.genres.push(g)
-          existingGenres.add(g)
-        }
-      }
-      // Take highest popularity/listeners
-      if (result.popularity !== undefined) {
-        existing.popularity =
-          existing.popularity === undefined
-            ? result.popularity
-            : Math.max(existing.popularity, result.popularity)
-      }
-      if (result.listeners !== undefined) {
-        existing.listeners =
-          existing.listeners === undefined
-            ? result.listeners
-            : Math.max(existing.listeners, result.listeners)
-      }
-      // Add source entry if not already present
-      if (!existing.sources.some((s) => s.id === result.sourceId)) {
-        existing.sources.push({
-          id: result.sourceId,
-          url: result.sourceUrl,
-          externalId: result.externalId,
-        })
-      }
-    } else {
-      const merged: MergedSearchResult = {
-        name: result.name,
-        mbid: result.mbid,
-        images: [...result.images],
-        genres: [...result.genres],
-        popularity: result.popularity,
-        listeners: result.listeners,
-        sources: [
-          {
-            id: result.sourceId,
-            url: result.sourceUrl,
-            externalId: result.externalId,
-          },
-        ],
-        inLibrary: result.mbid ? libraryMbids.has(result.mbid) : false,
-        inRecommendations: result.mbid ? recMbids.has(result.mbid) : false,
-      }
-      byKey.set(key, merged)
+    const row = existing ?? merged
+    if (existing) mergeInto(existing, merged)
+    else byKey.set(key, merged)
+    if (result.mbTagVotes) tagVotes.set(row, Math.max(tagVotes.get(row) ?? 0, result.mbTagVotes))
+    if (result.mbRivalVotes !== undefined) {
+      rivalVotes.set(row, Math.max(rivalVotes.get(row) ?? 0, result.mbRivalVotes))
     }
   }
 
   // A name-only row (source gave no MBID) duplicates an MBID row for the same artist: fold it in.
-  const normalizeKey = (name: string) => name.toLowerCase().trim()
-  // null marks a name shared by several MBID rows: folding there would pick an artist at random.
-  const mbidRowByName = new Map<string, MergedSearchResult | null>()
+  const mbidRowsByName = new Map<string, MergedSearchResult[]>()
   for (const row of byKey.values()) {
     if (!row.mbid) continue
-    const name = normalizeKey(row.name)
-    mbidRowByName.set(name, mbidRowByName.has(name) ? null : row)
+    const name = searchNameKey(row.name)
+    mbidRowsByName.set(name, [...(mbidRowsByName.get(name) ?? []), row])
+  }
+  // Several same-name artists: fold only into one with clearly dominant MB tag votes. The
+  // runner-up includes same-name MB artists the source cut from its results.
+  const foldTarget = (rows: MergedSearchResult[] = []): MergedSearchResult | undefined => {
+    const [top, runnerUp] = rows
+      .map((row) => ({ row, votes: tagVotes.get(row) ?? 0 }))
+      .sort((a, b) => b.votes - a.votes)
+    if (!top) return undefined
+    const rival = rivalVotes.get(top.row)
+    if (!runnerUp && rival === undefined) return top.row
+    const runnerUpVotes = Math.max(runnerUp?.votes ?? 0, rival ?? 0)
+    return top.votes >= FOLD_MIN_VOTES && top.votes >= runnerUpVotes * FOLD_VOTE_RATIO
+      ? top.row
+      : undefined
   }
   for (const [key, row] of [...byKey]) {
     if (row.mbid) continue
-    const target = mbidRowByName.get(normalizeKey(row.name))
+    const target = foldTarget(mbidRowsByName.get(searchNameKey(row.name)))
     if (!target) continue
     mergeInto(target, row)
     byKey.delete(key)
   }
 
   const merged = Array.from(byKey.values())
+  // A name-only row left beside same-name MBID rows cannot be told apart, so it ranks below them.
+  const unmatchedSameName = (row: MergedSearchResult) =>
+    !row.mbid && mbidRowsByName.has(searchNameKey(row.name))
 
   merged.sort((a, b) => {
     const relevanceDiff = computeNameRelevance(query, b.name) - computeNameRelevance(query, a.name)
     if (relevanceDiff !== 0) return relevanceDiff
+
+    const unmatchedDiff = Number(unmatchedSameName(a)) - Number(unmatchedSameName(b))
+    if (unmatchedDiff !== 0) return unmatchedDiff
 
     const sourceDiff = b.sources.length - a.sources.length
     if (sourceDiff !== 0) return sourceDiff

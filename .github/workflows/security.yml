@@ -17,6 +17,8 @@ concurrency:
 jobs:
   audit:
     runs-on: ubuntu-26.04
+    # Scheduled runs are for upstream; forks keep push and pull_request runs.
+    if: github.event_name != 'schedule' || github.repository == 'iuliandita/digarr'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -34,6 +36,8 @@ jobs:
   trivy-fs:
     name: Trivy filesystem scan
     runs-on: ubuntu-26.04
+    # Scheduled runs are for upstream; forks keep push and pull_request runs.
+    if: github.event_name != 'schedule' || github.repository == 'iuliandita/digarr'
     permissions:
       security-events: write
     steps:
@@ -49,8 +53,8 @@ jobs:
           # Revisit once we have a baseline + `.trivyignore` with dated entries.
           exit-code: "0"
           # Pin binary version; v0.69.4-v0.69.6 contained credential-stealing malware (CVE-2026-33634)
-          version: "v0.76.2"
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+          version: "v0.77.0"
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         if: always()
         with:
           sarif_file: trivy-fs.sarif
@@ -64,7 +68,9 @@ jobs:
         variant: [alpine, debian]
     # Heavy (builds the image): main-only + weekly schedule, so develop PRs stay
     # cheap. Also skip when DOCKERHUB secrets are unavailable (fork PRs, dependabot).
+    # Scheduled runs use the default branch ref, so the upstream check must gate them too.
     if: >-
+      (github.event_name != 'schedule' || github.repository == 'iuliandita/digarr') &&
       (github.event_name == 'schedule' || github.ref == 'refs/heads/main' || github.base_ref == 'main') &&
       (github.event_name != 'pull_request' || (!github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]'))
     permissions:
@@ -103,8 +109,8 @@ jobs:
           format: sarif
           output: trivy-image-${{ matrix.variant }}.sarif
           # Pin binary version; v0.69.4-v0.69.6 contained credential-stealing malware (CVE-2026-33634)
-          version: "v0.76.2"
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+          version: "v0.77.0"
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         if: always()
         with:
           sarif_file: trivy-image-${{ matrix.variant }}.sarif
@@ -117,17 +123,20 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
           format: table
-          version: "v0.76.2"
+          version: "v0.77.0"
 
   codeql:
     runs-on: ubuntu-26.04
     # Heavy (full analysis): main-only + weekly schedule, so develop PRs stay cheap.
-    if: github.event_name == 'schedule' || github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    # Scheduled runs use the default branch ref, so the upstream check must gate them too.
+    if: >-
+      (github.event_name != 'schedule' || github.repository == 'iuliandita/digarr') &&
+      (github.event_name == 'schedule' || github.ref == 'refs/heads/main' || github.base_ref == 'main')
     permissions:
       security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: javascript-typescript
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4

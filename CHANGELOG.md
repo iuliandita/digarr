@@ -6,6 +6,32 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+## v2.5.0 - 2026-12-17
+
+### Upgrade notes
+
+There are no migrations. `DIGARR_OIDC_ALLOW_LOCAL` is a new optional environment variable and is off by default, so OIDC issuers must still resolve to a public address until you set it. Existing slskd targets keep queuing albums and EPs until you change their new release types setting. Artist genres stored from MusicBrainz from now on leave out tags without positive votes; genres already stored stay as they are until the artist is looked up again. Rollback to v2.4.0 is safe: it ignores the slskd release types setting, so targets go back to albums and EPs, and it ignores `DIGARR_OIDC_ALLOW_LOCAL`, so an OIDC issuer on a private address stops working after a rollback.
+
+### Added
+
+- `DIGARR_OIDC_ALLOW_LOCAL=true` lets Digarr use an OIDC identity provider on a private LAN address, loopback, a tailnet or IPv6 ULA. It is off by default, so issuers must still resolve to a public address until you set it, and cloud metadata and link-local addresses stay blocked either way. Testing an issuer on a private address says which setting to change, testing one on a cloud metadata, link-local or other never-allowed address says it is never allowed, and Settings > Auth shows the server's reason after "OIDC connection failed" (#1293, #1322, #1323, #1329).
+- Each slskd target has a **Release types to queue** setting for artist approvals: albums, EPs, singles, compilations and live releases. The default stays albums and EPs, so existing targets behave as before. Live and Compilation releases need their own tick whatever their primary type, and same-title skipping only happens among ticked releases: an EP is skipped when an album or earlier EP with that title is queued, a single when an album, EP or earlier single is. Remix, DJ-mix and Soundtrack releases stay excluded, and at least one type must stay ticked (#1291, #1324).
+
+### Changed
+
+- Search results show the MusicBrainz disambiguation under the artist name, such as "1960s band from the UK", so artists that share a name can be told apart. `GET /api/v1/search` returns it as an optional `disambiguation` field (#1324), and so does the MCP `search_artists` tool (#1329).
+- Quick Discover sends Last.fm the seed's MusicBrainz ID when MusicBrainz confirmed one, falls back to the artist name when Last.fm does not know that ID, and skips Last.fm when the artist you chose could not be confirmed on MusicBrainz (#1324, #1328).
+
+### Fixed
+
+- Same-name artists no longer leak into each other's results. Quick Discover sends the resolved seed's top tags to the AI, plus its MusicBrainz ID and disambiguation when MusicBrainz has one, drops AI picks that repeat or confuse the seed's name (ignoring a leading "The", and checking the resolved MusicBrainz name as well as the one typed), and skips the AI when an explicit MusicBrainz ID cannot be confirmed. A Last.fm name retry now drops its results when Last.fm's artist has a different MusicBrainz ID. Search folds a name-only row into a same-name MusicBrainz row only when that row clearly dominates on tag votes, otherwise ranks it below them. That check counts every same-name artist in the MusicBrainz response, including ones cut from the results shown. Search also shows only well-voted MusicBrainz genres. Artist genres stored from MusicBrainz now leave out tags without positive votes and list the most-voted first (#1335, #1336, #1337).
+- Spotify search results show up again. Search asked Spotify for 20 or more artists, above the API's limit of 10, so Spotify answered with an error and dropped out of every search; it now asks for at most 10 (#1339).
+- Quick Discover from Search now adds the artist you clicked even when other MusicBrainz artists share the name, such as Nirvana. The Search page sends the result's MusicBrainz ID, so the name is not searched again, and Quick Discover on a genre page does the same. A seed that MusicBrainz could not resolve shows "seed artist could not be resolved on MusicBrainz" in Job History instead of completing silently (#1306, #1321, #1324).
+- The Alpine image now upgrades its OS packages at build time, as the Debian image already did. It picks up the OpenSSL and BusyBox fixes the weekly scan reported (CVE-2026-107494, CVE-2026-124709, CVE-2026-140044) (#1315).
+- The settings connection test for Jellyfin, Emby and Subsonic now rejects a `skipTlsVerify` value that is not true or false, as Lidarr and AudioMuse already did. Before, a string such as "false" turned TLS verification off for that test (#1313).
+- With `DIGARR_MEDIA_SERVER_ALLOW_LOCAL` set, Digarr still refuses the AWS IPv6 metadata address `fd00:ec2::254` and the Alibaba Cloud metadata address `100.100.100.200`. Both sit inside the IPv6 ULA and tailnet/CGNAT ranges that setting allows (#1322).
+- On an expanded recommendation card, two top tracks with the same name and length no longer both show the playing state (#1288).
+
 ## v2.4.0 - 2026-11-29
 
 ### Upgrade notes

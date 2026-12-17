@@ -37,6 +37,8 @@ export class BlockedTargetError extends Error {
     public readonly reason: BlockReason,
     message: string,
     options?: ErrorOptions,
+    /** The blocked hostname or resolved IP, for blocked_host and blocked_ip. */
+    public readonly address?: string,
   ) {
     super(message, options)
     this.name = 'BlockedTargetError'
@@ -70,7 +72,12 @@ export function checkTargetUrl(url: string, policy: TargetPolicy = 'public'): UR
   // isPrivateUrl also rejects `localhost`; only `local` lets it through to the resolved-IP check.
   const localhostAllowed = policy === 'local' && hostname === 'localhost'
   if (isPrivateUrl(url) && !localhostAllowed && !isAllowedPrivate(hostname, policy)) {
-    throw new BlockedTargetError('blocked_host', 'URL points to a private/internal address')
+    throw new BlockedTargetError(
+      'blocked_host',
+      'URL points to a private/internal address',
+      undefined,
+      hostname,
+    )
   }
   return parsed
 }
@@ -95,7 +102,12 @@ export async function pinRequest(
     throw new BlockedTargetError('resolution_failed', errMsg(err), { cause: err })
   }
   if (isBlocked(address, policy)) {
-    throw new BlockedTargetError('blocked_ip', 'URL resolves to a private/internal IP')
+    throw new BlockedTargetError(
+      'blocked_ip',
+      'URL resolves to a private/internal IP',
+      undefined,
+      address,
+    )
   }
 
   const headers = new Headers(init.headers)

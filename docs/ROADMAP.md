@@ -1,12 +1,12 @@
 # Roadmap
 
-> Updated: 2026-11-29 | Current: v2.4.0
+> Updated: 2026-12-17 | Current: v2.5.0
 >
 > Priorities change with feedback. This is current intent, not a promise.
 
 ## Current release
 
-v2.4.0 adds opt-in **Apple Music previews** (Settings > Account): 30-second Apple clips instead of the Spotify player, looked up and streamed through Digarr's server, with a click-to-load Apple player inline. Discover album coverage now loads in batches from a 30-day MusicBrainz catalog cache instead of waiting on MusicBrainz, and restarts no longer run a full library sync when one just finished. It also fixes Deezer previews that the content policy blocked, Apple Music and Tidal links from MusicBrainz, merged-artist lookups, and slskd approvals that downloaded singles and compilations. There are no migrations; read the [upgrade notes](../CHANGELOG.md#v240---2026-11-29) first. Coming from v2.2.x, apply the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14) too. From v2.2.0, apply the [v2.2.1 upgrade notes](../CHANGELOG.md#v221---2026-11-06) as well, and from v2.1.x the [v2.2.0 upgrade notes](../CHANGELOG.md#v220---2026-11-03). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
+v2.5.0 lets each slskd target choose which **release types** to queue for artist approvals, and `DIGARR_OIDC_ALLOW_LOCAL=true` allows an OIDC provider on a private network. Search shows MusicBrainz disambiguation, and artists that share a name no longer get mixed up in Search, Quick Discover, Last.fm lookups or AI recommendations. It also fixes Spotify dropping out of search and refreshes the Alpine image's OS packages. There are no migrations; read the [upgrade notes](../CHANGELOG.md#v250---2026-12-17) first. Coming from v2.3.x, apply the [v2.4.0 upgrade notes](../CHANGELOG.md#v240---2026-11-29) too, and from v2.2.x the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
 
 Known gaps and integration limitations are tracked in [OPERATIONS.md](OPERATIONS.md#known-limitations).
 

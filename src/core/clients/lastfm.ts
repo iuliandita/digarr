@@ -1,7 +1,7 @@
 import PQueue from 'p-queue'
 import type { DiscoveredArtist, ServiceTestResult } from '@/core/types'
 import { errMsg } from '@/core/validation'
-import { createHttpClient } from './http'
+import { createHttpClient, HttpError } from './http'
 
 const BASE_URL = 'https://ws.audioscrobbler.com/2.0/'
 
@@ -34,6 +34,10 @@ type LfmSimilarArtistsResponse = {
   similarartists: {
     artist: Array<{ name: string; match: string; mbid: string }>
   }
+}
+
+type LfmArtistInfoResponse = {
+  artist?: { mbid?: string }
 }
 
 type LfmTopArtistsResponse = {
@@ -90,6 +94,32 @@ type LfmArtistTopTagsResponse = {
   }
 }
 
+// Last.fm error 6: "The artist you supplied could not be found".
+const LASTFM_INVALID_ARTIST = 6
+
+class LastFmApiError extends Error {
+  constructor(
+    readonly code: number,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'LastFmApiError'
+  }
+}
+
+/** A Last.fm `{error, message}` body as an error; null when `error` is not an integer code. */
+function apiError(body: unknown, httpStatus?: number): LastFmApiError | null {
+  if (!body || typeof body !== 'object' || !('error' in body)) return null
+  const { error, message } = body as { error: unknown; message?: unknown }
+  const code = typeof error === 'string' && /^\d+$/.test(error) ? Number(error) : error
+  if (typeof code !== 'number' || !Number.isInteger(code)) return null
+  const status = httpStatus === undefined ? '' : ` (HTTP ${httpStatus})`
+  return new LastFmApiError(
+    code,
+    `Last.fm error ${code}${status}: ${typeof message === 'string' ? message : 'request failed'}`,
+  )
+}
+
 export function createLastFmClient(username: string, apiKey: string) {
   const http = createHttpClient({ baseUrl: BASE_URL })
 
@@ -100,15 +130,26 @@ export function createLastFmClient(username: string, apiKey: string) {
     return `?${searchParams.toString()}`
   }
 
-  // Last.fm reports errors as `{error, message}`, sometimes with HTTP 200.
+  // Last.fm reports errors as `{error, message}`, with HTTP 200 or an error status depending on the method.
   function get<T>(params: Record<string, string>): Promise<T> {
     return queue.add(async () => {
-      const res = await http.get<T>(buildUrl(params))
+      let res: T
+      try {
+        res = await http.get<T>(buildUrl(params))
+      } catch (err) {
+        if (!(err instanceof HttpError)) throw err
+        let body: unknown
+        try {
+          body = JSON.parse(err.body)
+        } catch {
+          throw err
+        }
+        throw apiError(body, err.status) ?? err
+      }
+      const error = apiError(res)
+      if (error) throw error
       if (res && typeof res === 'object' && 'error' in res) {
-        const msg = (res as { message?: unknown }).message
-        throw new Error(
-          `Last.fm error ${String(res.error)}: ${typeof msg === 'string' ? msg : 'request failed'}`,
-        )
+        throw new Error(`Last.fm error ${String((res as { error: unknown }).error)}`)
       }
       return res
     }) as Promise<T>
@@ -117,7 +158,23 @@ export function createLastFmClient(username: string, apiKey: string) {
   async function getSimilarArtists(artist: string, mbid?: string): Promise<DiscoveredArtist[]> {
     const params: Record<string, string> = { method: 'artist.getSimilar', artist }
     if (mbid) params.mbid = mbid
-    const res = await get<LfmSimilarArtistsResponse>(params)
+    let res: LfmSimilarArtistsResponse
+    try {
+      res = await get<LfmSimilarArtistsResponse>(params)
+    } catch (err) {
+      // Last.fm does not know every MusicBrainz ID; retry once by name.
+      if (!mbid || !(err instanceof LastFmApiError) || err.code !== LASTFM_INVALID_ARTIST) {
+        throw err
+      }
+      res = await get<LfmSimilarArtistsResponse>({ method: 'artist.getSimilar', artist })
+      // A name maps to Last.fm's most popular same-name artist; drop its neighbours.
+      // A failed lookup keeps the results, as before the check existed.
+      const info = await get<LfmArtistInfoResponse>({ method: 'artist.getInfo', artist }).catch(
+        () => undefined,
+      )
+      const infoMbid = info?.artist?.mbid?.trim().toLowerCase()
+      if (infoMbid && infoMbid !== mbid.trim().toLowerCase()) return []
+    }
     return (res.similarartists?.artist ?? []).map((a) => ({
       name: a.name,
       mbid: a.mbid || undefined,

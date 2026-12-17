@@ -21,6 +21,8 @@ jobs:
     name: Podman (rootless)
     # 26.04 podman fails "rootless netns: kill network process: permission denied" on down/restart
     runs-on: ubuntu-24.04
+    # Scheduled runs are for upstream; forks keep push and pull_request runs.
+    if: github.event_name != 'schedule' || github.repository == 'iuliandita/digarr'
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -134,6 +136,8 @@ jobs:
   docker-debian:
     name: Debian image build
     runs-on: ubuntu-26.04
+    # Scheduled runs are for upstream; forks keep push and pull_request runs.
+    if: github.event_name != 'schedule' || github.repository == 'iuliandita/digarr'
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -148,7 +152,7 @@ jobs:
   docker-macos:
     name: Docker via Colima (macOS Intel)
     # Slow and advisory: weekly schedule and manual dispatch only, never pull requests (#878).
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || github.repository == 'iuliandita/digarr')
     runs-on: macos-26-intel
     timeout-minutes: 45
     # Keep the macOS signal visible without blocking unrelated pull requests

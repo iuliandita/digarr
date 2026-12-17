@@ -50,7 +50,7 @@ function GenreArtistCard({ artist }: { artist: GenreArtist }) {
   async function handleQuickDiscover() {
     setDiscovering(true)
     try {
-      await quickDiscover(artist.name)
+      await quickDiscover(artist.name, artist.mbid || undefined)
       setQueued(true)
     } catch {
       // ignore

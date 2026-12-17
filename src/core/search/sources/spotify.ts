@@ -1,3 +1,4 @@
+import { SPOTIFY_SEARCH_MAX_LIMIT } from '@/core/clients/spotify'
 import type { SearchResult, SearchSource } from '@/core/search/multi-source'
 
 type SpotifyArtistItem = {
@@ -30,7 +31,7 @@ export function createSpotifySearchSource(deps: {
       const params = new URLSearchParams({
         type: 'artist',
         q: query,
-        limit: String(Math.min(limit, 50)),
+        limit: String(Math.min(limit, SPOTIFY_SEARCH_MAX_LIMIT)),
       })
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 10_000)

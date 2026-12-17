@@ -60,7 +60,7 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
   async function handleQuickDiscover() {
     setQueuing(true)
     try {
-      await quickDiscover(result.name)
+      await quickDiscover(result.name, result.mbid)
       setQueued(true)
       toast.success(t('searchResultCard.queuedSuccess').replace('{0}', result.name))
     } catch {
@@ -83,7 +83,14 @@ export function SearchResultCard({ result }: SearchResultCardProps) {
       <div className="flex-1 min-w-0">
         {/* Name + status badges */}
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-text text-sm leading-tight truncate">{result.name}</h3>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-text text-sm leading-tight truncate">
+              {result.name}
+            </h3>
+            {result.disambiguation && (
+              <p className="text-xs text-muted break-words">{result.disambiguation}</p>
+            )}
+          </div>
           <div className="flex items-center gap-1 shrink-0">
             {result.inLibrary && (
               <span className="text-micro px-1.5 py-0.5 rounded bg-approve/15 text-approve font-medium">

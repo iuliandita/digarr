@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { HttpError } from '@/core/clients/http'
 import { createLastFmClient } from '@/core/clients/lastfm'
 
 // Mock the HTTP client module so we never hit a real server.
@@ -48,6 +49,39 @@ describe('createLastFmClient', () => {
         'The artist you supplied could not be found',
       )
     })
+
+    it('throws on an HTTP 200 error body with a non-numeric code', async () => {
+      mockGet.mockResolvedValueOnce({ error: 'oops', message: 'odd' })
+      const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)
+      await expect(client.getSimilarArtists('Nobody')).rejects.toThrow('Last.fm error oops')
+    })
+
+    it.each([
+      {
+        name: 'a non-numeric error body on 403 rethrows the HttpError',
+        status: 403,
+        body: { error: 'forbidden', message: 'nope' },
+        expected: { name: 'HttpError', message: 'HTTP 403' },
+      },
+      {
+        name: 'error 29 on 429 carries the HTTP status',
+        status: 429,
+        body: { error: 29, message: 'Rate limit exceeded' },
+        expected: {
+          name: 'LastFmApiError',
+          message: 'Last.fm error 29 (HTTP 429): Rate limit exceeded',
+        },
+      },
+    ])('$name', async ({ status, body, expected }) => {
+      mockGet.mockRejectedValueOnce(
+        new HttpError(status, JSON.stringify(body), 'https://ws.audioscrobbler.com/'),
+      )
+      const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)
+      const err = await client.getSimilarArtists('Nobody').catch((e: unknown) => e)
+      expect(err).toBeInstanceOf(Error)
+      expect((err as Error).name).toBe(expected.name)
+      expect((err as Error).message).toContain(expected.message)
+    })
   })
 
   describe('getSimilarArtists(artist)', () => {
@@ -86,6 +120,87 @@ describe('createLastFmClient', () => {
       expect(mockGet).toHaveBeenCalledWith(
         expect.stringContaining('mbid=a74b1b7f-71a5-4011-9441-d0b5e4122711'),
       )
+    })
+
+    const MBID = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+    const notFound = { error: 6, message: 'The artist you supplied could not be found' }
+
+    it.each([
+      {
+        name: 'mbid + error 6 retries by name',
+        mbid: MBID,
+        firstError: notFound,
+        info: { artist: { mbid: MBID.toUpperCase() } },
+        calls: 3,
+        outcome: 'resolves',
+      },
+      {
+        name: 'mbid + error 6 on HTTP 404 retries by name',
+        mbid: MBID,
+        firstError: notFound,
+        firstStatus: 404,
+        info: { artist: {} },
+        calls: 3,
+        outcome: 'resolves',
+      },
+      {
+        name: 'name retry drops results when getInfo reports another mbid',
+        mbid: MBID,
+        firstError: notFound,
+        info: { artist: { mbid: '5b11f4ce-a62d-471e-81fc-a69a8278c7da' } },
+        calls: 3,
+        outcome: 'empty',
+      },
+      {
+        name: 'name retry keeps results when getInfo fails',
+        mbid: MBID,
+        firstError: notFound,
+        info: notFound,
+        calls: 3,
+        outcome: 'resolves',
+      },
+      {
+        name: 'mbid + other error does not retry',
+        mbid: MBID,
+        firstError: { error: 29, message: 'Rate limit exceeded' },
+        calls: 1,
+        outcome: 'Rate limit exceeded',
+      },
+      {
+        name: 'no mbid + error 6 does not retry',
+        mbid: undefined,
+        firstError: notFound,
+        calls: 1,
+        outcome: 'could not be found',
+      },
+    ])('$name', async ({ mbid, firstError, firstStatus, info, calls, outcome }) => {
+      if (firstStatus) {
+        mockGet.mockRejectedValueOnce(
+          new HttpError(firstStatus, JSON.stringify(firstError), 'https://ws.audioscrobbler.com/'),
+        )
+      } else {
+        mockGet.mockResolvedValueOnce(firstError)
+      }
+      if (calls === 3) {
+        mockGet.mockResolvedValueOnce({
+          similarartists: { artist: [{ name: 'Portishead', match: '0.8', mbid: '' }] },
+        })
+        mockGet.mockResolvedValueOnce(info)
+      }
+      const client = createLastFmClient(TEST_USERNAME, TEST_API_KEY)
+      const call = client.getSimilarArtists('Radiohead', mbid)
+      if (outcome === 'resolves' || outcome === 'empty') {
+        await expect(call).resolves.toEqual(
+          outcome === 'empty' ? [] : [expect.objectContaining({ name: 'Portishead' })],
+        )
+        expect(mockGet.mock.calls[1]?.[0]).toContain('artist=Radiohead')
+        expect(mockGet.mock.calls[1]?.[0]).not.toContain('mbid=')
+        expect(mockGet.mock.calls[2]?.[0]).toContain('method=artist.getInfo')
+        expect(mockGet.mock.calls[2]?.[0]).toContain('artist=Radiohead')
+      } else {
+        await expect(call).rejects.toThrow(outcome)
+      }
+      expect(mockGet).toHaveBeenCalledTimes(calls)
     })
 
     it('returns empty array when no similar artists found', async () => {
