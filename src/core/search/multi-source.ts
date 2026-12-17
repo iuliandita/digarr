@@ -24,6 +24,12 @@ export type SearchResult = {
   externalId?: string
   /** Internal: sum of positive MusicBrainz tag votes, for name-only folding. Never returned. */
   mbTagVotes?: number
+  /**
+   * Internal: highest mbTagVotes among the other same-name artists in the full MusicBrainz
+   * response, including rows the source did not return; set only when such a rival exists.
+   * Never returned.
+   */
+  mbRivalVotes?: number
 }
 
 export type MergedSearchResult = {
@@ -46,11 +52,17 @@ type SearchOptions = {
 }
 
 const SOURCE_TIMEOUT_MS = 5000
-// Sources fetch at least this many, so same-name folding sees every candidate under a small limit.
+// Sources are asked for at least this many (each may cap lower), so a small limit does not
+// starve same-name folding of candidates.
 const SOURCE_FETCH_FLOOR = 25
 // A name-only row folds into one of several same-name MBID rows only when its MB evidence dominates.
 const FOLD_VOTE_RATIO = 5
 const FOLD_MIN_VOTES = 10
+
+/** Name key for merging rows without an MBID and for same-name folding. */
+export function searchNameKey(name: string): string {
+  return name.toLowerCase().trim()
+}
 
 function popularityTieBreaker(result: MergedSearchResult): number {
   const popularity = result.popularity ?? 0
@@ -127,9 +139,10 @@ export async function multiSourceSearch(
   // Merge results: key by MBID when available, lowercase-trimmed name as fallback
   const byKey = new Map<string, MergedSearchResult>()
   const tagVotes = new Map<MergedSearchResult, number>()
+  const rivalVotes = new Map<MergedSearchResult, number>()
 
   for (const result of allResults) {
-    const key = result.mbid ?? `name:${result.name.toLowerCase().trim()}`
+    const key = result.mbid ?? `name:${searchNameKey(result.name)}`
 
     const merged: MergedSearchResult = {
       name: result.name,
@@ -148,29 +161,35 @@ export async function multiSourceSearch(
     if (existing) mergeInto(existing, merged)
     else byKey.set(key, merged)
     if (result.mbTagVotes) tagVotes.set(row, Math.max(tagVotes.get(row) ?? 0, result.mbTagVotes))
+    if (result.mbRivalVotes !== undefined) {
+      rivalVotes.set(row, Math.max(rivalVotes.get(row) ?? 0, result.mbRivalVotes))
+    }
   }
 
   // A name-only row (source gave no MBID) duplicates an MBID row for the same artist: fold it in.
-  const normalizeKey = (name: string) => name.toLowerCase().trim()
   const mbidRowsByName = new Map<string, MergedSearchResult[]>()
   for (const row of byKey.values()) {
     if (!row.mbid) continue
-    const name = normalizeKey(row.name)
+    const name = searchNameKey(row.name)
     mbidRowsByName.set(name, [...(mbidRowsByName.get(name) ?? []), row])
   }
-  // Several same-name MBID rows: fold only into one with clearly dominant MB tag votes.
+  // Several same-name artists: fold only into one with clearly dominant MB tag votes. The
+  // runner-up includes same-name MB artists the source cut from its results.
   const foldTarget = (rows: MergedSearchResult[] = []): MergedSearchResult | undefined => {
     const [top, runnerUp] = rows
       .map((row) => ({ row, votes: tagVotes.get(row) ?? 0 }))
       .sort((a, b) => b.votes - a.votes)
-    if (!top || !runnerUp) return top?.row
-    return top.votes >= FOLD_MIN_VOTES && top.votes >= runnerUp.votes * FOLD_VOTE_RATIO
+    if (!top) return undefined
+    const rival = rivalVotes.get(top.row)
+    if (!runnerUp && rival === undefined) return top.row
+    const runnerUpVotes = Math.max(runnerUp?.votes ?? 0, rival ?? 0)
+    return top.votes >= FOLD_MIN_VOTES && top.votes >= runnerUpVotes * FOLD_VOTE_RATIO
       ? top.row
       : undefined
   }
   for (const [key, row] of [...byKey]) {
     if (row.mbid) continue
-    const target = foldTarget(mbidRowsByName.get(normalizeKey(row.name)))
+    const target = foldTarget(mbidRowsByName.get(searchNameKey(row.name)))
     if (!target) continue
     mergeInto(target, row)
     byKey.delete(key)
@@ -179,7 +198,7 @@ export async function multiSourceSearch(
   const merged = Array.from(byKey.values())
   // A name-only row left beside same-name MBID rows cannot be told apart, so it ranks below them.
   const unmatchedSameName = (row: MergedSearchResult) =>
-    !row.mbid && mbidRowsByName.has(normalizeKey(row.name))
+    !row.mbid && mbidRowsByName.has(searchNameKey(row.name))
 
   merged.sort((a, b) => {
     const relevanceDiff = computeNameRelevance(query, b.name) - computeNameRelevance(query, a.name)

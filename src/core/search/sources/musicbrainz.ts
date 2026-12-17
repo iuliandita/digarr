@@ -1,4 +1,4 @@
-import type { SearchResult, SearchSource } from '@/core/search/multi-source'
+import { type SearchResult, type SearchSource, searchNameKey } from '@/core/search/multi-source'
 import { rankSearchMatches } from '@/core/search/relevance'
 
 type MBTag = { name: string; count: number }
@@ -37,6 +37,17 @@ export function createMusicBrainzSearchSource(mbClient: {
     async search(query: string, limit: number): Promise<SearchResult[]> {
       const raw = await mbClient.searchArtist(query)
       const data = raw as MBSearchResult
+      const tagVotes = (tags: MBTag[] = []) =>
+        tags.reduce((sum, t) => sum + Math.max(0, t.count), 0)
+      // Every same-name candidate in the response, so folding can weigh rows cut below.
+      const sameName = new Map<string, Array<{ id: string; votes: number }>>()
+      for (const artist of data.artists ?? []) {
+        const key = searchNameKey(artist.name)
+        sameName.set(key, [
+          ...(sameName.get(key) ?? []),
+          { id: artist.id, votes: tagVotes(artist.tags) },
+        ])
+      }
       const artists = rankSearchMatches(data.artists ?? [], query, {
         limit,
         maxResults: Math.min(limit, 8),
@@ -48,14 +59,18 @@ export function createMusicBrainzSearchSource(mbClient: {
         baseScoreWeight: 0.2,
       })
       return artists.map((artist) => {
-        const tagVotes = (artist.tags ?? []).reduce((sum, t) => sum + Math.max(0, t.count), 0)
+        const votes = tagVotes(artist.tags)
+        const rivals = (sameName.get(searchNameKey(artist.name)) ?? []).filter(
+          (c) => c.id !== artist.id,
+        )
         return {
           name: artist.name,
           mbid: artist.id,
           ...(artist.disambiguation ? { disambiguation: artist.disambiguation } : {}),
           images: [],
           genres: selectMusicBrainzGenres(artist.tags ?? []),
-          ...(tagVotes > 0 ? { mbTagVotes: tagVotes } : {}),
+          ...(votes > 0 ? { mbTagVotes: votes } : {}),
+          ...(rivals.length > 0 ? { mbRivalVotes: Math.max(...rivals.map((c) => c.votes)) } : {}),
           sourceId: 'musicbrainz',
           sourceUrl: `https://musicbrainz.org/artist/${artist.id}`,
           externalId: artist.id,

@@ -15,7 +15,11 @@ import { buildDiscoveryModeJobMetadata } from '@/core/discovery-modes/run'
 import { detectPromptLocale } from '@/core/i18n/prompt-locale'
 import { recordFailureSafely } from '@/core/jobs/record-failure-safely'
 import { buildAutoApproveDeps } from '@/core/pipeline/auto-approve-deps'
-import { hasNameConfusion, reasoningMentionsTopArtist } from '@/core/pipeline/discover'
+import {
+  hasNameConfusion,
+  normalizeName,
+  reasoningMentionsTopArtist,
+} from '@/core/pipeline/discover'
 import { filter } from '@/core/pipeline/filter'
 import { createArtistImageClients } from '@/core/pipeline/image-clients'
 import type { PipelineDeps } from '@/core/pipeline/orchestrator'
@@ -458,11 +462,13 @@ export function pipelineRoutes(deps: AppDependencies) {
               promptLocale,
             })
             aiUsage = provider.lastUsage ?? null
-            const seedNames = [trimmedArtistName]
-            const seedName = normalizeExactName(trimmedArtistName)
+            // The submitted name may be an alias of the resolved artist: guard against both.
+            const seedNames = [trimmedArtistName, ...(seed ? [seed.name] : [])]
+            const seedKey = (name: string) => normalizeName(normalizeExactName(name))
+            const seedKeys = new Set(seedNames.map(seedKey))
             for (const rec of aiRecs) {
               // The seed's own name can resolve to a same-name artist; the guards below skip exact matches.
-              if (normalizeExactName(rec.artistName) === seedName) continue
+              if (seedKeys.has(seedKey(rec.artistName))) continue
               if (hasNameConfusion(rec.artistName, seedNames)) continue
               if (reasoningMentionsTopArtist(rec.reasoning, rec.artistName, seedNames)) continue
               discovered.push({

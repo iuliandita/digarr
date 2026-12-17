@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { MergedSearchResult, SearchResult, SearchSource } from '@/core/search/multi-source'
 import { multiSourceSearch } from '@/core/search/multi-source'
+import { createMusicBrainzSearchSource } from '@/core/search/sources/musicbrainz'
 
 function makeSource(id: string, results: SearchResult[], available = true): SearchSource {
   return {
@@ -338,10 +339,22 @@ describe('multiSourceSearch', () => {
     sourceId: 'mb',
     mbTagVotes,
   })
+  // Nine same-name MusicBrainz artists; the source returns eight, cutting the 10-vote ninth.
+  const nineMbid = (i: number) => `00000000-0000-0000-0000-00000000000${i}`
+  const nineNirvanas = createMusicBrainzSearchSource({
+    searchArtist: async () => ({
+      artists: Array.from({ length: 9 }, (_, i) => ({
+        id: nineMbid(i),
+        name: 'Nirvana',
+        score: 100 - i,
+        tags: [{ name: 'rock', count: i === 0 ? 40 : i === 8 ? 10 : 0 }],
+      })),
+    }),
+  })
   const rowKey = (r: MergedSearchResult) =>
     `${r.name}|${r.mbid ?? '-'}|${r.sources.map((s) => s.id).join('+')}`
 
-  it.each<[string, string, SearchResult[], string, number | undefined, string[]]>([
+  it.each<[string, string, SearchResult[] | SearchSource, string, number | undefined, string[]]>([
     [
       'keeps it separate and last without tag votes',
       'nirvana',
@@ -375,6 +388,17 @@ describe('multiSourceSearch', () => {
       [`Nirvana|${mbid1}|mb`],
     ],
     [
+      'counts a same-name MusicBrainz artist the source cut from its rows',
+      'nirvana',
+      nineNirvanas,
+      'nirvana',
+      undefined,
+      [
+        ...Array.from({ length: 8 }, (_, i) => `Nirvana|${nineMbid(i)}|musicbrainz`),
+        'nirvana|-|deezer',
+      ],
+    ],
+    [
       'does not demote an unrelated name-only row on a prefix query',
       'star',
       [
@@ -393,13 +417,13 @@ describe('multiSourceSearch', () => {
       ])
       const results = await multiSourceSearch(
         query,
-        [nameOnly, makeSource('musicbrainz', mbRows)],
+        [nameOnly, Array.isArray(mbRows) ? makeSource('musicbrainz', mbRows) : mbRows],
         {
           limit,
         },
       )
       expect(results.map(rowKey)).toEqual(expected)
-      expect(results.every((r) => !('mbTagVotes' in r))).toBe(true)
+      expect(results.every((r) => !('mbTagVotes' in r) && !('mbRivalVotes' in r))).toBe(true)
     },
   )
 

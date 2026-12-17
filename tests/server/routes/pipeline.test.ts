@@ -767,10 +767,21 @@ describe('quick-discover seed policy and completed storage counts', () => {
     { names: [' seed  ARTIST '], stored: 1, discovered: 0 },
     { names: ['Below Threshold'], stored: 1 },
     { names: ['Seed Artist Tribute'], stored: 1, discovered: 0 },
+    { names: ['The Seed Artist'], stored: 1, discovered: 0 },
+    // Typed as an alias: MusicBrainz resolves the seed to another canonical name.
+    { names: ['Seed Canonical'], canonical: 'Seed Canonical', stored: 1, discovered: 0 },
   ])(
     'counts eligible writes and keeps direct-add confidence for $names',
-    async ({ names, stored, discovered = names.length }) => {
+    async ({ names, stored, discovered = names.length, canonical }) => {
       const { deps, storeDb } = fixture(names)
+      const resolveSeed = vi.mocked(resolve).getMockImplementation()
+      if (canonical && resolveSeed) {
+        vi.mocked(resolve).mockImplementation(async (...args) =>
+          (await resolveSeed(...args)).map((artist) =>
+            artist.mbid === seedMbid ? { ...artist, name: canonical } : artist,
+          ),
+        )
+      }
       if (names.includes('Below Threshold')) {
         vi.mocked(resolve).mockImplementation(async (artists) =>
           artists.map((artist) => ({

@@ -8,7 +8,7 @@ import { errMsg } from '@/core/validation'
 const ARTICLES = /^(the|a|an)\s+/i
 
 /** Normalize an artist name for comparison: lowercase, strip leading articles. */
-function normalizeName(name: string): string {
+export function normalizeName(name: string): string {
   return name.toLowerCase().replace(ARTICLES, '').trim()
 }
 

@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildSearchSourceCatalog } from '@/core/search/catalog'
 import { createDeezerSearchSource } from '@/core/search/sources/deezer'
 import {
   createMusicBrainzSearchSource,
   selectMusicBrainzGenres,
 } from '@/core/search/sources/musicbrainz'
+import { createSpotifySearchSource } from '@/core/search/sources/spotify'
 import { createTidalSearchSource } from '@/core/search/sources/tidal'
 
 describe('search source catalog', () => {
@@ -83,6 +84,27 @@ describe('Deezer search source', () => {
       'Radiohead',
       'Radiohead Tribute Orchestra',
     ])
+  })
+})
+
+describe('Spotify search source', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it.each([
+    [25, '10'],
+    [3, '3'],
+  ])('asks for limit %i as %s, within the API range of 1-10', async (limit, sent) => {
+    const fetchMock = vi.fn(async () => Response.json({ artists: { items: [] } }))
+    vi.stubGlobal('fetch', fetchMock)
+    const source = createSpotifySearchSource({
+      getToken: async () => 'token',
+      baseUrl: 'https://spotify.test',
+    })
+
+    await source.search('nirvana', limit)
+
+    const [url] = fetchMock.mock.calls[0] as unknown as [string]
+    expect(new URL(url).searchParams.get('limit')).toBe(sent)
   })
 })
 

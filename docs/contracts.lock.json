@@ -314,7 +314,7 @@
         "src/server/routes/mcp.ts": "0b1ec3b03d372b60cbacb8679fe2f1a6e826ae83de9972ce440a3e008cfb8ba9",
         "src/server/routes/media.ts": "900304a477a47ea0433eed2b4cd846c1fe0fe458484eed680eecd30a4f50284e",
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
-        "src/server/routes/pipeline.ts": "1834e5d7b7d0b30d2c217127faad3734b5357ef5fc90baf459e649bc525f2a98",
+        "src/server/routes/pipeline.ts": "417d18ca3f96cdd21a78ee5d041f2281e84171185454139cf376e8b5d6df75a4",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "8b3c3777e3ad9c39503d09522d84c5666b12d5f78d6c83349afb07050835b56b",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
@@ -343,14 +343,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "68a0d29c4344f3880f20f218e6916c59b2b2e5377bb47b2c3790f34a6d96f190",
+      "digest": "b042c5c5fde886b4a250ee2bdd7ea7c712a91ac3fa4d16655b5e4280ab355f05",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "quick discover request and response shapes are unchanged; only the AI prompt seed row and AI rec filtering change internally",
+        "note": "quick discover drops more same-name ai picks; no endpoint, request or response shape changes",
         "breaking": "none",
         "migration": "",
-        "digest": "68a0d29c4344f3880f20f218e6916c59b2b2e5377bb47b2c3790f34a6d96f190"
+        "digest": "b042c5c5fde886b4a250ee2bdd7ea7c712a91ac3fa4d16655b5e4280ab355f05"
       }
     },
     "interface": {
@@ -590,7 +590,7 @@
         "src/core/clients/release-group-cache.ts": "dd116f66d0788007d3ef176553060740b16b9ea9ddd614e0ae3e1e51c6eb341c",
         "src/core/clients/scrobbler-write-back.ts": "7ef373927545b67ca1eec769314168ed770560238296251f5bf5c860e074cb84",
         "src/core/clients/slskd.ts": "aa09ef7caf876b354f77c5f99dc8ea689f7ce4dc6e7e4f5427a82f4068bd67b7",
-        "src/core/clients/spotify.ts": "a1e8d6983aeea2bf0b36fac82ca75b7720d1b55790802ecb9ea9b8b2da2eedb5",
+        "src/core/clients/spotify.ts": "9fe293a961c7abf46cabd02d3660d630f6882f5e9f206d4031829c8a9c18fc45",
         "src/core/clients/subsonic-auth.ts": "b1454552f41910541fff4c2a5514ac23a7c6b6a090a8e734e13ca982144f311f",
         "src/core/clients/subsonic.ts": "8fdc6167007367f6f5699be51a0a1d4ef81673283417727418ffd56dda3001cf",
         "src/core/clients/tag-radio-resolver.ts": "09bcaded570d0e05e1e60d34fbff8402af9a3f3823dfb73932c8b90f2fac80af",
@@ -664,7 +664,7 @@
         "src/core/pipeline/auto-approve-deps.ts": "2732cc75e8a3ca8a0b9bdf10f4bda29c6f3a3c30cb9cb509f3097517091454c7",
         "src/core/pipeline/auto-approve.ts": "38f1afa9a16b2d2a5ac3ac9e527bf23de59f7901b884fb519b79b26a3b340a70",
         "src/core/pipeline/cancel.ts": "6d28ad56bac72093e4558b8269cab606ba2dff0f058dc0ffdddba040666cffe1",
-        "src/core/pipeline/discover.ts": "f03047b7ba1fe11fe4908ee0d496acbe8204d7029915a2def18f5b3c738a8fd6",
+        "src/core/pipeline/discover.ts": "f9f431d1a96cdd549bd761dfbf8c112b8a9bff6897f6711ff119df0b8de24c2d",
         "src/core/pipeline/enrich.ts": "3744493e0cbad7c12aa697af3f9b8b429506e8a57566f1b3bbc0ad509ba318ff",
         "src/core/pipeline/filter.ts": "593a7c3fc65f2f6e704a1e9701c53d38e8aa421bff232c86ffce26e243bf9ff9",
         "src/core/pipeline/genre-backfill.ts": "aa1dee05dfe3588e304070f80db1d31afc36cc851247f703732967b70e431230",
@@ -720,12 +720,12 @@
         "src/core/scrobbler-write-back.ts": "23f0bcdd53b4e7d93a698b6764bdb9420355cb112b76690311381262b83334e5",
         "src/core/search/catalog.ts": "25f07b63544c954435e9ce1d2b908137f4aac834613893a9f33f6ba86780eca4",
         "src/core/search/enrich.ts": "f9338f83f54adffc5557e715b10b977e1b203f1a222ba788611789a27eee37ab",
-        "src/core/search/multi-source.ts": "fe1e30525b17fd2d2bfcee32d8dc1ecf03545fa26fce507f213f1277f16c2636",
+        "src/core/search/multi-source.ts": "8a3b7b691636878ded6d2a6a424c227f7d9acb56b313df242c3e5909070ea768",
         "src/core/search/relevance.ts": "1cb5314282187c74d205e7db0fce7d7b85e01053cba8b35d56f5b7cbab1b2e3f",
         "src/core/search/sources/bandcamp.ts": "8600f3f41d1b4937a4fc2540082669e6193d445e6b3e6672ff5ea5c82cb11199",
         "src/core/search/sources/deezer.ts": "1658c028a61594689096c4aa9ad1a7cec3c37fbdc7739532834e5f070eefa8d8",
-        "src/core/search/sources/musicbrainz.ts": "e7eb6f1cdc3bd1013cb20cb1a059f4d010c51abf774314e3bde4aa76a5f5c8f6",
-        "src/core/search/sources/spotify.ts": "539fa2146fb28d98489f61c35198ae5b7c8d35dff674ba186737c910aedbbd4e",
+        "src/core/search/sources/musicbrainz.ts": "f4c5eb6576fab2a3446f2e48ab69b50463289f4561dededfb3dc80154574c465",
+        "src/core/search/sources/spotify.ts": "0596bb7aa58f2e49e8bd83809f52baa1122b1d686f5be5fda1cfc51a09fcc2c4",
         "src/core/search/sources/tidal.ts": "9cb3766d9e888589153a75f904f49eee0d6586612ef078cd488e992e80f0ee38",
         "src/core/sleep.ts": "3352e179fc1eba280f637324234c8dbed6e670bd0dc60ecb31fa9e2450ca7955",
         "src/core/slskd/audio.ts": "a5599fb9d1bff4969571b494ced6763eb6b32a3b3f0f29b85499c095a8649957",
@@ -782,14 +782,14 @@
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "f4e69a47959b93d333cfaf5dc5ae34a5e82118d25c4be7330ea41120ac34892b",
+      "digest": "34d636ce44f37711db5d8dab3ebbf0957298e85a1fde1b8be9713d2df5a0b3c5",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "internal ranking, folding, prompt and stored-genre details for same-name artists; no user-facing docs describe them; changelog covers the behavior",
+        "note": "search fold and spotify limit are internal; no documented behaviour or setting changes beyond the changelog",
         "breaking": "none",
         "migration": "",
-        "digest": "f4e69a47959b93d333cfaf5dc5ae34a5e82118d25c4be7330ea41120ac34892b"
+        "digest": "34d636ce44f37711db5d8dab3ebbf0957298e85a1fde1b8be9713d2df5a0b3c5"
       }
     },
     "deployment": {
