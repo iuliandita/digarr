@@ -6,6 +6,12 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+## v2.5.0 - 2026-12-17
+
+### Upgrade notes
+
+There are no migrations. `DIGARR_OIDC_ALLOW_LOCAL` is a new optional environment variable and is off by default, so OIDC issuers must still resolve to a public address until you set it. Existing slskd targets keep queuing albums and EPs until you change their new release types setting. Artist genres stored from MusicBrainz from now on leave out tags without positive votes; genres already stored stay as they are until the artist is looked up again. Rollback to v2.4.0 is safe: it ignores the slskd release types setting, so targets go back to albums and EPs, and it ignores `DIGARR_OIDC_ALLOW_LOCAL`, so an OIDC issuer on a private address stops working after a rollback.
+
 ### Added
 
 - `DIGARR_OIDC_ALLOW_LOCAL=true` lets Digarr use an OIDC identity provider on a private LAN address, loopback, a tailnet or IPv6 ULA. It is off by default, so issuers must still resolve to a public address until you set it, and cloud metadata and link-local addresses stay blocked either way. Testing an issuer on a private address says which setting to change, testing one on a cloud metadata, link-local or other never-allowed address says it is never allowed, and Settings > Auth shows the server's reason after "OIDC connection failed" (#1293, #1322, #1323, #1329).
