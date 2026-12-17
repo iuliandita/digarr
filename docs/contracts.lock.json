@@ -574,7 +574,7 @@
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
         "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
-        "src/core/clients/lastfm.ts": "8267f7881e57c44776863568bc054ddde965dfb57c979f1502a333887d5e389b",
+        "src/core/clients/lastfm.ts": "af868bb835ec30755ab387efeec9d0851708a4fcbdd09aec5322da249fccc9df",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
         "src/core/clients/lidarr.ts": "fd7a99d543b25f8cfa15a6537c129275d991e353ae99aa3f00a90bd6364910d3",
         "src/core/clients/listenbrainz.ts": "96869e9c405e3e03f49678b029df456c13621246031af9d354816e6800ed782c",
@@ -782,14 +782,14 @@
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "bf1e418a432039bd9af7a7772be1043d90616f168ba1b06654907ed3952a463e",
+      "digest": "8fafb15b05684d95f1ba11824b4818664f48d85c593b4a5654ccb9a2d5562c8b",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "internal refactors; last.fm error text now names the HTTP status, not documented anywhere",
+        "note": "last.fm 200 error bodies with non-numeric codes still throw; internal error handling only",
         "breaking": "none",
         "migration": "",
-        "digest": "bf1e418a432039bd9af7a7772be1043d90616f168ba1b06654907ed3952a463e"
+        "digest": "8fafb15b05684d95f1ba11824b4818664f48d85c593b4a5654ccb9a2d5562c8b"
       }
     },
     "deployment": {
