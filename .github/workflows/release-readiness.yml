@@ -52,13 +52,28 @@ jobs:
           # release branch cut from develop, or develop itself in the older flow
           # (#878). The develop-side bump is the fallback.
           tag_sha=$(git rev-list -n1 "$last_tag")
-          base=$(gh api "repos/$REPO/commits/$tag_sha/pulls" \
-            --jq '[.[] | select(.base.ref == "main" and .head.ref != "main")][0].head.sha // ""')
-          # A release branch head is not an ancestor of develop; its merge base is
-          # the cut point. Ask the API, since the head sha may not be fetched here.
+          pr=$(gh api "repos/$REPO/commits/$tag_sha/pulls" \
+            --jq '[.[] | select(.base.ref == "main" and .head.ref != "main")][0] // {} | "\(.head.sha // "") \(.created_at // "")"')
+          read -r base pr_created <<< "$pr"
+          on_develop_line() { git rev-list --first-parent origin/develop | grep -x "$1" > /dev/null; }
           if [ -n "$base" ] && ! git merge-base --is-ancestor "$base" origin/develop; then
-            base=$(gh api "repos/$REPO/compare/$base...$(git rev-parse origin/develop)" \
-              --jq '.merge_base_commit.sha // ""' || true)
+            # A signed release commit from scripts/release-signed-branch.ts names
+            # its develop cut point (#1344).
+            cut=$(gh api "repos/$REPO/commits/$base" --jq '.commit.message' \
+              | sed -n 's/^Cut-From: \([0-9a-f]\{40\}\)$/\1/p' | head -n1)
+            if [ -n "$cut" ]; then
+              base=$cut
+            else
+              # A release branch cut from develop has its cut point as merge base.
+              # Ask the API, since the head sha may not be fetched here.
+              base=$(gh api "repos/$REPO/compare/$base...$(git rev-parse origin/develop)" \
+                --jq '.merge_base_commit.sha // ""' || true)
+              # A branch cut from main (the v2.5.0 fallback) only shares main's
+              # lineage; take develop as it stood when the release PR opened.
+              if [ -n "$base" ] && ! on_develop_line "$base"; then
+                base=$(git rev-list --first-parent -n1 --before="$pr_created" origin/develop)
+              fi
+            fi
           fi
           if [ -z "$base" ]; then
             base=$(git log --first-parent origin/develop --grep '^chore(release): v' -1 --format='%H')

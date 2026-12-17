@@ -10,7 +10,9 @@
  * blocks even with green checks (#1344). The resulting PR has a single commit,
  * and the script fails unless that commit's tree equals the source tree.
  * The API cannot set file modes, so new executables, symlinks, submodules and
- * mode changes are refused up front.
+ * mode changes are refused up front. The commit body records the develop
+ * commit the release was cut from (Cut-From), which release-readiness.yml uses
+ * as its boundary because the signed commit itself is not on develop.
  */
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -43,7 +45,7 @@ export function planFileChanges(raw: string): FileChangePlan {
     const keepsMode = status === 'M' && oldMode === newMode && newMode === EXECUTABLE
     if (newMode !== REGULAR && !keepsMode)
       throw new Error(
-        `${path}: mode ${oldMode} -> ${newMode} cannot be written through the API; commit it on develop through a normal PR first`,
+        `${path}: mode ${oldMode} -> ${newMode} cannot be written through the API; make the release commit locally with \`git commit -S\` instead`,
       )
     if (status !== 'A' && oldMode !== newMode)
       throw new Error(
@@ -68,14 +70,28 @@ export function main(args: string[]): number {
       throw new Error('Usage: release-signed-branch.ts <branch> <source-ref> <headline>')
 
     const repo = run('gh', ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'])
-    const baseSha = run('gh', ['api', `repos/${repo}/git/ref/heads/main`, '-q', '.object.sha'])
-    try {
-      run('git', ['cat-file', '-e', `${baseSha}^{commit}`])
-    } catch {
-      throw new Error(`main is at ${baseSha}, which is not in this clone; fetch main first`)
+    const remoteHead = (name: string) => {
+      const sha = run('gh', ['api', `repos/${repo}/git/ref/heads/${name}`, '-q', '.object.sha'])
+      try {
+        run('git', ['cat-file', '-e', `${sha}^{commit}`])
+      } catch {
+        throw new Error(`${name} is at ${sha}, which is not in this clone; fetch ${name} first`)
+      }
+      return sha
     }
+    const baseSha = remoteHead('main')
+    const developSha = remoteHead('develop')
     const sourceSha = run('git', ['rev-parse', '--verify', `${sourceRef}^{commit}`])
     const sourceTree = run('git', ['rev-parse', `${sourceSha}^{tree}`])
+    // A source that lacks main's latest commits would silently revert them.
+    try {
+      run('git', ['merge-base', '--is-ancestor', baseSha, sourceSha])
+    } catch {
+      throw new Error(
+        `main ${baseSha.slice(0, 8)} is not an ancestor of ${sourceRef}; back-merge main into develop and cut the release again`,
+      )
+    }
+    const cutFrom = run('git', ['merge-base', sourceSha, developSha])
 
     const plan = planFileChanges(
       run('git', ['diff', '--raw', '-z', '--no-renames', '--no-abbrev', baseSha, sourceSha]),
@@ -95,22 +111,30 @@ export function main(args: string[]): number {
         input: {
           branch: { repositoryNameWithOwner: repo, branchName: branch },
           expectedHeadOid: baseSha,
-          message: { headline },
+          message: { headline, body: `Cut-From: ${cutFrom}` },
           fileChanges: { additions, deletions: plan.deletions.map((path) => ({ path })) },
         },
       },
     })
 
-    run('gh', [
-      'api',
-      '-X',
-      'POST',
-      `repos/${repo}/git/refs`,
-      '-f',
-      `ref=refs/heads/${branch}`,
-      '-f',
-      `sha=${baseSha}`,
-    ])
+    // Reuse a branch left at main by an earlier failed run; refuse anything else.
+    let existing = ''
+    try {
+      existing = run('gh', ['api', `repos/${repo}/git/ref/heads/${branch}`, '-q', '.object.sha'])
+    } catch {
+      run('gh', [
+        'api',
+        '-X',
+        'POST',
+        `repos/${repo}/git/refs`,
+        '-f',
+        `ref=refs/heads/${branch}`,
+        '-f',
+        `sha=${baseSha}`,
+      ])
+    }
+    if (existing && existing !== baseSha)
+      throw new Error(`branch ${branch} exists at ${existing}, not main; pick another name`)
     const oid = run(
       'gh',
       ['api', 'graphql', '--input', '-', '-q', '.data.createCommitOnBranch.commit.oid'],
