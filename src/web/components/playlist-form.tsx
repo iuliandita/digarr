@@ -45,6 +45,7 @@ const PLAYLIST_TARGET_TYPES = new Set([
   'jellyfin-playlist',
   'emby-playlist',
   'plex-playlist',
+  'music-assistant-playlist',
 ])
 
 export function PlaylistForm({ playlist, onSave, onCancel }: PlaylistFormProps) {

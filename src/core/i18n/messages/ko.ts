@@ -1190,6 +1190,7 @@ export const ko = {
   'settings.picker.tidal': '좋아하는 아티스트를 취향의 기준으로 사용합니다.',
   'settings.picker.jellyfin': '라이브러리 동기화 및 플레이리스트 내보내기.',
   'settings.picker.media': '재생 기록, 라이브러리 동기화, 플레이리스트 내보내기.',
+  'settings.picker.musicAssistant': '라이브러리 동기화 및 재생목록 내보내기.',
   'settings.picker.subsonic': '즐겨찾기, 라이브러리 동기화, 플레이리스트 내보내기.',
   'settings.picker.discogs': '컬렉션과 위시리스트를 취향의 기준으로 사용합니다.',
   'settings.artistImagesPartiallySaved':
@@ -1242,6 +1243,8 @@ export const ko = {
   'settings.jellyfinUserIdHelp':
     'Jellyfin 사용자 이름(권장) 또는 UUID. 사용자 이름은 Jellyfin API를 통해 자동으로 확인됩니다.',
   'settings.embyDescription': '청취 기록과 재생목록 내보내기 기능이 있는 미디어 서버',
+  'settings.musicAssistantDescription':
+    'Music Assistant 라이브러리를 동기화하면 이미 가진 음악은 추천에서 제외돼.',
   'settings.subsonicDescription':
     '라이브러리 동기화 및 발견을 위한 셀프 호스팅 음악 서버 (Navidrome, Airsonic)',
   'settings.discogsDescription': 'Discogs의 컬렉션과 위시리스트.',
@@ -1295,6 +1298,9 @@ export const ko = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin 플레이리스트',
   'settings.targetTypePlexPlaylist': 'Plex 플레이리스트',
   'settings.targetTypeNavidromePlaylist': 'Navidrome 플레이리스트',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant 재생목록',
+  'settings.fieldMusicAssistantToken': 'API 토큰',
+  'settings.fieldMusicAssistantProvider': '공급자 인스턴스',
   'settings.targetTypeSpotifyPlaylist': 'Spotify 플레이리스트',
   'settings.slskdModeHelp':
     'slskd는 릴리스를 대기열에 넣을 수 있지만, 완전한 자동화에는 연결된 Lidarr 대상이 필요합니다.',

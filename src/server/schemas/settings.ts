@@ -187,4 +187,6 @@ export const updateSettingsSchema = z.object({
   subsonicUrl: z.string().nullable().optional(),
   subsonicUsername: z.string().nullable().optional(),
   subsonicPassword: z.string().nullable().optional(),
+  musicAssistantUrl: z.string().nullable().optional(),
+  musicAssistantToken: z.string().nullable().optional(),
 })

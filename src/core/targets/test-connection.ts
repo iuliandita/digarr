@@ -10,6 +10,7 @@ import { createEmbyPlaylistTarget } from './emby-playlist'
 import { createJellyfinPlaylistTarget } from './jellyfin-playlist'
 import { createLidarrTarget } from './lidarr'
 import { type LidarrServerSettings, withResolvedLidarrConnection } from './lidarr-connection'
+import { createMusicAssistantPlaylistTarget } from './music-assistant-playlist'
 import { createNavidromePlaylistTarget } from './navidrome-playlist'
 import { createPlexPlaylistTarget } from './plex-playlist'
 
@@ -64,6 +65,14 @@ export async function testTargetConnection(
       return createPlexPlaylistTarget(0, {
         url: config.url as string,
         token: config.token as string,
+      }).testConnection()
+    }
+
+    if (type === 'music-assistant-playlist') {
+      return createMusicAssistantPlaylistTarget(0, {
+        url: config.url as string,
+        token: config.token as string,
+        providerInstance: config.providerInstance as string,
       }).testConnection()
     }
 

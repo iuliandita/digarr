@@ -1209,6 +1209,7 @@ export const en = {
   'settings.picker.tidal': 'Favorite artists as taste seeds.',
   'settings.picker.jellyfin': 'Library sync and playlist export.',
   'settings.picker.media': 'Play history, library sync, playlist export.',
+  'settings.picker.musicAssistant': 'Library sync and playlist export.',
   'settings.picker.subsonic': 'Starred, library sync, playlist export.',
   'settings.picker.discogs': 'Your collection and wantlist as taste seeds.',
   'settings.artistImagesPartiallySaved':
@@ -1261,6 +1262,8 @@ export const en = {
   'settings.jellyfinUserIdHelp':
     'Your Jellyfin username (recommended) or UUID. The username is resolved automatically via the Jellyfin API.',
   'settings.embyDescription': 'Media server with listening history and playlist export',
+  'settings.musicAssistantDescription':
+    'Sync your Music Assistant library so recommendations skip music you already have.',
   'settings.subsonicDescription':
     'Self-hosted music server (Navidrome, Airsonic) for library sync and discovery',
   'settings.discogsDescription': 'Collection and wantlist from Discogs.',
@@ -1316,6 +1319,9 @@ export const en = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin Playlist',
   'settings.targetTypePlexPlaylist': 'Plex Playlist',
   'settings.targetTypeNavidromePlaylist': 'Navidrome Playlist',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant Playlist',
+  'settings.fieldMusicAssistantToken': 'API token',
+  'settings.fieldMusicAssistantProvider': 'Provider instance',
   'settings.targetTypeSpotifyPlaylist': 'Spotify Playlist',
   'settings.slskdModeHelp':
     'slskd can queue releases, but full automation requires a linked Lidarr target.',

@@ -602,6 +602,18 @@ describe('reconcileArtist - single album and Subsonic fallback', () => {
     expect(ctx.mbClient.searchReleaseGroups).not.toHaveBeenCalled()
   })
 
+  it('runs the album search for Music Assistant artists, but not for Plex', async () => {
+    for (const [source, calls] of [
+      ['music-assistant', 1],
+      ['plex', 0],
+    ] as const) {
+      const ctx = makeCtx()
+      vi.mocked(ctx.mbClient.searchArtist).mockResolvedValue({ artists: [] })
+      await reconcileArtist(artist, source, ctx)
+      expect(ctx.mbClient.searchReleaseGroups).toHaveBeenCalledTimes(calls)
+    }
+  })
+
   it.each([
     { source: 'Only One', catalog: 'Only One', type: 'Album', expected: VALID_MBID },
     { source: 'Only One', catalog: 'Only One', type: 'EP', expected: VALID_MBID },

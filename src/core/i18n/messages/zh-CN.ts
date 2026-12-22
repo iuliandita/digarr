@@ -1121,6 +1121,7 @@ export const zhCN = {
   'settings.picker.tidal': '将喜爱的艺术家用作音乐品味种子。',
   'settings.picker.jellyfin': '曲库同步和歌单导出。',
   'settings.picker.media': '播放历史、曲库同步和歌单导出。',
+  'settings.picker.musicAssistant': '媒体库同步和播放列表导出。',
   'settings.picker.subsonic': '星标收藏、曲库同步和歌单导出。',
   'settings.picker.discogs': '将你的收藏和心愿单用作音乐品味种子。',
   'settings.artistImagesPartiallySaved': '图片偏好已保存，但服务器图片设置保存失败。',
@@ -1170,6 +1171,8 @@ export const zhCN = {
   'settings.jellyfinUserIdHelp':
     '你的 Jellyfin 用户名（推荐）或 UUID。用户名会通过 Jellyfin API 自动解析。',
   'settings.embyDescription': '带收听历史和播放列表导出功能的媒体服务器',
+  'settings.musicAssistantDescription':
+    '同步你的 Music Assistant 媒体库，让推荐跳过你已经拥有的音乐。',
   'settings.subsonicDescription': '自托管音乐服务器（Navidrome、Airsonic），用于媒体库同步和发现',
   'settings.discogsDescription': '来自 Discogs 的收藏和心愿单。',
   'settings.tidalConnectDescription': '将你的 TIDAL 收藏艺术家作为发现来源',
@@ -1221,6 +1224,9 @@ export const zhCN = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin 播放列表',
   'settings.targetTypePlexPlaylist': 'Plex 播放列表',
   'settings.targetTypeNavidromePlaylist': 'Navidrome 播放列表',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant 播放列表',
+  'settings.fieldMusicAssistantToken': 'API 令牌',
+  'settings.fieldMusicAssistantProvider': '提供商实例',
   'settings.targetTypeSpotifyPlaylist': 'Spotify 播放列表',
   'settings.slskdModeHelp': 'slskd 可以将发布排入队列，但完整自动化需要已链接的 Lidarr 目标。',
   'settings.slskdReleasePolicy': '发布策略：独立 slskd 会直接排队发布。',

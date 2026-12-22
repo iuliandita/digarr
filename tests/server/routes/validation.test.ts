@@ -36,6 +36,8 @@ const adminUser = {
   subsonicUrl: null,
   subsonicUsername: null,
   subsonicPassword: null,
+  musicAssistantUrl: null,
+  musicAssistantToken: null,
   createdAt: new Date(),
 }
 

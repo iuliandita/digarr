@@ -1229,6 +1229,7 @@ export const fr = {
   'settings.picker.jellyfin': 'Synchronisation de bibliothèque et export de playlists.',
   'settings.picker.media':
     'Historique de lecture, synchronisation de bibliothèque et export de playlists.',
+  'settings.picker.musicAssistant': 'Synchronisation de la bibliothèque et export de listes.',
   'settings.picker.subsonic': 'Favoris, synchronisation de bibliothèque et export de playlists.',
   'settings.picker.discogs': 'Ta collection et ta liste de souhaits comme base de tes goûts.',
   'settings.artistImagesPartiallySaved':
@@ -1282,6 +1283,8 @@ export const fr = {
   'settings.jellyfinUserIdHelp':
     "Ton nom d'utilisateur Jellyfin (recommandé) ou UUID. Le nom d'utilisateur est résolu automatiquement via l'API Jellyfin.",
   'settings.embyDescription': "Serveur multimédia avec historique d'écoute et export de playlists",
+  'settings.musicAssistantDescription':
+    'Synchronise ta bibliothèque Music Assistant pour que les recommandations ignorent la musique que tu as déjà.',
   'settings.subsonicDescription':
     'Serveur de musique auto-hébergé (Navidrome, Airsonic) pour la synchronisation de bibliothèque et la découverte',
   'settings.discogsDescription': 'Collection et liste de souhaits depuis Discogs.',
@@ -1339,6 +1342,9 @@ export const fr = {
   'settings.targetTypeJellyfinPlaylist': 'Playlist Jellyfin',
   'settings.targetTypePlexPlaylist': 'Playlist Plex',
   'settings.targetTypeNavidromePlaylist': 'Playlist Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Playlist Music Assistant',
+  'settings.fieldMusicAssistantToken': "Jeton d'API",
+  'settings.fieldMusicAssistantProvider': 'Instance du fournisseur',
   'settings.targetTypeSpotifyPlaylist': 'Playlist Spotify',
   'settings.slskdModeHelp':
     'slskd peut mettre des sorties en file d’attente, mais l’automatisation complète nécessite une cible Lidarr liée.',
