@@ -2,7 +2,7 @@
 
 ## Dev setup
 
-CI and container images use Bun 1.4.4. Install Bun, Node.js 22.18 or newer (Vitest and the documentation AST check run under Node), Docker, and the PostgreSQL client tools (`pg_isready`). Development uses local ports 5432, 3000, and 5173; browser tests also use 3011 for the mock sign-in provider. Keep these ports free.
+CI and container images use Bun 1.5.0. Install Bun, Node.js 22.18 or newer (Vitest and the documentation AST check run under Node), Docker, and the PostgreSQL client tools (`pg_isready`). Development uses local ports 5432, 3000, and 5173; browser tests also use 3011 for the mock sign-in provider. Keep these ports free.
 
 ```sh
 git clone https://github.com/iuliandita/digarr.git
@@ -27,7 +27,7 @@ docker run -d \
   -e POSTGRES_PASSWORD=digarr \
   -e POSTGRES_DB=digarr \
   -p 5432:5432 \
-  postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+  postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 ```
 
 Copy the env file and set your API keys:

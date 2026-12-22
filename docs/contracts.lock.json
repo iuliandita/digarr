@@ -795,12 +795,12 @@
     "deployment": {
       "files": {
         "deploy/docker/.env.example": "69b6dc3e8c4167ba381f1ea1b519f9e55be690b55cdc7bd8c1084618cf5acd48",
-        "deploy/docker/Dockerfile": "277007678627d1a61542f88b15798b8ff1dfd69c5ee09fa1b8e3fd92ebf389c9",
+        "deploy/docker/Dockerfile": "7616f655852e02267c235544f4b94e071eb65ca59a1eeea7f71d2412041beab2",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
         "deploy/docker/docker-compose.pglite.yml": "83e76e3512f45394aa3d292836be823320a45b36a2ed2ee89636e5b0c8534813",
         "deploy/docker/docker-compose.pgport.yml": "e6d731113776f1bfdffa5b5c42e9b2f55447798948c6d19d89fbeb2f17dc3930",
-        "deploy/docker/docker-compose.yml": "c32013ba6989edc52484d48f0ea72ce7ceeed0ad6be8259ee129ca2c3df22bc9",
+        "deploy/docker/docker-compose.yml": "a92de9176160419e919f66629dd2a8bac53143c501ed05fb6f8aa4f72252ea40",
         "deploy/docker/healthcheck.sh": "1db32d2d089d637d2f33c9e34154da9882abb695abc23be4fee4b98a6e28fbf1",
         "deploy/helm/digarr/Chart.yaml": "ddc59d8186e486a85242433188a06e201d264e54e0742c624fd269f7867bf9e4",
         "deploy/helm/digarr/templates/NOTES.txt": "3c56eebb9f2f6a1da5ecaed21d6bf1cc5ed1dfae0e2048a2c0883ac389e8fb64",
@@ -829,42 +829,42 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "7c897fba37ff3651886b5ef0e975aaa19f86aae6d15f6a59173f0bf6da657f58",
+      "digest": "c65ff2dede7a6f46962eccd0321487344f3700adc42a425c323daf1a30229fe2",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "chart, rendered manifest and compose examples bumped to 2.5.0; image pins follow via sync-deploy-digests",
+        "note": "Move all build and runtime stages from Bun 1.4.5 to 1.5.0 and refresh the postgres:17-alpine digest; environment, ports, volumes and commands are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "7c897fba37ff3651886b5ef0e975aaa19f86aae6d15f6a59173f0bf6da657f58"
+        "digest": "c65ff2dede7a6f46962eccd0321487344f3700adc42a425c323daf1a30229fe2"
       }
     },
     "release": {
       "files": {
         ".github/workflows/backmerge-develop.yml": "286043ccd7bd34868d51d5a489a4c9b66b707cc18d342cabf6119496b379194f",
-        ".github/workflows/ci.yml": "a360f5e9a89439ed76d8b6db02833802eb929733439720ec618ee762b5d90dc0",
-        ".github/workflows/compatibility.yml": "f78de19a0e8f41eedb4ed25150a70e47c81750ef203eade5a03861f73597bd86",
+        ".github/workflows/ci.yml": "d95188064d7c6c056d6491468067236056fb36328785491ebe76a7d106fe9116",
+        ".github/workflows/compatibility.yml": "36138c87310418ed3af1628282308519dc7d926fb031b76a0ffacf77e4cf9595",
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
-        ".github/workflows/evals.yml": "8749d4f5e81b7888f8ae794f89972553cb5c01eb8220e7adcf7df09fa96ff8ec",
+        ".github/workflows/evals.yml": "cb494b3787812b9c594eb73a2151840f44511b05b4144f0a93163f38b9cbedf4",
         ".github/workflows/labeler.yml": "6c75156590df3e60b3020f26cc8b26569de2600466c4e4d2aa78b37c2086516c",
         ".github/workflows/nightly.yml": "d6346121aaf90cef3282905d991754f73820aaf521f1a2bdc79e3ace2c8df4f0",
         ".github/workflows/promote-stable.yml": "72f3bbbf15813399b9d1a6ee39a0230c244ffa6a073e822861692ed18c5ac719",
         ".github/workflows/prune-nightly.yml": "d69c24eac71f1eb18bf2903fe0a1300c4371912e7d560c4135245ace8ac00b6c",
         ".github/workflows/release-readiness.yml": "736bd957a21e71c73432c8e74eab7818771d3532def0ff68532d830389cb9bb7",
-        ".github/workflows/release.yml": "2c4027cd61f9aa0d6ba273ce36662d027f73df939c28051cbcf2c3c6253e22ad",
-        ".github/workflows/security.yml": "8651fe1f9fe12793a9ade88d7d5b56bfc2bed2ca99a350235de508ae4889ba8d",
+        ".github/workflows/release.yml": "ddf30cf25f44fe02a8cdedfbde35c2d1cccf1947e6feac67523997abedf7ebc4",
+        ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
         "package.json": "48fe31e3a271fdc362e8eae2eaa435efa20a602b127bac5fe54ab2cceb7e58a4",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "862ed47846a1a9a677a3b4d2f6b7c813084d7b9ad68fe2bd6b801c553cdebb7f",
+      "digest": "1b6849e9c1f13d012c77ce90c133a2b7f4e8ece0a3a6b4ed6bc89d9323fd8c06",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "advisory macos ci job installs pinned colima, lima and docker release binaries instead of brew source builds and no longer hides failures; no runtime, image or deploy change",
+        "note": "Bump the Bun, Node and postgres pins in CI and release workflows, and keep the alpine and slim runtime pins on the same Bun version as the Dockerfile; triggers, gates and published tags are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "862ed47846a1a9a677a3b4d2f6b7c813084d7b9ad68fe2bd6b801c553cdebb7f"
+        "digest": "1b6849e9c1f13d012c77ce90c133a2b7f4e8ece0a3a6b4ed6bc89d9323fd8c06"
       }
     },
     "maintenance": {
