@@ -686,7 +686,7 @@
         "src/core/playlists/scheduler.ts": "266861d4901ca99f999f47aa0b912ca3e1605482d830888e5e1082f5674138f3",
         "src/core/playlists/strategies/audition.ts": "a5b9997f4b54afd2c763bbf7180fe706aa9488171c43bb2b80d5445724f95e88",
         "src/core/playlists/strategies/genre-focus.ts": "4393801b18ea5d733ef2233bb5908d2b1271e41355ef864d95eda63418caa535",
-        "src/core/playlists/strategies/mood-mix.ts": "58edb4816c71d74e47e9f8c72ba9c6311cd5cef606da29704f1a641d8862a814",
+        "src/core/playlists/strategies/mood-mix.ts": "4423076f81dcafaead082a2bc0c1a5f72c19d13e8ff856a544e4b139132031cd",
         "src/core/playlists/strategies/rediscover.ts": "346da053db43943817604ad3495885b43f843e5cdcc37be1c9ce667bc1bee240",
         "src/core/playlists/strategies/types.ts": "efe670bc2f59e7df954c7a7fc90a127859b125ab0093931d3c39bff69401a50f",
         "src/core/playlists/strategies/weekly-digest.ts": "ff51e16426ef4ce4b28e19c5f8c453573adc8e067d86dd3025d52af1a81389d5",
@@ -782,14 +782,14 @@
         "src/index.ts": "e2a33e29e13cf0c653e2af3baa306948a3a4cd3a27807907725353b98898c99f",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "34d636ce44f37711db5d8dab3ebbf0957298e85a1fde1b8be9713d2df5a0b3c5",
+      "digest": "01ae0939c8f9e5e940752d2abf99b1e5c04fe29bfb82bb332b994dfd40bd1edd",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "search fold and spotify limit are internal; no documented behaviour or setting changes beyond the changelog",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md"],
+        "note": "Mood mix treats comma-separated parts as alternative keywords; document it in the changelog.",
         "breaking": "none",
         "migration": "",
-        "digest": "34d636ce44f37711db5d8dab3ebbf0957298e85a1fde1b8be9713d2df5a0b3c5"
+        "digest": "01ae0939c8f9e5e940752d2abf99b1e5c04fe29bfb82bb332b994dfd40bd1edd"
       }
     },
     "deployment": {
