@@ -73,6 +73,11 @@ export function createMusicAssistantClient(
     }
   }
 
+  /**
+   * Reads every page of a listing. A response that is not an array, or a library larger than
+   * the page cap, throws: returning a partial list would make library sync think the user
+   * owns less than they do, and the previous snapshot should be kept instead.
+   */
   async function pageAll<T>(name: string, extra: Record<string, unknown> = {}): Promise<T[]> {
     const all: T[] = []
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -81,15 +86,21 @@ export function createMusicAssistantClient(
         limit: PAGE_SIZE,
         offset: page * PAGE_SIZE,
       })
-      if (!Array.isArray(rows)) break
+      if (!Array.isArray(rows)) {
+        throw new Error(`Music Assistant returned an unexpected response for ${name}`)
+      }
       all.push(...rows)
-      if (rows.length < PAGE_SIZE) break
+      if (rows.length < PAGE_SIZE) return all
     }
-    return all
+    throw new Error(
+      `Music Assistant ${name} has more than ${MAX_PAGES * PAGE_SIZE} items; refusing a partial list`,
+    )
   }
 
   async function getAllArtists(): Promise<MusicAssistantArtist[]> {
-    const rows = await pageAll<RawArtist>('music/artists/library_items')
+    // Listings return slim summary rows by default, without `external_ids`; the MusicBrainz id
+    // only comes with the full rows. Servers that do not know `summary` ignore it.
+    const rows = await pageAll<RawArtist>('music/artists/library_items', { summary: false })
     return rows
       .filter((a) => a.item_id != null && a.name)
       .map((a) => ({
