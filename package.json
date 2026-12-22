@@ -78,7 +78,7 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "croner": "^11.2.0",
     "drizzle-orm": "^0.45.4",
-    "hono": "^5.0.4",
+    "hono": "^5.0.5",
     "openai": "^7.80.0",
     "openid-client": "^6.9.1",
     "p-queue": "^10.0.0",
