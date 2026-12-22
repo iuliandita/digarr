@@ -872,7 +872,7 @@
         "scripts/capture-screenshots.ts": "a7fd13b01ce07b2af78251d101f7fc392ef434c07e317e552de8c66f0a74c54d",
         "scripts/check-api-docs.ts": "3fef3a7b58d3281882cd7993a637146784476cb343fcef3ecc68608409f563d6",
         "scripts/check-docker-identity.sh": "5a812b3dfcb4405ddef7e937937d21ed75b11102937f7fc8c92ad81033e103d4",
-        "scripts/check-docs-content.ts": "b5199485d5fecf2da290979df6dee6b2353c5c891587364d0b8e31ff63976bcc",
+        "scripts/check-docs-content.ts": "b580cbc7cccff089288d84fad793238c3954a59ffb26a95155ec1a7b13edfd32",
         "scripts/check-docs-impact.ts": "630e9a5f475e4b1d8a301f3b8a9db61ced4d32b83f79e7415fe1227776e74c36",
         "scripts/check-release-identity.ts": "00fb342ce3f44204688d57a328a414079210ee9caf41447c7a356c359d88c1ac",
         "scripts/check-unraid-companions.py": "4f1e106e256c111847958b6e04c4d3959c46f35f90628d7f5cba38812d06c7af",
@@ -896,14 +896,14 @@
         "scripts/release-signed-branch.ts": "e014f913c02aab89c07990aa8bc7eb8e8130bbc647486f96f2b90acdc25d52d4",
         "scripts/sync-deploy-digests.ts": "c6cf0b81715fc6f1c275b39584aeb9f4ed11ff8b9fcddd53be0963c54cd4c57e"
       },
-      "digest": "5732c11cefc7ebbc213425fd3755a39c484ec82595813fa85124bbf877248136",
+      "digest": "ecd5475d026659dd794418224bd792c3fc0362d91852e59548b688ecba75f242",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/MAINTENANCE.md"],
-        "note": "release-signed-branch.ts is the documented fallback for a release pr blocked by main's signed-commit ruleset; it records Cut-From for the readiness report",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Port the documentation AST check to the stable TypeScript 7.1 API; it reads the same files and reports the same findings, and still needs Node.js 22.18 or newer.",
         "breaking": "none",
         "migration": "",
-        "digest": "5732c11cefc7ebbc213425fd3755a39c484ec82595813fa85124bbf877248136"
+        "digest": "ecd5475d026659dd794418224bd792c3fc0362d91852e59548b688ecba75f242"
       }
     }
   }
