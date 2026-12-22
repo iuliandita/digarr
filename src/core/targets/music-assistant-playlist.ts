@@ -1,4 +1,5 @@
 import { createHttpClient, HttpError } from '@/core/clients/http'
+import { mediaServerTargetPolicy } from '@/core/clients/media-server-policy'
 import type { ServiceTestResult } from '@/core/types'
 import { errMsg, redactSecrets } from '@/core/validation'
 import { baseTitle, matchTrack } from './music-assistant-match'
@@ -43,6 +44,7 @@ export function createMusicAssistantPlaylistTarget(
     typeof config.providerInstance === 'string' ? config.providerInstance.trim() : ''
   const client = createHttpClient({
     baseUrl: url.replace(/\/+$/, ''),
+    targetPolicy: mediaServerTargetPolicy(),
     timeout: 30_000,
     headers: { Authorization: `Bearer ${token}` },
   })

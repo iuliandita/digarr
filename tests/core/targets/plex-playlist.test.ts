@@ -3,6 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createPlexPlaylistTarget } from '@/core/targets/plex-playlist'
 import type { PlaylistItem } from '@/core/targets/types'
 
+// Playlist targets resolve and pin their server; offline, hostnames resolve to themselves.
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn(async (host: string) => ({ address: host, family: 4 })),
+}))
+
 const CONFIG = {
   url: 'http://plex:32400/',
   token: 'plex-secret-token',
