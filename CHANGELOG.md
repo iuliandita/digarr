@@ -6,6 +6,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+### Upgrade notes
+
+Playlist targets for Plex, Jellyfin, Emby and Navidrome now refuse loopback (`localhost`), tailnet (100.64.0.0/10) and IPv6 ULA addresses, as the connections in Settings already did. If one of your targets uses such an address, set `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true` and restart, or its exports will fail. Public and private LAN addresses keep working without changes.
+
 ### Added
 
 - Mood playlists accept several comma-separated keywords, such as `jazz, soul`; an artist matches when any of them fits its genre tags.
@@ -14,6 +18,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 ### Changed
 
 - The container images now run on Bun 1.5.0 instead of 1.4.5. No configuration changes are needed.
+
+### Security
+
+- Playlist targets for Plex, Jellyfin, Emby, Navidrome and Music Assistant check and pin the server address before each request, so a target can no longer reach loopback or cloud metadata addresses. `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true` allows loopback and tailnet addresses; cloud metadata stays blocked.
 
 ## v2.5.0 - 2026-12-17
 

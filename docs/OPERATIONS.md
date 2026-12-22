@@ -283,6 +283,8 @@ Any user can save their own Plex, Jellyfin, Emby or Subsonic URL, so Digarr chec
 
 If your media server runs on the same host as Digarr or is only reachable over Tailscale, set `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true` and restart. Cloud metadata and other link-local addresses stay blocked either way. Lidarr and slskd are admin-only settings and are not affected.
 
+Playlist targets for Plex, Jellyfin, Emby, Navidrome and Music Assistant follow the same rules and the same setting. A target on a refused address fails its connection test and its exports with "URL points to a private/internal address" or "URL resolves to a private/internal IP".
+
 ## Connecting Plex listeners
 
 In Settings > Connections, choose Add connection > Plex if it is not listed. In its form, enter your Plex server URL and token, test the connection, select the music library and Plex listener, and save. Each Digarr user selects their own listener on the same shared server. Digarr uses that listener's playback history for recent and frequent artists, and Plex similarity metadata for discovery when available. Lidarr and a scrobbling service are optional; existing Charts and other sources can supplement Plex.

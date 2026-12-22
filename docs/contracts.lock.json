@@ -220,17 +220,22 @@
     },
     "configuration": {
       "files": {
-        ".env.example": "089aa4166486798480184808e04a33c32d11232468d0296f8e821a9f17d8da97",
+        ".env.example": "1717b2675cf857aa8844f3c03a4e71e5f8c2ceeaaf182fbc1a69c7bdcb277bce",
         "src/config/env.ts": "9f4aefba529e65f8e5583b3fece0808a047fb476ca02a7ae6ec9a90d6d65298c"
       },
-      "digest": "b8142bb6c2caaab40872b62498614bddee866d24c0776c78453cb4df8a2288c0",
+      "digest": "fe5df65200262a11a4e925a1b15a1042804374356b86a6b3e6d882b62c8be8f8",
       "review": {
         "outcome": "docs-updated",
-        "docs": [".env.example", "deploy/docker/.env.example"],
-        "note": "documented DIGARR_OIDC_ALLOW_LOCAL in the OIDC section of both env examples",
-        "breaking": "none",
+        "docs": [
+          "CHANGELOG.md",
+          "docs/OPERATIONS.md",
+          ".env.example",
+          "deploy/docker/.env.example"
+        ],
+        "note": "The env examples and OPERATIONS say the media server address setting also covers playlist targets",
+        "breaking": "Playlist targets on loopback, tailnet or IPv6 ULA addresses stop working until DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true is set; see the CHANGELOG upgrade notes",
         "migration": "",
-        "digest": "b8142bb6c2caaab40872b62498614bddee866d24c0776c78453cb4df8a2288c0"
+        "digest": "fe5df65200262a11a4e925a1b15a1042804374356b86a6b3e6d882b62c8be8f8"
       }
     },
     "authentication": {
@@ -761,7 +766,7 @@
         "src/core/targets/export-json.ts": "f418e541febdc4771b1c11a920688e187f46126b3a622a61fe0048f940ce5b6a",
         "src/core/targets/export-m3u.ts": "0cb4d7c7b9cc92b088f4bd043a5c93dd503853790db3586b1720498f729e821b",
         "src/core/targets/export-xspf.ts": "4d99d929eca55e8c80d38ef765e8ff54be5623cb33bf1056044f2753c4e5493e",
-        "src/core/targets/jellyfin-family-playlist.ts": "d83a7e675b8a10f92ab4a8e8de40df0a834cdd42087088d9887a301065bcfd02",
+        "src/core/targets/jellyfin-family-playlist.ts": "eef4599ae6158ecce12e638bf13429fbae98c424be3ddc277fec1721c1be8c95",
         "src/core/targets/jellyfin-playlist.ts": "868d57801694792e8cc0c0260ebe85d39d57a9665429e38134d06be85dbb9c5f",
         "src/core/targets/lidarr-connection.ts": "9243fb0f0d858cd67b00878bb22d6e308d1078040e9cb42ff315e0ebb06d997a",
         "src/core/targets/lidarr-metadata-profile.ts": "29ad747d5a4e47e36ebc7820478d8dc3f46ce5bcf91d34cce910a74cce06910e",
@@ -769,11 +774,11 @@
         "src/core/targets/lidarr-retry.ts": "ef0ee66e79d450e24752108b9d66182a20e2b2be82c5778172ea31958403b4a1",
         "src/core/targets/lidarr.ts": "9409b66ffdc26ce14a43e79cb9919ca3a4c24a39ba348606b0ecd6b60ded1f53",
         "src/core/targets/music-assistant-match.ts": "27fdb4c087043228d5202f744eb205f96c90cff60b912f52b15ad132a69ed306",
-        "src/core/targets/music-assistant-playlist.ts": "229e69f3f29438dc4c6f840c7232ca5d7213b39b4076fc11367c03ce142a830a",
-        "src/core/targets/navidrome-playlist.ts": "c47babd1f819028a7aca55c1fee436ebd481e23d8d76c8fd4ecc6888e0fd05f3",
+        "src/core/targets/music-assistant-playlist.ts": "9898f1666f226cee26bd8f5b82afe4e5aa7ecaa7ff36a9571d5ada6c23d22790",
+        "src/core/targets/navidrome-playlist.ts": "96219279a2d614a31e4efd16e0307203e554023851c878675e21c72040728a9c",
         "src/core/targets/playlist-match.ts": "051b1bedde97c023449b349903f915360dbad5d211bc7b9051438bd08785e375",
         "src/core/targets/playlist-scope.ts": "e9d9c18cd05fcc1b9637b7ceccf6e7ff0bde629e27652da1ac785a84f810268e",
-        "src/core/targets/plex-playlist.ts": "bbd4a03924b05fdd02bf4847087a8672c2946eb801a320c2e1ee0c4b2d2774d4",
+        "src/core/targets/plex-playlist.ts": "f4f534917f63702d48cfef7928c258c4cd0d3225f7ae570498563ab17fa52817",
         "src/core/targets/saved-playlist-targets.ts": "1ba37a3d5fac0ad5a66be3c6f86e33fd1c56d9b854405b08fd84a29f86b90d5a",
         "src/core/targets/slskd-recommendation.ts": "dde9e2ed0a59fc3a749a475eb0d0624da25c0060470771bddf1d9aff72be2598",
         "src/core/targets/slskd.ts": "f94139fb1512be10ff4fcae5ef86b32f439172c9bd2f2b4dab6a62d9298783ee",
@@ -788,19 +793,19 @@
         "src/index.ts": "b03ef98dde50cbf74a0b7a8f76e715e466bc05e5084850b380c67bd542640697",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "b6cc3ddf60d61644496cbe5c426a49fbbadacf5f09f4e086c3f68a4498b04271",
+      "digest": "a3a53cf4b77f9d421d40b8aa8575163ea202c084eaf6e3c0283086e6b3861e08",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md"],
-        "note": "Music Assistant review fixes: full artist rows, stricter track matching, safer playlist replace, provider list in the connection test",
-        "breaking": "none",
+        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
+        "note": "OPERATIONS describes the address rules for playlist targets and the errors a refused target shows",
+        "breaking": "Playlist targets on loopback, tailnet or IPv6 ULA addresses stop working until DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true is set; see the CHANGELOG upgrade notes",
         "migration": "",
-        "digest": "b6cc3ddf60d61644496cbe5c426a49fbbadacf5f09f4e086c3f68a4498b04271"
+        "digest": "a3a53cf4b77f9d421d40b8aa8575163ea202c084eaf6e3c0283086e6b3861e08"
       }
     },
     "deployment": {
       "files": {
-        "deploy/docker/.env.example": "69b6dc3e8c4167ba381f1ea1b519f9e55be690b55cdc7bd8c1084618cf5acd48",
+        "deploy/docker/.env.example": "c09c399cad18a5f6ef2e52622b93aa6a8ba9b393130bac9e78edb9c95e24372e",
         "deploy/docker/Dockerfile": "7616f655852e02267c235544f4b94e071eb65ca59a1eeea7f71d2412041beab2",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
@@ -835,14 +840,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "c65ff2dede7a6f46962eccd0321487344f3700adc42a425c323daf1a30229fe2",
+      "digest": "9907b5d08a7fcb07f39c7497c172a03bfe0d76c2deff1a769e1a4961cc0ea304",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "Move all build and runtime stages from Bun 1.4.5 to 1.5.0 and refresh the postgres:17-alpine digest; environment, ports, volumes and commands are unchanged.",
-        "breaking": "none",
+        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
+        "note": "The changelog upgrade notes and OPERATIONS say which deployments need DIGARR_MEDIA_SERVER_ALLOW_LOCAL for playlist targets",
+        "breaking": "Playlist targets on loopback, tailnet or IPv6 ULA addresses stop working until DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true is set; see the CHANGELOG upgrade notes",
         "migration": "",
-        "digest": "c65ff2dede7a6f46962eccd0321487344f3700adc42a425c323daf1a30229fe2"
+        "digest": "9907b5d08a7fcb07f39c7497c172a03bfe0d76c2deff1a769e1a4961cc0ea304"
       }
     },
     "release": {

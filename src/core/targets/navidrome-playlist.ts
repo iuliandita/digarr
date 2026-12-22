@@ -1,4 +1,5 @@
 import { createHttpClient, HttpError, type HttpRequestOptions } from '@/core/clients/http'
+import { mediaServerTargetPolicy } from '@/core/clients/media-server-policy'
 import {
   buildSubsonicAuthParams,
   type SubsonicEnvelope,
@@ -47,7 +48,11 @@ export function createNavidromePlaylistTarget(
   config: NavidromePlaylistConfig,
 ): DestinationTarget {
   const { url, username, password } = config
-  const client = createHttpClient({ baseUrl: url.replace(/\/+$/, ''), timeout: 10_000 })
+  const client = createHttpClient({
+    baseUrl: url.replace(/\/+$/, ''),
+    targetPolicy: mediaServerTargetPolicy(),
+    timeout: 10_000,
+  })
 
   function redactError(error: unknown): string {
     let message = redactSecrets(errMsg(error))
