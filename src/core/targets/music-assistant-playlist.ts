@@ -25,7 +25,8 @@ type MaTrack = {
   artists?: MaArtist[]
   provider_mappings?: MaMapping[]
 }
-type MaPlaylist = { item_id?: string | number }
+type MaPlaylist = { item_id?: string | number; provider_mappings?: MaMapping[] }
+type MaProvider = { instance_id?: string; type?: string; name?: string; domain?: string }
 
 /**
  * Music Assistant exposes its commands as JSON over `POST /api`: `{ command, args }`.
@@ -36,7 +37,10 @@ export function createMusicAssistantPlaylistTarget(
   targetId: number,
   config: MusicAssistantPlaylistConfig,
 ): DestinationTarget {
-  const { url, token, providerInstance } = config
+  const { url, token } = config
+  // Config comes from stored JSON, so the field can be missing or not a string.
+  const providerInstance =
+    typeof config.providerInstance === 'string' ? config.providerInstance.trim() : ''
   const client = createHttpClient({
     baseUrl: url.replace(/\/+$/, ''),
     timeout: 30_000,
@@ -145,6 +149,8 @@ export function createMusicAssistantPlaylistTarget(
         item_id: playlistId,
         provider_instance_id_or_domain: 'library',
         force_refresh: true,
+        // The default is 500: a bigger playlist would only be cleared in part. 0 means all.
+        limit: 0,
       })) ?? []
     )
   }
@@ -160,6 +166,28 @@ export function createMusicAssistantPlaylistTarget(
     throw new Error('Music Assistant did not finish clearing the playlist')
   }
 
+  async function musicProviders(): Promise<MaProvider[]> {
+    const providers = await command<MaProvider[]>('config/providers')
+    return (Array.isArray(providers) ? providers : []).filter((p) => p.type === 'music')
+  }
+
+  /**
+   * Library ids are only unique per Music Assistant database: after a reinstall they start from 1
+   * again. Never clear a playlist that does not belong to the configured provider instance.
+   */
+  async function assertPlaylistInProvider(playlistId: string): Promise<void> {
+    const playlist = await command<MaPlaylist | null>('music/playlists/get', {
+      item_id: playlistId,
+      provider_instance_id_or_domain: 'library',
+    })
+    const owned = playlist?.provider_mappings?.some((m) => m.provider_instance === providerInstance)
+    if (!owned) {
+      throw new Error(
+        `Music Assistant playlist ${playlistId} is not in provider instance ${providerInstance}; it was not changed`,
+      )
+    }
+  }
+
   return {
     id: `music-assistant-playlist-${targetId}`,
     name: 'Music Assistant Playlist',
@@ -169,9 +197,15 @@ export function createMusicAssistantPlaylistTarget(
     async openPlaylistExportSession(items) {
       const itemCount = items.length
       try {
-        if (!providerInstance.trim()) throw new Error('Music Assistant provider instance is empty')
+        if (!providerInstance) throw new Error('Music Assistant provider instance is not set')
+        // The server id keeps a reinstalled server (library ids start from 1 again) from being
+        // mistaken for the one a stored playlist id belongs to.
+        const info = await command<{ server_id?: string }>('info')
+        const serverId = typeof info?.server_id === 'string' ? info.server_id.trim() : ''
+        if (!serverId) throw new Error('Music Assistant did not report a server ID')
         const scope = createPlaylistScope('music-assistant-playlist', [
           playlistEndpoint(url),
+          serverId,
           providerInstance,
         ])
         const uris = await resolveTracks(items)
@@ -184,6 +218,8 @@ export function createMusicAssistantPlaylistTarget(
               const created = await command<MaPlaylist>('music/playlists/create_playlist', {
                 name,
                 provider_instance_or_domain: providerInstance,
+                // Without this Music Assistant may fall back to another account of the same provider.
+                strict_provider_instance: true,
               })
               if (created?.item_id == null || !String(created.item_id).trim()) {
                 throw new Error('Music Assistant did not return a playlist ID')
@@ -202,6 +238,7 @@ export function createMusicAssistantPlaylistTarget(
           async replacePlaylist(playlistId, name) {
             try {
               // Music Assistant cannot rename a provider playlist, so `name` is only reported back.
+              await assertPlaylistInProvider(playlistId)
               const existing = await playlistTracks(playlistId)
               const positions = existing
                 .map((t) => t.position)
@@ -241,15 +278,23 @@ export function createMusicAssistantPlaylistTarget(
     async testConnection(): Promise<ServiceTestResult> {
       try {
         const info = await command<{ server_version?: string }>('info')
-        const instances =
-          await command<Array<{ instance_id?: string; type?: string }>>('config/providers')
-        const known = (instances ?? []).some(
-          (p) => p.instance_id === providerInstance && p.type === 'music',
-        )
-        if (!known) {
+        const instances = await musicProviders()
+        const listed = instances
+          .map((p) => `${p.instance_id}${p.name || p.domain ? ` (${p.name ?? p.domain})` : ''}`)
+          .join(', ')
+        const available = instances.length
+          ? `Available music provider instances: ${listed}`
+          : 'Music Assistant has no music provider configured'
+        if (!providerInstance) {
           return {
             success: false,
-            message: `Music Assistant has no music provider instance "${providerInstance}"`,
+            message: `Music Assistant provider instance is not set. ${available}`,
+          }
+        }
+        if (!instances.some((p) => p.instance_id === providerInstance)) {
+          return {
+            success: false,
+            message: `Music Assistant has no music provider instance "${providerInstance}". ${available}`,
           }
         }
         return {
