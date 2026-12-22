@@ -10,6 +10,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 - Mood playlists accept several comma-separated keywords, such as `jazz, soul`; an artist matches when any of them fits its genre tags.
 
+### Changed
+
+- The container images now run on Bun 1.5.0 instead of 1.4.5. No configuration changes are needed.
+
 ## v2.5.0 - 2026-12-17
 
 ### Upgrade notes

@@ -43,10 +43,10 @@ jobs:
           fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: "1.4.5"
+          bun-version: "1.5.0"
       - name: Validate release identity
         id: release
         env:
@@ -78,12 +78,12 @@ jobs:
         include:
           # alpine is primary: owns unsuffixed :latest/:vX.Y.Z and the source SBOM.
           - variant: alpine
-            runtime-image: "oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b"
+            runtime-image: "oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645"
             suffix: ""
             latest: "auto"
             sbom-file: sbom-container.spdx.json
           - variant: debian
-            runtime-image: "oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643"
+            runtime-image: "oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d"
             suffix: "-debian"
             latest: "false"
             sbom-file: sbom-container-debian.spdx.json
@@ -252,7 +252,7 @@ jobs:
           fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: "1.4.5"
+          bun-version: "1.5.0"
 
       - name: Sync digests and open the follow-up PR
         env:
