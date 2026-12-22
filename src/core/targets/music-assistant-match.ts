@@ -13,6 +13,14 @@ export type MusicAssistantCandidate = {
 
 /** Qualifiers that name another release of the same recording, not another arrangement. */
 const SAME_SONG = /\b(remaster(ed)?|live|edit|version|mono|stereo|single|from|soundtrack)\b/i
+/**
+ * Words that name another arrangement. A qualifier that has one is kept even when it also has a
+ * SAME_SONG word: "Instrumental Version" or "Acoustic Version" is not the studio recording.
+ */
+const ARRANGEMENT =
+  /\b(instrumental|acoustic|unplugged|a cappella|acapella|remix(ed)?|mix|karaoke|demo|extended|cover|reprise|rework|dub)\b/i
+/** "Mono Mix", "Stereo Mix" and "Remastered Mix" are the same recording. */
+const SAME_RECORDING_MIX = /\b(mono|stereo|remaster(ed)?)\s+mix\b/gi
 const FEATURING = /\s*[([](feat\.?|ft\.?|featuring)\s[^)\]]*[)\]]/gi
 
 function fold(value: string): string {
@@ -30,12 +38,15 @@ function fold(value: string): string {
 
 const fullTitle = (title: string) => fold(title.replace(FEATURING, ''))
 
+const isReleaseQualifier = (text: string) =>
+  SAME_SONG.test(text) && !ARRANGEMENT.test(text.replace(SAME_RECORDING_MIX, ''))
+
 /** The title without featured artists and release qualifiers. */
 export function baseTitle(title: string): string {
   return title
     .replace(FEATURING, '')
-    .replace(/\s*[([][^)\]]*[)\]]/g, (group) => (SAME_SONG.test(group) ? '' : group))
-    .replace(/\s+-\s+[^-]*$/, (suffix) => (SAME_SONG.test(suffix) ? '' : suffix))
+    .replace(/\s*[([][^)\]]*[)\]]/g, (group) => (isReleaseQualifier(group) ? '' : group))
+    .replace(/\s+-\s+[^-]*$/, (suffix) => (isReleaseQualifier(suffix) ? '' : suffix))
     .trim()
 }
 
@@ -46,9 +57,10 @@ const artistKey = (name: string) =>
 
 function creditsArtist(credits: string[], wanted: string): boolean {
   const key = artistKey(wanted)
-  // Some catalogues join collaborators into one name ("A & B & C").
+  // Some catalogues join collaborators into one name ("A & B & C"). Only the candidate's credit
+  // is split, never the wanted name, and not on a comma: "Tyler, The Creator" is one artist.
   return credits.some((credit) =>
-    [credit, ...credit.split(/\s*(?:&|,|;)\s*/)].some((part) => artistKey(part) === key),
+    [credit, ...credit.split(/\s*(?:&|;)\s*/)].some((part) => artistKey(part) === key),
   )
 }
 

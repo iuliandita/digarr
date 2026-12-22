@@ -42,6 +42,34 @@ describe('matchTrack', () => {
     expect(matchTrack(one('Blind', ['A'], 'Instrumental'), 'A', 'Blind')).toBeNull()
   })
 
+  it('keeps arrangement words even next to a release word', () => {
+    expect(matchTrack(one('Blind', ['A'], 'Instrumental Version'), 'A', 'Blind')).toBeNull()
+    expect(matchTrack(one('Blind (Instrumental Version)', ['A']), 'A', 'Blind')).toBeNull()
+    expect(matchTrack(one('Song', ['A']), 'A', 'Song (Acoustic Version)')).toBeNull()
+    expect(matchTrack(one('Song', ['A']), 'A', 'Song - Extended Edit')).toBeNull()
+    expect(matchTrack(one('Song', ['A'], 'Karaoke Version'), 'A', 'Song')).toBeNull()
+    expect(matchTrack(one('Song', ['A'], 'Demo'), 'A', 'Song')).toBeNull()
+    expect(baseTitle('Blind (Instrumental Version)')).toBe('Blind (Instrumental Version)')
+  })
+
+  it('still treats a re-release of the same recording as the same song', () => {
+    expect(matchTrack(one('Song', ['A'], 'Radio Edit'), 'A', 'Song')).toBe('hit')
+    expect(matchTrack(one('Song', ['A'], '2011 Stereo Mix'), 'A', 'Song')).toBe('hit')
+    expect(matchTrack(one('Song', ['A'], 'Remastered Mix'), 'A', 'Song')).toBe('hit')
+    expect(matchTrack(one('Song', ['A'], 'Album Version'), 'A', 'Song')).toBe('hit')
+  })
+
+  it('does not match an artist name that is only the start of a comma-joined credit', () => {
+    expect(matchTrack(one('Song', ['Tyler, The Creator']), 'Tyler', 'Song')).toBeNull()
+    expect(matchTrack(one('Song', ['Tyler, The Creator']), 'Tyler, The Creator', 'Song')).toBe(
+      'hit',
+    )
+  })
+
+  it('does not split the wanted name', () => {
+    expect(matchTrack(one('Song', ['Simon']), 'Simon & Garfunkel', 'Song')).toBeNull()
+  })
+
   it('keeps parts of a title that are not release qualifiers', () => {
     expect(matchTrack(one('Track A - Group Dancers', ['A']), 'A', 'Track A - Solo')).toBeNull()
     expect(baseTitle('(I Can’t Get No) Satisfaction')).toBe('(I Can’t Get No) Satisfaction')
