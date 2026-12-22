@@ -540,7 +540,7 @@
         "src/web/pages/settings/shared.tsx": "3af98284c5fdb72dd677ea660d3a196385b4556711babd0f4bee77b8e1545058",
         "src/web/pages/settings/system-tab.tsx": "998b35bb655c2115b906999d5209a41dd54807532fd10b2e93cb5838e76d878e",
         "src/web/pages/settings/tabs.ts": "bea4ef7cb8d997b8d8cdc739cae8174d50ca6ebcf742dcb007d0b79eba723c71",
-        "src/web/pages/settings/targets-tab.tsx": "c6a249017aa9450c2d71b94596880ec4004fe3f5cd7ce9ba860e07ba7a63d809",
+        "src/web/pages/settings/targets-tab.tsx": "c878e09e56a70367bfb4feff36eb0dbc3be224d0bfdb1287bf1da84438e98336",
         "src/web/pages/settings/types.ts": "6b07e12500059bc255a1a9e856eae24f21f230617d72beb0d5b9eae31599d5d7",
         "src/web/pages/setup.tsx": "5dba6914b8df8955ac89b73fe86850e88667bc8a30c4540489802e85d57b5c06",
         "src/web/pages/subscriptions.tsx": "818e0f05d1e1c0700c87584e90b458be136302021a540811f3a02b1a5b513512",
@@ -548,14 +548,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "2144b3c59d0a39ddc2abff1ea04b75f2a8b7527444a6e9050598d11fed891e46",
+      "digest": "a8b5e6ba22db2cc8609d0db9fad224ededdc7934895910d054b7cc4755c246f0",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "feat(web): add Music Assistant connection card",
+        "docs": ["docs/OPERATIONS.md"],
+        "note": "Music Assistant target gets its own icon in the targets list",
         "breaking": "none",
         "migration": "",
-        "digest": "2144b3c59d0a39ddc2abff1ea04b75f2a8b7527444a6e9050598d11fed891e46"
+        "digest": "a8b5e6ba22db2cc8609d0db9fad224ededdc7934895910d054b7cc4755c246f0"
       }
     },
     "features": {
@@ -583,7 +583,7 @@
         "src/core/clients/media-browser.ts": "6f76a4470992dc426d59d3882a3e3a28d437b038a25ff5486cf21522752e7345",
         "src/core/clients/media-server-policy.ts": "9427a10634e92cb28fc40203cc1fbef444079bf5328fe8cfe89e394ae3f74831",
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
-        "src/core/clients/music-assistant.ts": "dc3127f34797587a5153037f629cb8c057c8a20d480fb79cdb534678f6afb2da",
+        "src/core/clients/music-assistant.ts": "b3b5681945b76bddfefa4e8d81504291e82f024b78614c0c31a06d47ae3eeec6",
         "src/core/clients/musicbrainz-cache.ts": "663d8eee45ba2ede56f33a403c296fd2b71c6d5a33a3aaf2d6930a8db19d3a5e",
         "src/core/clients/musicbrainz-special-purpose.ts": "eb55a4d4ceeef6fa754cf839e3cb170ca396be8d2e8a00eca4cfa31e1d3470eb",
         "src/core/clients/musicbrainz.ts": "fb9b326069988f14ae33e81f642b081adb6a195207fcc298d1639e76897ccbbc",
@@ -768,8 +768,8 @@
         "src/core/targets/lidarr-retry-worker.ts": "2ac3c0e6a964425b66e245c2c386313dee5f97c41b6f6a42cff7d6b9be5f05f1",
         "src/core/targets/lidarr-retry.ts": "ef0ee66e79d450e24752108b9d66182a20e2b2be82c5778172ea31958403b4a1",
         "src/core/targets/lidarr.ts": "9409b66ffdc26ce14a43e79cb9919ca3a4c24a39ba348606b0ecd6b60ded1f53",
-        "src/core/targets/music-assistant-match.ts": "7405232adf1e09afd90d2fa1c1aa707ed630fe31e00283a6f39670de8eae67e0",
-        "src/core/targets/music-assistant-playlist.ts": "3322678f7edccc25b23d2bc886a3be24fa16f1f740833ff97c2b10bac9b7b72c",
+        "src/core/targets/music-assistant-match.ts": "27fdb4c087043228d5202f744eb205f96c90cff60b912f52b15ad132a69ed306",
+        "src/core/targets/music-assistant-playlist.ts": "229e69f3f29438dc4c6f840c7232ca5d7213b39b4076fc11367c03ce142a830a",
         "src/core/targets/navidrome-playlist.ts": "c47babd1f819028a7aca55c1fee436ebd481e23d8d76c8fd4ecc6888e0fd05f3",
         "src/core/targets/playlist-match.ts": "051b1bedde97c023449b349903f915360dbad5d211bc7b9051438bd08785e375",
         "src/core/targets/playlist-scope.ts": "e9d9c18cd05fcc1b9637b7ceccf6e7ff0bde629e27652da1ac785a84f810268e",
@@ -788,14 +788,14 @@
         "src/index.ts": "b03ef98dde50cbf74a0b7a8f76e715e466bc05e5084850b380c67bd542640697",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "97b3adca18c9fd3f975eb74cebc87f07dfaf257796468f0c777f0a031effa8f1",
+      "digest": "b6cc3ddf60d61644496cbe5c426a49fbbadacf5f09f4e086c3f68a4498b04271",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "feat(settings): add Music Assistant library connection",
+        "docs": ["docs/OPERATIONS.md"],
+        "note": "Music Assistant review fixes: full artist rows, stricter track matching, safer playlist replace, provider list in the connection test",
         "breaking": "none",
         "migration": "",
-        "digest": "97b3adca18c9fd3f975eb74cebc87f07dfaf257796468f0c777f0a031effa8f1"
+        "digest": "b6cc3ddf60d61644496cbe5c426a49fbbadacf5f09f4e086c3f68a4498b04271"
       }
     },
     "deployment": {
