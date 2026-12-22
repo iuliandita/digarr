@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { DEFAULT_SLSKD_RELEASE_TYPES, SLSKD_RELEASE_TYPES } from '@/core/targets/types'
 import { Hint } from '../../components/hint'
 import { LidarrTags } from '../../components/lidarr-tags'
+import { MusicAssistantIcon } from '../../components/service-icons'
 import { Button } from '../../components/ui/button'
 import {
   createTargetApi,
@@ -217,6 +218,7 @@ function getTargetTypes(
 }
 
 function TargetTypeIcon({ type }: { type: string }) {
+  if (type === 'music-assistant-playlist') return <MusicAssistantIcon />
   const iconMap: Record<string, string> = {
     lidarr: '/icons/lidarr.png',
     'emby-playlist': '/icons/emby.svg',
