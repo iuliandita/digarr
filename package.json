@@ -75,7 +75,7 @@
     "@electric-sql/pglite": "0.5.17",
     "@hono/node-server": "^2.1.13",
     "@hono/zod-validator": "^0.9.2",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "croner": "^11.2.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.4",
