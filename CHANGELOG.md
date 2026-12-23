@@ -6,6 +6,8 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+## v2.7.0 - 2026-12-24
+
 ### Upgrade notes
 
 Migration 0065 adds a nullable column for imported recommendations and runs automatically at startup. Take a database backup before upgrading. Rollback to v2.6.0 is safe: it ignores the column.
