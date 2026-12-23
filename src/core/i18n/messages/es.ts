@@ -1232,7 +1232,8 @@ export const es = {
   'settings.picker.jellyfin': 'Sincronización de biblioteca y exportación de playlists.',
   'settings.picker.media':
     'Historial de escucha, sincronización de biblioteca y exportación de playlists.',
-  'settings.picker.musicAssistant': 'Sincronización de biblioteca y exportación de listas.',
+  'settings.picker.musicAssistant':
+    'Favoritos, sincronización de biblioteca y exportación de listas.',
   'settings.picker.subsonic': 'Favoritos, sincronización de biblioteca y exportación de playlists.',
   'settings.picker.discogs': 'Tu colección y lista de deseos como base para tus gustos.',
   'settings.artistImagesPartiallySaved':
@@ -1286,6 +1287,13 @@ export const es = {
     'Tu nombre de usuario de Jellyfin (recomendado) o UUID. El nombre de usuario se resuelve automáticamente mediante la API de Jellyfin.',
   'settings.embyDescription':
     'Servidor multimedia con historial de escucha y exportación de listas',
+  'settings.musicAssistantFavoriteSeeds': 'Usar favoritos como semillas de gustos',
+  'settings.musicAssistantSimilarArtists': 'Sugerir artistas similares',
+  'settings.musicAssistantFavoriteApprove':
+    'Aprobar los artistas sugeridos cuando los marques como favoritos a ellos o a su música',
+  'settings.musicAssistantSkipLocal': 'Omitir archivos locales',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignora artistas, álbumes y favoritos que en Music Assistant solo existen como archivos locales.',
   'settings.musicAssistantDescription':
     'Sincroniza tu biblioteca de Music Assistant para que las recomendaciones omitan la música que ya tienes.',
   'settings.subsonicDescription':

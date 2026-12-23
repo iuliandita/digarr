@@ -29,6 +29,9 @@ type MaTrack = {
 type MaPlaylist = { item_id?: string | number; provider_mappings?: MaMapping[] }
 type MaProvider = { instance_id?: string; type?: string; name?: string; domain?: string }
 
+const COVER_REFRESH_DELAY_MS = 10_000
+const COVER_REFRESH_TIMEOUT_MS = 90_000
+
 /**
  * Music Assistant exposes its commands as JSON over `POST /api`: `{ command, args }`.
  * A playlist is created in one streaming provider instance (Tidal, Qobuz, ...), so the
@@ -65,6 +68,29 @@ export function createMusicAssistantPlaylistTarget(
       }
       throw new Error(redactError(error))
     }
+  }
+
+  // Providers create the cover shortly after tracks are added; Music Assistant keeps its
+  // placeholder until the item is refreshed. Never fails the export.
+  function scheduleCoverRefresh(playlistId: string): void {
+    const timer = setTimeout(async () => {
+      try {
+        // When the provider cannot find the playlist, a refresh would relink it to another
+        // playlist with the same name.
+        if ((await playlistTracks(playlistId)).length === 0) return
+        await client.post(
+          '/api',
+          {
+            command: 'music/refresh_item',
+            args: { media_item: `library://playlist/${playlistId}` },
+          },
+          { retries: 0, timeout: COVER_REFRESH_TIMEOUT_MS },
+        )
+      } catch (error: unknown) {
+        console.warn(`[music-assistant] cover refresh failed: ${redactError(error)}`)
+      }
+    }, COVER_REFRESH_DELAY_MS)
+    timer.unref?.()
   }
 
   function trackUri(track: MaTrack): string | null {
@@ -232,6 +258,7 @@ export function createMusicAssistantPlaylistTarget(
                 db_playlist_id: playlistId,
                 uris,
               })
+              scheduleCoverRefresh(playlistId)
               return result(playlistId, name, uris, itemCount)
             } catch (error) {
               return failure(error, playlistId)
@@ -257,6 +284,7 @@ export function createMusicAssistantPlaylistTarget(
                 db_playlist_id: playlistId,
                 uris,
               })
+              scheduleCoverRefresh(playlistId)
               return result(playlistId, name, uris, itemCount)
             } catch (error) {
               return failure(error, playlistId)

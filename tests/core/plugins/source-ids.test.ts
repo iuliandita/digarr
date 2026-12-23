@@ -5,6 +5,7 @@ import { createEmbySource } from '@/core/plugins/emby'
 import { createJellyfinSource } from '@/core/plugins/jellyfin'
 import { createLastFmSource } from '@/core/plugins/lastfm'
 import { createListenBrainzSource } from '@/core/plugins/listenbrainz'
+import { createMusicAssistantSource } from '@/core/plugins/music-assistant'
 import { createPlexSource } from '@/core/plugins/plex'
 import { LISTENING_SOURCE_IDS } from '@/core/plugins/registry'
 import { createSpotifySource } from '@/core/plugins/spotify'
@@ -22,6 +23,7 @@ describe('LISTENING_SOURCE_IDS', () => {
       createEmbySource('http://x', 'k', 'uid', false, undefined),
       createDiscogsSource('t', 'u'),
       createSubsonicSource('http://x', 'u', 'p', false),
+      createMusicAssistantSource('http://x', 't'),
     ]
     expect(new Set(sources.map((s) => s.id))).toEqual(new Set(LISTENING_SOURCE_IDS))
   })

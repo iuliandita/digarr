@@ -8,6 +8,7 @@ import {
   metadataProfileRejection,
   profileRejectionMessage,
 } from './lidarr-metadata-profile'
+import { isTemporaryLidarrFailure } from './lidarr-retry'
 import type {
   DestinationTarget,
   LidarrNewItemMonitor,
@@ -86,7 +87,8 @@ export function createLidarrTarget(
 
   // Explains why Lidarr does not list an album under the artist when its
   // metadata profile filters the release type out; null when the type is allowed
-  // or cannot be determined, so the caller keeps its generic message.
+  // or cannot be determined, so the caller keeps its generic message. Outages are
+  // rethrown so the approval waits instead of failing for good.
   async function profileMismatch(
     releaseGroupMbid: string,
     metadataProfileId: number | undefined,
@@ -100,7 +102,8 @@ export function createLidarrTarget(
       if (!profile || !album) return null
       const rejection = metadataProfileRejection(profile, lookupToReleaseGroupTypes(album))
       return rejection ? profileRejectionMessage(profile.name, rejection) : null
-    } catch {
+    } catch (err: unknown) {
+      if (isTemporaryLidarrFailure(errMsg(err))) throw err
       return null
     }
   }

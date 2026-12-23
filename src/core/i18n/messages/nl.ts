@@ -1223,7 +1223,8 @@ export const nl = {
   'settings.picker.tidal': 'Favoriete artiesten als basis voor je smaak.',
   'settings.picker.jellyfin': 'Bibliotheeksynchronisatie en playlistexport.',
   'settings.picker.media': 'Afspeelgeschiedenis, bibliotheeksynchronisatie en playlistexport.',
-  'settings.picker.musicAssistant': 'Bibliotheeksynchronisatie en afspeellijsten exporteren.',
+  'settings.picker.musicAssistant':
+    'Favorieten, bibliotheeksynchronisatie en afspeellijsten exporteren.',
   'settings.picker.subsonic': 'Favorieten, bibliotheeksynchronisatie en playlistexport.',
   'settings.picker.discogs': 'Je verzameling en verlanglijst als basis voor je smaak.',
   'settings.artistImagesPartiallySaved':
@@ -1277,6 +1278,13 @@ export const nl = {
   'settings.jellyfinUserIdHelp':
     'Je Jellyfin-gebruikersnaam (aanbevolen) of UUID. De gebruikersnaam wordt automatisch opgelost via de Jellyfin-API.',
   'settings.embyDescription': 'Mediaserver met luistergeschiedenis en afspeellijstexport',
+  'settings.musicAssistantFavoriteSeeds': 'Favorieten gebruiken als smaakvertrekpunt',
+  'settings.musicAssistantSimilarArtists': 'Vergelijkbare artiesten voorstellen',
+  'settings.musicAssistantFavoriteApprove':
+    'Voorgestelde artiesten goedkeuren als je hen of hun muziek als favoriet markeert',
+  'settings.musicAssistantSkipLocal': 'Lokale bestanden overslaan',
+  'settings.musicAssistantSkipLocalHelp':
+    'Negeert artiesten, albums en favorieten die in Music Assistant alleen als lokale bestanden bestaan.',
   'settings.musicAssistantDescription':
     'Synchroniseer je Music Assistant-bibliotheek zodat aanbevelingen muziek overslaan die je al hebt.',
   'settings.subsonicDescription':

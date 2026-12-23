@@ -1192,7 +1192,7 @@ export const ko = {
   'settings.picker.tidal': '좋아하는 아티스트를 취향의 기준으로 사용합니다.',
   'settings.picker.jellyfin': '라이브러리 동기화 및 플레이리스트 내보내기.',
   'settings.picker.media': '재생 기록, 라이브러리 동기화, 플레이리스트 내보내기.',
-  'settings.picker.musicAssistant': '라이브러리 동기화 및 재생목록 내보내기.',
+  'settings.picker.musicAssistant': '즐겨찾기, 라이브러리 동기화 및 재생목록 내보내기.',
   'settings.picker.subsonic': '즐겨찾기, 라이브러리 동기화, 플레이리스트 내보내기.',
   'settings.picker.discogs': '컬렉션과 위시리스트를 취향의 기준으로 사용합니다.',
   'settings.artistImagesPartiallySaved':
@@ -1245,6 +1245,12 @@ export const ko = {
   'settings.jellyfinUserIdHelp':
     'Jellyfin 사용자 이름(권장) 또는 UUID. 사용자 이름은 Jellyfin API를 통해 자동으로 확인됩니다.',
   'settings.embyDescription': '청취 기록과 재생목록 내보내기 기능이 있는 미디어 서버',
+  'settings.musicAssistantFavoriteSeeds': '즐겨찾기를 취향의 출발점으로 사용',
+  'settings.musicAssistantSimilarArtists': '비슷한 아티스트 추천',
+  'settings.musicAssistantFavoriteApprove': '추천 아티스트나 그 음악을 즐겨찾기하면 승인',
+  'settings.musicAssistantSkipLocal': '로컬 파일 건너뛰기',
+  'settings.musicAssistantSkipLocalHelp':
+    'Music Assistant에 로컬 파일로만 있는 아티스트, 앨범, 즐겨찾기를 무시합니다.',
   'settings.musicAssistantDescription':
     'Music Assistant 라이브러리를 동기화하면 이미 가진 음악은 추천에서 제외돼.',
   'settings.subsonicDescription':
