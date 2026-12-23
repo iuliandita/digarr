@@ -857,7 +857,7 @@
         ".github/workflows/compatibility.yml": "36138c87310418ed3af1628282308519dc7d926fb031b76a0ffacf77e4cf9595",
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
         ".github/workflows/evals.yml": "cb494b3787812b9c594eb73a2151840f44511b05b4144f0a93163f38b9cbedf4",
-        ".github/workflows/labeler.yml": "6c75156590df3e60b3020f26cc8b26569de2600466c4e4d2aa78b37c2086516c",
+        ".github/workflows/labeler.yml": "456947f3b1bfaf2d486a079cd349dc9f4a67bb1a95b66736b7dad962fefcf240",
         ".github/workflows/nightly.yml": "d6346121aaf90cef3282905d991754f73820aaf521f1a2bdc79e3ace2c8df4f0",
         ".github/workflows/promote-stable.yml": "72f3bbbf15813399b9d1a6ee39a0230c244ffa6a073e822861692ed18c5ac719",
         ".github/workflows/prune-nightly.yml": "d69c24eac71f1eb18bf2903fe0a1300c4371912e7d560c4135245ace8ac00b6c",
@@ -868,14 +868,14 @@
         "package.json": "48fe31e3a271fdc362e8eae2eaa435efa20a602b127bac5fe54ab2cceb7e58a4",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "1b6849e9c1f13d012c77ce90c133a2b7f4e8ece0a3a6b4ed6bc89d9323fd8c06",
+      "digest": "10e1f09eaed6f10cb03347f6751af9a63ca2a76ceaa58a69975918fa44c7da69",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Bump the Bun, Node and postgres pins in CI and release workflows, and keep the alpine and slim runtime pins on the same Bun version as the Dockerfile; triggers, gates and published tags are unchanged.",
+        "note": "The labeler workflow only labels pull requests; no release, image or user documentation changes",
         "breaking": "none",
         "migration": "",
-        "digest": "1b6849e9c1f13d012c77ce90c133a2b7f4e8ece0a3a6b4ed6bc89d9323fd8c06"
+        "digest": "10e1f09eaed6f10cb03347f6751af9a63ca2a76ceaa58a69975918fa44c7da69"
       }
     },
     "maintenance": {
