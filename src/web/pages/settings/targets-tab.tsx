@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { DEFAULT_SLSKD_RELEASE_TYPES, SLSKD_RELEASE_TYPES } from '@/core/targets/types'
 import { Hint } from '../../components/hint'
 import { LidarrTags } from '../../components/lidarr-tags'
+import { MusicAssistantIcon } from '../../components/service-icons'
 import { Button } from '../../components/ui/button'
 import {
   createTargetApi,
@@ -185,6 +186,29 @@ function getTargetTypes(
       ],
     },
     {
+      value: 'music-assistant-playlist',
+      label: t('settings.targetTypeMusicAssistantPlaylist'),
+      fields: [
+        {
+          key: 'url',
+          label: t('settings.fieldUrl'),
+          placeholder: 'http://music-assistant:8095',
+          type: 'url',
+        },
+        {
+          key: 'token',
+          label: t('settings.fieldMusicAssistantToken'),
+          placeholder: t('settings.fieldMusicAssistantToken'),
+          type: 'password',
+        },
+        {
+          key: 'providerInstance',
+          label: t('settings.fieldMusicAssistantProvider'),
+          placeholder: 'tidal--AbCdEf12',
+        },
+      ],
+    },
+    {
       value: 'spotify-playlist',
       label: t('settings.targetTypeSpotifyPlaylist'),
       fields: [],
@@ -194,6 +218,7 @@ function getTargetTypes(
 }
 
 function TargetTypeIcon({ type }: { type: string }) {
+  if (type === 'music-assistant-playlist') return <MusicAssistantIcon />
   const iconMap: Record<string, string> = {
     lidarr: '/icons/lidarr.png',
     'emby-playlist': '/icons/emby.svg',

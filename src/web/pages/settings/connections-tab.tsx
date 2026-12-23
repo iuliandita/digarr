@@ -22,6 +22,7 @@ import {
   LastfmIcon,
   LidarrIcon,
   ListenBrainzIcon,
+  MusicAssistantIcon,
   PlexIcon,
   SpotifyIcon,
   SubsonicIcon,
@@ -148,6 +149,8 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const [subsonicUrl, setSubsonicUrl] = useState(settings.subsonicUrl ?? '')
   const [subsonicUsername, setSubsonicUsername] = useState(settings.subsonicUsername ?? '')
   const [subsonicPassword, setSubsonicPassword] = useState(unmaskSecret(settings.subsonicPassword))
+  const [maUrl, setMaUrl] = useState(settings.musicAssistantUrl ?? '')
+  const [maToken, setMaToken] = useState(unmaskSecret(settings.musicAssistantToken))
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -237,6 +240,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     subsonic: Boolean(
       settings.subsonicUrl && settings.subsonicUsername && settings.subsonicPassword,
     ),
+    'music-assistant': Boolean(settings.musicAssistantUrl && settings.musicAssistantToken),
   }
 
   function serviceStatus(key: string): ServiceStatus {
@@ -480,6 +484,13 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     }),
   )
 
+  const testMusicAssistant = createTester('music-assistant', 'Music Assistant', () =>
+    testService('music-assistant', { url: maUrl, token: maToken }),
+  )
+  const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', () =>
+    updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
+  )
+
   async function initiateSpotifyOAuth() {
     try {
       const res = await initiateOAuth('spotify', {
@@ -555,6 +566,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const isEmbyConfigured = !!(embyUrl || settings.embyUrl)
   const isDiscogsConfigured = !!(discogsUsername || settings.discogsUsername)
   const isSubsonicConfigured = !!(subsonicUrl || settings.subsonicUrl)
+  const isMaConfigured = !!(maUrl || settings.musicAssistantUrl)
 
   const savedCredentials: Record<string, unknown[]> = {
     audiomuse: [prefs.audiomuseUrl],
@@ -572,6 +584,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     ],
     emby: [settings.embyUrl, settings.embyApiKey, settings.embyUserId, settings.embyLibraryId],
     subsonic: [settings.subsonicUrl, settings.subsonicUsername, settings.subsonicPassword],
+    'music-assistant': [settings.musicAssistantUrl, settings.musicAssistantToken],
     discogs: [settings.discogsUsername, settings.discogsToken],
     spotify: [spotifyConnected],
     deezer: [deezerConnected],
@@ -596,6 +609,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     jellyfin: [jellyfinUrl, jellyfinApiKey, jellyfinUserId],
     emby: [embyUrl, embyApiKey, embyUserId],
     subsonic: [subsonicUrl, subsonicUsername, subsonicPassword],
+    'music-assistant': [maUrl, maToken],
     discogs: [discogsUsername, discogsToken],
   }
   function isSaved(id: string) {
@@ -608,6 +622,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     jellyfin: ['jellyfinUrl', 'jellyfinApiKey', 'jellyfinUserId', 'jellyfinLibraryId'],
     emby: ['embyUrl', 'embyApiKey', 'embyUserId', 'embyLibraryId'],
     subsonic: ['subsonicUrl', 'subsonicUsername', 'subsonicPassword'],
+    'music-assistant': ['musicAssistantUrl', 'musicAssistantToken'],
     discogs: ['discogsUsername', 'discogsToken'],
   }
   async function removeConnection(id: string) {
@@ -658,6 +673,10 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
           setSubsonicUrl('')
           setSubsonicUsername('')
           setSubsonicPassword('')
+        },
+        'music-assistant': () => {
+          setMaUrl('')
+          setMaToken('')
         },
         discogs: () => {
           setDiscogsUsername('')
@@ -762,6 +781,13 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
       description: 'settings.picker.subsonic',
       group: 'settings.picker.servers',
       icon: <SubsonicIcon />,
+    },
+    {
+      id: 'music-assistant',
+      name: 'Music Assistant',
+      description: 'settings.picker.musicAssistant',
+      group: 'settings.picker.servers',
+      icon: <MusicAssistantIcon />,
     },
     {
       id: 'discogs',
@@ -1736,6 +1762,51 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
         />
       </ServiceCard>
     ),
+    'music-assistant': (
+      <ServiceCard
+        defaultOpen={selected === 'music-assistant'}
+        onRemove={
+          isSaved('music-assistant') ? () => removeConnection('music-assistant') : undefined
+        }
+        removing={saving['music-assistant']}
+        name="Music Assistant"
+        description={t('settings.musicAssistantDescription')}
+        status={serviceStatus('music-assistant')}
+        onEdit={() => markEdited('music-assistant')}
+        icon={<MusicAssistantIcon />}
+      >
+        <Field label={t('settings.fieldServerUrl')} id="music-assistant-url">
+          <Input
+            id="music-assistant-url"
+            type="url"
+            placeholder="http://music-assistant:8095"
+            value={maUrl}
+            onChange={(e) => setMaUrl(e.target.value)}
+          />
+        </Field>
+        <Field label={t('settings.fieldMusicAssistantToken')} id="music-assistant-token">
+          <Input
+            id="music-assistant-token"
+            type="password"
+            autoComplete="new-password"
+            placeholder={secretPlaceholder(
+              settings.musicAssistantToken,
+              t('settings.fieldMusicAssistantToken'),
+            )}
+            value={maToken}
+            onChange={(e) => setMaToken(e.target.value)}
+          />
+        </Field>
+        <ServiceFormFooter
+          onTest={testMusicAssistant}
+          testing={tests['music-assistant'] === 'testing'}
+          onSave={saveMusicAssistant}
+          saving={saving['music-assistant']}
+          configured={isMaConfigured}
+          showTest={canTestUserConnections}
+        />
+      </ServiceCard>
+    ),
     discogs: (
       <ServiceCard
         defaultOpen={selected === 'discogs'}
@@ -1806,6 +1877,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     'jellyfin',
     'emby',
     'subsonic',
+    'music-assistant',
     'discogs',
   ]
 

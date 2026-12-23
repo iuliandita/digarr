@@ -127,6 +127,8 @@ export const users = pgTable(
     subsonicUrl: text('subsonic_url'),
     subsonicUsername: text('subsonic_username'),
     subsonicPassword: text('subsonic_password'),
+    musicAssistantUrl: text('music_assistant_url'),
+    musicAssistantToken: text('music_assistant_token'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => ({

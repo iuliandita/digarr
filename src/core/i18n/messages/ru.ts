@@ -1225,6 +1225,7 @@ export const ru = {
   'settings.picker.jellyfin': 'Синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.media':
     'История воспроизведения, синхронизация библиотеки и экспорт плейлистов.',
+  'settings.picker.musicAssistant': 'Синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.subsonic': 'Избранное, синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.discogs': 'Твоя коллекция и список желаний как основа вкуса.',
   'settings.artistImagesPartiallySaved':
@@ -1279,6 +1280,8 @@ export const ru = {
   'settings.jellyfinUserIdHelp':
     'Твоё имя пользователя Jellyfin (рекомендуется) или UUID. Имя автоматически определяется через Jellyfin API.',
   'settings.embyDescription': 'Медиасервер с историей прослушивания и экспортом плейлистов',
+  'settings.musicAssistantDescription':
+    'Синхронизируй библиотеку Music Assistant, чтобы рекомендации пропускали музыку, которая у тебя уже есть.',
   'settings.subsonicDescription':
     'Самостоятельно размещённый музыкальный сервер (Navidrome, Airsonic) для синхронизации библиотеки и поиска новинок',
   'settings.discogsDescription': 'Коллекция и список желаний из Discogs.',
@@ -1335,6 +1338,9 @@ export const ru = {
   'settings.targetTypeJellyfinPlaylist': 'Плейлист Jellyfin',
   'settings.targetTypePlexPlaylist': 'Плейлист Plex',
   'settings.targetTypeNavidromePlaylist': 'Плейлист Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Плейлист Music Assistant',
+  'settings.fieldMusicAssistantToken': 'API-токен',
+  'settings.fieldMusicAssistantProvider': 'Экземпляр провайдера',
   'settings.targetTypeSpotifyPlaylist': 'Плейлист Spotify',
   'settings.slskdModeHelp':
     'slskd может ставить релизы в очередь, но для полной автоматизации нужна связанная цель Lidarr.',

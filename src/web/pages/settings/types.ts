@@ -41,6 +41,8 @@ export type Settings = {
   subsonicUrl?: string
   subsonicUsername?: string
   subsonicPassword?: string
+  musicAssistantUrl?: string
+  musicAssistantToken?: string
   librarySyncIntervalHours?: number
   preferences?: Partial<Preferences>
   setupComplete?: boolean

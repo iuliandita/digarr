@@ -1,4 +1,4 @@
-import { Bell, BrainCircuit } from 'lucide-react'
+import { Bell, BrainCircuit, Music4 } from 'lucide-react'
 import { useState } from 'react'
 
 function ServiceLogo({ src, alt }: { src: string; alt: string }) {
@@ -58,6 +58,15 @@ export function DiscogsIcon() {
 
 export function EmbyIcon() {
   return <ServiceLogo src="/icons/emby.svg" alt="Emby" />
+}
+
+/** Generic glyph: no Music Assistant brand asset is bundled. */
+export function MusicAssistantIcon() {
+  return (
+    <span className="flex items-center justify-center w-6 h-6 text-accent-text">
+      <Music4 size={18} aria-hidden="true" />
+    </span>
+  )
 }
 
 export function SubsonicIcon() {

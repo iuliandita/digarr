@@ -1205,6 +1205,7 @@ export const tr = {
   'settings.picker.tidal': 'Favori sanatçıların zevkin için başlangıç noktası olur.',
   'settings.picker.jellyfin': 'Kitaplık eşitleme ve çalma listesi dışa aktarımı.',
   'settings.picker.media': 'Çalma geçmişi, kitaplık eşitleme ve çalma listesi dışa aktarımı.',
+  'settings.picker.musicAssistant': 'Kitaplık eşitleme ve çalma listesi dışa aktarma.',
   'settings.picker.subsonic': 'Yıldızlılar, kitaplık eşitleme ve çalma listesi dışa aktarımı.',
   'settings.picker.discogs': 'Koleksiyonun ve istek listen zevkin için başlangıç noktası olur.',
   'settings.artistImagesPartiallySaved':
@@ -1256,6 +1257,8 @@ export const tr = {
   'settings.jellyfinUserIdHelp':
     "Jellyfin kullanıcı adın (önerilen) veya UUID. Kullanıcı adı, Jellyfin API'si aracılığıyla otomatik olarak çözümlenir.",
   'settings.embyDescription': 'Dinleme geçmişi ve çalma listesi dışa aktarma ile medya sunucusu',
+  'settings.musicAssistantDescription':
+    'Öneriler zaten sahip olduğun müziği atlasın diye Music Assistant kitaplığını eşitle.',
   'settings.subsonicDescription':
     'Kitaplık eşitleme ve keşif için kendi sunucunda barındırılan müzik sunucusu (Navidrome, Airsonic)',
   'settings.discogsDescription': "Discogs'tan koleksiyon ve istek listesi.",
@@ -1310,6 +1313,9 @@ export const tr = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin çalma listesi',
   'settings.targetTypePlexPlaylist': 'Plex çalma listesi',
   'settings.targetTypeNavidromePlaylist': 'Navidrome çalma listesi',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant Çalma Listesi',
+  'settings.fieldMusicAssistantToken': 'API belirteci',
+  'settings.fieldMusicAssistantProvider': 'Sağlayıcı örneği',
   'settings.targetTypeSpotifyPlaylist': 'Spotify çalma listesi',
   'settings.slskdModeHelp':
     'slskd sürümleri kuyruğa alabilir, ancak tam otomasyon için bağlı bir Lidarr hedefi gerekir.',

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createHttpClient, HttpError } from '@/core/clients/http'
+import { mediaServerTargetPolicy } from '@/core/clients/media-server-policy'
 import type { ServiceTestResult } from '@/core/types'
 import { errMsg } from '@/core/validation'
 import { pickBestTrackMatch } from './playlist-match'
@@ -38,6 +39,7 @@ export function createPlexPlaylistTarget(
   const { url, token } = config
   const client = createHttpClient({
     baseUrl: url.replace(/\/+$/, ''),
+    targetPolicy: mediaServerTargetPolicy(),
     headers: {
       'X-Plex-Token': token,
       Accept: 'application/json',

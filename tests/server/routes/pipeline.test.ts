@@ -162,6 +162,8 @@ function localeUser(id: number) {
     subsonicUrl: null,
     subsonicUsername: null,
     subsonicPassword: null,
+    musicAssistantUrl: null,
+    musicAssistantToken: null,
     createdAt: new Date(),
   }
 }

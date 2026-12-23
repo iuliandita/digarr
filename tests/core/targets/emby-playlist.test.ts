@@ -3,6 +3,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEmbyPlaylistTarget } from '@/core/targets/emby-playlist'
 
+// Playlist targets resolve and pin their server; offline, hostnames resolve to themselves.
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn(async (host: string) => ({ address: host, family: 4 })),
+}))
+
 function ok(body: unknown): Response {
   return new Response(JSON.stringify(body))
 }

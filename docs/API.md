@@ -1,6 +1,6 @@
 # API Reference
 
-This reference covers v2.5.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
+This reference covers v2.6.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
 
 Except for [MCP](#mcp), all endpoints require either a `digarr_session` cookie or an
 `Authorization: Bearer <token>` header unless marked as public. Personal API tokens are recommended for scripts; bearer sessions
@@ -801,9 +801,9 @@ slskd config accepts `releaseTypes`, a non-empty array of `album`, `ep`, `single
 
 For linked slskd targets with `lidarrDownloadPath`, the saved connection test also probes the enabled same-owner Lidarr directory. Its response keeps `success` and `message`, with `details.messageKey` and `details.params` (positional strings, possibly empty): `settings.slskdPathOk`, `settings.slskdPathUnavailable`, `settings.slskdPathIncomplete`, `settings.slskdLinkedLidarrUnavailable`, `settings.slskdPathTimeout` (timeout seconds), `settings.slskdPathHttpError` (HTTP status), or `settings.slskdPathUnreachable` (redacted upstream error). Clients can translate those keys, substituting `{0}` from `params`. `message` stays the English rendering. Messages contain no configured paths or credentials. The directory probe and incomplete-folder heuristic have the [documented limits](OPERATIONS.md#importing-slskd-downloads-into-lidarr).
 
-The target test uses the saved provider configuration for `plex-playlist`, `jellyfin-playlist`, `navidrome-playlist`, and `emby-playlist`. Plex playlist export fails before creation when no local tracks resolve or the server identity is missing.
+The target test uses the saved provider configuration for `plex-playlist`, `jellyfin-playlist`, `navidrome-playlist`, `music-assistant-playlist`, and `emby-playlist`. Plex playlist export fails before creation when no local tracks resolve or the server identity is missing.
 
-**Target types**: `lidarr`, `slskd`, `spotify-playlist`, `navidrome-playlist`, `jellyfin-playlist`, `emby-playlist`, `plex-playlist`, `export`
+**Target types**: `lidarr`, `slskd`, `spotify-playlist`, `navidrome-playlist`, `jellyfin-playlist`, `emby-playlist`, `plex-playlist`, `music-assistant-playlist`, `export`
 
 ## slskd
 

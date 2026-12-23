@@ -10,9 +10,9 @@ import {
   isPropertyAccessExpression,
   isStringLiteral,
   type Node,
-} from 'typescript/unstable/ast'
-import { createVirtualFileSystem } from 'typescript/unstable/fs'
-import { API } from 'typescript/unstable/sync'
+} from 'typescript/ast'
+import { createFileSystem } from 'typescript/fs'
+import { API } from 'typescript/sync'
 
 export type Finding = { file: string; message: string }
 
@@ -246,16 +246,7 @@ function extractEnvironmentSources(sources: readonly EnvironmentSource[]): Set<s
     compilerOptions: { noLib: true, noResolve: true, jsx: 'preserve', types: [] },
     files: sources.map(({ file }) => file),
   })
-  const virtual = createVirtualFileSystem(files)
-  const api = new API({
-    cwd: root,
-    fs: {
-      ...virtual,
-      readFile: (file) => files[file] ?? null,
-      getAccessibleEntries: (directory) =>
-        virtual.getAccessibleEntries?.(directory) ?? { files: [], directories: [] },
-    },
-  })
+  const api = new API({ cwd: root })
   const names = new Set<string>()
   const isEnv = (node: Node): boolean =>
     isPropertyAccessExpression(node) &&
@@ -263,7 +254,10 @@ function extractEnvironmentSources(sources: readonly EnvironmentSource[]): Set<s
     node.expression.text === 'process' &&
     node.name.text === 'env'
   try {
-    const snapshot = api.updateSnapshot({ openProjects: [`${root}/tsconfig.json`] })
+    const snapshot = api.createSnapshot({
+      openProjects: [`${root}/tsconfig.json`],
+      fileSystem: createFileSystem(Object.entries(files)),
+    })
     try {
       const project = snapshot.getProjects()[0]
       if (!project) throw new Error('TypeScript could not load the documentation source snapshot')

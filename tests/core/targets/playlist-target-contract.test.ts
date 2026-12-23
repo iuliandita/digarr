@@ -2,6 +2,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DestinationTarget, PlaylistItem } from '@/core/targets/types'
 
+// Playlist targets resolve and pin their server; offline, hostnames resolve to themselves.
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn(async (host: string) => ({ address: host, family: 4 })),
+}))
+
 // Jellyfin and Navidrome playlist targets share one behavioral contract for creating a
 // playlist through an export session; transport details live in the adapters below. Protocol-specific
 // cases (auth, entry replacement, pagination, redaction) stay in each target's own suite.

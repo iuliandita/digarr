@@ -1,5 +1,6 @@
 import { createEmbyPlaylistTarget } from './emby-playlist'
 import { createJellyfinPlaylistTarget } from './jellyfin-playlist'
+import { createMusicAssistantPlaylistTarget } from './music-assistant-playlist'
 import { createNavidromePlaylistTarget } from './navidrome-playlist'
 import { createPlexPlaylistTarget } from './plex-playlist'
 import { createSpotifyPlaylistTarget } from './spotify-playlist'
@@ -49,6 +50,12 @@ export function createSavedPlaylistExportTarget(
     target = createPlexPlaylistTarget(row.id, {
       url: config.url as string,
       token: config.token as string,
+    })
+  } else if (row.type === 'music-assistant-playlist') {
+    target = createMusicAssistantPlaylistTarget(row.id, {
+      url: config.url as string,
+      token: config.token as string,
+      providerInstance: config.providerInstance as string,
     })
   } else if (row.type === 'spotify-playlist') {
     target = createSpotifyPlaylistTarget(row.id, {

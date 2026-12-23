@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SavedPlaylistExportStore } from '@/core/playlists/export'
 import type { DestinationTarget } from '@/core/targets/types'
 
+// Playlist targets resolve and pin their server; offline, hostnames resolve to themselves.
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn(async (host: string) => ({ address: host, family: 4 })),
+}))
+
 // Stateful fake servers apply a write and then lose its response, which is what a timeout
 // after an accepted write looks like to Digarr. Every write position is exercised.
 

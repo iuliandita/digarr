@@ -1222,6 +1222,7 @@ export const ro = {
   'settings.picker.tidal': 'Artiști favoriți ca bază pentru gusturile tale.',
   'settings.picker.jellyfin': 'Sincronizarea bibliotecii și export de playlisturi.',
   'settings.picker.media': 'Istoric de redare, sincronizarea bibliotecii și export de playlisturi.',
+  'settings.picker.musicAssistant': 'Sincronizare bibliotecă și export de playlisturi.',
   'settings.picker.subsonic': 'Favorite, sincronizarea bibliotecii și export de playlisturi.',
   'settings.picker.discogs': 'Colecția și lista ta de dorințe ca bază pentru gusturi.',
   'settings.artistImagesPartiallySaved':
@@ -1275,6 +1276,8 @@ export const ro = {
   'settings.jellyfinUserIdHelp':
     'Numele de utilizator Jellyfin (recomandat) sau UUID. Numele de utilizator este rezolvat automat prin API-ul Jellyfin.',
   'settings.embyDescription': 'Server media cu istoric de ascultare și export liste de redare',
+  'settings.musicAssistantDescription':
+    'Sincronizează biblioteca Music Assistant, ca recomandările să sară peste muzica pe care o ai deja.',
   'settings.subsonicDescription':
     'Server de muzică auto-găzduit (Navidrome, Airsonic) pentru sincronizarea bibliotecii și descoperire',
   'settings.discogsDescription': 'Colecție și listă de dorințe din Discogs.',
@@ -1332,6 +1335,9 @@ export const ro = {
   'settings.targetTypeJellyfinPlaylist': 'Playlist Jellyfin',
   'settings.targetTypePlexPlaylist': 'Playlist Plex',
   'settings.targetTypeNavidromePlaylist': 'Playlist Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Playlist Music Assistant',
+  'settings.fieldMusicAssistantToken': 'Token API',
+  'settings.fieldMusicAssistantProvider': 'Instanța furnizorului',
   'settings.targetTypeSpotifyPlaylist': 'Playlist Spotify',
   'settings.slskdModeHelp':
     'slskd poate pune lansările la coadă, dar automatizarea completă necesită o destinație Lidarr conectată.',

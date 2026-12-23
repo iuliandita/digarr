@@ -66,6 +66,27 @@ beforeEach(() => {
 })
 
 describe('TargetsTab edit', () => {
+  it('shows an icon for a Music Assistant target, not the letter fallback', async () => {
+    mocked.listTargets.mockResolvedValue([
+      {
+        id: 9,
+        type: 'music-assistant-playlist',
+        name: 'Tidal via MA',
+        enabled: true,
+        userId: 1,
+        owned: true,
+        config: { url: 'http://ma:8095', token: '***', providerInstance: 'tidal--AbCdEf12' },
+      },
+    ] as never)
+
+    renderWithQuery(<TargetsTab />)
+
+    const name = await screen.findByText('Tidal via MA')
+    const header = name.parentElement as HTMLElement
+    expect(header.querySelector('svg')).not.toBeNull()
+    expect(within(header).queryByText('m')).toBeNull()
+  })
+
   it('sends only form fields so stored booleans keep their type', async () => {
     mocked.listTargets.mockResolvedValue([
       {
