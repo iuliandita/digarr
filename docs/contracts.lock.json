@@ -838,6 +838,10 @@
         "deploy/helm/digarr/templates/serviceaccount.yaml": "2da6cb32f516130c575864b8845378d8c9a3dd267bafeaec7fdfc39223cb8734",
         "deploy/helm/digarr/values.schema.json": "c12ee464acc5e99ace2ce59051265ff1146e5d3b82282dcb3a8568759d0b1ee1",
         "deploy/helm/digarr/values.yaml": "3b808f030bd704344a4a230bf5c72c30b83bdde60f4fcad8d7acba773de3d846",
+        "deploy/home-assistant/Dockerfile": "9b03080e9d76b5233e4a8c2bb9c5574afc3c8e14a443d208a104000f4e7b564c",
+        "deploy/home-assistant/config.yaml": "837dc3f900e584447baa7d0fe4576912b9c70b3fbf54a8c10241146ec019c281",
+        "deploy/home-assistant/run.sh": "bff794d1ad5b682c74eea73559372b67e5fdc4b1e2f61135e42d7614be25c9a3",
+        "deploy/home-assistant/translations/en.yaml": "53b8c6a56efcb3cb1dc70c08c16a014057fa5233da3ceba7d553aa33de54410f",
         "deploy/k8s/deployment.yaml": "e5c5c0fc36a8c19dbde13a95d067ea365c6ab7992c540fc4e83779ad9b4c402c",
         "deploy/k8s/ingress.yaml": "691ef307cb376ec1b3c1c45f1589389d0d1864fe1df19eeaa9e2d7ba17b4dc05",
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
@@ -847,14 +851,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "70d03cd0f50834ff6f78e5eb99e6f52980e180b87be0cca0c5a093cd1345ed1e",
+      "digest": "6ca10a2ef6b43897db4b0bad29f4aed8648f18382b47c1aca9a6a7c87061172f",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Chart version and labels only; image pins follow in the digest sync.",
+        "outcome": "docs-updated",
+        "docs": ["deploy/home-assistant/DOCS.md", "CHANGELOG.md"],
+        "note": "new Home Assistant app wraps the published image; guide covers install, token, address, backups",
         "breaking": "none",
         "migration": "",
-        "digest": "70d03cd0f50834ff6f78e5eb99e6f52980e180b87be0cca0c5a093cd1345ed1e"
+        "digest": "6ca10a2ef6b43897db4b0bad29f4aed8648f18382b47c1aca9a6a7c87061172f"
       }
     },
     "release": {
@@ -894,7 +898,7 @@
         "scripts/check-docs-impact.ts": "630e9a5f475e4b1d8a301f3b8a9db61ced4d32b83f79e7415fe1227776e74c36",
         "scripts/check-release-identity.ts": "00fb342ce3f44204688d57a328a414079210ee9caf41447c7a356c359d88c1ac",
         "scripts/check-unraid-companions.py": "4f1e106e256c111847958b6e04c4d3959c46f35f90628d7f5cba38812d06c7af",
-        "scripts/check-version-drift.ts": "9e292e28b4de1b574353486349f603cb38cf19272e84d218889a1d725e61ae86",
+        "scripts/check-version-drift.ts": "678cecf97563641a615a9715a420081c590e4076e1055eb841eb3bdd76dce476",
         "scripts/ci/compose-up-retry.sh": "3e14eef80e6506f9cf131a249c15ef3b23fab18e3bace10b49b53630bb3b1f20",
         "scripts/ci/wait-for-compose-health.sh": "a238f49a6c2b3e60c8a5dbeb326431523a1b45bb660a5029082c21e220e55857",
         "scripts/dev-setup.sh": "af0d85a4b2c6bd5e7527e204f3537fa4c0cca801160cb228ad420c83a8364d2c",
@@ -908,20 +912,20 @@
         "scripts/i18n-stamp.ts": "3e96ef4b7381d15262fa555c93a523505a2defff92b84c13acfcfc2baa665ecf",
         "scripts/import-artist-metadata.ts": "0ce7cb594ea6311ff59ac8a655d35007538b46611154c94d61e3c5c81ddb41c9",
         "scripts/k8s-sync.sh": "0927212719ded7e714726e86955096f56036c5c35195dac891474351bb4c78d7",
-        "scripts/lib/docs-contracts.ts": "59eebd0fd90430ffbe0408af122ecf275ec2544d694aa616cdd4d07ac8b4a6fc",
+        "scripts/lib/docs-contracts.ts": "4e06a395ebaca190aca483509eb08a934c48ffef3121217d908922320937ff07",
         "scripts/recommendation-quality.ts": "c1916747ce26ba33a5baa3076ac02df4d754489e56b465d9c88924dc7d82b555",
         "scripts/recover-oidc-binding.ts": "f71b07c52a0c0d463d81a815e49cec7d19b88fe8bb6c7e5c13ca9d34280aca8f",
         "scripts/release-signed-branch.ts": "e014f913c02aab89c07990aa8bc7eb8e8130bbc647486f96f2b90acdc25d52d4",
-        "scripts/sync-deploy-digests.ts": "c6cf0b81715fc6f1c275b39584aeb9f4ed11ff8b9fcddd53be0963c54cd4c57e"
+        "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731"
       },
-      "digest": "ecd5475d026659dd794418224bd792c3fc0362d91852e59548b688ecba75f242",
+      "digest": "6a428f6be3b85e292ed1382ae07e8f9afd7dd23f9df6a579464fbd404537d707",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Port the documentation AST check to the stable TypeScript 7.1 API; it reads the same files and reports the same findings, and still needs Node.js 22.18 or newer.",
+        "outcome": "docs-updated",
+        "docs": ["docs/MAINTENANCE.md"],
+        "note": "digest sync and version checks now also cover the Home Assistant app pins",
         "breaking": "none",
         "migration": "",
-        "digest": "ecd5475d026659dd794418224bd792c3fc0362d91852e59548b688ecba75f242"
+        "digest": "6a428f6be3b85e292ed1382ae07e8f9afd7dd23f9df6a579464fbd404537d707"
       }
     }
   }

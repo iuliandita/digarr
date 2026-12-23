@@ -20,6 +20,8 @@ type FixturePath =
   | 'deploy/k8s/deployment.yaml'
   | 'deploy/k8s/rendered.yaml'
   | 'deploy/unraid/digarr.xml'
+  | 'deploy/home-assistant/config.yaml'
+  | 'deploy/home-assistant/Dockerfile'
   | 'deploy/docker/docker-compose.yml'
   | 'deploy/docker/docker-compose.pglite.yml'
 
@@ -50,6 +52,8 @@ function runChecker(release = '1.13.0', update: (fixtures: Fixtures) => void = (
       '<Tag>1.13.0</Tag>',
       '<TagDescription>v1.13.0 release</TagDescription>',
     ].join('\n'),
+    'deploy/home-assistant/config.yaml': 'version: "1.13.0"\n',
+    'deploy/home-assistant/Dockerfile': `FROM ghcr.io/iuliandita/digarr:1.13.0@${digest}\n`,
     'deploy/docker/docker-compose.yml': [
       '#   :1.13 -> current minor release line, patch fixes only',
       '# image: docker.io/iuliandita/digarr:1.13.0',
@@ -94,6 +98,14 @@ function runChecker(release = '1.13.0', update: (fixtures: Fixtures) => void = (
 }
 
 describe('version drift checker', () => {
+  it('rejects a stale Home Assistant version', () => {
+    const result = runChecker('1.13.0', (fixtures) => {
+      fixtures['deploy/home-assistant/config.yaml'] = 'version: "1.12.0"\n'
+    })
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('home assistant version')
+  })
+
   it('rejects a stale Unraid tag description', () => {
     const result = runChecker('1.13.0', (fixtures) => {
       fixtures['deploy/unraid/digarr.xml'] = fixtures['deploy/unraid/digarr.xml'].replace(
