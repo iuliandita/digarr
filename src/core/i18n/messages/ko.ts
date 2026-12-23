@@ -121,6 +121,7 @@ export const ko = {
   'app.runScan': '스캔 시작',
   'app.scan': '스캔',
   'app.scanning': '스캔 중...',
+  'app.snow': '눈',
   'app.theme': '테마',
   'app.themeSettings': '테마 설정',
   'app.mainNavigation': '기본 탐색',

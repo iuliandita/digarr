@@ -125,6 +125,7 @@ export const tr = {
   'app.runScan': 'Taramayı başlat',
   'app.scan': 'Tarama',
   'app.scanning': 'Taranıyor...',
+  'app.snow': 'Kar',
   'app.theme': 'Tema',
   'app.themeSettings': 'Tema ayarları',
   'app.mainNavigation': 'Ana gezinme',

@@ -113,6 +113,7 @@ export const zhCN = {
   'app.runScan': '开始扫描',
   'app.scan': '扫描',
   'app.scanning': '扫描中...',
+  'app.snow': '下雪',
   'app.theme': '主题',
   'app.themeSettings': '主题设置',
   'app.mainNavigation': '主导航',

@@ -126,6 +126,7 @@ export const ro = {
   'app.runScan': 'Pornește scanarea',
   'app.scan': 'Scanare',
   'app.scanning': 'Se scanează...',
+  'app.snow': 'Ninsoare',
   'app.theme': 'Temă',
   'app.themeSettings': 'Setări temă',
   'app.mainNavigation': 'Navigare principală',
