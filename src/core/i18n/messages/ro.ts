@@ -126,6 +126,7 @@ export const ro = {
   'app.runScan': 'Pornește scanarea',
   'app.scan': 'Scanare',
   'app.scanning': 'Se scanează...',
+  'app.snow': 'Ninsoare',
   'app.theme': 'Temă',
   'app.themeSettings': 'Setări temă',
   'app.mainNavigation': 'Navigare principală',
@@ -263,6 +264,7 @@ export const ro = {
   'recommendation.restore': 'Restabilește',
   'recommendation.retry': 'Reîncearcă',
   'recommendation.retryFailed': 'Reîncearcă eșuate',
+  'recommendation.imported': 'Importat',
   'recommendation.addedToLidarr': 'Adăugat în Lidarr',
   'recommendation.addFailed': 'Adăugarea a eșuat',
   'recommendation.rejected': 'Respins',
@@ -1222,7 +1224,7 @@ export const ro = {
   'settings.picker.tidal': 'Artiști favoriți ca bază pentru gusturile tale.',
   'settings.picker.jellyfin': 'Sincronizarea bibliotecii și export de playlisturi.',
   'settings.picker.media': 'Istoric de redare, sincronizarea bibliotecii și export de playlisturi.',
-  'settings.picker.musicAssistant': 'Sincronizare bibliotecă și export de playlisturi.',
+  'settings.picker.musicAssistant': 'Favorite, sincronizare bibliotecă și export de playlisturi.',
   'settings.picker.subsonic': 'Favorite, sincronizarea bibliotecii și export de playlisturi.',
   'settings.picker.discogs': 'Colecția și lista ta de dorințe ca bază pentru gusturi.',
   'settings.artistImagesPartiallySaved':
@@ -1276,6 +1278,13 @@ export const ro = {
   'settings.jellyfinUserIdHelp':
     'Numele de utilizator Jellyfin (recomandat) sau UUID. Numele de utilizator este rezolvat automat prin API-ul Jellyfin.',
   'settings.embyDescription': 'Server media cu istoric de ascultare și export liste de redare',
+  'settings.musicAssistantFavoriteSeeds': 'Folosește favoritele ca punct de plecare',
+  'settings.musicAssistantSimilarArtists': 'Sugerează artiști similari',
+  'settings.musicAssistantFavoriteApprove':
+    'Aprobă artiștii sugerați când îi marchezi ca favoriți pe ei sau muzica lor',
+  'settings.musicAssistantSkipLocal': 'Omite fișierele locale',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignoră artiștii, albumele și favoritele care există în Music Assistant doar ca fișiere locale.',
   'settings.musicAssistantDescription':
     'Sincronizează biblioteca Music Assistant, ca recomandările să sară peste muzica pe care o ai deja.',
   'settings.subsonicDescription':
@@ -2085,6 +2094,11 @@ export const ro = {
   'approvalRequests.unlimited': 'Nelimitat',
   'approvalRequests.threshold': 'Prag de încredere (%)',
   'approvalRequests.thresholdDefault': 'Implicit: 80%',
+  'notifications.events.request_created': 'Cerere creată',
+  'notifications.events.album_ready': 'Album importat',
+  'notifications.requestCreated': '{0} a cerut {1}.',
+  'notifications.requestsCreated': '{0} a trimis {1} cereri noi.',
+  'notifications.albumReady': '{0} - {1} a fost importat.',
   'notifications.events.request_resolved': 'Cerere rezolvată',
   'notifications.requestApproved': 'Cererea ta pentru {0} a fost aprobată.',
   'notifications.requestDeclined': 'Cererea ta pentru {0} a fost respinsă.',

@@ -131,6 +131,7 @@ export const es = {
   'app.runScan': 'Iniciar escaneo',
   'app.scan': 'Escanear',
   'app.scanning': 'Escaneando...',
+  'app.snow': 'Nieve',
   'app.theme': 'Tema',
   'app.themeSettings': 'Ajustes de tema',
   'app.mainNavigation': 'Navegación principal',
@@ -269,6 +270,7 @@ export const es = {
   'recommendation.restore': 'Restaurar',
   'recommendation.retry': 'Reintentar',
   'recommendation.retryFailed': 'Reintentar fallidos',
+  'recommendation.imported': 'Importado',
   'recommendation.addedToLidarr': 'Añadido a Lidarr',
   'recommendation.addFailed': 'Error al añadir',
   'recommendation.rejected': 'Rechazado',
@@ -1230,7 +1232,8 @@ export const es = {
   'settings.picker.jellyfin': 'Sincronización de biblioteca y exportación de playlists.',
   'settings.picker.media':
     'Historial de escucha, sincronización de biblioteca y exportación de playlists.',
-  'settings.picker.musicAssistant': 'Sincronización de biblioteca y exportación de listas.',
+  'settings.picker.musicAssistant':
+    'Favoritos, sincronización de biblioteca y exportación de listas.',
   'settings.picker.subsonic': 'Favoritos, sincronización de biblioteca y exportación de playlists.',
   'settings.picker.discogs': 'Tu colección y lista de deseos como base para tus gustos.',
   'settings.artistImagesPartiallySaved':
@@ -1284,6 +1287,13 @@ export const es = {
     'Tu nombre de usuario de Jellyfin (recomendado) o UUID. El nombre de usuario se resuelve automáticamente mediante la API de Jellyfin.',
   'settings.embyDescription':
     'Servidor multimedia con historial de escucha y exportación de listas',
+  'settings.musicAssistantFavoriteSeeds': 'Usar favoritos como semillas de gustos',
+  'settings.musicAssistantSimilarArtists': 'Sugerir artistas similares',
+  'settings.musicAssistantFavoriteApprove':
+    'Aprobar los artistas sugeridos cuando los marques como favoritos a ellos o a su música',
+  'settings.musicAssistantSkipLocal': 'Omitir archivos locales',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignora artistas, álbumes y favoritos que en Music Assistant solo existen como archivos locales.',
   'settings.musicAssistantDescription':
     'Sincroniza tu biblioteca de Music Assistant para que las recomendaciones omitan la música que ya tienes.',
   'settings.subsonicDescription':
@@ -2101,6 +2111,11 @@ export const es = {
   'approvalRequests.unlimited': 'Sin límite',
   'approvalRequests.threshold': 'Umbral de confianza (%)',
   'approvalRequests.thresholdDefault': 'Por defecto: 80 %',
+  'notifications.events.request_created': 'Solicitud creada',
+  'notifications.events.album_ready': 'Álbum importado',
+  'notifications.requestCreated': '{0} ha solicitado {1}.',
+  'notifications.requestsCreated': '{0} ha enviado {1} solicitudes nuevas.',
+  'notifications.albumReady': '{0} - {1} se ha importado.',
   'notifications.events.request_resolved': 'Solicitud resuelta',
   'notifications.requestApproved': 'Tu solicitud para {0} fue aprobada.',
   'notifications.requestDeclined': 'Tu solicitud para {0} fue rechazada.',

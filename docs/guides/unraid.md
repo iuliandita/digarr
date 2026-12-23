@@ -30,7 +30,7 @@ Digarr is published in the Community Applications store via the Selfhosters
 
 1. In the Unraid web UI go to **Apps** and search for **Digarr**.
 2. Click **Install**, switch **Advanced View** on, and fill in the configuration (see Step 2).
-3. For direct HTTP, add `DIGARR_ALLOW_INSECURE_COOKIES=true` if the template lacks it: select **Add another Path, Port, Variable, Label or Device**, choose **Variable**, enter `DIGARR_ALLOW_INSECURE_COOKIES` as the Key and `true` as the Value, then select **Add**. With an HTTPS public origin, leave this override false.
+3. For direct HTTP, set **Allow Insecure Cookies** to `true`. With an HTTPS public origin, leave it false.
 4. Set **Allowed Origin** to the exact browser origin, generate and retain an **Encryption Key**, and choose an initial password of at least 12 characters. Then click **Apply**.
 
 The store template tracks the `latest` release tag, so **Check for Updates** on
@@ -62,11 +62,11 @@ new releases through the `latest` tag.
 
 ## Step 2: Configure the container
 
-Switch **Advanced View** on in the container form to expose advanced fields. The bundled template includes Allowed Origin, Encryption Key, and Allow Insecure Cookies. Published store templates can lag behind it; use the add-variable steps above for any missing field.
+Switch **Advanced View** on in the container form to expose advanced fields. Both templates include Allowed Origin, Encryption Key, and Allow Insecure Cookies.
 
-The personal companion corrections merged in [iuliandita/unraid-templates PR #4](https://github.com/iuliandita/unraid-templates/pull/4), and paired-bootstrap descriptions merged in [personal PR #5](https://github.com/iuliandita/unraid-templates/pull/5). Its published fields and help now match the bundled template. The community bootstrap copy remains tracked in [#843](https://github.com/iuliandita/digarr/issues/843). [Selfhosters PR #697](https://github.com/selfhosters/unRAID-CA-templates/pull/697) remains open as of October 15, 2026, despite passing hosted lint and independent review; the Community Applications store still needs the workarounds below. After that PR merges, verify the published store template before removing its pending notes or workarounds.
+The Community Applications template and the [personal template](https://github.com/iuliandita/unraid-templates) match the bundled one since 9 November 2026 ([selfhosters PR #697](https://github.com/selfhosters/unRAID-CA-templates/pull/697)). A container you created from an older template keeps its old field list: add any missing setting, such as `DIGARR_ALLOW_INSECURE_COOKIES`, with **Add another Path, Port, Variable, Label or Device**.
 
-The current store help omits the HTTP-cookie variable and has stale password, database encoding, origin, model, TLS, and webhook guidance. Follow the settings below, use at least 12 characters for the initial password, manually add `DIGARR_ALLOW_INSECURE_COOKIES` for direct HTTP, and change saved connections in the UI after setup.
+Use at least 12 characters for the initial password, and change saved connections in the web UI after setup.
 
 Set **Allowed Origin** before first login. For the default direct-HTTP WebUI, use `http://<server-ip>:<port>` and set **Allow Insecure Cookies** to `true`. For HTTPS through a reverse proxy, use its public HTTPS origin and leave the override false. Generate and retain an **Encryption Key** before saving service credentials.
 
@@ -105,16 +105,16 @@ own event subscriptions) under **Settings > Connections > Notifications** in the
 Use HTTPS for webhook delivery. Plain HTTP is accepted for compatibility but
 exposes notification data and any credential embedded in the URL while in transit.
 
-Subsonic, Plex, Jellyfin, Emby, Spotify, Deezer, and Discogs connections are not
+Subsonic, Plex, Jellyfin, Emby, Music Assistant, Spotify, Deezer, and Discogs connections are not
 template fields - add them later under **Settings > Connections** in the web UI.
 
 ### Recommended: persistent backups volume
 
 Digarr's auto-backup writes to `/app/backups`, a separate directory from
 `/app/data`, before it applies database migrations (it keeps the last 14
-auto-backups). The bundled template maps both. Published store templates may
-only map `Data`; if yours has no **Backups** path, add one in **Add Container**
-> **Add another Path** so the backups survive container recreation:
+auto-backups). The bundled and store templates map both. A container
+created from an older template may only map `Data`; if yours has no **Backups** path, add one with
+**Add another Path, Port, Variable, Label or Device** so the backups survive container recreation:
 
 - Container path: `/app/backups`
 - Host path: e.g. `/mnt/user/appdata/digarr/backups`

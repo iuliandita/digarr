@@ -126,6 +126,7 @@ export const ru = {
   'app.runScan': 'Запустить сканирование',
   'app.scan': 'Сканирование',
   'app.scanning': 'Сканирование...',
+  'app.snow': 'Снег',
   'app.theme': 'Тема',
   'app.themeSettings': 'Настройки темы',
   'app.mainNavigation': 'Основная навигация',
@@ -263,6 +264,7 @@ export const ru = {
   'recommendation.restore': 'Восстановить',
   'recommendation.retry': 'Повторить попытку',
   'recommendation.retryFailed': 'Повторить неудачные',
+  'recommendation.imported': 'Импортировано',
   'recommendation.addedToLidarr': 'Добавлено в Lidarr',
   'recommendation.addFailed': 'Не удалось добавить',
   'recommendation.rejected': 'Отклонено',
@@ -1225,7 +1227,7 @@ export const ru = {
   'settings.picker.jellyfin': 'Синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.media':
     'История воспроизведения, синхронизация библиотеки и экспорт плейлистов.',
-  'settings.picker.musicAssistant': 'Синхронизация библиотеки и экспорт плейлистов.',
+  'settings.picker.musicAssistant': 'Избранное, синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.subsonic': 'Избранное, синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.discogs': 'Твоя коллекция и список желаний как основа вкуса.',
   'settings.artistImagesPartiallySaved':
@@ -1280,6 +1282,13 @@ export const ru = {
   'settings.jellyfinUserIdHelp':
     'Твоё имя пользователя Jellyfin (рекомендуется) или UUID. Имя автоматически определяется через Jellyfin API.',
   'settings.embyDescription': 'Медиасервер с историей прослушивания и экспортом плейлистов',
+  'settings.musicAssistantFavoriteSeeds': 'Использовать избранное как основу вкуса',
+  'settings.musicAssistantSimilarArtists': 'Предлагать похожих исполнителей',
+  'settings.musicAssistantFavoriteApprove':
+    'Одобрять предложенных исполнителей, когда ты добавляешь их или их музыку в избранное',
+  'settings.musicAssistantSkipLocal': 'Пропускать локальные файлы',
+  'settings.musicAssistantSkipLocalHelp':
+    'Игнорирует исполнителей, альбомы и избранное, которые есть в Music Assistant только как локальные файлы.',
   'settings.musicAssistantDescription':
     'Синхронизируй библиотеку Music Assistant, чтобы рекомендации пропускали музыку, которая у тебя уже есть.',
   'settings.subsonicDescription':
@@ -2089,6 +2098,11 @@ export const ru = {
   'approvalRequests.unlimited': 'Без ограничений',
   'approvalRequests.threshold': 'Порог доверия (%)',
   'approvalRequests.thresholdDefault': 'По умолчанию: 80%',
+  'notifications.events.request_created': 'Запрос создан',
+  'notifications.events.album_ready': 'Альбом импортирован',
+  'notifications.requestCreated': 'Новый запрос от {0}: {1}.',
+  'notifications.requestsCreated': 'Новые запросы от {0}: {1}.',
+  'notifications.albumReady': '{0} - {1}: импорт завершён.',
   'notifications.events.request_resolved': 'Запрос обработан',
   'notifications.requestApproved': 'Твой запрос на {0} одобрен.',
   'notifications.requestDeclined': 'Твой запрос на {0} отклонён.',

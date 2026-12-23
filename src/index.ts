@@ -173,6 +173,7 @@ import {
   getExistingAlbumReleaseGroupMbids,
   getExistingRecommendationMbids,
   getGenreFeedbackHistory,
+  getPendingBatchRecommendationIds,
   getRecommendation,
   getRejectedArtistMbids,
   insertRecommendation,
@@ -340,6 +341,7 @@ async function getDiscoveryConnectionSnapshot(userId: number) {
 }
 
 const storeDb: StoreDb = {
+  getPendingBatchRecommendationIds: (batchId) => getPendingBatchRecommendationIds(db, batchId),
   getExistingAlbumReleaseGroupMbids: (userId, options) =>
     getExistingAlbumReleaseGroupMbids(db, userId, options),
   getBlockedAlbumKeys: (userId) => getBlockedAlbumKeys(db, userId),
@@ -620,9 +622,12 @@ async function buildPerUserLibrarySources(userId: number) {
     )
   }
   if (conns.musicAssistantUrl && conns.musicAssistantToken) {
+    const preferences = (await getUserById(db, userId))?.preferences
     sources.push(
       createMusicAssistantLibrarySource(
-        createMusicAssistantClient(conns.musicAssistantUrl, conns.musicAssistantToken),
+        createMusicAssistantClient(conns.musicAssistantUrl, conns.musicAssistantToken, {
+          skipLocalFiles: preferences?.musicAssistantSkipLocalFiles,
+        }),
         userId,
       ),
     )

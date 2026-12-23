@@ -1,12 +1,12 @@
 # Roadmap
 
-> Updated: 2026-12-23 | Current: v2.6.0
+> Updated: 2026-12-23 | Current: v2.7.0
 >
 > Priorities change with feedback. This is current intent, not a promise.
 
 ## Current release
 
-v2.6.0 adds a **Music Assistant** integration: a playlist target that creates and refreshes playlists in one of its music providers (tested with Tidal so far), and a library connection so recommendations skip artists you already have. Mood playlists accept several comma-separated keywords, and the images run on Bun 1.5.0. Playlist targets now check the server address, so targets on loopback or a tailnet need `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`. Migration 0064 runs at startup; back up first and read the [upgrade notes](../CHANGELOG.md#v260---2026-12-23). Coming from v2.4.x, apply the [v2.5.0 upgrade notes](../CHANGELOG.md#v250---2026-12-17) too, from v2.3.x the [v2.4.0 upgrade notes](../CHANGELOG.md#v240---2026-11-29), and from v2.2.x the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
+v2.7.0 connects Digarr to more of the stack: a **Lidarr import webhook** marks approved albums as imported, notification channels can report new requests and imported albums, Music Assistant favorites and similar artists can feed scans, and a [guide](guides/home-assistant-and-dashboards.md) covers Home Assistant, Homepage and Glance. The app shows the Digarr logo, and it snows on December 25. Migration 0065 runs at startup; back up first and read the [upgrade notes](../CHANGELOG.md#v270---2026-12-23). Coming from v2.5.x, apply the [v2.6.0 upgrade notes](../CHANGELOG.md#v260---2026-12-23) too, from v2.4.x the [v2.5.0 upgrade notes](../CHANGELOG.md#v250---2026-12-17), from v2.3.x the [v2.4.0 upgrade notes](../CHANGELOG.md#v240---2026-11-29), and from v2.2.x the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
 
 Known gaps and integration limitations are tracked in [OPERATIONS.md](OPERATIONS.md#known-limitations).
 

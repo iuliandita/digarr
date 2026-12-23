@@ -123,6 +123,7 @@ export const ja = {
   'app.runScan': 'スキャンを開始',
   'app.scan': 'スキャン',
   'app.scanning': 'スキャン中...',
+  'app.snow': '雪',
   'app.theme': 'テーマ',
   'app.themeSettings': 'テーマ設定',
   'app.mainNavigation': 'メインナビゲーション',
@@ -261,6 +262,7 @@ export const ja = {
   'recommendation.restore': '復元',
   'recommendation.retry': '再試行',
   'recommendation.retryFailed': '失敗分を再試行',
+  'recommendation.imported': 'インポート済み',
   'recommendation.addedToLidarr': 'Lidarr に追加済み',
   'recommendation.addFailed': '追加に失敗',
   'recommendation.rejected': '却下済み',
@@ -1207,7 +1209,7 @@ export const ja = {
   'settings.picker.tidal': 'お気に入りのアーティストを好みの基準に使用します。',
   'settings.picker.jellyfin': 'ライブラリ同期とプレイリストのエクスポート。',
   'settings.picker.media': '再生履歴、ライブラリ同期、プレイリストのエクスポート。',
-  'settings.picker.musicAssistant': 'ライブラリ同期とプレイリストの書き出し。',
+  'settings.picker.musicAssistant': 'お気に入り、ライブラリ同期、プレイリストの書き出し。',
   'settings.picker.subsonic': 'お気に入り、ライブラリ同期、プレイリストのエクスポート。',
   'settings.picker.discogs': 'コレクションと欲しいものリストを好みの基準に使用します。',
   'settings.artistImagesPartiallySaved':
@@ -1260,6 +1262,13 @@ export const ja = {
   'settings.jellyfinUserIdHelp':
     'Jellyfin のユーザー名（推奨）または UUID。ユーザー名は Jellyfin API で自動解決されます。',
   'settings.embyDescription': '視聴履歴とプレイリストエクスポート機能付きメディアサーバー',
+  'settings.musicAssistantFavoriteSeeds': 'お気に入りを好みの起点にする',
+  'settings.musicAssistantSimilarArtists': '似たアーティストを提案する',
+  'settings.musicAssistantFavoriteApprove':
+    'おすすめアーティスト本人またはその楽曲をお気に入りにしたら承認する',
+  'settings.musicAssistantSkipLocal': 'ローカルファイルを除外',
+  'settings.musicAssistantSkipLocalHelp':
+    'Music Assistant にローカルファイルとしてのみ存在するアーティスト、アルバム、お気に入りを無視します。',
   'settings.musicAssistantDescription':
     'Music Assistant のライブラリを同期すると、すでに持っている音楽はおすすめから除かれます。',
   'settings.subsonicDescription':
@@ -2062,6 +2071,11 @@ export const ja = {
   'approvalRequests.unlimited': '無制限',
   'approvalRequests.threshold': '信頼スコアのしきい値（%）',
   'approvalRequests.thresholdDefault': '既定値: 80%',
+  'notifications.events.request_created': 'リクエストの作成',
+  'notifications.events.album_ready': 'アルバムのインポート',
+  'notifications.requestCreated': '{0}さんが{1}をリクエストしました。',
+  'notifications.requestsCreated': '{0}さんが新しいリクエストを{1}件送信しました。',
+  'notifications.albumReady': '{0} - {1}がインポートされました。',
   'notifications.events.request_resolved': 'リクエストの処理完了',
   'notifications.requestApproved': '{0} のリクエストが承認されました。',
   'notifications.requestDeclined': '{0} のリクエストが却下されました。',

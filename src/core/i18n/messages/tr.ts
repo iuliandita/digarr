@@ -125,6 +125,7 @@ export const tr = {
   'app.runScan': 'Taramayı başlat',
   'app.scan': 'Tarama',
   'app.scanning': 'Taranıyor...',
+  'app.snow': 'Kar',
   'app.theme': 'Tema',
   'app.themeSettings': 'Tema ayarları',
   'app.mainNavigation': 'Ana gezinme',
@@ -261,6 +262,7 @@ export const tr = {
   'recommendation.restore': 'Geri yükle',
   'recommendation.retry': 'Yeniden dene',
   'recommendation.retryFailed': 'Başarısızları yeniden dene',
+  'recommendation.imported': 'İçe aktarıldı',
   'recommendation.addedToLidarr': 'Lidarr’a eklendi',
   'recommendation.addFailed': 'Ekleme başarısız',
   'recommendation.rejected': 'Reddedildi',
@@ -1205,7 +1207,7 @@ export const tr = {
   'settings.picker.tidal': 'Favori sanatçıların zevkin için başlangıç noktası olur.',
   'settings.picker.jellyfin': 'Kitaplık eşitleme ve çalma listesi dışa aktarımı.',
   'settings.picker.media': 'Çalma geçmişi, kitaplık eşitleme ve çalma listesi dışa aktarımı.',
-  'settings.picker.musicAssistant': 'Kitaplık eşitleme ve çalma listesi dışa aktarma.',
+  'settings.picker.musicAssistant': 'Favoriler, kitaplık eşitleme ve çalma listesi dışa aktarma.',
   'settings.picker.subsonic': 'Yıldızlılar, kitaplık eşitleme ve çalma listesi dışa aktarımı.',
   'settings.picker.discogs': 'Koleksiyonun ve istek listen zevkin için başlangıç noktası olur.',
   'settings.artistImagesPartiallySaved':
@@ -1257,6 +1259,13 @@ export const tr = {
   'settings.jellyfinUserIdHelp':
     "Jellyfin kullanıcı adın (önerilen) veya UUID. Kullanıcı adı, Jellyfin API'si aracılığıyla otomatik olarak çözümlenir.",
   'settings.embyDescription': 'Dinleme geçmişi ve çalma listesi dışa aktarma ile medya sunucusu',
+  'settings.musicAssistantFavoriteSeeds': 'Favorileri zevk başlangıç noktası olarak kullan',
+  'settings.musicAssistantSimilarArtists': 'Benzer sanatçılar öner',
+  'settings.musicAssistantFavoriteApprove':
+    'Önerilen sanatçıları, onları veya müziklerini favorilediğinde onayla',
+  'settings.musicAssistantSkipLocal': 'Yerel dosyaları atla',
+  'settings.musicAssistantSkipLocalHelp':
+    'Music Assistant içinde yalnızca yerel dosya olarak bulunan sanatçıları, albümleri ve favorileri yok sayar.',
   'settings.musicAssistantDescription':
     'Öneriler zaten sahip olduğun müziği atlasın diye Music Assistant kitaplığını eşitle.',
   'settings.subsonicDescription':
@@ -2062,6 +2071,11 @@ export const tr = {
   'approvalRequests.unlimited': 'Sınırsız',
   'approvalRequests.threshold': 'Güven puanı eşiği (%)',
   'approvalRequests.thresholdDefault': 'Varsayılan: %80',
+  'notifications.events.request_created': 'İstek oluşturuldu',
+  'notifications.events.album_ready': 'Albüm içe aktarıldı',
+  'notifications.requestCreated': '{0} şunu istedi: {1}.',
+  'notifications.requestsCreated': '{0} {1} yeni istek gönderdi.',
+  'notifications.albumReady': '{0} - {1} içe aktarıldı.',
   'notifications.events.request_resolved': 'İstek sonuçlandı',
   'notifications.requestApproved': '{0} isteğin onaylandı.',
   'notifications.requestDeclined': '{0} isteğin reddedildi.',

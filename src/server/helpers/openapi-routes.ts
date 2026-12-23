@@ -48,6 +48,7 @@ import {
 import { createTargetSchema, updateTargetSchema } from '@/server/schemas/targets'
 import { userNotificationChannelsSchema } from '@/server/schemas/user-notifications'
 import { createUserSchema, updateUserSchema } from '@/server/schemas/users'
+import { lidarrWebhookSchema } from '@/server/schemas/webhooks'
 
 type Method = 'get' | 'post' | 'patch' | 'put' | 'delete'
 type Auth = 'public' | 'user' | 'admin' | 'adminOrOwner' | 'cookie' | 'apiToken' | 'conditional'
@@ -1576,6 +1577,14 @@ const routeCatalog: RouteSpec[] = [
     auth: 'admin',
     summary: 'Add an artist to the server Lidarr connection',
     ...body(lidarrAddSchema),
+  },
+  {
+    method: 'post',
+    path: '/api/v1/webhooks/lidarr',
+    tag: 'Lidarr',
+    auth: 'user',
+    summary: 'Receive a Lidarr Connect webhook and mark imported approvals',
+    ...body(lidarrWebhookSchema),
   },
 
   // Admin

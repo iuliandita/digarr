@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import { envConfig } from '@/config/env'
 import type { AudioMuseConfig } from '@/core/clients/audiomuse'
 import { createListenBrainzClient } from '@/core/clients/listenbrainz'
+import { createMusicAssistantClient } from '@/core/clients/music-assistant'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { decryptChannelSecrets } from '@/core/crypto'
 import type { SupportedLocale } from '@/core/i18n/locales'
@@ -15,6 +16,7 @@ import { createEmbySource } from '@/core/plugins/emby'
 import { createJellyfinSource } from '@/core/plugins/jellyfin'
 import { createLastFmSource } from '@/core/plugins/lastfm'
 import { createListenBrainzSource } from '@/core/plugins/listenbrainz'
+import { createMusicAssistantSource } from '@/core/plugins/music-assistant'
 import { createPlexSource } from '@/core/plugins/plex'
 import { LISTENING_SOURCE_IDS, SourceRegistry } from '@/core/plugins/registry'
 import { createSpotifySource } from '@/core/plugins/spotify'
@@ -31,6 +33,7 @@ import { type AutoApproveDeps, autoApprove } from './auto-approve'
 import { PipelineCancelledError } from './cancel'
 import { discover } from './discover'
 import { enrichGenres } from './enrich'
+import { approveFavorited } from './favorite-approve'
 import { excludeRecentlyPlayed, filter } from './filter'
 import { type GenreBackfillDb, hydrateArtistGenres, warmArtistGenres } from './genre-backfill'
 import { createArtistImageClients } from './image-clients'
@@ -282,6 +285,54 @@ export class PipelineOrchestrator extends EventEmitter {
       const subPass = userConnections?.subsonicPassword
       if (subUrl && subUser && subPass) {
         registry.register(createSubsonicSource(subUrl, subUser, subPass, settings.skipTlsVerify))
+      }
+
+      // Music Assistant
+      const maUrl = userConnections?.musicAssistantUrl
+      const maToken = userConnections?.musicAssistantToken
+      const maFavorites = prefs.musicAssistantFavoriteSeeds !== false
+      const maSimilar = prefs.musicAssistantSimilarArtists !== false
+      if (maUrl && maToken && (maFavorites || maSimilar)) {
+        registry.register(
+          createMusicAssistantSource(maUrl, maToken, {
+            skipTlsVerify: settings.skipTlsVerify,
+            skipLocalFiles: prefs.musicAssistantSkipLocalFiles,
+            favoriteSeeds: maFavorites,
+            similarArtists: maSimilar,
+          }),
+        )
+      }
+
+      if (
+        maUrl &&
+        maToken &&
+        prefs.musicAssistantFavoriteApprove === true &&
+        deps.autoApproveDeps &&
+        deps.userId !== undefined
+      ) {
+        try {
+          const maClient = createMusicAssistantClient(maUrl, maToken, {
+            skipTlsVerify: settings.skipTlsVerify,
+            skipLocalFiles: prefs.musicAssistantSkipLocalFiles,
+          })
+          const favorites = await maClient.getFavorites()
+          const result = await approveFavorited(
+            [...favorites.artists, ...favorites.albumArtists, ...favorites.trackArtists],
+            deps.autoApproveDeps,
+            {
+              monitorOption: prefs.autoApproveMonitorOption ?? 'all',
+              blockedMbids: await db.getBlockedMbids(deps.userId),
+              lookupMbid: maClient.getLibraryArtistMbid,
+              signal,
+            },
+          )
+          if (result.approved > 0 || result.failed > 0) {
+            console.log(`Favorite approve: ${result.approved} approved, ${result.failed} failed`)
+          }
+        } catch (err) {
+          if (err instanceof PipelineCancelledError) throw err
+          console.warn(`Favorite approve skipped: ${errMsg(err)}`)
+        }
       }
 
       const audiomuse =
@@ -749,9 +800,20 @@ export class PipelineOrchestrator extends EventEmitter {
         })
       }
 
+      const subscribed = prefs.channels?.some(
+        (channel) => channel.enabled && channel.events.includes('batch_complete'),
+      )
+      const recommendationIds = subscribed
+        ? await db.getPendingBatchRecommendationIds?.(batchId).catch((error: unknown) => {
+            console.error('Could not list recommendations for the notification:', errMsg(error))
+            return undefined
+          })
+        : undefined
       dispatch(decryptChannelSecrets(prefs.channels ?? []), 'batch_complete', {
         event: 'batch_complete',
         batchId,
+        ...(deps.userId === undefined ? {} : { userId: deps.userId }),
+        ...(recommendationIds ? { recommendationIds } : {}),
         stats: { discovered: scored.length, added: filtered.length, failed: 0 },
         message: t('pipeline.message.scanComplete', String(filtered.length)),
         timestamp: new Date().toISOString(),

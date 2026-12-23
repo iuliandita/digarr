@@ -38,11 +38,11 @@ function isDiscordWebhook(url: string): boolean {
 }
 
 export function formatDiscordPayload(payload: WebhookPayload): Record<string, unknown> {
-  if (payload.event === 'approval_failed' || payload.event === 'request_resolved')
+  if (payload.event !== 'batch_complete' && payload.event !== 'digest')
     return {
       embeds: [
         {
-          title: payload.event === 'request_resolved' ? 'digarr' : 'Lidarr',
+          title: payload.event === 'approval_failed' ? 'Lidarr' : 'digarr',
           description: payload.message,
           timestamp: payload.timestamp,
         },

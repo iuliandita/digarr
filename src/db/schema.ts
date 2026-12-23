@@ -311,6 +311,7 @@ export const recommendations = pgTable(
     rejectionReasonText: text('rejection_reason_text'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     actedOnAt: timestamp('acted_on_at', { withTimezone: true }),
+    importedAt: timestamp('imported_at', { withTimezone: true }),
   },
   (table) => ({
     batchIdx: index('recommendations_batch_idx').on(table.batchId),
@@ -709,6 +710,10 @@ export type Preferences = {
   lastfmLoveEnabled?: boolean
   spotifyAutoloadDashboard?: boolean
   applePreviews?: boolean
+  musicAssistantFavoriteSeeds?: boolean // unset means on
+  musicAssistantSimilarArtists?: boolean // unset means on
+  musicAssistantFavoriteApprove?: boolean
+  musicAssistantSkipLocalFiles?: boolean
   appleAutoloadDashboard?: boolean
   excludeRecentlyPlayed?: ExcludeRecentlyPlayed
 }

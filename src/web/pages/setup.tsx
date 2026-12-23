@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Field } from '../components/field'
 import { LanguageSwitcher } from '../components/language-switcher'
+import { Logo } from '../components/logo'
 import { Button } from '../components/ui/button'
 import { Disclosure } from '../components/ui/disclosure'
 import { Input } from '../components/ui/input'
@@ -565,7 +566,7 @@ export function SetupWizard({ onComplete }: { onComplete: () => void }) {
       <div className="w-full max-w-md">
         <h1 className="sr-only">{t('setup.title')}</h1>
         <div className="mb-8 text-center">
-          <span className="text-3xl font-bold text-brand">digarr</span>
+          <Logo size="lg" />
           <p className="text-muted text-sm mt-1">{t('setup.initialSetup')}</p>
         </div>
 

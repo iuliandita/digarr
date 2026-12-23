@@ -15,6 +15,7 @@ export const LISTENING_SOURCE_IDS = [
   'emby',
   'discogs',
   'subsonic',
+  'music-assistant',
   'audiomuse',
 ] as const
 

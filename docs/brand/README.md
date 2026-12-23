@@ -21,7 +21,7 @@ Both marks are drawn from the same geometry, so the pins, disc, label and groove
 - Clear space around the mark is at least one pin length (about 13% of the mark's width). Around the wordmark, keep the height of the dot.
 - Minimum sizes: the mark 48 px, the lockup 160 px wide. Below 48 px use `digarr-favicon.svg`.
 - Red appears in exactly two places: the groove arcs on the record and the dot over the i. Do not add red elsewhere in the mark, and never set the whole word in red.
-- In the app header the name stays live text in the theme's brand color; the drawn wordmark is for static surfaces (README, releases, posters, listings).
+- In the app (header, login, setup) use the lockup, picked by light or dark theme; theme colors never tint it. The header runs it at 40 px high, below the general minimum, and keeps only the mark when it is too narrow. The app serves copies from `public/brand/`, so update those when a file here changes.
 - Do not rotate, outline, add shadows or glows, place the dark variant on light backgrounds, or stretch the lockup.
 
 ## Color

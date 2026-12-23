@@ -4,8 +4,10 @@ import {
   LogOut,
   Monitor,
   Moon,
+  Radar,
   RefreshCw,
   Settings,
+  Snowflake,
   Sun,
   User,
   Wrench,
@@ -22,12 +24,14 @@ import { DiscoveryModesRedirect } from './components/discovery-modes-redirect'
 import { ErrorBoundary } from './components/error-boundary'
 import { KeyboardShortcuts } from './components/keyboard-shortcuts'
 import { LanguageSwitcher } from './components/language-switcher'
+import { Logo } from './components/logo'
 import { PreviewPlayer } from './components/preview-player'
 import { useApplePreviews } from './hooks/use-apple-previews'
 import { useAuditionQueue } from './hooks/use-audition-queue'
 import { useKeyboardShortcuts } from './hooks/use-keyboard-shortcuts'
 import { useMenu } from './hooks/use-menu'
 import { usePreview } from './hooks/use-preview'
+import { useSnowDay } from './hooks/use-snow-day'
 import {
   AUTH_EXPIRED_EVENT,
   clearStoredToken,
@@ -85,6 +89,13 @@ const SettingsPage = lazy(() =>
   import('./pages/settings').then((m) => ({ default: m.SettingsPage })),
 )
 const SetupWizard = lazy(() => import('./pages/setup').then((m) => ({ default: m.SetupWizard })))
+// Decoration must never reach the error boundary, so a failed load renders nothing.
+const Snowfall = lazy(() =>
+  import('./components/snowfall').then(
+    (m) => ({ default: m.Snowfall }),
+    () => ({ default: () => <></> }),
+  ),
+)
 const UserManagementPage = lazy(() =>
   import('./pages/user-management').then((m) => ({ default: m.UserManagementPage })),
 )
@@ -403,6 +414,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
     applePreviewsPending: applePreviews.pending,
   })
   const audition = useAuditionQueue(preview)
+  const snow = useSnowDay()
+  // Long scan labels do not fit next to the logo on narrow phones, less so with the snow button.
+  const scanLabelClass = cn('lg:hidden', snow.today ? 'max-[28rem]:sr-only' : 'max-[22rem]:sr-only')
+  const scanIconClass = snow.today ? 'min-[28rem]:hidden' : 'min-[22rem]:hidden'
   const latestRequestedLocaleRef = useRef<SupportedLocale | null>(null)
   const submittedPendingLocaleRef = useRef<SupportedLocale | null>(null)
   const queryClient = useQueryClient()
@@ -548,8 +563,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4 lg:gap-6">
-              <Link to="/" className="text-title font-bold text-brand focus-ring rounded-control">
-                digarr
+              <Link to="/" className="flex rounded-control focus-ring">
+                <Logo collapse />
               </Link>
               <ul className="hidden items-center gap-1 md:flex">
                 {PRIMARY_NAV.map((item) => (
@@ -565,6 +580,18 @@ function AppShell({ children }: { children: React.ReactNode }) {
               </ul>
             </div>
             <div className="flex items-center gap-1">
+              {snow.today && (
+                <button
+                  type="button"
+                  onClick={snow.toggle}
+                  aria-pressed={snow.snowing}
+                  aria-label={t('app.snow')}
+                  title={t('app.snow')}
+                  className={iconButtonClass(snow.snowing)}
+                >
+                  <Snowflake size={18} aria-hidden="true" />
+                </button>
+              )}
               <div className="hidden md:block">
                 <LanguageSwitcher value={locale} onChange={handleLocaleChange} />
               </div>
@@ -600,12 +627,13 @@ function AppShell({ children }: { children: React.ReactNode }) {
                   <>
                     <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
                     <span className="hidden lg:inline">{t('app.scanning')}</span>
-                    <span className="lg:hidden">{t('app.scan')}</span>
+                    <span className={scanLabelClass}>{t('app.scan')}</span>
                   </>
                 ) : (
                   <>
+                    <Radar size={18} className={scanIconClass} aria-hidden="true" />
                     <span className="hidden lg:inline">{t('app.runScan')}</span>
-                    <span className="lg:hidden">{t('app.scan')}</span>
+                    <span className={scanLabelClass}>{t('app.scan')}</span>
                   </>
                 )}
               </button>
@@ -670,6 +698,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main-content" tabIndex={-1} className="pb-(--bottom-stack) focus:outline-none">
           {children}
         </main>
+        {snow.snowing && (
+          <Suspense fallback={null}>
+            <Snowfall />
+          </Suspense>
+        )}
         <BottomNav />
         <KeyboardShortcuts open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
         <PreviewPlayer

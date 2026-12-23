@@ -121,6 +121,7 @@ export const ko = {
   'app.runScan': '스캔 시작',
   'app.scan': '스캔',
   'app.scanning': '스캔 중...',
+  'app.snow': '눈',
   'app.theme': '테마',
   'app.themeSettings': '테마 설정',
   'app.mainNavigation': '기본 탐색',
@@ -258,6 +259,7 @@ export const ko = {
   'recommendation.restore': '복원',
   'recommendation.retry': '재시도',
   'recommendation.retryFailed': '실패 항목 재시도',
+  'recommendation.imported': '가져옴',
   'recommendation.addedToLidarr': 'Lidarr에 추가됨',
   'recommendation.addFailed': '추가 실패',
   'recommendation.rejected': '거부됨',
@@ -1190,7 +1192,7 @@ export const ko = {
   'settings.picker.tidal': '좋아하는 아티스트를 취향의 기준으로 사용합니다.',
   'settings.picker.jellyfin': '라이브러리 동기화 및 플레이리스트 내보내기.',
   'settings.picker.media': '재생 기록, 라이브러리 동기화, 플레이리스트 내보내기.',
-  'settings.picker.musicAssistant': '라이브러리 동기화 및 재생목록 내보내기.',
+  'settings.picker.musicAssistant': '즐겨찾기, 라이브러리 동기화 및 재생목록 내보내기.',
   'settings.picker.subsonic': '즐겨찾기, 라이브러리 동기화, 플레이리스트 내보내기.',
   'settings.picker.discogs': '컬렉션과 위시리스트를 취향의 기준으로 사용합니다.',
   'settings.artistImagesPartiallySaved':
@@ -1243,6 +1245,12 @@ export const ko = {
   'settings.jellyfinUserIdHelp':
     'Jellyfin 사용자 이름(권장) 또는 UUID. 사용자 이름은 Jellyfin API를 통해 자동으로 확인됩니다.',
   'settings.embyDescription': '청취 기록과 재생목록 내보내기 기능이 있는 미디어 서버',
+  'settings.musicAssistantFavoriteSeeds': '즐겨찾기를 취향의 출발점으로 사용',
+  'settings.musicAssistantSimilarArtists': '비슷한 아티스트 추천',
+  'settings.musicAssistantFavoriteApprove': '추천 아티스트나 그 음악을 즐겨찾기하면 승인',
+  'settings.musicAssistantSkipLocal': '로컬 파일 건너뛰기',
+  'settings.musicAssistantSkipLocalHelp':
+    'Music Assistant에 로컬 파일로만 있는 아티스트, 앨범, 즐겨찾기를 무시합니다.',
   'settings.musicAssistantDescription':
     'Music Assistant 라이브러리를 동기화하면 이미 가진 음악은 추천에서 제외돼.',
   'settings.subsonicDescription':
@@ -2032,6 +2040,11 @@ export const ko = {
   'approvalRequests.unlimited': '무제한',
   'approvalRequests.threshold': '신뢰 점수 기준 (%)',
   'approvalRequests.thresholdDefault': '기본값: 80%',
+  'notifications.events.request_created': '요청 생성됨',
+  'notifications.events.album_ready': '앨범 가져옴',
+  'notifications.requestCreated': '{0}님이 {1}을(를) 요청했습니다.',
+  'notifications.requestsCreated': '{0}님이 새 요청 {1}개를 보냈습니다.',
+  'notifications.albumReady': '{0} - {1}을(를) 가져왔습니다.',
   'notifications.events.request_resolved': '요청 처리 완료',
   'notifications.requestApproved': '{0} 요청이 승인되었습니다.',
   'notifications.requestDeclined': '{0} 요청이 거절되었습니다.',

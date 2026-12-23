@@ -305,12 +305,12 @@ Use the default Alpine image unless you need glibc. Both variants are built from
 
 | | Alpine (default) | Debian |
 | --- | --- | --- |
-| Tags | `:latest`, `:2.3`, `:2.3.0` | `:debian`, `:stable-debian`, or any version tag with a `-debian` suffix |
+| Tags | `:latest`, or any version tag without a suffix | `:debian`, `:stable-debian`, or any version tag with a `-debian` suffix |
 | C library | musl | glibc |
-| Trivy HIGH/CRITICAL findings on 2.3.0 (Trivy 0.76.2, 2026-11-25) | 0 | 53 findings across 14 unique CVEs; 1 has a fix, the rest have none yet |
+| Trivy HIGH/CRITICAL findings on 2.6.0 (Trivy 0.77.0, 2026-12-23) | 0 | 52 findings across 16 unique CVEs, all HIGH; none has a fix in Debian yet |
 
 - Pick Debian only if the Alpine image does not work in your environment.
-- The Debian findings are in OS packages (util-linux, systemd, acl, ncurses, perl, OpenSSL, SQLite and zstd). The Bun runtime in the image links only glibc (`libc`, `libm`, `libpthread`, `libdl`), the app runs as uid 1000, and the image has no setuid or setgid binaries. That shows no path from the app to these packages, but it is not a proof that none of the findings can be reached.
+- The Debian findings are in OS packages (util-linux, systemd, acl, ncurses, perl, SQLite, dpkg and glibc). The app runs as uid 1000 and the image has no setuid or setgid binaries. The Bun runtime links only glibc, so glibc (CVE-2026-146838, in character conversion) is the one affected package it uses. Whether Digarr can reach that code has not been checked.
 - The Debian image runs `apt-get upgrade` at build time, so a rebuild picks up fixes as Debian ships them. Track the open items in [#863](https://github.com/iuliandita/digarr/issues/863).
 - If your policy fails images on HIGH findings, use Alpine. A Debian image will not pass that scan today.
 - The weekly and `main` security workflow scans both variants and reports advisory results in the repository security tab.
