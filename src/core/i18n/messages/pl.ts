@@ -1276,7 +1276,7 @@ export const pl = {
   'settings.musicAssistantFavoriteSeeds': 'Używaj ulubionych jako punktu wyjścia',
   'settings.musicAssistantSimilarArtists': 'Proponuj podobnych wykonawców',
   'settings.musicAssistantFavoriteApprove':
-    'Zatwierdzaj proponowanych wykonawców dodanych do ulubionych',
+    'Zatwierdzaj proponowanych wykonawców, gdy dodasz ich lub ich muzykę do ulubionych',
   'settings.musicAssistantSkipLocal': 'Pomiń pliki lokalne',
   'settings.musicAssistantSkipLocalHelp':
     'Ignoruje wykonawców, albumy i ulubione, które w Music Assistant istnieją tylko jako pliki lokalne.',

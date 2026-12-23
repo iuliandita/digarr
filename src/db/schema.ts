@@ -710,10 +710,10 @@ export type Preferences = {
   lastfmLoveEnabled?: boolean
   spotifyAutoloadDashboard?: boolean
   applePreviews?: boolean
-  musicAssistantFavoriteSeeds?: boolean // favourites seed scans; unset means on
-  musicAssistantSimilarArtists?: boolean // ask MA for similar artists; unset means on
-  musicAssistantFavoriteApprove?: boolean // favouriting a suggested artist approves it; unset means off
-  musicAssistantSkipLocalFiles?: boolean // ignore items that exist only as local files
+  musicAssistantFavoriteSeeds?: boolean // unset means on
+  musicAssistantSimilarArtists?: boolean // unset means on
+  musicAssistantFavoriteApprove?: boolean
+  musicAssistantSkipLocalFiles?: boolean
   appleAutoloadDashboard?: boolean
   excludeRecentlyPlayed?: ExcludeRecentlyPlayed
 }

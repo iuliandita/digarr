@@ -287,7 +287,7 @@ export class PipelineOrchestrator extends EventEmitter {
         registry.register(createSubsonicSource(subUrl, subUser, subPass, settings.skipTlsVerify))
       }
 
-      // Music Assistant favourites and similar artists
+      // Music Assistant
       const maUrl = userConnections?.musicAssistantUrl
       const maToken = userConnections?.musicAssistantToken
       const maFavorites = prefs.musicAssistantFavoriteSeeds !== false
@@ -303,7 +303,6 @@ export class PipelineOrchestrator extends EventEmitter {
         )
       }
 
-      // Favourites given since the last scan approve their pending suggestions
       if (
         maUrl &&
         maToken &&
@@ -313,19 +312,23 @@ export class PipelineOrchestrator extends EventEmitter {
         try {
           const favorites = await createMusicAssistantClient(maUrl, maToken, {
             skipTlsVerify: settings.skipTlsVerify,
+            skipLocalFiles: prefs.musicAssistantSkipLocalFiles,
           }).getFavorites()
           const result = await approveFavorited(
-            [...favorites.artists, ...favorites.albumArtists, ...favorites.trackArtists],
+            [
+              ...favorites.artists,
+              ...[...favorites.albumArtists, ...favorites.trackArtists].map((name) => ({ name })),
+            ],
             prefs.autoApproveMonitorOption ?? 'all',
             deps.autoApproveDeps,
             signal,
           )
           if (result.approved > 0 || result.failed > 0) {
-            console.log(`Favourite approve: ${result.approved} approved, ${result.failed} failed`)
+            console.log(`Favorite approve: ${result.approved} approved, ${result.failed} failed`)
           }
         } catch (err) {
           if (err instanceof PipelineCancelledError) throw err
-          console.warn(`Favourite approve skipped: ${errMsg(err)}`)
+          console.warn(`Favorite approve skipped: ${errMsg(err)}`)
         }
       }
 

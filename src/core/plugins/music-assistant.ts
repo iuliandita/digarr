@@ -14,12 +14,6 @@ const SIMILAR_SCORE_STEP = 0.025
 
 const COMPILATION_ARTISTS = new Set(['various artists', 'va'])
 
-/**
- * Music Assistant favourites as taste seeds. A favourite artist counts most, then an
- * artist with a favourite album, then one with favourite tracks (more tracks count a
- * bit more, but never as much as an album). Similar artists come from whichever
- * streaming provider Music Assistant asks, scored by their position in the list.
- */
 export function createMusicAssistantSource(
   url: string,
   token: string,
@@ -45,7 +39,7 @@ export function createMusicAssistantSource(
       const favorites = await client.getFavorites()
       const byName = new Map<
         string,
-        { name: string; artist: boolean; albums: number; tracks: number }
+        { name: string; mbid?: string; artist: boolean; albums: number; tracks: number }
       >()
       const entry = (name: string) => {
         const key = name.trim().toLowerCase()
@@ -53,7 +47,9 @@ export function createMusicAssistantSource(
         byName.set(key, found)
         return found
       }
-      for (const name of favorites.artists) entry(name).artist = true
+      for (const { name, mbid } of favorites.artists) {
+        Object.assign(entry(name), { artist: true, ...(mbid ? { mbid } : {}) })
+      }
       for (const name of favorites.albumArtists) entry(name).albums += 1
       for (const name of favorites.trackArtists) entry(name).tracks += 1
 
@@ -66,6 +62,7 @@ export function createMusicAssistantSource(
           const score = e.artist ? ARTIST_WEIGHT : e.albums ? ALBUM_WEIGHT : tracks
           return {
             name: e.name,
+            ...(e.mbid ? { mbid: e.mbid } : {}),
             playCount: Number(e.artist) + e.albums + e.tracks,
             preferenceScore: score,
             preferenceBasis: 'source-weight' as const,
@@ -78,9 +75,9 @@ export function createMusicAssistantSource(
 
     async getSimilarArtists(artistName) {
       if (options?.similarArtists === false) return []
-      const names = await client.getSimilarArtistNames(artistName)
-      return names.slice(0, SIMILAR_LIMIT).map((name, i) => ({
-        name,
+      const similar = await client.getSimilarArtists(artistName)
+      return similar.slice(0, SIMILAR_LIMIT).map((artist, i) => ({
+        ...artist,
         similarityScore: SIMILAR_TOP_SCORE - i * SIMILAR_SCORE_STEP,
         source: 'music-assistant',
       }))

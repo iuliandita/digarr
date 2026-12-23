@@ -1281,7 +1281,7 @@ export const ro = {
   'settings.musicAssistantFavoriteSeeds': 'Folosește favoritele ca punct de plecare',
   'settings.musicAssistantSimilarArtists': 'Sugerează artiști similari',
   'settings.musicAssistantFavoriteApprove':
-    'Aprobă artiștii sugerați pe care îi marchezi ca favoriți',
+    'Aprobă artiștii sugerați când îi marchezi ca favoriți pe ei sau muzica lor',
   'settings.musicAssistantSkipLocal': 'Omite fișierele locale',
   'settings.musicAssistantSkipLocalHelp':
     'Ignoră artiștii, albumele și favoritele care există în Music Assistant doar ca fișiere locale.',

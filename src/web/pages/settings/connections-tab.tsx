@@ -60,6 +60,29 @@ import { MediaServerCard, ServiceFormFooter } from './service-form'
 import { isLocalAiProvider, savedSecretPlaceholder, unmaskSecret } from './shared'
 import type { ServiceTestState, Settings } from './types'
 
+const MUSIC_ASSISTANT_PREFS = [
+  {
+    key: 'musicAssistantFavoriteSeeds',
+    label: 'settings.musicAssistantFavoriteSeeds',
+    defaultOn: true,
+  },
+  {
+    key: 'musicAssistantSimilarArtists',
+    label: 'settings.musicAssistantSimilarArtists',
+    defaultOn: true,
+  },
+  {
+    key: 'musicAssistantFavoriteApprove',
+    label: 'settings.musicAssistantFavoriteApprove',
+    defaultOn: false,
+  },
+  {
+    key: 'musicAssistantSkipLocalFiles',
+    label: 'settings.musicAssistantSkipLocal',
+    defaultOn: false,
+  },
+] as const
+
 export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
   const { t } = useI18n()
   const { data: currentUser } = useQuery({ queryKey: ['currentUser'], queryFn: getCurrentUser })
@@ -153,20 +176,11 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const [subsonicPassword, setSubsonicPassword] = useState(unmaskSecret(settings.subsonicPassword))
   const [maUrl, setMaUrl] = useState(settings.musicAssistantUrl ?? '')
   const [maToken, setMaToken] = useState(unmaskSecret(settings.musicAssistantToken))
-  // Personal preference; undefined until the checkbox is touched.
   const { data: userPrefs } = useQuery({
     queryKey: ['user-preferences'],
     queryFn: getUserPreferences,
   })
-  const [maSkipLocalDraft, setMaSkipLocalDraft] = useState<boolean>()
-  const maSkipLocal = maSkipLocalDraft ?? userPrefs?.musicAssistantSkipLocalFiles === true
-  const [maFavoriteSeedsDraft, setMaFavoriteSeedsDraft] = useState<boolean>()
-  const maFavoriteSeeds = maFavoriteSeedsDraft ?? userPrefs?.musicAssistantFavoriteSeeds !== false
-  const [maSimilarDraft, setMaSimilarDraft] = useState<boolean>()
-  const maSimilar = maSimilarDraft ?? userPrefs?.musicAssistantSimilarArtists !== false
-  const [maFavoriteApproveDraft, setMaFavoriteApproveDraft] = useState<boolean>()
-  const maFavoriteApprove =
-    maFavoriteApproveDraft ?? userPrefs?.musicAssistantFavoriteApprove === true
+  const [maPrefsDraft, setMaPrefsDraft] = useState<Record<string, boolean>>({})
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -503,29 +517,12 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const testMusicAssistant = createTester('music-assistant', 'Music Assistant', () =>
     testService('music-assistant', { url: maUrl, token: maToken }),
   )
-  const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', () =>
-    Promise.all([
-      updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
-      [maSkipLocalDraft, maFavoriteSeedsDraft, maSimilarDraft, maFavoriteApproveDraft].every(
-        (v) => v === undefined,
-      )
-        ? undefined
-        : updateUserPreferences({
-            ...(maSkipLocalDraft === undefined
-              ? {}
-              : { musicAssistantSkipLocalFiles: maSkipLocalDraft }),
-            ...(maFavoriteSeedsDraft === undefined
-              ? {}
-              : { musicAssistantFavoriteSeeds: maFavoriteSeedsDraft }),
-            ...(maSimilarDraft === undefined
-              ? {}
-              : { musicAssistantSimilarArtists: maSimilarDraft }),
-            ...(maFavoriteApproveDraft === undefined
-              ? {}
-              : { musicAssistantFavoriteApprove: maFavoriteApproveDraft }),
-          }),
-    ]),
-  )
+  const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', async () => {
+    await updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined })
+    if (Object.keys(maPrefsDraft).length === 0) return
+    await updateUserPreferences(maPrefsDraft)
+    await queryClient.invalidateQueries({ queryKey: ['user-preferences'] })
+  })
 
   async function initiateSpotifyOAuth() {
     try {
@@ -1833,42 +1830,20 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             onChange={(e) => setMaToken(e.target.value)}
           />
         </Field>
-        <label className="flex items-center gap-2 text-sm text-text">
-          <input
-            type="checkbox"
-            checked={maFavoriteSeeds}
-            onChange={(e) => setMaFavoriteSeedsDraft(e.target.checked)}
-            className="rounded border-border"
-          />
-          {t('settings.musicAssistantFavoriteSeeds')}
-        </label>
-        <label className="flex items-center gap-2 text-sm text-text">
-          <input
-            type="checkbox"
-            checked={maSimilar}
-            onChange={(e) => setMaSimilarDraft(e.target.checked)}
-            className="rounded border-border"
-          />
-          {t('settings.musicAssistantSimilarArtists')}
-        </label>
-        <label className="flex items-center gap-2 text-sm text-text">
-          <input
-            type="checkbox"
-            checked={maFavoriteApprove}
-            onChange={(e) => setMaFavoriteApproveDraft(e.target.checked)}
-            className="rounded border-border"
-          />
-          {t('settings.musicAssistantFavoriteApprove')}
-        </label>
-        <label className="flex items-center gap-2 text-sm text-text">
-          <input
-            type="checkbox"
-            checked={maSkipLocal}
-            onChange={(e) => setMaSkipLocalDraft(e.target.checked)}
-            className="rounded border-border"
-          />
-          {t('settings.musicAssistantSkipLocal')}
-        </label>
+        {MUSIC_ASSISTANT_PREFS.map(({ key, label, defaultOn }) => (
+          <label key={key} className="flex items-center gap-2 text-sm text-text">
+            <input
+              type="checkbox"
+              checked={
+                maPrefsDraft[key] ??
+                (defaultOn ? userPrefs?.[key] !== false : userPrefs?.[key] === true)
+              }
+              onChange={(e) => setMaPrefsDraft((prev) => ({ ...prev, [key]: e.target.checked }))}
+              className="rounded border-border"
+            />
+            {t(label)}
+          </label>
+        ))}
         <p className="text-xs text-muted">{t('settings.musicAssistantSkipLocalHelp')}</p>
         <ServiceFormFooter
           onTest={testMusicAssistant}

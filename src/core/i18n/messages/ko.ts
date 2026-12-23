@@ -1247,10 +1247,10 @@ export const ko = {
   'settings.embyDescription': '청취 기록과 재생목록 내보내기 기능이 있는 미디어 서버',
   'settings.musicAssistantFavoriteSeeds': '즐겨찾기를 취향의 출발점으로 사용',
   'settings.musicAssistantSimilarArtists': '비슷한 아티스트 추천',
-  'settings.musicAssistantFavoriteApprove': '즐겨찾기한 추천 아티스트 승인',
+  'settings.musicAssistantFavoriteApprove': '추천 아티스트나 그 음악을 즐겨찾기하면 승인',
   'settings.musicAssistantSkipLocal': '로컬 파일 건너뛰기',
   'settings.musicAssistantSkipLocalHelp':
-    'Music Assistant에 로컬 파일로만 있는 아티스트, 앨범, 즐겨찾기를 무시해.',
+    'Music Assistant에 로컬 파일로만 있는 아티스트, 앨범, 즐겨찾기를 무시합니다.',
   'settings.musicAssistantDescription':
     'Music Assistant 라이브러리를 동기화하면 이미 가진 음악은 추천에서 제외돼.',
   'settings.subsonicDescription':

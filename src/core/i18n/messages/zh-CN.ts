@@ -1175,7 +1175,7 @@ export const zhCN = {
   'settings.embyDescription': '带收听历史和播放列表导出功能的媒体服务器',
   'settings.musicAssistantFavoriteSeeds': '将收藏用作口味种子',
   'settings.musicAssistantSimilarArtists': '推荐相似艺术家',
-  'settings.musicAssistantFavoriteApprove': '批准你收藏的推荐艺术家',
+  'settings.musicAssistantFavoriteApprove': '当你收藏推荐的艺术家或其音乐时批准该艺术家',
   'settings.musicAssistantSkipLocal': '跳过本地文件',
   'settings.musicAssistantSkipLocalHelp':
     '忽略在 Music Assistant 中仅以本地文件形式存在的艺术家、专辑和收藏。',

@@ -70,11 +70,8 @@ export function createMusicAssistantPlaylistTarget(
     }
   }
 
-  /**
-   * Streaming providers create the playlist cover shortly after tracks are added, and
-   * Music Assistant keeps the placeholder until the item is refreshed. Runs in the
-   * background (a refresh can take half a minute) and never fails the export.
-   */
+  // Providers create the cover shortly after tracks are added; Music Assistant keeps its
+  // placeholder until the item is refreshed. Never fails the export.
   function scheduleCoverRefresh(playlistId: string): void {
     const timer = setTimeout(() => {
       client

@@ -17,27 +17,26 @@ export type MusicAssistantAlbum = {
   releaseYear?: number
 }
 
-type RawArtist = {
-  provider_mappings?: Array<{ provider_domain?: string }>
+type RawMappings = { provider_mappings?: Array<{ provider_domain?: string }> }
+
+type RawArtist = RawMappings & {
   item_id?: string | number
   name?: string
   external_ids?: Array<[string, string]>
 }
 
+export type NamedArtist = { name: string; mbid?: string }
+
 export type MusicAssistantFavorites = {
-  artists: string[]
-  /** Primary artist of every favourite album, one entry per album. */
+  artists: NamedArtist[]
+  /** Primary artist names, one entry per favorite album or track. */
   albumArtists: string[]
-  /** Primary artist of every favourite track, one entry per track. */
   trackArtists: string[]
 }
 
-type RawMappings = { provider_mappings?: Array<{ provider_domain?: string }> }
-
 type RawTrack = RawMappings & { artists?: Array<{ name?: string }> }
 
-type RawAlbum = {
-  provider_mappings?: Array<{ provider_domain?: string }>
+type RawAlbum = RawMappings & {
   item_id?: string | number
   name?: string
   year?: number | null
@@ -52,17 +51,21 @@ function mbidOf(ids: RawArtist['external_ids']): string | undefined {
   return hit?.[1] ? hit[1].toLowerCase() : undefined
 }
 
-/** True when every copy Music Assistant knows is a file on a filesystem provider. */
-function isLocalOnly({ provider_mappings: mappings }: RawMappings): boolean {
-  return (
-    Boolean(mappings?.length) &&
-    !!mappings?.every((m) => m.provider_domain?.startsWith('filesystem'))
-  )
+function toNamedArtists(rows: RawArtist[]): NamedArtist[] {
+  return rows.flatMap((row) => {
+    if (!row.name) return []
+    const mbid = mbidOf(row.external_ids)
+    return [{ name: row.name, ...(mbid ? { mbid } : {}) }]
+  })
+}
+
+function isLocalOnly({ provider_mappings: mappings = [] }: RawMappings): boolean {
+  return mappings.length > 0 && mappings.every((m) => m.provider_domain?.startsWith('filesystem'))
 }
 
 /**
  * Music Assistant exposes its commands as JSON over `POST /api`: `{ command, args }`.
- * Read-only use: library listing, favourites, similar artists and a connection test.
+ * Read-only use: library listing, favorites, similar artists and a connection test.
  */
 export function createMusicAssistantClient(
   url: string,
@@ -119,7 +122,6 @@ export function createMusicAssistantClient(
     )
   }
 
-  /** Library rows, without local-files-only items when the user skips local files. */
   async function libraryRows<T extends RawMappings>(
     name: string,
     extra: Record<string, unknown> = {},
@@ -155,20 +157,23 @@ export function createMusicAssistantClient(
 
   async function getFavorites(): Promise<MusicAssistantFavorites> {
     const favorite = { favorite: true }
-    const artists = await libraryRows<RawArtist>('music/artists/library_items', favorite)
+    const artists = await libraryRows<RawArtist>('music/artists/library_items', {
+      ...favorite,
+      summary: false,
+    })
     const albums = await libraryRows<RawAlbum>('music/albums/library_items', favorite)
     const tracks = await libraryRows<RawTrack>('music/tracks/library_items', favorite)
     const primary = (rows: Array<RawAlbum | RawTrack>) =>
       rows.flatMap((row) => (row.artists?.[0]?.name ? [row.artists[0].name] : []))
     return {
-      artists: artists.flatMap((a) => (a.name ? [a.name] : [])),
+      artists: toNamedArtists(artists),
       albumArtists: primary(albums),
       trackArtists: primary(tracks),
     }
   }
 
-  /** Names of artists Music Assistant considers similar, best first. */
-  async function getSimilarArtistNames(artistName: string): Promise<string[]> {
+  /** Best match first. */
+  async function getSimilarArtists(artistName: string): Promise<NamedArtist[]> {
     const found = await command<{ artists?: Array<RawArtist & { provider?: string }> }>(
       'music/search',
       { search_query: artistName, media_types: ['artist'], limit: 5 },
@@ -180,7 +185,7 @@ export function createMusicAssistantClient(
       item_id: String(match.item_id),
       provider_instance_id_or_domain: match.provider,
     })
-    return Array.isArray(similar) ? similar.flatMap((a) => (a.name ? [a.name] : [])) : []
+    return Array.isArray(similar) ? toNamedArtists(similar) : []
   }
 
   async function testConnection(): Promise<ServiceTestResult> {
@@ -199,5 +204,5 @@ export function createMusicAssistantClient(
     }
   }
 
-  return { getAllArtists, getAllAlbums, getFavorites, getSimilarArtistNames, testConnection }
+  return { getAllArtists, getAllAlbums, getFavorites, getSimilarArtists, testConnection }
 }

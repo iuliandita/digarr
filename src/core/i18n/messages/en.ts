@@ -1211,7 +1211,7 @@ export const en = {
   'settings.picker.tidal': 'Favorite artists as taste seeds.',
   'settings.picker.jellyfin': 'Library sync and playlist export.',
   'settings.picker.media': 'Play history, library sync, playlist export.',
-  'settings.picker.musicAssistant': 'Favourites, library sync, playlist export.',
+  'settings.picker.musicAssistant': 'Favorites, library sync, playlist export.',
   'settings.picker.subsonic': 'Starred, library sync, playlist export.',
   'settings.picker.discogs': 'Your collection and wantlist as taste seeds.',
   'settings.artistImagesPartiallySaved':
@@ -1264,12 +1264,13 @@ export const en = {
   'settings.jellyfinUserIdHelp':
     'Your Jellyfin username (recommended) or UUID. The username is resolved automatically via the Jellyfin API.',
   'settings.embyDescription': 'Media server with listening history and playlist export',
-  'settings.musicAssistantFavoriteSeeds': 'Use favourites as taste seeds',
+  'settings.musicAssistantFavoriteSeeds': 'Use favorites as taste seeds',
   'settings.musicAssistantSimilarArtists': 'Suggest similar artists',
-  'settings.musicAssistantFavoriteApprove': 'Approve suggested artists you mark as favourite',
+  'settings.musicAssistantFavoriteApprove':
+    'Approve suggested artists when you favorite them or their music',
   'settings.musicAssistantSkipLocal': 'Skip local files',
   'settings.musicAssistantSkipLocalHelp':
-    'Ignores artists, albums and favourites that exist only as local files in Music Assistant.',
+    'Ignores artists, albums and favorites that exist only as local files in Music Assistant.',
   'settings.musicAssistantDescription':
     'Sync your Music Assistant library so recommendations skip music you already have.',
   'settings.subsonicDescription':

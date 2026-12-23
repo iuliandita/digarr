@@ -1281,7 +1281,7 @@ export const nl = {
   'settings.musicAssistantFavoriteSeeds': 'Favorieten gebruiken als smaakvertrekpunt',
   'settings.musicAssistantSimilarArtists': 'Vergelijkbare artiesten voorstellen',
   'settings.musicAssistantFavoriteApprove':
-    'Voorgestelde artiesten goedkeuren die je als favoriet markeert',
+    'Voorgestelde artiesten goedkeuren als je hen of hun muziek als favoriet markeert',
   'settings.musicAssistantSkipLocal': 'Lokale bestanden overslaan',
   'settings.musicAssistantSkipLocalHelp':
     'Negeert artiesten, albums en favorieten die in Music Assistant alleen als lokale bestanden bestaan.',

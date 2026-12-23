@@ -9,28 +9,18 @@ import { errMsg } from '@/core/validation'
 import type { StatusUpdateExtra } from '@/db/queries/recommendations'
 import { checkPipelineCancelled } from './cancel'
 
+type AutoApproveCandidate = {
+  id: number
+  score: number
+  status: string
+  kind: string
+  recommendedReleaseGroupId: string | null
+  artist: { mbid: string; name: string }
+}
+
 export type AutoApproveDeps = {
-  getRecommendationsByBatch: (batchId: number) => Promise<
-    Array<{
-      id: number
-      score: number
-      status: string
-      kind: string
-      recommendedReleaseGroupId: string | null
-      artist: { mbid: string; name: string }
-    }>
-  >
-  /** Every pending recommendation of the user, across batches. */
-  getPendingRecommendations?: () => Promise<
-    Array<{
-      id: number
-      score: number
-      status: string
-      kind: string
-      recommendedReleaseGroupId: string | null
-      artist: { mbid: string; name: string }
-    }>
-  >
+  getRecommendationsByBatch: (batchId: number) => Promise<AutoApproveCandidate[]>
+  getPendingRecommendations?: () => Promise<AutoApproveCandidate[]>
   getEnabledTargets: () => Promise<DestinationTarget[]>
   updateRecommendationStatus: (
     id: number,

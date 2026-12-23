@@ -1290,7 +1290,7 @@ export const es = {
   'settings.musicAssistantFavoriteSeeds': 'Usar favoritos como semillas de gustos',
   'settings.musicAssistantSimilarArtists': 'Sugerir artistas similares',
   'settings.musicAssistantFavoriteApprove':
-    'Aprobar los artistas sugeridos que marques como favoritos',
+    'Aprobar los artistas sugeridos cuando los marques como favoritos a ellos o a su música',
   'settings.musicAssistantSkipLocal': 'Omitir archivos locales',
   'settings.musicAssistantSkipLocalHelp':
     'Ignora artistas, álbumes y favoritos que en Music Assistant solo existen como archivos locales.',

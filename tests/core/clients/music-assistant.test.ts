@@ -19,7 +19,9 @@ function artist(n: number, extra: Record<string, unknown> = {}) {
   return { item_id: n, name: `Artist ${n}`, ...extra }
 }
 
-beforeEach(() => mockPost.mockReset())
+beforeEach(() => {
+  mockPost.mockReset()
+})
 
 describe('music assistant client.getAllArtists()', () => {
   it('asks for full rows, not summaries, so MusicBrainz ids come through', async () => {
@@ -114,5 +116,41 @@ describe('music assistant client local files', () => {
       )
     expect(await names(false)).toEqual(['Nas only', 'Both', 'Stream', 'Unmapped'])
     expect(await names(true)).toEqual(['Both', 'Stream', 'Unmapped'])
+  })
+})
+
+describe('music assistant client favorites and similar artists', () => {
+  const sadeId = 'abcdef01-0000-4000-8000-000000000001'
+
+  it('reads favorite artists with their ids and the primary artist of albums and tracks', async () => {
+    mockPost.mockImplementation(async (_url, { command, args }) => {
+      expect(args.favorite).toBe(true)
+      if (command === 'music/artists/library_items') {
+        expect(args.summary).toBe(false)
+        return [artist(1, { external_ids: [['musicbrainz_artistid', sadeId]] })]
+      }
+      return [{ item_id: 2, name: command, artists: [{ name: 'Main' }, { name: 'Guest' }] }]
+    })
+    expect(await client().getFavorites()).toEqual({
+      artists: [{ name: 'Artist 1', mbid: sadeId }],
+      albumArtists: ['Main'],
+      trackArtists: ['Main'],
+    })
+  })
+
+  it('asks for similar artists only for an exact name match', async () => {
+    mockPost.mockImplementation(async (_url, { command, args }) => {
+      if (command === 'music/search')
+        return {
+          artists: [
+            artist(8, { name: 'Sade Adu' }),
+            artist(9, { name: 'Sade', provider: 'tidal' }),
+          ],
+        }
+      expect(args).toEqual({ item_id: '9', provider_instance_id_or_domain: 'tidal' })
+      return [{ name: 'Maxwell' }]
+    })
+    expect(await client().getSimilarArtists('sade')).toEqual([{ name: 'Maxwell' }])
+    expect(await client().getSimilarArtists('Sad')).toEqual([])
   })
 })

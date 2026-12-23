@@ -1287,7 +1287,7 @@ export const it = {
   'settings.musicAssistantFavoriteSeeds': 'Usa i preferiti come spunto per i consigli',
   'settings.musicAssistantSimilarArtists': 'Suggerisci artisti simili',
   'settings.musicAssistantFavoriteApprove':
-    'Approva gli artisti suggeriti che segni come preferiti',
+    'Approva gli artisti suggeriti quando aggiungi ai preferiti loro o la loro musica',
   'settings.musicAssistantSkipLocal': 'Ignora i file locali',
   'settings.musicAssistantSkipLocalHelp':
     'Ignora artisti, album e preferiti presenti in Music Assistant solo come file locali.',

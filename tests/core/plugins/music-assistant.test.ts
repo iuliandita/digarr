@@ -3,20 +3,20 @@ import { describe, expect, it, vi } from 'vitest'
 import { createMusicAssistantSource } from '@/core/plugins/music-assistant'
 
 const getFavorites = vi.fn()
-const getSimilarArtistNames = vi.fn()
+const getSimilarArtists = vi.fn()
 
 vi.mock('@/core/clients/music-assistant', () => ({
   createMusicAssistantClient: () => ({
     getFavorites,
-    getSimilarArtistNames,
+    getSimilarArtists,
     testConnection: vi.fn(),
   }),
 }))
 
 describe('music-assistant DiscoverySource', () => {
-  it('weights favourite artists over albums over tracks', async () => {
+  it('weights favorite artists over albums over tracks', async () => {
     getFavorites.mockResolvedValue({
-      artists: ['Sade'],
+      artists: [{ name: 'Sade', mbid: 'mbid-sade' }],
       albumArtists: ['Bill Withers', 'Various Artists'],
       trackArtists: ['Supermax', 'Supermax', 'Birdy', 'sade'],
     })
@@ -27,6 +27,7 @@ describe('music-assistant DiscoverySource', () => {
       ['Supermax', 0.4, 2],
       ['Birdy', 0.3, 1],
     ])
+    expect(artists[0]?.mbid).toBe('mbid-sade')
   })
 
   it('caps track-only artists below an album and honours the limit', async () => {
@@ -41,12 +42,12 @@ describe('music-assistant DiscoverySource', () => {
   })
 
   it('scores similar artists by position', async () => {
-    getSimilarArtistNames.mockResolvedValue(['First', 'Second'])
+    getSimilarArtists.mockResolvedValue([{ name: 'First', mbid: 'mbid-1' }, { name: 'Second' }])
     const similar = await createMusicAssistantSource('http://ma:8095', 't').getSimilarArtists(
       'Sade',
     )
     expect(similar).toEqual([
-      { name: 'First', similarityScore: 0.9, source: 'music-assistant' },
+      { name: 'First', mbid: 'mbid-1', similarityScore: 0.9, source: 'music-assistant' },
       { name: 'Second', similarityScore: 0.875, source: 'music-assistant' },
     ])
   })

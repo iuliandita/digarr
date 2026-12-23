@@ -17,6 +17,8 @@ Migration 0065 adds a nullable column for imported recommendations and runs auto
 - The scan-complete webhook includes the IDs of the new recommendations, so an automation can approve or reject them (#1376).
 - A guide for [Home Assistant and dashboards](docs/guides/home-assistant-and-dashboards.md): a pending sensor, a scan button, approving from a phone notification, and Homepage and Glance widgets (#1378).
 - Snow on December 25. It falls over the app and piles up on the cards. The snowflake button at the top right turns it off, and the browser remembers that. It starts off when your system asks for reduced motion (#1375).
+- Music Assistant favorites seed scans, and scans can ask Music Assistant for similar artists. Both are on by default for a connected Music Assistant and can be switched off on its connection card. Optionally, a suggested artist is approved once you favorite them or their music, and artists that exist only as local files can be ignored (#1386).
+- Playlists exported to Music Assistant pick up the provider's cover (#1386).
 
 ### Changed
 
@@ -33,7 +35,7 @@ Migration 0064 adds two nullable columns for the Music Assistant connection and 
 ### Added
 
 - Mood playlists accept several comma-separated keywords, such as `jazz, soul`; an artist matches when any of them fits its genre tags.
-- Music Assistant integration. A playlist target creates and refreshes playlists in one of Music Assistant's music providers (such as Tidal), and a per-user connection syncs the Music Assistant library so recommendations skip artists you already have. Music Assistant favourites also seed scans, and Music Assistant can suggest similar artists. Optionally, favouriting a suggested artist approves it.
+- Music Assistant integration. A playlist target creates and refreshes playlists in one of Music Assistant's music providers (such as Tidal), and a per-user connection syncs the Music Assistant library so recommendations skip artists you already have.
 
 ### Changed
 

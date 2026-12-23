@@ -1285,7 +1285,7 @@ export const ru = {
   'settings.musicAssistantFavoriteSeeds': 'Использовать избранное как основу вкуса',
   'settings.musicAssistantSimilarArtists': 'Предлагать похожих исполнителей',
   'settings.musicAssistantFavoriteApprove':
-    'Одобрять предложенных исполнителей, добавленных в избранное',
+    'Одобрять предложенных исполнителей, когда ты добавляешь их или их музыку в избранное',
   'settings.musicAssistantSkipLocal': 'Пропускать локальные файлы',
   'settings.musicAssistantSkipLocalHelp':
     'Игнорирует исполнителей, альбомы и избранное, которые есть в Music Assistant только как локальные файлы.',
