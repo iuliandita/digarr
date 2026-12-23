@@ -123,6 +123,7 @@ export const ja = {
   'app.runScan': 'スキャンを開始',
   'app.scan': 'スキャン',
   'app.scanning': 'スキャン中...',
+  'app.snow': '雪',
   'app.theme': 'テーマ',
   'app.themeSettings': 'テーマ設定',
   'app.mainNavigation': 'メインナビゲーション',

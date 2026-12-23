@@ -6,6 +6,7 @@ import {
   Moon,
   RefreshCw,
   Settings,
+  Snowflake,
   Sun,
   User,
   Wrench,
@@ -29,6 +30,7 @@ import { useAuditionQueue } from './hooks/use-audition-queue'
 import { useKeyboardShortcuts } from './hooks/use-keyboard-shortcuts'
 import { useMenu } from './hooks/use-menu'
 import { usePreview } from './hooks/use-preview'
+import { useSnowDay } from './hooks/use-snow-day'
 import {
   AUTH_EXPIRED_EVENT,
   clearStoredToken,
@@ -86,6 +88,7 @@ const SettingsPage = lazy(() =>
   import('./pages/settings').then((m) => ({ default: m.SettingsPage })),
 )
 const SetupWizard = lazy(() => import('./pages/setup').then((m) => ({ default: m.SetupWizard })))
+const Snowfall = lazy(() => import('./components/snowfall').then((m) => ({ default: m.Snowfall })))
 const UserManagementPage = lazy(() =>
   import('./pages/user-management').then((m) => ({ default: m.UserManagementPage })),
 )
@@ -404,6 +407,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
     applePreviewsPending: applePreviews.pending,
   })
   const audition = useAuditionQueue(preview)
+  const snow = useSnowDay()
   const latestRequestedLocaleRef = useRef<SupportedLocale | null>(null)
   const submittedPendingLocaleRef = useRef<SupportedLocale | null>(null)
   const queryClient = useQueryClient()
@@ -566,6 +570,18 @@ function AppShell({ children }: { children: React.ReactNode }) {
               </ul>
             </div>
             <div className="flex items-center gap-1">
+              {snow.today && (
+                <button
+                  type="button"
+                  onClick={snow.toggle}
+                  aria-pressed={snow.snowing}
+                  aria-label={t('app.snow')}
+                  title={t('app.snow')}
+                  className={iconButtonClass(snow.snowing)}
+                >
+                  <Snowflake size={18} aria-hidden="true" />
+                </button>
+              )}
               <div className="hidden md:block">
                 <LanguageSwitcher value={locale} onChange={handleLocaleChange} />
               </div>
@@ -671,6 +687,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main-content" tabIndex={-1} className="pb-(--bottom-stack) focus:outline-none">
           {children}
         </main>
+        {snow.snowing && (
+          <Suspense fallback={null}>
+            <Snowfall />
+          </Suspense>
+        )}
         <BottomNav />
         <KeyboardShortcuts open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
         <PreviewPlayer

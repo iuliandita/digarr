@@ -127,6 +127,7 @@ export const pl = {
   'app.runScan': 'Uruchom skanowanie',
   'app.scan': 'Skan',
   'app.scanning': 'Skanowanie...',
+  'app.snow': 'Śnieg',
   'app.theme': 'Motyw',
   'app.themeSettings': 'Ustawienia motywu',
   'app.mainNavigation': 'Główna nawigacja',

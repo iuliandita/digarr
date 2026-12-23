@@ -126,6 +126,7 @@ export const ru = {
   'app.runScan': 'Запустить сканирование',
   'app.scan': 'Сканирование',
   'app.scanning': 'Сканирование...',
+  'app.snow': 'Снег',
   'app.theme': 'Тема',
   'app.themeSettings': 'Настройки темы',
   'app.mainNavigation': 'Основная навигация',

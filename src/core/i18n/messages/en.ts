@@ -123,6 +123,7 @@ export const en = {
   'app.runScan': 'Run Scan',
   'app.scan': 'Scan',
   'app.scanning': 'Scanning...',
+  'app.snow': 'Snow',
   'app.theme': 'Theme',
   'app.themeSettings': 'Theme settings',
   'app.mainNavigation': 'Main navigation',
