@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>Digarr</Name>
-  <!-- Digest pin (synced via scripts/sync-deploy-digests.ts): sha256:5c5d3df155973d4153248bafbcdc60d4f5cdcbfc9f19660d9269da27d60df75c -->
-  <Repository>docker.io/iuliandita/digarr:2.6.0</Repository>
+  <!-- Digest pin (synced via scripts/sync-deploy-digests.ts): sha256:d094ba1263deb7b04a002026fda9d786a89f8be84c1bbcd0c9235ab591770840 -->
+  <Repository>docker.io/iuliandita/digarr:2.7.0</Repository>
   <Registry>https://hub.docker.com/r/iuliandita/digarr</Registry>
   <Branch>
-    <Tag>2.6.0</Tag>
-    <TagDescription>v2.6.0 release</TagDescription>
+    <Tag>2.7.0</Tag>
+    <TagDescription>v2.7.0 release</TagDescription>
   </Branch>
   <Network>bridge</Network>
   <Shell>sh</Shell>
