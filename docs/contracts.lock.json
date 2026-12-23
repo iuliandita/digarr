@@ -220,22 +220,17 @@
     },
     "configuration": {
       "files": {
-        ".env.example": "1717b2675cf857aa8844f3c03a4e71e5f8c2ceeaaf182fbc1a69c7bdcb277bce",
+        ".env.example": "9054205a884576dbabb18d81d1417903f1be1ff08310b8aa5ad08bd8fda7282d",
         "src/config/env.ts": "9f4aefba529e65f8e5583b3fece0808a047fb476ca02a7ae6ec9a90d6d65298c"
       },
-      "digest": "fe5df65200262a11a4e925a1b15a1042804374356b86a6b3e6d882b62c8be8f8",
+      "digest": "7ec9e4b698dd3231607bc8b26ce85d3e65764e101c5419219576637f43d8aa71",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "CHANGELOG.md",
-          "docs/OPERATIONS.md",
-          ".env.example",
-          "deploy/docker/.env.example"
-        ],
-        "note": "The env examples and OPERATIONS say the media server address setting also covers playlist targets",
-        "breaking": "Playlist targets on loopback, tailnet or IPv6 ULA addresses stop working until DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true is set; see the CHANGELOG upgrade notes",
+        "docs": [".env.example", "deploy/docker/.env.example", "docs/OPERATIONS.md"],
+        "note": "Comments only: the media server address setting names Music Assistant connections too, matching OPERATIONS",
+        "breaking": "none",
         "migration": "",
-        "digest": "fe5df65200262a11a4e925a1b15a1042804374356b86a6b3e6d882b62c8be8f8"
+        "digest": "7ec9e4b698dd3231607bc8b26ce85d3e65764e101c5419219576637f43d8aa71"
       }
     },
     "authentication": {
@@ -805,7 +800,7 @@
     },
     "deployment": {
       "files": {
-        "deploy/docker/.env.example": "c09c399cad18a5f6ef2e52622b93aa6a8ba9b393130bac9e78edb9c95e24372e",
+        "deploy/docker/.env.example": "d7cb78cdc240cc2d7a88b53defa6e445dc7879957d3c9731a83d91b6e906b5c5",
         "deploy/docker/Dockerfile": "7616f655852e02267c235544f4b94e071eb65ca59a1eeea7f71d2412041beab2",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
@@ -840,14 +835,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "e3c61f40338f11d3d02223b9e41446e0ccb54f5b5f071c498a26e8145a847346",
+      "digest": "5140ba0400e696d8d3fd6dd4ad0360cb5011d7425545528a8c1e009ea48c55e8",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "Back-merge of v2.6.0: chart, rendered manifest and compose examples bumped to 2.6.0; image pins follow via sync-deploy-digests",
+        "docs": ["deploy/docker/README.md", "docs/guides/unraid.md"],
+        "note": "Env example comment names Music Assistant; the Docker and Unraid guides carry the v2.6.0 image scan and the current store template state",
         "breaking": "none",
         "migration": "",
-        "digest": "e3c61f40338f11d3d02223b9e41446e0ccb54f5b5f071c498a26e8145a847346"
+        "digest": "5140ba0400e696d8d3fd6dd4ad0360cb5011d7425545528a8c1e009ea48c55e8"
       }
     },
     "release": {

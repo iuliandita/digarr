@@ -446,7 +446,7 @@ Subsonic library reconciliation passes valid OpenSubsonic artist MBIDs through i
 
 Step 5 runs only for two or three name candidates; with more, an unfetched candidate could tie, so the artist goes straight to the candidate-restricted release-group fallback. The existing two-or-more-overlap rule still needs twice the runner-up's count. A one-versus-zero tie additionally requires an Album/EP with an exact normalized album title, preserving meaningful parentheticals and leading "The"; generic titles (greatest hits, best of, live, demo(s), the singles, hits, unplugged) and self-titled albums do not establish that single overlap. A source sync adds one `getArtists` request and up to 400 optional hint pages, plus one `getArtist` request per matched artist for the actual album snapshot. An uncached artist reconciliation can require one artist search, up to three catalogs of at most 100 pages each, and two fallback searches: up to 303 MusicBrainz requests before retries. Caches reduce that cost; catalog lookups are not single network requests.
 
-Only Subsonic artists with no exact name candidate or unresolved ambiguity get release-group search fallback: `releasegroup:"<album>" AND artist:"<name>"`, with escaped literals, exact normalized album/artist-credit validation, valid non-special artist MBIDs, and unanimous identification across up to two distinct albums. On the ambiguous path, the agreed MBID must belong to the existing name candidates. Combined names split on ampersands or commas only in this fallback, adding full-name and part-name alternatives to the same query and validating exact credited names; a part-name match requires two agreeing library albums, while a whole-name match may use one. Multiple matching credited identities and truncated search results are rejected. Complete searches use the existing persistent cache with the artist-search TTL of three days; truncated results are never cached. Searches use the existing background client queue and retry/backoff path; exhausted errors preserve prior artist matches or report lookup failure. Lidarr source fetching and direct-MBID reconciliation are unchanged. A wrong MBID tag on a file needs a Reconciliation override.
+Only Subsonic and Music Assistant artists with no exact name candidate or unresolved ambiguity get release-group search fallback: `releasegroup:"<album>" AND artist:"<name>"`, with escaped literals, exact normalized album/artist-credit validation, valid non-special artist MBIDs, and unanimous identification across up to two distinct albums. On the ambiguous path, the agreed MBID must belong to the existing name candidates. Combined names split on ampersands or commas only in this fallback, adding full-name and part-name alternatives to the same query and validating exact credited names; a part-name match requires two agreeing library albums, while a whole-name match may use one. Multiple matching credited identities and truncated search results are rejected. Complete searches use the existing persistent cache with the artist-search TTL of three days; truncated results are never cached. Searches use the existing background client queue and retry/backoff path; exhausted errors preserve prior artist matches or report lookup failure. Lidarr source fetching and direct-MBID reconciliation are unchanged. A wrong MBID tag on a file needs a Reconciliation override.
 
 The shared queue keeps its single slot and configured interval but has two priorities: interactive (default: scans, quick discover, discovery modes, routes, playlists and Audition) and background (library sync and its artist/album reconciliation). A waiting interactive request always takes the next slot; each retry after a 503 or timeout re-enters the queue with its original priority. The interval is a sliding window, so two requests never start less than one interval apart, even after a slow response.
 
@@ -505,7 +505,9 @@ three points, allowing multiple albums per artist to survive a single run:
   loopback, link-local/metadata, CGNAT and reserved ranges (IPv4-mapped IPv6 included), pins the request to the resolved IP with
   the original Host and TLS server name, and re-checks every redirect hop. `publicIpOnly` HTTP clients, notification channels, the
   OIDC issuer and the Bandcamp scraper use it; notification channels with private targets enabled use the `lan` policy, which
-  allows only RFC 1918. LAN service clients (Lidarr, media servers) are deliberately unguarded.
+  allows only RFC 1918. Media-server clients and playlist targets (Plex, Jellyfin, Emby,
+  Subsonic/Navidrome, Music Assistant) also use `lan`, or `local` (adds loopback, CGNAT and IPv6 ULA) when
+  `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`. Admin-only LAN clients (Lidarr, slskd) are deliberately unguarded.
 - Metadata, service-client, and playlist-target requests generally go through
   `createHttpClient()` in `src/core/clients/http.ts` for timeout, retry/backoff,
   JSON parsing, response-body errors, redaction, and optional TLS-skip behavior.
@@ -535,7 +537,9 @@ three points, allowing multiple albums per artist to survive a single run:
   Navidrome, Jellyfin, Emby, and Plex accept only an exact title and credited
   artist after case and whitespace normalization. They skip unmatched or
   missing-title items and report added/skipped counts; omissions fail the
-  playlist job after all selected exports are attempted.
+  playlist job after all selected exports are attempted. Music Assistant matches
+  in `music-assistant-match.ts`, which also ignores release qualifiers such as
+  "Remastered" but never accepts another arrangement.
 
   Counts distinguish selected artists, artists with resolved tracks, artists
   included after truncation, and included tracks. Resolution metadata is saved in
@@ -544,10 +548,10 @@ three points, allowing multiple albums per artist to survive a single run:
   expose only their latest job projection; legacy playlists have no fabricated
   historical summary.
 - Playlist scheduling is gated by the global `preferences.playlistEnabled` switch (default false), plus each playlist's enabled flag and schedule. Manual generation is independent of that switch.
-- Playlist generation stores its local tracks before pushing to selected enabled Navidrome, Jellyfin, Emby, Plex, and Spotify targets. A target error, including a returned failed playlist result or a media-server skipped count, does not stop later selected targets; after all attempts it fails the playlist job for Job History. There is no remote rollback, and the locally generated playlist remains available.
+- Playlist generation stores its local tracks before pushing to selected enabled Navidrome, Jellyfin, Emby, Plex, Music Assistant, and Spotify targets. A target error, including a returned failed playlist result or a media-server skipped count, does not stop later selected targets; after all attempts it fails the playlist job for Job History. There is no remote rollback, and the locally generated playlist remains available.
 - Saved exports use `playlist_exports`, unique by local playlist and target, with both parents checked for ownership. A prepared provider session captures credentials, verifies scope, and resolves usable tracks before writes. An atomic `creating` reservation precedes creation; a returned ID is checkpointed as `linked` before follow-up mutations. A failed or interrupted unconfirmed create blocks automatic retry as `creating` or `recovery_required`; known IDs remain linked after population errors. Regeneration replaces by ID, never by name. Scope mismatch, missing/inaccessible IDs, and zero usable tracks preserve the binding and fail. Owner-only API reset forgets local state after explicit duplicate acknowledgment, never remote data. Bindings participate in backups, omission safety, and backend copies. An in-process per-playlist guard covers cron, manual generation, and recovery; replacement across multiple replicas is unsupported.
 - Spotify playlist exports retain explicit track URIs, or resolve artist/title pairs with exact matching. Artist-only approvals take up to three artist-matching track search results. Writes use `/me/playlists` and `/playlists/{id}/items`, with at most 100 URIs per request; failures are not retried as duplicate writes.
-- Emby, Jellyfin, and Subsonic source clients each own a media-server request
+- Emby, Jellyfin, Subsonic, and Music Assistant source clients each own a media-server request
   queue capped at three concurrent requests and ten starts per second. This is
   an internal load-smoothing policy for self-hosted servers, not a claimed
   vendor limit. It is deliberately per client instance; configurable overrides

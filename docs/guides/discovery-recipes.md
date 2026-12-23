@@ -53,6 +53,7 @@ Pick the wizard mode that matches your library, or connect it afterwards.
 | Plex | Settings > Connections > Add connection > Plex; select the music library and your Plex listener | Yes | Listening history, once a listener is selected | Yes, when Plex has metadata |
 | Jellyfin | Settings > Connections > Add connection | Yes | Yes | No |
 | Subsonic | Settings > Connections > Add connection | Yes | Yes | No |
+| Music Assistant | Settings > Connections > Add connection (server URL and API token) | Yes | No | No |
 
 Library services give Digarr seeds and tell it what you already own. Only some can answer "who sounds like this", so pair a media server or Lidarr with at least one of these: ListenBrainz, Last.fm, Plex metadata, or an AI provider. Without one, a scan has seeds and nothing to expand them with. Subsonic Starred and Spotify Followed Artists are separate discovery modes that read your own collection.
 
