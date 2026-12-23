@@ -22,6 +22,10 @@ Migration 0065 adds a nullable column for imported recommendations and runs auto
 
 - The header, login and setup pages show the Digarr logo and wordmark instead of plain text. Narrow phones show only the logo (#1382).
 
+### Fixed
+
+- Approving an album while Lidarr's metadata service is down now waits and retries instead of failing right away (#1387).
+
 ## v2.6.0 - 2026-12-23
 
 ### Upgrade notes
