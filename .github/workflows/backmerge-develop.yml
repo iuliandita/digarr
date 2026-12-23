@@ -4,8 +4,9 @@ name: Back-merge main into develop
 # main stays an ancestor of develop. Mechanical, and forgetting it silently
 # breaks that invariant until the next release trips over it (#616).
 #
-# A clean merge is pushed directly. A conflicting one opens a PR instead --
-# conflict resolution is a judgment call and does not belong in a cron.
+# A clean merge is made through the API so GitHub signs it. A conflicting one
+# opens a PR instead -- conflict resolution is a judgment call and does not
+# belong in a cron.
 
 on:
   push:
@@ -29,46 +30,52 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
+      # The merges API makes the merge on GitHub, which signs it. A merge made
+      # in the runner and pushed is unsigned, and main requires signed commits
+      # (#1344).
       - name: Merge main into develop
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          git config user.name iuliandita
-          git config user.email iulian.dita@gmail.com
+          response=$(gh api -i -X POST "repos/$GH_REPO/merges" \
+            -f base=develop -f head=main \
+            -f commit_message="chore(release): back-merge main into develop") || true
+          code=$(printf '%s\n' "$response" | awk 'NR == 1 { print $2 }')
 
-          git switch develop
-          git merge --ff-only origin/develop 2>/dev/null || true
-
-          if git merge-base --is-ancestor origin/main HEAD; then
-            echo "develop already contains main; nothing to back-merge" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
-          if git merge --no-edit origin/main; then
-            git push origin develop
-            gh workflow run nightly.yml --ref develop
-            echo "main merged into develop and pushed" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
+          case "$code" in
+            201)
+              gh workflow run nightly.yml --ref develop
+              echo "main merged into develop (signed) and nightly dispatched" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+              ;;
+            204)
+              echo "develop already contains main; nothing to back-merge" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+              ;;
+            409) ;;
+            *)
+              printf '%s\n' "$response"
+              exit 1
+              ;;
+          esac
 
           # Conflicted: leave it to a human, but leave it visible.
-          git merge --abort
-          branch="chore/backmerge-main-${GITHUB_SHA::8}"
-          git switch -c "$branch" origin/main
-          git push --force-with-lease origin "$branch"
+          main_sha=$(gh api "repos/$GH_REPO/git/ref/heads/main" -q .object.sha)
+          branch="chore/backmerge-main-${main_sha::8}"
+          if ! gh api -X POST "repos/$GH_REPO/git/refs" \
+            -f ref="refs/heads/$branch" -f sha="$main_sha" > /dev/null; then
+            test "$(gh api "repos/$GH_REPO/git/ref/heads/$branch" -q .object.sha)" = "$main_sha"
+          fi
           {
             printf 'Merging `main` into `develop` conflicts, so it needs manual resolution.\n\n'
-            printf 'This branch is main at the commit that failed to merge. Resolve locally:\n\n'
-            printf '```sh\ngit fetch origin && git switch develop && git pull\ngit merge origin/main\n# resolve, then\ngit push origin develop\n```\n\n'
-            printf 'Then close this PR and delete the branch.\n'
-          } > /tmp/backmerge-body.md
+            printf 'This branch is main at %s. Keep every commit signed, because main requires it on release PRs:\n\n' "$main_sha"
+            printf -- '- resolve the conflicts in this PR with the web editor (GitHub signs that commit), or locally on this branch with a signed merge (`git merge -S origin/develop`), then push the branch\n'
+            printf -- '- merge this PR with a merge commit, not a squash, so main stays an ancestor of develop\n'
+          } > "$RUNNER_TEMP/backmerge-body.md"
           gh pr create --base develop --head "$branch" \
             --title "chore(release): back-merge main into develop" \
-            --body-file /tmp/backmerge-body.md
+            --body-file "$RUNNER_TEMP/backmerge-body.md"
           echo "back-merge conflicts; opened a PR for manual resolution" >> "$GITHUB_STEP_SUMMARY"
           exit 1

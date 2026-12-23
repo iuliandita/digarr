@@ -149,6 +149,9 @@ function matchesAliasOrSortName(candidate: MBSearchArtist, nameNormalized: strin
   )
 }
 
+/** Sources that report album titles but few artist MBIDs. */
+const ALBUM_SEARCH_SOURCES = new Set(['subsonic', 'music-assistant'])
+
 async function albumFallback(
   artist: LibraryArtist,
   nameNormalized: string,
@@ -157,7 +160,7 @@ async function albumFallback(
   reason: 'no_candidate' | 'ambiguous',
   candidateMbids?: Set<string>,
 ): Promise<ReconciledArtist> {
-  if (sourceId === 'subsonic' && nameNormalized) {
+  if (ALBUM_SEARCH_SOURCES.has(sourceId) && nameNormalized) {
     const titles = new Map<string, string>()
     for (const title of artist.knownAlbumTitles ?? []) {
       const normalized = normalizeAlbumTitle(title)
@@ -242,7 +245,7 @@ async function albumFallback(
  *  3. Anchor against already-known MBIDs (Task 9)
  *  4. Exact normalized name match (Task 9)
  *  5. Album-overlap disambiguation (Task 10)
- *  6. Subsonic album/artist release-group search
+ *  6. Subsonic and Music Assistant album/artist release-group search
  */
 export async function reconcileArtist(
   artist: LibraryArtist,

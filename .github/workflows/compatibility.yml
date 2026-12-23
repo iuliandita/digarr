@@ -146,7 +146,7 @@ jobs:
       - name: Build Debian image
         run: >-
           docker build -f deploy/docker/Dockerfile
-          --build-arg RUNTIME_IMAGE=oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643
+          --build-arg RUNTIME_IMAGE=oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
           -t digarr:debian-check .
 
   docker-macos:
@@ -154,20 +154,54 @@ jobs:
     # Slow and advisory: weekly schedule and manual dispatch only, never pull requests (#878).
     if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || github.repository == 'iuliandita/digarr')
     runs-on: macos-26-intel
+    # No continue-on-error: this job never runs on pull requests, so a failure
+    # blocks nothing, and hiding it left the macOS path untested for a week (#1341).
     timeout-minutes: 45
-    # Keep the macOS signal visible without blocking unrelated pull requests
-    # while the hosted Intel path proves stable.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # Homebrew stopped building Intel macOS bottles, so `brew install` compiles
+      # go, lima and the docker tools from source and outruns the timeout (#1341).
+      # Pinned upstream release binaries, checked against these hashes, install
+      # in seconds. Bump a version and its hash together.
       - name: Install Colima and Docker clients
         timeout-minutes: 10
+        env:
+          COLIMA_VERSION: 0.10.3
+          COLIMA_SHA256: 3082737fe8a98afda11cba7d9a20b6e56fe80c6153464beda04bec630758770b
+          LIMA_VERSION: 2.3.1
+          LIMA_SHA256: 56a2c9f6a78267d333ebd48da3e254898dc5dce81eb16757e8908404de909baf
+          DOCKER_VERSION: 29.10.2
+          DOCKER_SHA256: 9c6e016313cca6e838e902a8506e3da2aed0ebcbe0f1d40ca483e65e5523a14d
+          BUILDX_VERSION: 0.39.1
+          BUILDX_SHA256: 52f6c18ba57d1d103aaaecd9c38087af124909c83aa8aa66fd6f130fc6c0619d
+          COMPOSE_VERSION: 5.8.1
+          COMPOSE_SHA256: 59ddcb7f6a077b2b11b361fca4c62a1de20fd44054ec6c98188c9bb993db4fbb
         run: |
-          brew install colima docker docker-buildx docker-compose
-          mkdir -p ~/.docker/cli-plugins
-          ln -sfn "$(brew --prefix)/opt/docker-buildx/bin/docker-buildx" ~/.docker/cli-plugins/docker-buildx
-          ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose
+          set -euo pipefail
+          tools="$RUNNER_TEMP/colima-tools"
+          plugins="$HOME/.docker/cli-plugins"
+          mkdir -p "$tools/bin" "$plugins"
+          fetch() {
+            curl -fsSL --retry 3 -o "$1" "$2"
+            echo "$3  $1" | shasum -a 256 -c -
+          }
+          cd "$RUNNER_TEMP"
+          fetch colima "https://github.com/abiosoft/colima/releases/download/v${COLIMA_VERSION}/colima-Darwin-x86_64" "$COLIMA_SHA256"
+          fetch lima.tar.gz "https://github.com/lima-vm/lima/releases/download/v${LIMA_VERSION}/lima-${LIMA_VERSION}-Darwin-x86_64.tar.gz" "$LIMA_SHA256"
+          fetch docker.tgz "https://download.docker.com/mac/static/stable/x86_64/docker-${DOCKER_VERSION}.tgz" "$DOCKER_SHA256"
+          fetch docker-buildx "https://github.com/docker/buildx/releases/download/v${BUILDX_VERSION}/buildx-v${BUILDX_VERSION}.darwin-amd64" "$BUILDX_SHA256"
+          fetch docker-compose "https://github.com/docker/compose/releases/download/v${COMPOSE_VERSION}/docker-compose-darwin-x86_64" "$COMPOSE_SHA256"
+          # limactl finds its guest agent under ../share/lima, so keep the tarball layout.
+          tar -xzf lima.tar.gz -C "$tools"
+          tar -xzf docker.tgz -C "$tools/bin" --strip-components 1 docker/docker
+          install -m 0755 colima "$tools/bin/colima"
+          install -m 0755 docker-buildx "$plugins/docker-buildx"
+          install -m 0755 docker-compose "$plugins/docker-compose"
+          echo "$tools/bin" >> "$GITHUB_PATH"
+          "$tools/bin/colima" version
+          "$tools/bin/limactl" --version
+          "$tools/bin/docker" --version
 
       - name: Start Docker through Colima
         id: docker

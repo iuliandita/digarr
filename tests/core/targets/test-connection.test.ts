@@ -64,6 +64,29 @@ describe('testTargetConnection', () => {
     expect(navidromeUrl).not.toContain('navidrome-password')
   })
 
+  it.each([
+    'plex-playlist',
+    'jellyfin-playlist',
+    'emby-playlist',
+    'navidrome-playlist',
+    'music-assistant-playlist',
+  ])('refuses loopback and cloud metadata addresses for %s', async (type) => {
+    for (const url of ['http://127.0.0.1:8096', 'http://169.254.169.254']) {
+      const result = await testTargetConnection(type, {
+        url,
+        token: 'token',
+        apiKey: 'key',
+        userId: 'user-1',
+        username: 'listener',
+        password: 'password',
+        providerInstance: 'tidal--1',
+      })
+      expect(result.success).toBe(false)
+      expect(result.message).toContain('private/internal')
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('preserves existing target-specific connection behavior', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(json([])))
     await expect(

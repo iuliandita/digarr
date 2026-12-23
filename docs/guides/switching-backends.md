@@ -6,6 +6,16 @@ and supports a PostgreSQL server via `DATABASE_URL` or the `DB_HOST` / `DB_USER`
 Settings lets admins copy the application restore registry between the two backends in one
 operation, without touching or modifying the source.
 
+## Music Assistant connection migration
+
+Migration 0064 adds the nullable `users.music_assistant_url` and
+`users.music_assistant_token` columns; PostgreSQL and PGlite both apply it at
+startup, and both statements use `IF NOT EXISTS`, so re-running is safe. The
+token is a sensitive field like the other media server secrets.
+Take a complete database backup before upgrading. Rollback: the previous image
+ignores the columns. Validation used PGlite upgrade tests; no live PostgreSQL
+run is claimed.
+
 ## MusicBrainz cache migration
 
 Migration 0063 creates the `musicbrainz_cache` table and its `expires_at` index

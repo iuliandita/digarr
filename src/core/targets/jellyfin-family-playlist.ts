@@ -1,4 +1,5 @@
 import { createHttpClient, HttpError } from '@/core/clients/http'
+import { mediaServerTargetPolicy } from '@/core/clients/media-server-policy'
 import type { ServiceTestResult } from '@/core/types'
 import { errMsg } from '@/core/validation'
 import { pickBestTrackMatch } from './playlist-match'
@@ -27,6 +28,7 @@ export function createJellyfinFamilyPlaylistTarget(
   const { url, apiKey, userId, skipTlsVerify } = config
   const client = createHttpClient({
     baseUrl: url.replace(/\/+$/, ''),
+    targetPolicy: mediaServerTargetPolicy(),
     headers: { 'X-Emby-Token': apiKey },
     timeout: 10_000,
     skipTlsVerify,

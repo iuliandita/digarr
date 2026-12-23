@@ -7,6 +7,11 @@ import { pickBestTrackMatch } from '@/core/targets/playlist-match'
 import { createPlexPlaylistTarget } from '@/core/targets/plex-playlist'
 import type { PlaylistItem } from '@/core/targets/types'
 
+// Playlist targets resolve and pin their server; offline, hostnames resolve to themselves.
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn(async (host: string) => ({ address: host, family: 4 })),
+}))
+
 afterEach(() => vi.unstubAllGlobals())
 
 describe('exact playlist track matching', () => {

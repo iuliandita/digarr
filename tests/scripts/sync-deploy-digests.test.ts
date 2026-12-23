@@ -73,10 +73,14 @@ describe('CI workflow reliability policy', () => {
     const macJob = workflow.split('  docker-macos:')[1] ?? ''
 
     expect(macJob).toContain('runs-on: macos-26-intel')
-    expect(macJob.match(/continue-on-error: true/g)).toHaveLength(1)
-    expect(macJob).toContain('brew install colima docker docker-buildx docker-compose')
-    expect(macJob).toContain('~/.docker/cli-plugins/docker-buildx')
-    expect(macJob).toContain('~/.docker/cli-plugins/docker-compose')
+    expect(macJob).not.toMatch(/^\s*continue-on-error:/m)
+    expect(macJob).not.toMatch(/^\s*brew install /m)
+    expect(macJob).toContain('shasum -a 256 -c -')
+    for (const pin of ['COLIMA', 'LIMA', 'DOCKER', 'BUILDX', 'COMPOSE'])
+      expect(macJob).toMatch(new RegExp(`${pin}_SHA256: [0-9a-f]{64}\\n`))
+    expect(macJob).toContain('plugins="$HOME/.docker/cli-plugins"')
+    expect(macJob).toContain('"$plugins/docker-buildx"')
+    expect(macJob).toContain('"$plugins/docker-compose"')
     expect(macJob).toContain('--arch x86_64')
     expect(macJob).toContain('--vm-type vz')
     expect(macJob).toContain('--mount-type virtiofs')
