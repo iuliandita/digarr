@@ -212,9 +212,9 @@
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md", "docs/OPERATIONS.md", "docs/guides/switching-backends.md"],
-        "note": "Add two nullable users columns for the Music Assistant connection, safe to re-run, and document backup and rollback.",
+        "note": "v2.6.0 has one migration, 0064, which adds two nullable users columns for the Music Assistant connection and is safe to re-run; backup and rollback are documented",
         "breaking": "none",
-        "migration": "Upgrade: take a complete database backup, then startup applies migration 0064. Rollback: the previous image ignores the new columns; restoring the backup is only needed to remove them.",
+        "migration": "Upgrade: take a complete database backup, then startup applies migration 0064. Rollback: the v2.5.0 image ignores the new columns; restoring the backup is only needed to remove them.",
         "digest": "6c685ab66f0b21e22ef219d778eb79ecef40d64e273a02ad1b2262809cb44341"
       }
     },
@@ -836,18 +836,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "719a136a56b80ea7a5f9776d914f99cdaa5f7877bb9b143ec0db770409d405ca",
+        "deploy/k8s/rendered.yaml": "216c5f34e918c2eb782b5582e3305bee60a14138f107e62e1f84da40c5c3c0c6",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "9907b5d08a7fcb07f39c7497c172a03bfe0d76c2deff1a769e1a4961cc0ea304",
+      "digest": "e3c61f40338f11d3d02223b9e41446e0ccb54f5b5f071c498a26e8145a847346",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
-        "note": "The changelog upgrade notes and OPERATIONS say which deployments need DIGARR_MEDIA_SERVER_ALLOW_LOCAL for playlist targets",
-        "breaking": "Playlist targets on loopback, tailnet or IPv6 ULA addresses stop working until DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true is set; see the CHANGELOG upgrade notes",
+        "docs": ["CHANGELOG.md"],
+        "note": "Back-merge of v2.6.0: chart, rendered manifest and compose examples bumped to 2.6.0; image pins follow via sync-deploy-digests",
+        "breaking": "none",
         "migration": "",
-        "digest": "9907b5d08a7fcb07f39c7497c172a03bfe0d76c2deff1a769e1a4961cc0ea304"
+        "digest": "e3c61f40338f11d3d02223b9e41446e0ccb54f5b5f071c498a26e8145a847346"
       }
     },
     "release": {
@@ -865,17 +865,17 @@
         ".github/workflows/release.yml": "ddf30cf25f44fe02a8cdedfbde35c2d1cccf1947e6feac67523997abedf7ebc4",
         ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
-        "package.json": "48fe31e3a271fdc362e8eae2eaa435efa20a602b127bac5fe54ab2cceb7e58a4",
+        "package.json": "3bf29fe3e2a20843265214248adce76e96ac9229c810b87a88cd9936494ae1bf",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "10e1f09eaed6f10cb03347f6751af9a63ca2a76ceaa58a69975918fa44c7da69",
+      "digest": "f31c8c602ceddca399161abf7d423761dbc8a4c47a0709930a27f65a62fc3c2f",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "The labeler workflow only labels pull requests; no release, image or user documentation changes",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
+        "note": "Release v2.6.0: changelog section with upgrade and rollback notes, README banner and public roadmap updated",
         "breaking": "none",
         "migration": "",
-        "digest": "10e1f09eaed6f10cb03347f6751af9a63ca2a76ceaa58a69975918fa44c7da69"
+        "digest": "f31c8c602ceddca399161abf7d423761dbc8a4c47a0709930a27f65a62fc3c2f"
       }
     },
     "maintenance": {

@@ -1,12 +1,12 @@
 # Roadmap
 
-> Updated: 2026-12-17 | Current: v2.5.0
+> Updated: 2026-12-23 | Current: v2.6.0
 >
 > Priorities change with feedback. This is current intent, not a promise.
 
 ## Current release
 
-v2.5.0 lets each slskd target choose which **release types** to queue for artist approvals, and `DIGARR_OIDC_ALLOW_LOCAL=true` allows an OIDC provider on a private network. Search shows MusicBrainz disambiguation, and artists that share a name no longer get mixed up in Search, Quick Discover, Last.fm lookups or AI recommendations. It also fixes Spotify dropping out of search and refreshes the Alpine image's OS packages. There are no migrations; read the [upgrade notes](../CHANGELOG.md#v250---2026-12-17) first. Coming from v2.3.x, apply the [v2.4.0 upgrade notes](../CHANGELOG.md#v240---2026-11-29) too, and from v2.2.x the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
+v2.6.0 adds a **Music Assistant** integration: a playlist target that creates and refreshes playlists in one of its music providers (tested with Tidal so far), and a library connection so recommendations skip artists you already have. Mood playlists accept several comma-separated keywords, and the images run on Bun 1.5.0. Playlist targets now check the server address, so targets on loopback or a tailnet need `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`. Migration 0064 runs at startup; back up first and read the [upgrade notes](../CHANGELOG.md#v260---2026-12-23). Coming from v2.4.x, apply the [v2.5.0 upgrade notes](../CHANGELOG.md#v250---2026-12-17) too, from v2.3.x the [v2.4.0 upgrade notes](../CHANGELOG.md#v240---2026-11-29), and from v2.2.x the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
 
 Known gaps and integration limitations are tracked in [OPERATIONS.md](OPERATIONS.md#known-limitations).
 

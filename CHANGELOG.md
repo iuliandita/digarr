@@ -6,9 +6,13 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+## v2.6.0 - 2026-12-23
+
 ### Upgrade notes
 
 Playlist targets for Plex, Jellyfin, Emby and Navidrome now refuse loopback (`localhost`), tailnet (100.64.0.0/10) and IPv6 ULA addresses, as the connections in Settings already did. If one of your targets uses such an address, set `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true` and restart, or its exports will fail. Public and private LAN addresses keep working without changes.
+
+Migration 0064 adds two nullable columns for the Music Assistant connection and runs automatically at startup. Take a database backup before upgrading. Rollback to v2.5.0 is safe: it ignores the new columns, Music Assistant connections and targets stop working, and playlist targets reach local addresses again.
 
 ### Added
 
@@ -22,6 +26,7 @@ Playlist targets for Plex, Jellyfin, Emby and Navidrome now refuse loopback (`lo
 ### Security
 
 - Playlist targets for Plex, Jellyfin, Emby, Navidrome and Music Assistant check and pin the server address before each request, so a target can no longer reach loopback or cloud metadata addresses. `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true` allows loopback and tailnet addresses; cloud metadata stays blocked.
+- Hono, the web server library, is updated to 5.0.5. A crafted `Content-Type` header can no longer slow down request validation, and a `HEAD` request no longer leaves a response stream running (#1362).
 
 ## v2.5.0 - 2026-12-17
 
