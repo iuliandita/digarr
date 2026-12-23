@@ -23,6 +23,7 @@ import { DiscoveryModesRedirect } from './components/discovery-modes-redirect'
 import { ErrorBoundary } from './components/error-boundary'
 import { KeyboardShortcuts } from './components/keyboard-shortcuts'
 import { LanguageSwitcher } from './components/language-switcher'
+import { Logo } from './components/logo'
 import { PreviewPlayer } from './components/preview-player'
 import { useApplePreviews } from './hooks/use-apple-previews'
 import { useAuditionQueue } from './hooks/use-audition-queue'
@@ -552,8 +553,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4 lg:gap-6">
-              <Link to="/" className="text-title font-bold text-brand focus-ring rounded-control">
-                digarr
+              <Link to="/" className="flex rounded-control focus-ring">
+                <Logo collapse />
               </Link>
               <ul className="hidden items-center gap-1 md:flex">
                 {PRIMARY_NAV.map((item) => (
