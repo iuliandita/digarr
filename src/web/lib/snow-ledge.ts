@@ -25,7 +25,8 @@ export function landFlake(ledge: Ledge, x: number, amount: number): void {
     const here = ledge[i] ?? 0
     const left = i > 0 ? (ledge[i - 1] ?? 0) : Number.POSITIVE_INFINITY
     const right = i < ledge.length - 1 ? (ledge[i + 1] ?? 0) : Number.POSITIVE_INFINITY
-    if (here + amount - Math.min(left, right) <= MAX_STEP) break
+    const lowest = Math.min(left, right)
+    if (lowest >= here || here + amount - lowest <= MAX_STEP) break
     i += left <= right ? -1 : 1
   }
   // Taper toward the card's rounded corners.

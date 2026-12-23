@@ -16,6 +16,13 @@ export class ApprovalRequestLimitError extends Error {
   }
 }
 
+export type CreatedApprovalRequest = {
+  requestId: number
+  recommendationId: number
+  artistName: string
+  albumTitle: string | null
+}
+
 export class ApprovalRequestNotFoundError extends Error {}
 export class ApprovalRequestExecutionError extends Error {}
 export const APPROVAL_REQUEST_DECLINE_COOLDOWN_MS = 24 * 60 * 60 * 1000
@@ -91,8 +98,14 @@ async function withDecisionLock<T>(id: number, work: () => Promise<T>): Promise<
 
 export function approvalRequestQueries(db: Database) {
   return {
-    async create(userId: number, recommendationId: number, options: Record<string, unknown>) {
-      return db.transaction(async (tx) => {
+    async create(
+      userId: number,
+      recommendationId: number,
+      options: Record<string, unknown>,
+      onCreated?: (created: CreatedApprovalRequest) => void,
+    ) {
+      let created: CreatedApprovalRequest | undefined
+      const result = await db.transaction(async (tx) => {
         const [user] = await tx.select().from(users).where(eq(users.id, userId)).for('update')
         if (!user) throw new ApprovalRequestNotFoundError()
         const [rec] = await tx
@@ -158,8 +171,22 @@ export function approvalRequestQueries(db: Database) {
           })
           .returning()
         if (!request) throw new Error('Approval request was not created')
+        if (onCreated) {
+          const [artist] = await tx
+            .select({ name: artists.name })
+            .from(artists)
+            .where(eq(artists.id, rec.artistId))
+          created = {
+            requestId: request.id,
+            recommendationId,
+            artistName: artist?.name ?? '',
+            albumTitle: rec.kind === 'album' ? rec.recommendedReleaseGroupTitle : null,
+          }
+        }
         return request
       })
+      if (created) onCreated?.(created)
+      return result
     },
     async list(userId?: number) {
       const query = db

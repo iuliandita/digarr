@@ -27,6 +27,15 @@ const CHANNEL_TYPES = ['webhook', 'ntfy', 'telegram', 'apprise'] as const
 
 type ChannelType = (typeof CHANNEL_TYPES)[number]
 
+const EVENT_LABEL = {
+  batch_complete: 'settings.channels.eventBatch',
+  digest: 'settings.channels.eventDigest',
+  approval_failed: 'settings.channels.eventApprovalFailed',
+  request_created: 'notifications.events.request_created',
+  request_resolved: 'notifications.events.request_resolved',
+  album_ready: 'notifications.events.album_ready',
+} as const satisfies Record<NotificationEvent, MessageKey>
+
 const CHANNEL_TYPE_LABEL: Record<ChannelType, MessageKey> = {
   webhook: 'settings.channels.typeWebhook',
   ntfy: 'settings.channels.typeNtfy',
@@ -491,8 +500,14 @@ export function NotificationChannelsCard({
                 <div className="flex flex-wrap gap-4">
                   {(
                     (personal
-                      ? ['request_resolved']
-                      : ['batch_complete', 'digest', 'approval_failed']) as NotificationEvent[]
+                      ? ['request_resolved', 'album_ready']
+                      : [
+                          'batch_complete',
+                          'digest',
+                          'approval_failed',
+                          'request_created',
+                          'album_ready',
+                        ]) as NotificationEvent[]
                   ).map((event) => (
                     <label key={event} className="flex items-center gap-2 text-sm text-text">
                       <input
@@ -501,13 +516,7 @@ export function NotificationChannelsCard({
                         onChange={() => toggleEvent(channel.id, event)}
                         className="rounded border-border"
                       />
-                      {event === 'request_resolved'
-                        ? t('notifications.events.request_resolved')
-                        : event === 'approval_failed'
-                          ? t('settings.channels.eventApprovalFailed')
-                          : event === 'batch_complete'
-                            ? t('settings.channels.eventBatch')
-                            : t('settings.channels.eventDigest')}
+                      {t(EVENT_LABEL[event])}
                     </label>
                   ))}
                 </div>

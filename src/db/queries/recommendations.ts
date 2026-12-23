@@ -837,3 +837,63 @@ export async function countRecommendationsByTab(
     rejected: row?.rejected ?? 0,
   }
 }
+
+/** Pending recommendations of one scan, best first, for the scan notification. */
+export async function getPendingBatchRecommendationIds(
+  db: Database,
+  batchId: number,
+  limit = 50,
+): Promise<number[]> {
+  const rows = await db
+    .select({ id: recommendations.id })
+    .from(recommendations)
+    .where(and(eq(recommendations.batchId, batchId), eq(recommendations.status, 'pending')))
+    .orderBy(desc(recommendations.score), recommendations.id)
+    .limit(limit)
+  return rows.map((row) => row.id)
+}
+
+/**
+ * Marks approved recommendations covered by an imported album and returns only the ones marked now,
+ * so a repeated webhook never notifies twice. An artist approval counts from its first album.
+ * Approvals that never went to Lidarr or slskd are left alone: their import is a coincidence.
+ */
+export async function markRecommendationsImported(
+  db: Database,
+  album: { artistMbid: string; albumMbid: string; userId?: number },
+): Promise<{ id: number; userId: number | null }[]> {
+  return db
+    .update(recommendations)
+    .set({ importedAt: new Date() })
+    .where(
+      and(
+        isNull(recommendations.importedAt),
+        album.userId === undefined ? undefined : eq(recommendations.userId, album.userId),
+        or(
+          eq(recommendations.status, 'added_to_lidarr'),
+          and(
+            eq(recommendations.status, 'approved'),
+            sql`EXISTS (
+              SELECT 1 FROM jsonb_each(coalesce(${recommendations.targetActions}, '{}'::jsonb)) AS action(target, result)
+              WHERE action.target ~ '^(lidarr|slskd)-' AND action.result->>'status' <> 'failed'
+            )`,
+          ),
+        ),
+        inArray(
+          recommendations.artistId,
+          db
+            .select({ id: artists.id })
+            .from(artists)
+            .where(eq(artists.mbid, album.artistMbid.toLowerCase())),
+        ),
+        or(
+          eq(recommendations.kind, 'artist'),
+          eq(
+            sql`lower(${recommendations.recommendedReleaseGroupId})`,
+            album.albumMbid.toLowerCase(),
+          ),
+        ),
+      ),
+    )
+    .returning({ id: recommendations.id, userId: recommendations.userId })
+}

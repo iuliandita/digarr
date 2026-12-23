@@ -554,11 +554,11 @@ The batch calls the existing single-album approval path for each selection, usin
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/api/v1/auth/me/notification-channels` | Yes | Read the caller's channels with stored secrets masked |
-| PATCH | `/api/v1/auth/me/notification-channels` | Yes | Replace the caller's personal request-outcome channels |
+| PATCH | `/api/v1/auth/me/notification-channels` | Yes | Replace the caller's personal channels (request outcomes and imported albums) |
 
 GET returns `{ channels: [...] }`; PATCH accepts `{ channels: [...] }` and returns `204`. Each account may store up to 20 channels with unique IDs.
 
-Personal channels support the existing webhook, ntfy, Telegram, and Apprise transports and only the opt-in `request_resolved` event. They do not receive global batch/digest events. Stored secrets use the existing field-encryption mechanism, are masked on read, and masked values preserve existing secrets when saving. Private-address overrides are refused. Save requires a session or a personal API token with write permission and never edits another account's channels. Request-outcome payloads identify the recommendation and approved/declined outcome, with a localized message; decision notes remain in the authenticated request history.
+Personal channels support the existing webhook, ntfy, Telegram, and Apprise transports and only the opt-in `request_resolved` and `album_ready` events. They do not receive global batch/digest events. Stored secrets use the existing field-encryption mechanism, are masked on read, and masked values preserve existing secrets when saving. Private-address overrides are refused. Save requires a session or a personal API token with write permission and never edits another account's channels. Request-outcome payloads identify the recommendation and approved/declined outcome, with a localized message; decision notes remain in the authenticated request history.
 
 ## Approval requests
 
@@ -1343,6 +1343,13 @@ Notification channels:
 
 Notification channel `events` also accepts `approval_failed` (opt-in). Its payload is `{ event: "approval_failed", recommendationId, message, timestamp }`; it uses the same channel transports as scan-complete and digest notifications.
 
+Two more opt-in events:
+
+- `request_created` - someone filed approval requests. `{ event, username, requests: [{ requestId, recommendationId, artistName, albumTitle }], message, timestamp }`; `albumTitle` is `null` for an artist. One user action sends one notification, however many requests it creates. Global channels only.
+- `album_ready` - Lidarr imported music for an approved recommendation (see the [Lidarr webhook](#lidarr-webhook)). `{ event, recommendationId, artistName, albumTitle, message, timestamp }`. Sent once per recommendation, to the owner's personal channels, and to global channels when the webhook's token belongs to an admin.
+
+A `batch_complete` payload also carries `userId` (the account the scan ran for) and `recommendationIds`: up to 50 still-pending recommendations from that scan, highest score first. It holds IDs only because every admin channel can see it; read the details with that account's API token.
+
 ---
 
 ## Users (admin)
@@ -1371,6 +1378,11 @@ Admins can promote other users. First-user admin creation is serialized in the d
 | GET | `/api/v1/lidarr/approve-options` | Yes | Non-admin picker data for the approve dialog: quality/metadata profile names, root-folder paths (no freeSpace/structure), existing tags as `{id,label}`, and the effective `defaults` IDs and `tags` array. Optional `?targetId=N` loads both from the Lidarr instance that target uses; it must be your own Lidarr target (admins: any), otherwise 404 |
 | POST | `/api/v1/lidarr/tags` | Yes | Create a tag with `{ "label": "digarr" }`; returns 201 `{id,label}`. Optional `?targetId=N` uses the same instance and owner checks as approve-options; without it, uses the server connection |
 | POST | `/api/v1/lidarr/add` | Admin | Add artist to the server Lidarr connection; accepts optional native `monitorOption` (all/new/missing/existing/latest/first/none), `monitorNewItems` (all/new/none, default `all`), `searchOnAdd` (boolean, default `true`; `false` skips Lidarr's search for missing albums) and `tags: number[]` alongside artist/profile/folder fields |
+| POST | `/api/v1/webhooks/lidarr` | Yes | Receive a Lidarr webhook and mark imported approvals |
+
+### Lidarr webhook
+
+`POST /api/v1/webhooks/lidarr` takes the body Lidarr sends from Settings > Connect > Webhook. A `write` token covers its owner's approvals; an `admin` token covers every account. A `Download` event that is not an upgrade sets `importedAt` on recommendations that were approved through Lidarr or slskd: an album approval needs that exact album, an artist approval counts from its first imported album. The response is `{ "matched": n }`. Repeats, upgrades and all other events, including Lidarr's test, return `200` with `matched: 0`. See [setup](OPERATIONS.md#lidarr-import-webhook).
 
 ---
 

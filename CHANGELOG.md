@@ -6,8 +6,16 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+### Upgrade notes
+
+Migration 0065 adds a nullable column for imported recommendations and runs automatically at startup. Take a database backup before upgrading. Rollback to v2.6.0 is safe: it ignores the column.
+
 ### Added
 
+- Lidarr can tell Digarr when an approved album has been imported. The recommendation shows "Imported", and admins and the person who approved it can get a notification. See [Lidarr import webhook](docs/OPERATIONS.md#lidarr-import-webhook) (#1377).
+- Notification channels can report new approval requests. Requesting several albums at once sends one message (#1376).
+- The scan-complete webhook includes the IDs of the new recommendations, so an automation can approve or reject them (#1376).
+- A guide for [Home Assistant and dashboards](docs/guides/home-assistant-and-dashboards.md): a pending sensor, a scan button, approving from a phone notification, and Homepage and Glance widgets (#1378).
 - Snow on December 25. It falls over the app and piles up on the cards. The snowflake button at the top right turns it off, and the browser remembers that. It starts off when your system asks for reduced motion (#1375).
 
 ### Changed

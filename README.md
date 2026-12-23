@@ -138,6 +138,7 @@ Check [image signatures and SBOM coverage](deploy/docker/README.md#verifying-ima
 - [API reference](docs/API.md) (also browsable at `/api/v1/docs` on your instance), [architecture](docs/ARCHITECTURE.md), and [name normalization](docs/NORMALIZATION.md)
 - [Connect an MCP client](docs/MCP.md) for recommendations, approvals, and scans
 - [Recommendation quality evaluation](docs/RECOMMENDATION-QUALITY.md)
+- [Home Assistant and dashboards](docs/guides/home-assistant-and-dashboards.md) for sensors, phone approvals, Homepage and Glance
 - [Discovery recipes](docs/guides/discovery-recipes.md) for discovery-only and existing-library setups, seasonal and decade tags, and familiar versus adventurous tuning
 - [Switching database backends](docs/guides/switching-backends.md) and [encryption-key rotation](docs/runbooks/encryption-key-rotation.md)
 - [Changelog](CHANGELOG.md), [roadmap](docs/ROADMAP.md), and [screenshots](docs/SCREENSHOTS.md)

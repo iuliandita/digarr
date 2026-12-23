@@ -170,7 +170,7 @@ For a failed or changed destination, inspect Job History and `GET /api/v1/playli
 
 Audition playlists choose one track per pending artist without approving recommendations, and can refresh on demand or on a schedule. Their detail hint describes pending artists; other strategies describe approved recommendations. Generate a playlist before downloading its tracks. These playlists are separate from the Audition preview queue in Discover, which plays short previews in the browser. That queue selects pending recommendations even when a preview is unavailable. The Discover queue retains a dismissible summary of unavailable previews, including missing links, empty or failed lookups, browser blocking, and playback failures. Starting a new queue resets that summary; retrying an item replaces its previous outcome. An embed starting is not proof of a successful listen.
 
-Admins can add webhook, ntfy, Telegram, and Apprise channels in Settings > Connections > Notifications, with scan-complete and scheduled-digest subscriptions per channel. The digest schedule (cron) is in Settings > Schedule, next to the other schedules. Private-network destinations are blocked by default; the per-channel LAN option permits private IPv4 destinations for self-hosted services. It does not override your container or Kubernetes network policy.
+Admins can add webhook, ntfy, Telegram, and Apprise channels in Settings > Connections > Notifications, with a choice of events per channel: scan complete, digest, approval failed, request created and album imported. Users can add personal channels in Settings > Account for their own request outcomes and imported albums. The digest schedule (cron) is in Settings > Schedule, next to the other schedules. Private-network destinations are blocked by default; the per-channel LAN option permits private IPv4 destinations for self-hosted services. It does not override your container or Kubernetes network policy.
 
 #### Webhook signing
 
@@ -243,6 +243,20 @@ No schema migration is needed. Take the normal database backup before upgrading;
 Admins configure approval policies, score thresholds, and optional open-request limits in user management. The default remains direct approval. Request-only users submit for review; trusted users submit below their threshold. Admins review Requests with the requester's score and reasons, then approve or decline with an optional note. Decisions use the requester's targets and saved artist/album choices, including Lidarr deferred retry. Pending and declined requests appear on the requester's Approved tab. Request-outcome notifications require a personal channel in Settings > Account with an explicit request-outcome event subscription. They use the requester's language and channels, never global admin channels as a fallback; private notes stay in the request history. Personal channels cannot disable private-address protection.
 
 A failed target add leaves the request pending with its error visible for retry or decline and sends no outcome notification. Waiting for Lidarr counts as approved and the personal notification explains the wait. A decline blocks the same recommendation or missing album from being requested again for 24 hours. Member scans do not use global admin notification channels. Temporary missing-album request rows are excluded from Pending, feedback, taste, and analytics, and are deleted with their empty batch on decline or failed request creation.
+
+### Lidarr import webhook
+
+Lidarr can tell Digarr when an approved album has been imported. The recommendation then shows "Imported" instead of "Added to Lidarr", and the optional "Album imported" notification goes out once.
+
+1. In Digarr, create an API token in Settings > Account > API tokens. **Write** scope covers your own approvals. To cover everyone on a shared server, an admin creates an **admin** token; Lidarr then stores a token with full admin access, so only do this if you trust that machine.
+2. In Lidarr, open Settings > Connect, add a **Webhook** and select only **On Release Import**.
+3. Set the URL to `http://<digarr>/api/v1/webhooks/lidarr` and the method to POST.
+4. Show the advanced settings and add a header named `Authorization` with the value `Bearer dga_<your-token>`. Leave username and password empty.
+5. Press Test, then save.
+
+The Headers field needs a Lidarr release from 2025 or later. Music that was imported before the webhook existed is not marked. An artist approval is marked at its first imported album, so later albums by that artist send nothing. Imported means Lidarr moved the files; your media server may still need a scan before it can play them.
+
+Migration 0065 adds the nullable `recommendations.imported_at` column. Take a database backup before upgrading. The previous image ignores the column, so rolling back needs no schema change.
 
 ### Approval-request migration
 

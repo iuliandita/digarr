@@ -749,9 +749,20 @@ export class PipelineOrchestrator extends EventEmitter {
         })
       }
 
+      const subscribed = prefs.channels?.some(
+        (channel) => channel.enabled && channel.events.includes('batch_complete'),
+      )
+      const recommendationIds = subscribed
+        ? await db.getPendingBatchRecommendationIds?.(batchId).catch((error: unknown) => {
+            console.error('Could not list recommendations for the notification:', errMsg(error))
+            return undefined
+          })
+        : undefined
       dispatch(decryptChannelSecrets(prefs.channels ?? []), 'batch_complete', {
         event: 'batch_complete',
         batchId,
+        ...(deps.userId === undefined ? {} : { userId: deps.userId }),
+        ...(recommendationIds ? { recommendationIds } : {}),
         stats: { discovered: scored.length, added: filtered.length, failed: 0 },
         message: t('pipeline.message.scanComplete', String(filtered.length)),
         timestamp: new Date().toISOString(),
