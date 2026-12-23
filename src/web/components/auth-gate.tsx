@@ -16,6 +16,7 @@ import { useI18n } from '../lib/i18n'
 import { clearQueryCache } from '../lib/query-client'
 import { broadcastSessionChanged, subscribeSessionChanged } from '../lib/session-broadcast'
 import { LanguageSwitcher } from './language-switcher'
+import { Logo } from './logo'
 import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Input } from './ui/input'
@@ -376,7 +377,7 @@ function LoginForm({
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>
-            <span className="text-title font-bold text-brand">digarr</span>
+            <Logo size="lg" />
           </CardTitle>
           <CardDescription>{t('auth.loginDescription')}</CardDescription>
         </CardHeader>
@@ -494,7 +495,7 @@ function RegisterForm({
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>
-            <span className="text-title font-bold text-brand">digarr</span>
+            <Logo size="lg" />
           </CardTitle>
           <CardDescription>{t('auth.registerDescription')}</CardDescription>
         </CardHeader>

@@ -6,6 +6,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+### Changed
+
+- The header, login and setup pages show the Digarr logo and wordmark instead of plain text. Narrow phones show only the logo.
+
 ## v2.6.0 - 2026-12-23
 
 ### Upgrade notes
