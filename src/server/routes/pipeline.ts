@@ -94,6 +94,7 @@ export function pipelineRoutes(deps: AppDependencies) {
       userId,
       user,
       listRecommendations: (filters) => deps.listRecommendations(filters),
+      getRecommendation: (id) => deps.getRecommendation(id),
       getEnabledTargets: () =>
         userId ? deps.getEnabledTargetsForUser(userId) : Promise.resolve([]),
       updateRecommendationStatus: (id, status, extra) =>
