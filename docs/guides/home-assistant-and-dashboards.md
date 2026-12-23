@@ -88,6 +88,13 @@ automation:
     actions:
       - variables:
           parts: "{{ trigger.event.data.action.split('_') }}"
+      - action: rest_command.digarr_get_recommendation
+        data:
+          id: "{{ parts[2] }}"
+        response_variable: rec
+      # An old notification must not undo a later decision.
+      - condition: template
+        value_template: "{{ rec.content.status == 'pending' }}"
       - action: rest_command.digarr_set_status
         data:
           id: "{{ parts[2] }}"
@@ -116,7 +123,7 @@ This gives you:
 
 Test sends a sample without recommendations, so Home Assistant accepts it and shows nothing. Run a scan for the real thing.
 
-On a shared server this channel reports every account's scans. A token cannot read another account's recommendations, so add a condition such as `{{ trigger.json.userId == 1 }}` with your own user ID.
+This channel reports scans of admin accounts only, so the token has to belong to an admin account too. With more than one admin, add a condition such as `{{ trigger.json.userId == 1 }}` with your own user ID, because a token cannot read another account's recommendations.
 
 Other events can drive automations too, such as a new approval request or an imported album. See the [payloads](../API.md#settings).
 

@@ -18,13 +18,13 @@ export function Logo({ size = 'sm', collapse = false }: LogoProps) {
             <img
               src={`/brand/digarr-mark${suffix}.svg`}
               alt=""
-              className={cn(height, 'w-auto min-[26rem]:hidden')}
+              className={cn(height, 'w-auto min-[32rem]:hidden')}
             />
           )}
           <img
             src={`/brand/digarr-lockup${suffix}.svg`}
             alt=""
-            className={cn(height, 'w-auto', collapse && 'hidden min-[26rem]:block')}
+            className={cn(height, 'w-auto', collapse && 'hidden min-[32rem]:block')}
           />
         </span>
       ))}

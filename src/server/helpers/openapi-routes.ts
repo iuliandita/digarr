@@ -1583,7 +1583,7 @@ const routeCatalog: RouteSpec[] = [
     path: '/api/v1/webhooks/lidarr',
     tag: 'Lidarr',
     auth: 'user',
-    summary: 'Receive a Lidarr Connect webhook (admin account, write scope)',
+    summary: 'Receive a Lidarr Connect webhook and mark imported approvals',
     ...body(lidarrWebhookSchema),
   },
 

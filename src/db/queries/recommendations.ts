@@ -856,10 +856,11 @@ export async function getPendingBatchRecommendationIds(
 /**
  * Marks approved recommendations covered by an imported album and returns only the ones marked now,
  * so a repeated webhook never notifies twice. An artist approval counts from its first album.
+ * Approvals that never went to Lidarr or slskd are left alone: their import is a coincidence.
  */
 export async function markRecommendationsImported(
   db: Database,
-  album: { artistMbid: string; albumMbid: string },
+  album: { artistMbid: string; albumMbid: string; userId?: number },
 ): Promise<{ id: number; userId: number | null }[]> {
   return db
     .update(recommendations)
@@ -867,7 +868,17 @@ export async function markRecommendationsImported(
     .where(
       and(
         isNull(recommendations.importedAt),
-        inArray(recommendations.status, ['approved', 'added_to_lidarr']),
+        album.userId === undefined ? undefined : eq(recommendations.userId, album.userId),
+        or(
+          eq(recommendations.status, 'added_to_lidarr'),
+          and(
+            eq(recommendations.status, 'approved'),
+            sql`EXISTS (
+              SELECT 1 FROM jsonb_each(coalesce(${recommendations.targetActions}, '{}'::jsonb)) AS action(target, result)
+              WHERE action.target ~ '^(lidarr|slskd)-' AND action.result->>'status' <> 'failed'
+            )`,
+          ),
+        ),
         inArray(
           recommendations.artistId,
           db

@@ -198,7 +198,7 @@
         "src/db/queries/oauth-tokens.ts": "878479c899c2eeb1077296c3d8eb19a189bf7d6e1b87c2611e6dfe5b093d3e81",
         "src/db/queries/playlist-exports.ts": "e9960e26d65e30e9b310f859008ad529b959d45f9365cdc4410c6b3db160e365",
         "src/db/queries/playlists.ts": "35cb4429866b92b062c0d112190da911d7b1e0f2bd08b134a1bea6ef842af4bd",
-        "src/db/queries/recommendations.ts": "b1ff55351f76d998ced4a356498b8edceb62d27376dbf439140d07c3578461a8",
+        "src/db/queries/recommendations.ts": "150ff2cc997aef18538dfd5b5d5a9c88a2ab0c9e6428ac58c960908997dca362",
         "src/db/queries/recording-artist-cache.ts": "30f8ccf38d6084704bc809d6cd4c38821fcbaaeae11c95906fa057cef94aec31",
         "src/db/queries/sessions.ts": "ae5de14afbd4fe5a8d7315cb1232a785e59a3c0a569c27fc8ccc1de8b4b74ebd",
         "src/db/queries/settings.ts": "86660c18b1c95247e4c16141c77f631c82face72b6e40c31e36655fe7cd1eb26",
@@ -210,14 +210,14 @@
         "src/db/schema.ts": "fc74d7c0d8dffc95ef0ed87933777082eed5df1b3af615dbd83d4b595fa89848",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "20e4ba3169d7c3e31fb29a91971191041a44a01c1208b0b7a6212daba7db3a0a",
+      "digest": "9bf9daa22072f40550bba7de420ba5bce02958a0bf0743211d79dc75befd8968",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md", "docs/OPERATIONS.md", "docs/guides/switching-backends.md"],
-        "note": "Describe migration 0065, the nullable imported_at column, and its rollback.",
+        "note": "Import matching is limited to approvals sent through Lidarr or slskd, and to the token owner unless an admin token is used.",
         "breaking": "none",
-        "migration": "Upgrade: migration 0065 adds a nullable column at startup. Backup: take a complete database backup first. Rollback: the previous image ignores the column, so no schema change is needed.",
-        "digest": "20e4ba3169d7c3e31fb29a91971191041a44a01c1208b0b7a6212daba7db3a0a"
+        "migration": "Upgrade: migration 0065 adds a nullable column. Backup: take a database backup first. Rollback: the previous image ignores the column.",
+        "digest": "9bf9daa22072f40550bba7de420ba5bce02958a0bf0743211d79dc75befd8968"
       }
     },
     "configuration": {
@@ -289,7 +289,7 @@
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
         "src/server/helpers/openapi-doc.ts": "f52a037eb8844731eeff5e69436dba89af7f0f052e51e770cf143bde37bcb3c1",
-        "src/server/helpers/openapi-routes.ts": "b670bddc91309082b26388ec1ee9afc99ddc48e34631238186466ed19b72858a",
+        "src/server/helpers/openapi-routes.ts": "003a158c2c6af4afb5eccc93af33484cb5f72fa3169ee1b3229c5783ced4014d",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
@@ -320,7 +320,7 @@
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
         "src/server/routes/pipeline.ts": "417d18ca3f96cdd21a78ee5d041f2281e84171185454139cf376e8b5d6df75a4",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
-        "src/server/routes/recommendations.ts": "be43afb98dc3f4192db1f02874ae1a7ca92cffda6a701d3640c104b301a43534",
+        "src/server/routes/recommendations.ts": "ca0bed1f64a888f9b745e0a4786ca4bd57aac3b6094ae43eea6ddf51f77e6710",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
         "src/server/routes/settings.ts": "b57c3c451a481dc2c9db983324d3ad9cfcd76281a5eecf93eacf9ec13dca3181",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
@@ -328,7 +328,7 @@
         "src/server/routes/targets.ts": "b3682f7c1d2166ee234af764b65537100d1be73c66364cdec4b63c6ac4824c0d",
         "src/server/routes/test-seed.ts": "c69548244f1c788052a8a3d2bca5dbf5f2ff42af8fb8eb0cb2085d61b012660f",
         "src/server/routes/user-notifications.ts": "9d2889d4d02034d7e6890c5c4fef58a1b5f18f81a99edcc43ab52cb7e0d5abd7",
-        "src/server/routes/webhooks.ts": "68bb974cda04d2b42dc1896ab1055c58abe67062877f68b21b0142848fbccd37",
+        "src/server/routes/webhooks.ts": "9e9232a877810278a1e7fb03c5c8f4bee35f6cacd3cab05e786a7539374aa700",
         "src/server/schemas/approval-requests.ts": "7fdc1212dfc437dd920c502efe437350e33744394bd831e5f128ade5d8dbcde7",
         "src/server/schemas/jobs.ts": "08c0dabeefc6d547db6bbcd628e13d1b25d72eea6ea9f51370e2951e6aa70b24",
         "src/server/schemas/library.ts": "0febf08ae192088a5382a67830e9d0eea80685df920ce6ba7bfe76c45ee3d4b6",
@@ -349,14 +349,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "017ea43547c4f09a558dcdf5de1178d74829fc9bad0efa2d329f0992e8738010",
+      "digest": "a6fea2f3389a24b3833060d05344fce20d5d55049c25af3e690aed57def8ce4d",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/API.md"],
-        "note": "Document the Lidarr webhook route, the two new events, and the scan payload fields.",
+        "note": "Webhook token scopes, matched approvals and album_ready recipients.",
         "breaking": "none",
         "migration": "",
-        "digest": "017ea43547c4f09a558dcdf5de1178d74829fc9bad0efa2d329f0992e8738010"
+        "digest": "a6fea2f3389a24b3833060d05344fce20d5d55049c25af3e690aed57def8ce4d"
       }
     },
     "interface": {
@@ -388,7 +388,7 @@
         "src/core/i18n/prompt-locale.ts": "9fb5643f128f2ee1a0f3c094704a40844b2d2d6e4912a9a501650daa522efe04",
         "src/core/i18n/protected-terms.ts": "c928060ab4cff4481d45da6a900194da8fedc1380efdfd9d4a22712393bbaf0a",
         "src/core/i18n/translator.ts": "37a576b6327c38d0c652d1504b574bc98ddfa2b4b774df4210a426dba330809f",
-        "src/web/App.tsx": "74eb5f10000a51df890a0716e5e46af52519f065da0614bb279da76b39114397",
+        "src/web/App.tsx": "c2336d86de2f6f7242ff416c2e0ea22638407983b06030dae3a25f03fb5ace07",
         "src/web/components/admin/administration-tab.tsx": "6af6a3773aa3d669a89a520aa636eb185ec86d8bbabaafda66f6609e58092fa7",
         "src/web/components/admin/backup-section.tsx": "aac1e33dbc5c1e98e79e519560c50d253823c00c2bca497b4f9b7e8675374ee6",
         "src/web/components/admin/hygiene-section.tsx": "a02f8318469d01b51202b9537a5d40f7694496824cedb1a42f9bd294e8fd9b28",
@@ -437,7 +437,7 @@
         "src/web/components/library-unreconciled-review-row.tsx": "99e4e5160df5af12f9fb57a8fbbe02886e79f2566003f946e1a54c6ee9ac3587",
         "src/web/components/library-unreconciled-row.tsx": "10d04871a8b494730d439b6dd635d5273b83eb06bfdc2626ee120a4881f13795",
         "src/web/components/lidarr-tags.tsx": "4b244d11d1b6bdb1cf8fed2e7f015bfc9bdbeb4ac9687b4a6c4c203ce47d3a2c",
-        "src/web/components/logo.tsx": "26b57936026d09bbadcf1492457695830640b7ec400a5a289a20e950ed346406",
+        "src/web/components/logo.tsx": "56d600cf863b98ee6cf335268f4073dd4fb38e16d8255bc34f661e0782d584ee",
         "src/web/components/missing-albums-dialog.tsx": "a026d772c018ce069f442571d9e85fb3988d82d0a34e07181a69e4cafb9dde4f",
         "src/web/components/monitoring-options.tsx": "ae88f90b8eee7c20523e29c7fd652cac184a6a4d56abfe529525d4ba1a81b6dd",
         "src/web/components/mood-prompt-bar.tsx": "44885cd062cd33559d06b452cd1bc6c3b1b28a1b3edac75b0da51d4753aa2f86",
@@ -450,7 +450,7 @@
         "src/web/components/preview-player.tsx": "cb3296a28109152268cbf32c8cf4a074c82a9dfee512c3d41f8d695c37041ff3",
         "src/web/components/preview-settings.tsx": "1a7d62e44cc99f4b23d21b0f7daf4aeac5e0b2313d58cb14ca47934d7126a8a9",
         "src/web/components/recently-approved.tsx": "2e24fc51efc7f0647b857ce0d2b1d6e3c874176ed2898bec596c1b55c2b05673",
-        "src/web/components/recommendation-card.tsx": "b39a24bbc4256f05ad28110cb8e19c6a1ca08f95c2dd76520820b15b48b95009",
+        "src/web/components/recommendation-card.tsx": "84d35df91f2e742ca5fc54706046a8678bfe66c11f5c2d7b9ac038a5a114fa21",
         "src/web/components/rejection-picker.tsx": "26a40ef12a55193ac37d1eeaa62a1085e28b5296f23ccfb8fffb38c332cd5e51",
         "src/web/components/scrobbler-write-back-settings.tsx": "7c308c1fc2ec672331111449668dba47af02ca4b17ad344b4a48baca78613295",
         "src/web/components/search-result-card.tsx": "1f249ee28e37e29775be950b3d2dd24d437b14a1f9b854c8d373d44f3c3230de",
@@ -515,7 +515,7 @@
         "src/web/lib/preview-volume.ts": "027c2709f5d0d5698f130cc1b4853c8eea33633f391a0e93a37b4c34c13d012c",
         "src/web/lib/query-client.ts": "bf209d2bbdb2d63a45830369a3cb15254fa3afeea8e7787146e9f73af15c44fe",
         "src/web/lib/session-broadcast.ts": "9d57f34b825d4a84c74224044f2656407a9325e8822a2a7f4e02f4adf90696ad",
-        "src/web/lib/snow-ledge.ts": "76d52e29f87a8ddf6eb8414db9f88ead271036485947f7ba2581fba6a653adcd",
+        "src/web/lib/snow-ledge.ts": "1b92707c12efff41a505e74de2b8ba5df96aebd23a0f62a6438d7d9782937b8a",
         "src/web/lib/spotify-bridge-protocol.ts": "b880ee1074ec6371ed67d3b8bd119de5f77128d1a44adcc91fd570d93462c1a5",
         "src/web/lib/theme.ts": "f0e851d91496eecdfa9678240c0b12b493ff3594c3bbb2a32a56ecbc35121b83",
         "src/web/lib/utils.ts": "29c4c23be2d7b7438299d59be219d2197d94cacb72f6de3e63c41f8525c126c0",
@@ -556,14 +556,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "32af5127478450bc1525d3fc24320b3c9eb125c41ae63b1c0d37efa9285ce177",
+      "digest": "7a930ca42c0a92605f3af94d78872b9e885b635f12270f36e8572e728778d6ed",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
-        "note": "Describe the snow toggle, the lockup, the new channel event choices, and the Imported label.",
+        "note": "Imported status covers slskd approvals; header and snow fixes keep the documented behavior.",
         "breaking": "none",
         "migration": "",
-        "digest": "32af5127478450bc1525d3fc24320b3c9eb125c41ae63b1c0d37efa9285ce177"
+        "digest": "7a930ca42c0a92605f3af94d78872b9e885b635f12270f36e8572e728778d6ed"
       }
     },
     "features": {
@@ -683,7 +683,7 @@
         "src/core/pipeline/filter.ts": "593a7c3fc65f2f6e704a1e9701c53d38e8aa421bff232c86ffce26e243bf9ff9",
         "src/core/pipeline/genre-backfill.ts": "aa1dee05dfe3588e304070f80db1d31afc36cc851247f703732967b70e431230",
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
-        "src/core/pipeline/orchestrator.ts": "dd537a1307336983b8d61bdac8c902d958b8feebb6c7677eb22a8fa3d1b4e8f1",
+        "src/core/pipeline/orchestrator.ts": "f2148f56c5ae597f7af3939b75546af54513edf7a6072d81e972ea6a7bd2ca30",
         "src/core/pipeline/recently-played.ts": "1470f3b9f79ddb0539388c2f6670993f36c70e3eb169d9c6c649068e216ef6e5",
         "src/core/pipeline/resolve.ts": "b5d94071090893fbb4c4a91624d5c3a847019883433d7d294b1dccb2ce738558",
         "src/core/pipeline/scheduled-run.ts": "8a6c933e8f86261184e0fdd656997f6f0e2e176165f14ed3991bfd485abd8f81",
@@ -798,14 +798,14 @@
         "src/index.ts": "b5a2e85bb36e80ae5a61fe632d4de799a861db4303d4d248268fdde3a81ee321",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "8e2d13de26a3e52f2066ea73c7a409576d8ef554e3e2134cb894c7c4448a8636",
+      "digest": "7019d8bc3de323cc67bbf02d8f7b88a7f0afcfc7eeb3f10a9c2f346a64d58a23",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
-        "note": "Document import tracking, request notifications, and recommendation ids in the scan payload.",
+        "note": "Recommendation IDs are only looked up when a channel listens for finished scans; payload unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "8e2d13de26a3e52f2066ea73c7a409576d8ef554e3e2134cb894c7c4448a8636"
+        "digest": "7019d8bc3de323cc67bbf02d8f7b88a7f0afcfc7eeb3f10a9c2f346a64d58a23"
       }
     },
     "deployment": {

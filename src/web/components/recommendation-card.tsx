@@ -207,6 +207,9 @@ function StatusBadge({
       </div>
     )
   }
+  if (status === 'approved' && importedAt) {
+    return <span className="text-xs text-approve font-medium">{t('recommendation.imported')}</span>
+  }
   if (status === 'added_to_lidarr') {
     return (
       <div className="flex items-center gap-2 flex-wrap">

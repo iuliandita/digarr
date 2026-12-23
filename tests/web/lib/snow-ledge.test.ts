@@ -1,6 +1,12 @@
 import { expect, it } from 'vitest'
 import { createLedge, landFlake, MAX_DEPTH, resizeLedge } from '@/web/lib/snow-ledge'
 
+it('keeps a big flake where it lands on a bare card', () => {
+  const ledge = createLedge(200)
+  landFlake(ledge, 100, 4)
+  expect(ledge[25]).toBe(4)
+})
+
 it('piles up, spreads out and stops at the depth cap', () => {
   const ledge = createLedge(200)
   for (let i = 0; i < 20; i++) landFlake(ledge, 100, 1)

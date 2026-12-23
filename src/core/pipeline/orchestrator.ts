@@ -749,12 +749,15 @@ export class PipelineOrchestrator extends EventEmitter {
         })
       }
 
-      const recommendationIds = await db
-        .getPendingBatchRecommendationIds?.(batchId)
-        .catch((error: unknown) => {
-          console.error('Could not list recommendations for the notification:', errMsg(error))
-          return undefined
-        })
+      const subscribed = prefs.channels?.some(
+        (channel) => channel.enabled && channel.events.includes('batch_complete'),
+      )
+      const recommendationIds = subscribed
+        ? await db.getPendingBatchRecommendationIds?.(batchId).catch((error: unknown) => {
+            console.error('Could not list recommendations for the notification:', errMsg(error))
+            return undefined
+          })
+        : undefined
       dispatch(decryptChannelSecrets(prefs.channels ?? []), 'batch_complete', {
         event: 'batch_complete',
         batchId,

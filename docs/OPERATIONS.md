@@ -248,7 +248,7 @@ A failed target add leaves the request pending with its error visible for retry 
 
 Lidarr can tell Digarr when an approved album has been imported. The recommendation then shows "Imported" instead of "Added to Lidarr", and the optional "Album imported" notification goes out once.
 
-1. In Digarr, sign in as an admin and create an API token with **write** scope in Settings > Account > API tokens.
+1. In Digarr, create an API token in Settings > Account > API tokens. **Write** scope covers your own approvals. To cover everyone on a shared server, an admin creates an **admin** token; Lidarr then stores a token with full admin access, so only do this if you trust that machine.
 2. In Lidarr, open Settings > Connect, add a **Webhook** and select only **On Release Import**.
 3. Set the URL to `http://<digarr>/api/v1/webhooks/lidarr` and the method to POST.
 4. Show the advanced settings and add a header named `Authorization` with the value `Bearer dga_<your-token>`. Leave username and password empty.

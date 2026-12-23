@@ -4,6 +4,7 @@ import {
   LogOut,
   Monitor,
   Moon,
+  Radar,
   RefreshCw,
   Settings,
   Snowflake,
@@ -88,7 +89,13 @@ const SettingsPage = lazy(() =>
   import('./pages/settings').then((m) => ({ default: m.SettingsPage })),
 )
 const SetupWizard = lazy(() => import('./pages/setup').then((m) => ({ default: m.SetupWizard })))
-const Snowfall = lazy(() => import('./components/snowfall').then((m) => ({ default: m.Snowfall })))
+// Decoration must never reach the error boundary, so a failed load renders nothing.
+const Snowfall = lazy(() =>
+  import('./components/snowfall').then(
+    (m) => ({ default: m.Snowfall }),
+    () => ({ default: () => <></> }),
+  ),
+)
 const UserManagementPage = lazy(() =>
   import('./pages/user-management').then((m) => ({ default: m.UserManagementPage })),
 )
@@ -408,6 +415,9 @@ function AppShell({ children }: { children: React.ReactNode }) {
   })
   const audition = useAuditionQueue(preview)
   const snow = useSnowDay()
+  // Long scan labels do not fit next to the logo on narrow phones, less so with the snow button.
+  const scanLabelClass = cn('lg:hidden', snow.today ? 'max-[28rem]:sr-only' : 'max-[22rem]:sr-only')
+  const scanIconClass = snow.today ? 'min-[28rem]:hidden' : 'min-[22rem]:hidden'
   const latestRequestedLocaleRef = useRef<SupportedLocale | null>(null)
   const submittedPendingLocaleRef = useRef<SupportedLocale | null>(null)
   const queryClient = useQueryClient()
@@ -617,12 +627,13 @@ function AppShell({ children }: { children: React.ReactNode }) {
                   <>
                     <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
                     <span className="hidden lg:inline">{t('app.scanning')}</span>
-                    <span className="lg:hidden">{t('app.scan')}</span>
+                    <span className={scanLabelClass}>{t('app.scan')}</span>
                   </>
                 ) : (
                   <>
+                    <Radar size={18} className={scanIconClass} aria-hidden="true" />
                     <span className="hidden lg:inline">{t('app.runScan')}</span>
-                    <span className="lg:hidden">{t('app.scan')}</span>
+                    <span className={scanLabelClass}>{t('app.scan')}</span>
                   </>
                 )}
               </button>

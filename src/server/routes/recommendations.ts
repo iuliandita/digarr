@@ -650,44 +650,52 @@ function createRecommendationRoutes(
     if (requiresApprovalRequest(requester, 0)) {
       const results = []
       const created: CreatedApprovalRequest[] = []
-      for (const albumMbid of selected) {
-        const album = coverage.missing.find((entry) => entry.albumMbid.toLowerCase() === albumMbid)
-        const id = await requests.ensureAlbumRecommendation(
-          auth.userId,
-          artistId,
-          albumMbid,
-          album?.title ?? '',
-        )
-        try {
-          const request = await requests.create(auth.userId, id, { status: 'approved' }, (entry) =>
-            created.push(entry),
+      try {
+        for (const albumMbid of selected) {
+          const album = coverage.missing.find(
+            (entry) => entry.albumMbid.toLowerCase() === albumMbid,
           )
-          results.push({
+          const id = await requests.ensureAlbumRecommendation(
+            auth.userId,
+            artistId,
             albumMbid,
-            status: 'requested',
-            requestId: request.id,
-            success: false,
-            targetActions: {},
-          })
-        } catch (error) {
-          await requests.cleanupAlbumRecommendation(auth.userId, id)
-          if (
-            !(error instanceof ApprovalRequestLimitError) &&
-            !(error instanceof ApprovalRequestCooldownError)
+            album?.title ?? '',
           )
-            throw error
-          results.push({
-            albumMbid,
-            status:
-              error instanceof ApprovalRequestCooldownError
-                ? 'request_cooldown'
-                : 'request_limit_reached',
-            success: false,
-            targetActions: {},
-          })
+          try {
+            const request = await requests.create(
+              auth.userId,
+              id,
+              { status: 'approved' },
+              (entry) => created.push(entry),
+            )
+            results.push({
+              albumMbid,
+              status: 'requested',
+              requestId: request.id,
+              success: false,
+              targetActions: {},
+            })
+          } catch (error) {
+            await requests.cleanupAlbumRecommendation(auth.userId, id)
+            if (
+              !(error instanceof ApprovalRequestLimitError) &&
+              !(error instanceof ApprovalRequestCooldownError)
+            )
+              throw error
+            results.push({
+              albumMbid,
+              status:
+                error instanceof ApprovalRequestCooldownError
+                  ? 'request_cooldown'
+                  : 'request_limit_reached',
+              success: false,
+              targetActions: {},
+            })
+          }
         }
+      } finally {
+        notifyCreated(requester, created)
       }
-      notifyCreated(requester, created)
       if (results.every((entry) => entry.status === 'request_cooldown'))
         return problem(
           c,
@@ -1269,64 +1277,79 @@ function createRecommendationRoutes(
         requestId?: number
       }> = []
 
-      for (const id of ids) {
-        await withApprovalLock(id, async () => {
-          const rec = await deps.getRecommendation(id)
-          if (!rec) {
-            results.push({ id, status: 'not_found' })
-            return
-          }
-          if (!isOwned(rec, userId)) {
-            results.push({ id, status: 'not_found' })
-            return
-          }
-
-          if (userId && requiresApprovalRequest(approvalUser, rec.score)) {
-            try {
-              const request = await requests.create(
-                userId,
-                id,
-                {
-                  status: 'approved',
-                  targetId,
-                  qualityProfileId: qpOverride,
-                  metadataProfileId: mpOverride,
-                  rootFolderId: rfOverride,
-                },
-                (entry) => created.push(entry),
-              )
-              results.push({ id, status: 'requested', requestId: request.id })
-            } catch (error) {
-              if (
-                !(error instanceof ApprovalRequestLimitError) &&
-                !(error instanceof ApprovalRequestCooldownError)
-              )
-                throw error
-              results.push({
-                id,
-                status:
-                  error instanceof ApprovalRequestCooldownError
-                    ? 'request_cooldown'
-                    : 'request_limit_reached',
-                error: error.message,
-                code:
-                  error instanceof ApprovalRequestCooldownError
-                    ? 'errors.approval.declineCooldown'
-                    : 'errors.approval.requestLimit',
-              })
+      try {
+        for (const id of ids) {
+          await withApprovalLock(id, async () => {
+            const rec = await deps.getRecommendation(id)
+            if (!rec) {
+              results.push({ id, status: 'not_found' })
+              return
             }
-            return
-          }
+            if (!isOwned(rec, userId)) {
+              results.push({ id, status: 'not_found' })
+              return
+            }
 
-          const result: ApproveResult =
-            rec.kind === 'album'
-              ? rec.recommendedReleaseGroupId
-                ? await approveAlbumToTargets(
-                    {
-                      artistMbid: rec.artist.mbid,
-                      artistName: rec.artist.name,
-                      releaseGroupMbid: rec.recommendedReleaseGroupId,
-                    },
+            if (userId && requiresApprovalRequest(approvalUser, rec.score)) {
+              try {
+                const request = await requests.create(
+                  userId,
+                  id,
+                  {
+                    status: 'approved',
+                    targetId,
+                    qualityProfileId: qpOverride,
+                    metadataProfileId: mpOverride,
+                    rootFolderId: rfOverride,
+                  },
+                  (entry) => created.push(entry),
+                )
+                results.push({ id, status: 'requested', requestId: request.id })
+              } catch (error) {
+                if (
+                  !(error instanceof ApprovalRequestLimitError) &&
+                  !(error instanceof ApprovalRequestCooldownError)
+                )
+                  throw error
+                results.push({
+                  id,
+                  status:
+                    error instanceof ApprovalRequestCooldownError
+                      ? 'request_cooldown'
+                      : 'request_limit_reached',
+                  error: error.message,
+                  code:
+                    error instanceof ApprovalRequestCooldownError
+                      ? 'errors.approval.declineCooldown'
+                      : 'errors.approval.requestLimit',
+                })
+              }
+              return
+            }
+
+            const result: ApproveResult =
+              rec.kind === 'album'
+                ? rec.recommendedReleaseGroupId
+                  ? await approveAlbumToTargets(
+                      {
+                        artistMbid: rec.artist.mbid,
+                        artistName: rec.artist.name,
+                        releaseGroupMbid: rec.recommendedReleaseGroupId,
+                      },
+                      effectiveTargets.filter(
+                        (t) =>
+                          !['added', 'queued'].includes(
+                            (rec.targetActions?.[t.id] as TargetActionRecord)?.status ?? '',
+                          ),
+                      ),
+                      { ...addOptions, priorActions: rec.targetActions },
+                      deps.jobRecorder,
+                      userId,
+                      id,
+                    )
+                  : { status: 'add_failed', targetActions: {} }
+                : await approveToTargets(
+                    { mbid: rec.artist.mbid, name: rec.artist.name },
                     effectiveTargets.filter(
                       (t) =>
                         !['added', 'queued'].includes(
@@ -1338,36 +1361,23 @@ function createRecommendationRoutes(
                     userId,
                     id,
                   )
-                : { status: 'add_failed', targetActions: {} }
-              : await approveToTargets(
-                  { mbid: rec.artist.mbid, name: rec.artist.name },
-                  effectiveTargets.filter(
-                    (t) =>
-                      !['added', 'queued'].includes(
-                        (rec.targetActions?.[t.id] as TargetActionRecord)?.status ?? '',
-                      ),
-                  ),
-                  { ...addOptions, priorActions: rec.targetActions },
-                  deps.jobRecorder,
-                  userId,
-                  id,
-                )
 
-          const mergedActions = { ...rec.targetActions, ...result.targetActions }
-          if (Object.keys(rec.targetActions ?? {}).length > 0)
-            result.status = deriveStatusFromActions(
-              mergedActions,
-              result.lidarrArtistId ?? rec.lidarrArtistId ?? undefined,
-            )
-          const extra: Record<string, unknown> = { targetActions: mergedActions }
-          if (result.lidarrArtistId) extra.lidarrArtistId = result.lidarrArtistId
-          if (result.lidarrError) extra.lidarrError = result.lidarrError
-          await deps.updateRecommendationStatus(id, result.status, extra)
-          results.push({ id, status: result.status })
-        })
+            const mergedActions = { ...rec.targetActions, ...result.targetActions }
+            if (Object.keys(rec.targetActions ?? {}).length > 0)
+              result.status = deriveStatusFromActions(
+                mergedActions,
+                result.lidarrArtistId ?? rec.lidarrArtistId ?? undefined,
+              )
+            const extra: Record<string, unknown> = { targetActions: mergedActions }
+            if (result.lidarrArtistId) extra.lidarrArtistId = result.lidarrArtistId
+            if (result.lidarrError) extra.lidarrError = result.lidarrError
+            await deps.updateRecommendationStatus(id, result.status, extra)
+            results.push({ id, status: result.status })
+          })
+        }
+      } finally {
+        notifyCreated(approvalUser, created)
       }
-
-      notifyCreated(approvalUser, created)
       if (results.length > 0 && results.every((entry) => entry.status === 'request_cooldown'))
         return problem(
           c,

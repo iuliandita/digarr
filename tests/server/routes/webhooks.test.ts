@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Database } from '@/db'
@@ -29,10 +28,10 @@ const download = (albumMbid: string, extra = {}) => ({
 let db: Database
 let close: () => Promise<void>
 let app: Hono<HonoEnv>
-const post = (body: unknown, user = '1') =>
+const post = (body: unknown, user = '1', scope = 'admin') =>
   app.request('/api/v1/webhooks/lidarr', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Test-User': user },
+    headers: { 'Content-Type': 'application/json', 'X-Test-User': user, 'X-Test-Scope': scope },
     body: JSON.stringify(body),
   })
 const importedIds = async () =>
@@ -51,7 +50,7 @@ beforeAll(async () => {
   app = new Hono<HonoEnv>()
   app.use('*', async (c, next) => {
     c.set('userId', Number(c.req.header('X-Test-User')))
-    c.set('apiTokenScope', 'write')
+    c.set('apiTokenScope', c.req.header('X-Test-Scope') === 'write' ? 'write' : 'admin')
     await next()
   })
   app.route(
@@ -70,10 +69,18 @@ beforeEach(async () => {
       id: 2,
       userId: 1,
       status: 'approved',
+      targetActions: { 'slskd-2': { status: 'queued' } },
       kind: 'album',
       recommendedReleaseGroupId: ALBUM,
     },
     { ...base, id: 3, userId: 2, status: 'pending' },
+    {
+      ...base,
+      id: 5,
+      userId: 2,
+      status: 'approved',
+      targetActions: { 'spotify-3': { status: 'added' } },
+    },
     {
       ...base,
       id: 4,
@@ -118,9 +125,11 @@ describe('Lidarr webhook', () => {
     expect(await importedIds()).toEqual([])
   })
 
-  it('rejects a token from a non-admin account', async () => {
-    expect((await post(download(ALBUM), '2')).status).toBe(403)
-    const [rec] = await db.select().from(recommendations).where(eq(recommendations.id, 1))
-    expect(rec?.importedAt).toBeNull()
+  it.each([
+    ['member', '2', [1]],
+    ['admin account', '1', [2]],
+  ])('limits a write token to its own approvals: %s', async (_name, user, ids) => {
+    expect(await (await post(download(ALBUM), user, 'write')).json()).toEqual({ matched: 1 })
+    expect(await importedIds()).toEqual(ids)
   })
 })

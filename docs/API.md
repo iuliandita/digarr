@@ -1346,7 +1346,7 @@ Notification channel `events` also accepts `approval_failed` (opt-in). Its paylo
 Two more opt-in events:
 
 - `request_created` - someone filed approval requests. `{ event, username, requests: [{ requestId, recommendationId, artistName, albumTitle }], message, timestamp }`; `albumTitle` is `null` for an artist. One user action sends one notification, however many requests it creates. Global channels only.
-- `album_ready` - Lidarr imported music for an approved recommendation (see the [Lidarr webhook](#lidarr-webhook)). `{ event, recommendationId, artistName, albumTitle, message, timestamp }`. Sent once per recommendation, to global channels and to the owner's personal channels.
+- `album_ready` - Lidarr imported music for an approved recommendation (see the [Lidarr webhook](#lidarr-webhook)). `{ event, recommendationId, artistName, albumTitle, message, timestamp }`. Sent once per recommendation, to the owner's personal channels, and to global channels when the webhook's token belongs to an admin.
 
 A `batch_complete` payload also carries `userId` (the account the scan ran for) and `recommendationIds`: up to 50 still-pending recommendations from that scan, highest score first. It holds IDs only because every admin channel can see it; read the details with that account's API token.
 
@@ -1378,11 +1378,11 @@ Admins can promote other users. First-user admin creation is serialized in the d
 | GET | `/api/v1/lidarr/approve-options` | Yes | Non-admin picker data for the approve dialog: quality/metadata profile names, root-folder paths (no freeSpace/structure), existing tags as `{id,label}`, and the effective `defaults` IDs and `tags` array. Optional `?targetId=N` loads both from the Lidarr instance that target uses; it must be your own Lidarr target (admins: any), otherwise 404 |
 | POST | `/api/v1/lidarr/tags` | Yes | Create a tag with `{ "label": "digarr" }`; returns 201 `{id,label}`. Optional `?targetId=N` uses the same instance and owner checks as approve-options; without it, uses the server connection |
 | POST | `/api/v1/lidarr/add` | Admin | Add artist to the server Lidarr connection; accepts optional native `monitorOption` (all/new/missing/existing/latest/first/none), `monitorNewItems` (all/new/none, default `all`), `searchOnAdd` (boolean, default `true`; `false` skips Lidarr's search for missing albums) and `tags: number[]` alongside artist/profile/folder fields |
-| POST | `/api/v1/webhooks/lidarr` | Yes | Receive a Lidarr webhook and mark imported approvals; the account must be an admin |
+| POST | `/api/v1/webhooks/lidarr` | Yes | Receive a Lidarr webhook and mark imported approvals |
 
 ### Lidarr webhook
 
-`POST /api/v1/webhooks/lidarr` takes the body Lidarr sends from Settings > Connect > Webhook. The token must belong to an admin account; `write` scope is enough. A `Download` event that is not an upgrade sets `importedAt` on approved recommendations: an album approval needs that exact album, an artist approval counts from its first imported album. The response is `{ "matched": n }`. Repeats, upgrades and all other events, including Lidarr's test, return `200` with `matched: 0`. See [setup](OPERATIONS.md#lidarr-import-webhook).
+`POST /api/v1/webhooks/lidarr` takes the body Lidarr sends from Settings > Connect > Webhook. A `write` token covers its owner's approvals; an `admin` token covers every account. A `Download` event that is not an upgrade sets `importedAt` on recommendations that were approved through Lidarr or slskd: an album approval needs that exact album, an artist approval counts from its first imported album. The response is `{ "matched": n }`. Repeats, upgrades and all other events, including Lidarr's test, return `200` with `matched: 0`. See [setup](OPERATIONS.md#lidarr-import-webhook).
 
 ---
 
