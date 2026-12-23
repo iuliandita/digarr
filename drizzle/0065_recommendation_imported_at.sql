@@ -1,0 +1,1 @@
+ALTER TABLE "recommendations" ADD COLUMN IF NOT EXISTS "imported_at" timestamp with time zone;

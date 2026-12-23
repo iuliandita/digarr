@@ -1,6 +1,8 @@
 import * as z from 'zod'
 import { notificationChannel } from './settings'
 
+const PERSONAL_EVENTS = new Set(['request_resolved', 'album_ready'])
+
 export const userNotificationChannelsSchema = z.strictObject({
   channels: z
     .array(notificationChannel)
@@ -13,9 +15,9 @@ export const userNotificationChannelsSchema = z.strictObject({
       (channels) =>
         channels.every(
           (channel) =>
-            channel.events.every((event) => event === 'request_resolved') &&
+            channel.events.every((event) => PERSONAL_EVENTS.has(event)) &&
             channel.allowPrivateTarget !== true,
         ),
-      'Personal channels only support request outcomes and public targets',
+      'Personal channels only support request outcomes, imported albums and public targets',
     ),
 })

@@ -31,7 +31,9 @@ const notificationEvent = z.enum([
   'batch_complete',
   'digest',
   'approval_failed',
+  'request_created',
   'request_resolved',
+  'album_ready',
 ])
 const channelBase = {
   id: z.string().min(1),

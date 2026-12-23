@@ -38,6 +38,8 @@ export interface StoreDb {
 
   failBatch: (id: number) => Promise<void>
 
+  getPendingBatchRecommendationIds?: (batchId: number) => Promise<number[]>
+
   upsertArtist: (data: {
     mbid: string
     name: string

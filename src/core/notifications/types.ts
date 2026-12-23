@@ -1,6 +1,32 @@
-export type NotificationEvent = 'batch_complete' | 'digest' | 'approval_failed' | 'request_resolved'
+export type NotificationEvent =
+  | 'batch_complete'
+  | 'digest'
+  | 'approval_failed'
+  | 'request_created'
+  | 'request_resolved'
+  | 'album_ready'
 
 export type WebhookPayload =
+  | {
+      event: 'request_created'
+      username: string
+      requests: {
+        requestId: number
+        recommendationId: number
+        artistName: string
+        albumTitle: string | null
+      }[]
+      message: string
+      timestamp: string
+    }
+  | {
+      event: 'album_ready'
+      recommendationId: number
+      artistName: string
+      albumTitle: string
+      message: string
+      timestamp: string
+    }
   | {
       event: 'request_resolved'
       recommendationId: number
@@ -13,6 +39,9 @@ export type WebhookPayload =
       event: 'batch_complete'
       batchId: number
       stats: { discovered: number; added: number; failed: number }
+      userId?: number
+      /** Highest score first, still pending after auto-approval. IDs only: other admins may read this channel. */
+      recommendationIds?: number[]
       message: string
       timestamp: string
     }

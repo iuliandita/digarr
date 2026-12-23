@@ -4,7 +4,9 @@ import { requiresApprovalRequest } from '@/core/approvals/policy'
 import { createLastFmClient } from '@/core/clients/lastfm'
 import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
 import { createSpotifyClient } from '@/core/clients/spotify'
+import { decryptChannelSecrets } from '@/core/crypto'
 import { recordFailureSafely } from '@/core/jobs/record-failure-safely'
+import { notifyRequestsCreated } from '@/core/notifications/request-created'
 import { resolveProviderToken } from '@/core/provider-auth'
 import type { FeedbackTrack } from '@/core/scrobbler-write-back'
 import { deriveStatusFromActions } from '@/core/targets/action-status'
@@ -22,6 +24,7 @@ import {
   ApprovalRequestCooldownError,
   ApprovalRequestLimitError,
   approvalRequestQueries,
+  type CreatedApprovalRequest,
 } from '@/db/queries/approval-requests'
 import { getOwnedAuditionTrack, getPendingPlayability } from '@/db/queries/playlists'
 import { countRecommendationsByTab } from '@/db/queries/recommendations'
@@ -612,6 +615,17 @@ function createRecommendationRoutes(
   const router = new Hono<HonoEnv>()
   const bulkIdempotency = idempotency()
   const requests = deps.approvalRequests ?? approvalRequestQueries(deps.db)
+  const notifyCreated = (
+    user: Awaited<ReturnType<typeof deps.getUserById>>,
+    created: CreatedApprovalRequest[],
+  ) => {
+    if (!user || created.length === 0) return
+    void (async () => {
+      const settings = await deps.getSettings()
+      const channels = decryptChannelSecrets(mergePreferences(settings?.preferences).channels ?? [])
+      await notifyRequestsCreated(channels, user, created)
+    })().catch((error) => console.error('[approval-requests] Notification failed:', errMsg(error)))
+  }
 
   router.post('/api/v1/recommendations/missing-albums', zJson(missingAlbumsSchema), async (c) => {
     const auth = requireSessionUser(c)
@@ -632,8 +646,10 @@ function createRecommendationRoutes(
       return problem(c, 'invalid-album-selection', 'Invalid album selection', 400)
     }
 
-    if (requiresApprovalRequest(await deps.getUserById(auth.userId), 0)) {
+    const requester = await deps.getUserById(auth.userId)
+    if (requiresApprovalRequest(requester, 0)) {
       const results = []
+      const created: CreatedApprovalRequest[] = []
       for (const albumMbid of selected) {
         const album = coverage.missing.find((entry) => entry.albumMbid.toLowerCase() === albumMbid)
         const id = await requests.ensureAlbumRecommendation(
@@ -643,7 +659,9 @@ function createRecommendationRoutes(
           album?.title ?? '',
         )
         try {
-          const request = await requests.create(auth.userId, id, { status: 'approved' })
+          const request = await requests.create(auth.userId, id, { status: 'approved' }, (entry) =>
+            created.push(entry),
+          )
           results.push({
             albumMbid,
             status: 'requested',
@@ -669,6 +687,7 @@ function createRecommendationRoutes(
           })
         }
       }
+      notifyCreated(requester, created)
       if (results.every((entry) => entry.status === 'request_cooldown'))
         return problem(
           c,
@@ -909,13 +928,12 @@ function createRecommendationRoutes(
           )
         }
 
-        if (
-          userId &&
-          !requestAuthorized &&
-          requiresApprovalRequest(await deps.getUserById(userId), rec.score)
-        ) {
+        const requester = userId && !requestAuthorized ? await deps.getUserById(userId) : null
+        if (userId && !requestAuthorized && requiresApprovalRequest(requester, rec.score)) {
           try {
-            const request = await requests.create(userId, id, body)
+            const request = await requests.create(userId, id, body, (entry) =>
+              notifyCreated(requester, [entry]),
+            )
             return c.json(
               { status: 'requested', approvalRequest: request, requestId: request.id },
               202,
@@ -1242,6 +1260,7 @@ function createRecommendationRoutes(
         lidarrOptionsTargetId: resolveLidarrOptionsTargetId(effectiveTargets, { targetId }),
       })
 
+      const created: CreatedApprovalRequest[] = []
       const results: Array<{
         id: number
         status: string
@@ -1264,13 +1283,18 @@ function createRecommendationRoutes(
 
           if (userId && requiresApprovalRequest(approvalUser, rec.score)) {
             try {
-              const request = await requests.create(userId, id, {
-                status: 'approved',
-                targetId,
-                qualityProfileId: qpOverride,
-                metadataProfileId: mpOverride,
-                rootFolderId: rfOverride,
-              })
+              const request = await requests.create(
+                userId,
+                id,
+                {
+                  status: 'approved',
+                  targetId,
+                  qualityProfileId: qpOverride,
+                  metadataProfileId: mpOverride,
+                  rootFolderId: rfOverride,
+                },
+                (entry) => created.push(entry),
+              )
               results.push({ id, status: 'requested', requestId: request.id })
             } catch (error) {
               if (
@@ -1343,6 +1367,7 @@ function createRecommendationRoutes(
         })
       }
 
+      notifyCreated(approvalUser, created)
       if (results.length > 0 && results.every((entry) => entry.status === 'request_cooldown'))
         return problem(
           c,

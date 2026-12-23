@@ -101,6 +101,7 @@ const mockRecommendation = {
   rejectionReason: null,
   rejectionReasonText: null,
   actedOnAt: null,
+  importedAt: null,
   createdAt: new Date('2024-01-01'),
   artist: mockArtist,
 }
