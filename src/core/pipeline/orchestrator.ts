@@ -307,21 +307,24 @@ export class PipelineOrchestrator extends EventEmitter {
         maUrl &&
         maToken &&
         prefs.musicAssistantFavoriteApprove === true &&
-        deps.autoApproveDeps
+        deps.autoApproveDeps &&
+        deps.userId !== undefined
       ) {
         try {
-          const favorites = await createMusicAssistantClient(maUrl, maToken, {
+          const maClient = createMusicAssistantClient(maUrl, maToken, {
             skipTlsVerify: settings.skipTlsVerify,
             skipLocalFiles: prefs.musicAssistantSkipLocalFiles,
-          }).getFavorites()
+          })
+          const favorites = await maClient.getFavorites()
           const result = await approveFavorited(
-            [
-              ...favorites.artists,
-              ...[...favorites.albumArtists, ...favorites.trackArtists].map((name) => ({ name })),
-            ],
-            prefs.autoApproveMonitorOption ?? 'all',
+            [...favorites.artists, ...favorites.albumArtists, ...favorites.trackArtists],
             deps.autoApproveDeps,
-            signal,
+            {
+              monitorOption: prefs.autoApproveMonitorOption ?? 'all',
+              blockedMbids: await db.getBlockedMbids(deps.userId),
+              lookupMbid: maClient.getLibraryArtistMbid,
+              signal,
+            },
           )
           if (result.approved > 0 || result.failed > 0) {
             console.log(`Favorite approve: ${result.approved} approved, ${result.failed} failed`)

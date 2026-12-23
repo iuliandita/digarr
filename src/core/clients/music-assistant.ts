@@ -25,16 +25,16 @@ type RawArtist = RawMappings & {
   external_ids?: Array<[string, string]>
 }
 
-export type NamedArtist = { name: string; mbid?: string }
+export type NamedArtist = { name: string; mbid?: string; libraryId?: string }
 
 export type MusicAssistantFavorites = {
   artists: NamedArtist[]
-  /** Primary artist names, one entry per favorite album or track. */
-  albumArtists: string[]
-  trackArtists: string[]
+  /** Primary artists, one entry per favorite album or track. */
+  albumArtists: NamedArtist[]
+  trackArtists: NamedArtist[]
 }
 
-type RawTrack = RawMappings & { artists?: Array<{ name?: string }> }
+type RawTrack = RawMappings & Pick<RawAlbum, 'artists'>
 
 type RawAlbum = RawMappings & {
   item_id?: string | number
@@ -80,6 +80,9 @@ export function createMusicAssistantClient(
     headers: { Authorization: `Bearer ${token}` },
   })
   const queue = createMediaServerQueue()
+  // A scan queues dozens of lookups; once the server stops answering, the rest fail at once
+  // instead of each waiting for its own timeout.
+  let unreachable: Error | undefined
 
   function redact(error: unknown): string {
     let message = redactSecrets(errMsg(error))
@@ -89,12 +92,16 @@ export function createMusicAssistantClient(
 
   async function command<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
     try {
-      return (await queue.add(() => http.post<T>('/api', { command: name, args }))) as T
+      return (await queue.add(() => {
+        if (unreachable) throw unreachable
+        return http.post<T>('/api', { command: name, args })
+      })) as T
     } catch (error) {
       if (error instanceof HttpError) {
         throw new Error(`Music Assistant HTTP ${error.status}: ${redact(error.body)}`)
       }
-      throw new Error(redact(error))
+      unreachable ??= new Error(redact(error))
+      throw unreachable
     }
   }
 
@@ -164,12 +171,29 @@ export function createMusicAssistantClient(
     const albums = await libraryRows<RawAlbum>('music/albums/library_items', favorite)
     const tracks = await libraryRows<RawTrack>('music/tracks/library_items', favorite)
     const primary = (rows: Array<RawAlbum | RawTrack>) =>
-      rows.flatMap((row) => (row.artists?.[0]?.name ? [row.artists[0].name] : []))
+      rows.flatMap(({ artists: [artist] = [] }) =>
+        artist?.name
+          ? [
+              {
+                name: artist.name,
+                ...(artist.item_id != null ? { libraryId: String(artist.item_id) } : {}),
+              },
+            ]
+          : [],
+      )
     return {
       artists: toNamedArtists(artists),
       albumArtists: primary(albums),
       trackArtists: primary(tracks),
     }
+  }
+
+  async function getLibraryArtistMbid(libraryId: string): Promise<string | undefined> {
+    const artist = await command<RawArtist | null>('music/artists/get', {
+      item_id: libraryId,
+      provider_instance_id_or_domain: 'library',
+    })
+    return mbidOf(artist?.external_ids)
   }
 
   /** Best match first. */
@@ -204,5 +228,12 @@ export function createMusicAssistantClient(
     }
   }
 
-  return { getAllArtists, getAllAlbums, getFavorites, getSimilarArtists, testConnection }
+  return {
+    getAllArtists,
+    getAllAlbums,
+    getFavorites,
+    getLibraryArtistMbid,
+    getSimilarArtists,
+    testConnection,
+  }
 }

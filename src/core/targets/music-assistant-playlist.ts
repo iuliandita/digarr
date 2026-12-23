@@ -73,9 +73,12 @@ export function createMusicAssistantPlaylistTarget(
   // Providers create the cover shortly after tracks are added; Music Assistant keeps its
   // placeholder until the item is refreshed. Never fails the export.
   function scheduleCoverRefresh(playlistId: string): void {
-    const timer = setTimeout(() => {
-      client
-        .post(
+    const timer = setTimeout(async () => {
+      try {
+        // When the provider cannot find the playlist, a refresh would relink it to another
+        // playlist with the same name.
+        if ((await playlistTracks(playlistId)).length === 0) return
+        await client.post(
           '/api',
           {
             command: 'music/refresh_item',
@@ -83,9 +86,9 @@ export function createMusicAssistantPlaylistTarget(
           },
           { retries: 0, timeout: COVER_REFRESH_TIMEOUT_MS },
         )
-        .catch((error: unknown) => {
-          console.warn(`[music-assistant] cover refresh failed: ${redactError(error)}`)
-        })
+      } catch (error: unknown) {
+        console.warn(`[music-assistant] cover refresh failed: ${redactError(error)}`)
+      }
     }, COVER_REFRESH_DELAY_MS)
     timer.unref?.()
   }

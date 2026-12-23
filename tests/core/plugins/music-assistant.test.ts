@@ -17,8 +17,8 @@ describe('music-assistant DiscoverySource', () => {
   it('weights favorite artists over albums over tracks', async () => {
     getFavorites.mockResolvedValue({
       artists: [{ name: 'Sade', mbid: 'mbid-sade' }],
-      albumArtists: ['Bill Withers', 'Various Artists'],
-      trackArtists: ['Supermax', 'Supermax', 'Birdy', 'sade'],
+      albumArtists: [{ name: 'Bill Withers' }, { name: 'Various Artists' }],
+      trackArtists: ['Supermax', 'Supermax', 'Birdy', 'sade'].map((name) => ({ name })),
     })
     const artists = await createMusicAssistantSource('http://ma:8095', 't').getTopArtists()
     expect(artists.map((a) => [a.name, a.preferenceScore, a.playCount])).toEqual([
@@ -34,7 +34,7 @@ describe('music-assistant DiscoverySource', () => {
     getFavorites.mockResolvedValue({
       artists: [],
       albumArtists: [],
-      trackArtists: [...Array(20).fill('Many'), 'One'],
+      trackArtists: [...Array(20).fill({ name: 'Many' }), { name: 'One' }],
     })
     const artists = await createMusicAssistantSource('http://ma:8095', 't').getTopArtists(1)
     expect(artists).toHaveLength(1)

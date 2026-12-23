@@ -50,8 +50,8 @@ export function createMusicAssistantSource(
       for (const { name, mbid } of favorites.artists) {
         Object.assign(entry(name), { artist: true, ...(mbid ? { mbid } : {}) })
       }
-      for (const name of favorites.albumArtists) entry(name).albums += 1
-      for (const name of favorites.trackArtists) entry(name).tracks += 1
+      for (const { name } of favorites.albumArtists) entry(name).albums += 1
+      for (const { name } of favorites.trackArtists) entry(name).tracks += 1
 
       const scored = [...byName.entries()]
         .filter(([key]) => key !== '' && !COMPILATION_ARTISTS.has(key))

@@ -12,7 +12,9 @@ export function buildAutoApproveDeps(options: {
     batchId?: number
     status?: string
     userId?: number
+    kind?: 'artist' | 'album'
     limit: number
+    offset?: number
   }) => Promise<Pick<ListRecommendationsResult, 'items'>>
   getEnabledTargets: AutoApproveDeps['getEnabledTargets']
   updateRecommendationStatus: AutoApproveDeps['updateRecommendationStatus']
@@ -37,12 +39,18 @@ export function buildAutoApproveDeps(options: {
       ? {}
       : {
           getPendingRecommendations: async () => {
-            const result = await options.listRecommendations({
-              status: 'pending',
-              userId,
-              limit: BATCH_PAGE_LIMIT,
-            })
-            return result.items.map(toCandidate)
+            const items: ListedRecommendation[] = []
+            for (;;) {
+              const page = await options.listRecommendations({
+                status: 'pending',
+                userId,
+                kind: 'artist',
+                limit: BATCH_PAGE_LIMIT,
+                offset: items.length,
+              })
+              items.push(...page.items)
+              if (page.items.length < BATCH_PAGE_LIMIT) return items.map(toCandidate)
+            }
           },
         }),
     getEnabledTargets: options.getEnabledTargets,

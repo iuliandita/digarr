@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { HttpError } from '@/core/clients/http'
 import { createMusicAssistantClient } from '@/core/clients/music-assistant'
 
 const mockPost = vi.fn()
@@ -129,13 +130,25 @@ describe('music assistant client favorites and similar artists', () => {
         expect(args.summary).toBe(false)
         return [artist(1, { external_ids: [['musicbrainz_artistid', sadeId]] })]
       }
-      return [{ item_id: 2, name: command, artists: [{ name: 'Main' }, { name: 'Guest' }] }]
+      return [
+        { item_id: 2, name: command, artists: [{ item_id: 7, name: 'Main' }, { name: 'Guest' }] },
+      ]
     })
     expect(await client().getFavorites()).toEqual({
       artists: [{ name: 'Artist 1', mbid: sadeId }],
-      albumArtists: ['Main'],
-      trackArtists: ['Main'],
+      albumArtists: [{ name: 'Main', libraryId: '7' }],
+      trackArtists: [{ name: 'Main', libraryId: '7' }],
     })
+  })
+
+  it('stops calling a server that no longer answers, but not after an HTTP error', async () => {
+    const ma = client()
+    mockPost.mockRejectedValueOnce(new HttpError(500, 'boom', 'http://ma:8095/api'))
+    await expect(ma.getSimilarArtists('a')).rejects.toThrow('HTTP 500')
+    mockPost.mockRejectedValueOnce(new Error('timed out'))
+    await expect(ma.getSimilarArtists('b')).rejects.toThrow('timed out')
+    await expect(ma.getSimilarArtists('c')).rejects.toThrow('timed out')
+    expect(mockPost).toHaveBeenCalledTimes(2)
   })
 
   it('asks for similar artists only for an exact name match', async () => {

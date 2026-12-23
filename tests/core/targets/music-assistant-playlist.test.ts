@@ -319,8 +319,9 @@ describe('createMusicAssistantPlaylistTarget()', () => {
     vi.useRealTimers()
   })
 
-  it('refreshes the playlist in the background so it gets its cover', async () => {
+  it('refreshes the cover in the background, but only while the provider has the playlist', async () => {
     vi.useFakeTimers()
+    let tracks = [{ position: 0 }]
     try {
       mockFetch.mockImplementation(async (_url, init: RequestInit) => {
         const { command } = JSON.parse(String(init.body))
@@ -328,6 +329,7 @@ describe('createMusicAssistantPlaylistTarget()', () => {
         if (command === 'music/search')
           return json({ tracks: [track('Fall In Love', 'Slum Village', '2')] })
         if (command === 'music/playlists/create_playlist') return json({ item_id: '7' })
+        if (command === 'music/playlists/playlist_tracks') return json(tracks)
         if (command === 'music/refresh_item') return json({ error: 'busy' }, 500)
         return json(null)
       })
@@ -343,6 +345,11 @@ describe('createMusicAssistantPlaylistTarget()', () => {
         args: { media_item: 'library://playlist/7' },
       })
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('cover refresh failed'))
+
+      tracks = []
+      await session?.createPlaylist('Mix', async () => {})
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(bodies().filter((b) => b.command === 'music/refresh_item')).toHaveLength(1)
       warn.mockRestore()
     } finally {
       vi.useRealTimers()

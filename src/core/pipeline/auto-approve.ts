@@ -20,6 +20,7 @@ type AutoApproveCandidate = {
 
 export type AutoApproveDeps = {
   getRecommendationsByBatch: (batchId: number) => Promise<AutoApproveCandidate[]>
+  /** The user's pending artist recommendations, across batches. */
   getPendingRecommendations?: () => Promise<AutoApproveCandidate[]>
   getEnabledTargets: () => Promise<DestinationTarget[]>
   updateRecommendationStatus: (
