@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
+import { HttpError } from '@/core/clients/http'
 
 vi.mock('@/core/clients/lidarr', () => ({
   createLidarrClient: vi.fn(),
@@ -204,6 +205,27 @@ describe('createLidarrTarget().addAlbum', () => {
     )
     if (!result) throw new Error('missing target result')
     expect(targetAction(target, result, {}).status).toBe('failed')
+  })
+
+  it.each([
+    [new HttpError(503, 'Service temporarily unavailable', '/api/v1/album/lookup'), 'waiting'],
+    [new HttpError(400, 'Bad term', '/api/v1/album/lookup'), 'failed'],
+  ])('treats an absent album whose lookup fails with %s as %s', async (error, status) => {
+    const client = mockLidarrClient()
+    client.findArtistByMbid.mockResolvedValue({ id: 99, foreignArtistId: 'a1' })
+    client.getAlbums.mockResolvedValue([])
+    client.lookupAlbum.mockRejectedValue(error)
+    const target = createLidarrTarget(1, { url: 'http://lidarr:8686', apiKey: 'abc' })
+
+    const result = await target.addAlbum?.({
+      artistMbid: 'a1',
+      artistName: 'Artist',
+      releaseGroupMbid: 'rg-1',
+    })
+
+    if (!result) throw new Error('missing target result')
+    expect(targetAction(target, result, {}).status).toBe(status)
+    expect(result.error).toContain(status === 'waiting' ? '503' : 'album not found in Lidarr')
   })
 
   it('defers an absent album only when the artist was added in this attempt', async () => {

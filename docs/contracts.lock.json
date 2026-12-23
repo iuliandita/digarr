@@ -777,7 +777,7 @@
         "src/core/targets/lidarr-metadata-profile.ts": "29ad747d5a4e47e36ebc7820478d8dc3f46ce5bcf91d34cce910a74cce06910e",
         "src/core/targets/lidarr-retry-worker.ts": "2ac3c0e6a964425b66e245c2c386313dee5f97c41b6f6a42cff7d6b9be5f05f1",
         "src/core/targets/lidarr-retry.ts": "ef0ee66e79d450e24752108b9d66182a20e2b2be82c5778172ea31958403b4a1",
-        "src/core/targets/lidarr.ts": "9409b66ffdc26ce14a43e79cb9919ca3a4c24a39ba348606b0ecd6b60ded1f53",
+        "src/core/targets/lidarr.ts": "df7ae0da3f7de215dcefea4b8d7a1735b181ec9345de616f55f72611897a2e22",
         "src/core/targets/music-assistant-match.ts": "27fdb4c087043228d5202f744eb205f96c90cff60b912f52b15ad132a69ed306",
         "src/core/targets/music-assistant-playlist.ts": "9898f1666f226cee26bd8f5b82afe4e5aa7ecaa7ff36a9571d5ada6c23d22790",
         "src/core/targets/navidrome-playlist.ts": "96219279a2d614a31e4efd16e0307203e554023851c878675e21c72040728a9c",
@@ -798,14 +798,14 @@
         "src/index.ts": "b5a2e85bb36e80ae5a61fe632d4de799a861db4303d4d248268fdde3a81ee321",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "7019d8bc3de323cc67bbf02d8f7b88a7f0afcfc7eeb3f10a9c2f346a64d58a23",
+      "digest": "99a33eb40f6acceaacf06bcacdb1e5daec79506cbba4cbe3063af2d0ccaab092",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
-        "note": "Recommendation IDs are only looked up when a channel listens for finished scans; payload unchanged.",
+        "note": "Album approvals wait when Lidarr's metadata lookup is down; retry rules updated.",
         "breaking": "none",
         "migration": "",
-        "digest": "7019d8bc3de323cc67bbf02d8f7b88a7f0afcfc7eeb3f10a9c2f346a64d58a23"
+        "digest": "99a33eb40f6acceaacf06bcacdb1e5daec79506cbba4cbe3063af2d0ccaab092"
       }
     },
     "deployment": {
