@@ -1234,7 +1234,7 @@ export const de = {
   'settings.picker.tidal': 'Lieblingskünstler als Grundlage für deinen Geschmack.',
   'settings.picker.jellyfin': 'Bibliothekssynchronisierung und Playlist-Export.',
   'settings.picker.media': 'Hörverlauf, Bibliothekssynchronisierung, Playlist-Export.',
-  'settings.picker.musicAssistant': 'Bibliotheksabgleich und Playlist-Export.',
+  'settings.picker.musicAssistant': 'Favoriten, Bibliotheksabgleich und Playlist-Export.',
   'settings.picker.subsonic': 'Favoriten, Bibliothekssynchronisierung, Playlist-Export.',
   'settings.picker.discogs': 'Deine Sammlung und Wunschliste als Geschmacksgrundlage.',
   'settings.artistImagesPartiallySaved':
@@ -1289,6 +1289,13 @@ export const de = {
   'settings.jellyfinUserIdHelp':
     'Dein Jellyfin-Benutzername (empfohlen) oder UUID. Der Benutzername wird automatisch über die Jellyfin-API aufgelöst.',
   'settings.embyDescription': 'Medienserver mit Hörverlauf und Playlist-Export',
+  'settings.musicAssistantFavoriteSeeds': 'Favoriten als Ausgangspunkt für Empfehlungen nutzen',
+  'settings.musicAssistantSimilarArtists': 'Ähnliche Künstler vorschlagen',
+  'settings.musicAssistantFavoriteApprove':
+    'Vorgeschlagene Künstler freigeben, wenn du sie oder ihre Musik favorisierst',
+  'settings.musicAssistantSkipLocal': 'Lokale Dateien überspringen',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignoriert Künstler, Alben und Favoriten, die in Music Assistant nur als lokale Dateien vorhanden sind.',
   'settings.musicAssistantDescription':
     'Gleiche deine Bibliothek aus Music Assistant ab, damit Empfehlungen Musik überspringen, die du schon hast.',
   'settings.subsonicDescription':

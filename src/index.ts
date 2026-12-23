@@ -622,9 +622,12 @@ async function buildPerUserLibrarySources(userId: number) {
     )
   }
   if (conns.musicAssistantUrl && conns.musicAssistantToken) {
+    const preferences = (await getUserById(db, userId))?.preferences
     sources.push(
       createMusicAssistantLibrarySource(
-        createMusicAssistantClient(conns.musicAssistantUrl, conns.musicAssistantToken),
+        createMusicAssistantClient(conns.musicAssistantUrl, conns.musicAssistantToken, {
+          skipLocalFiles: preferences?.musicAssistantSkipLocalFiles,
+        }),
         userId,
       ),
     )

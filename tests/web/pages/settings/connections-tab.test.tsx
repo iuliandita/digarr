@@ -268,3 +268,21 @@ describe('Artist images', () => {
     },
   )
 })
+
+describe('Music Assistant switches', () => {
+  it('saves only the switches that were touched', async () => {
+    mount({ musicAssistantUrl: 'http://ma:8095', musicAssistantToken: '***' })
+    const card = await screen.findByRole('group', { name: /^Music Assistant/ })
+    fireEvent.click(within(card).getByRole('button', { expanded: false }))
+    expect(within(card).getByRole('checkbox', { name: 'Suggest similar artists' })).toBeChecked()
+    const approve = within(card).getByRole('checkbox', { name: /^Approve suggested artists/ })
+    expect(approve).not.toBeChecked()
+    fireEvent.click(approve)
+    fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(mocked.updateUserPreferences).toHaveBeenCalledExactlyOnceWith({
+        musicAssistantFavoriteApprove: true,
+      }),
+    )
+  })
+})

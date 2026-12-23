@@ -41,6 +41,7 @@ import {
   getDashboardGenreCoverage,
   getOAuthStatus,
   getPlexSections,
+  getUserPreferences,
   importDeezerFavorites,
   importDeezerFollowed,
   importSpotifyLikedSongs,
@@ -48,6 +49,7 @@ import {
   initiateOAuth,
   testService,
   updateSettings,
+  updateUserPreferences,
 } from '../../lib/api'
 import { useI18n } from '../../lib/i18n'
 import { ArtistImagesCard } from './artist-images-card'
@@ -57,6 +59,29 @@ import { NotificationChannelsCard } from './notification-channels'
 import { MediaServerCard, ServiceFormFooter } from './service-form'
 import { isLocalAiProvider, savedSecretPlaceholder, unmaskSecret } from './shared'
 import type { ServiceTestState, Settings } from './types'
+
+const MUSIC_ASSISTANT_PREFS = [
+  {
+    key: 'musicAssistantFavoriteSeeds',
+    label: 'settings.musicAssistantFavoriteSeeds',
+    defaultOn: true,
+  },
+  {
+    key: 'musicAssistantSimilarArtists',
+    label: 'settings.musicAssistantSimilarArtists',
+    defaultOn: true,
+  },
+  {
+    key: 'musicAssistantFavoriteApprove',
+    label: 'settings.musicAssistantFavoriteApprove',
+    defaultOn: false,
+  },
+  {
+    key: 'musicAssistantSkipLocalFiles',
+    label: 'settings.musicAssistantSkipLocal',
+    defaultOn: false,
+  },
+] as const
 
 export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
   const { t } = useI18n()
@@ -151,6 +176,11 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const [subsonicPassword, setSubsonicPassword] = useState(unmaskSecret(settings.subsonicPassword))
   const [maUrl, setMaUrl] = useState(settings.musicAssistantUrl ?? '')
   const [maToken, setMaToken] = useState(unmaskSecret(settings.musicAssistantToken))
+  const { data: userPrefs } = useQuery({
+    queryKey: ['user-preferences'],
+    queryFn: getUserPreferences,
+  })
+  const [maPrefsDraft, setMaPrefsDraft] = useState<Record<string, boolean>>({})
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -487,9 +517,12 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const testMusicAssistant = createTester('music-assistant', 'Music Assistant', () =>
     testService('music-assistant', { url: maUrl, token: maToken }),
   )
-  const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', () =>
-    updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined }),
-  )
+  const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', async () => {
+    await updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined })
+    if (Object.keys(maPrefsDraft).length === 0) return
+    await updateUserPreferences(maPrefsDraft)
+    await queryClient.invalidateQueries({ queryKey: ['user-preferences'] })
+  })
 
   async function initiateSpotifyOAuth() {
     try {
@@ -1797,6 +1830,21 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             onChange={(e) => setMaToken(e.target.value)}
           />
         </Field>
+        {MUSIC_ASSISTANT_PREFS.map(({ key, label, defaultOn }) => (
+          <label key={key} className="flex items-center gap-2 text-sm text-text">
+            <input
+              type="checkbox"
+              checked={
+                maPrefsDraft[key] ??
+                (defaultOn ? userPrefs?.[key] !== false : userPrefs?.[key] === true)
+              }
+              onChange={(e) => setMaPrefsDraft((prev) => ({ ...prev, [key]: e.target.checked }))}
+              className="rounded border-border"
+            />
+            {t(label)}
+          </label>
+        ))}
+        <p className="text-xs text-muted">{t('settings.musicAssistantSkipLocalHelp')}</p>
         <ServiceFormFooter
           onTest={testMusicAssistant}
           testing={tests['music-assistant'] === 'testing'}

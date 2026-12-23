@@ -1227,7 +1227,7 @@ export const ru = {
   'settings.picker.jellyfin': 'Синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.media':
     'История воспроизведения, синхронизация библиотеки и экспорт плейлистов.',
-  'settings.picker.musicAssistant': 'Синхронизация библиотеки и экспорт плейлистов.',
+  'settings.picker.musicAssistant': 'Избранное, синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.subsonic': 'Избранное, синхронизация библиотеки и экспорт плейлистов.',
   'settings.picker.discogs': 'Твоя коллекция и список желаний как основа вкуса.',
   'settings.artistImagesPartiallySaved':
@@ -1282,6 +1282,13 @@ export const ru = {
   'settings.jellyfinUserIdHelp':
     'Твоё имя пользователя Jellyfin (рекомендуется) или UUID. Имя автоматически определяется через Jellyfin API.',
   'settings.embyDescription': 'Медиасервер с историей прослушивания и экспортом плейлистов',
+  'settings.musicAssistantFavoriteSeeds': 'Использовать избранное как основу вкуса',
+  'settings.musicAssistantSimilarArtists': 'Предлагать похожих исполнителей',
+  'settings.musicAssistantFavoriteApprove':
+    'Одобрять предложенных исполнителей, когда ты добавляешь их или их музыку в избранное',
+  'settings.musicAssistantSkipLocal': 'Пропускать локальные файлы',
+  'settings.musicAssistantSkipLocalHelp':
+    'Игнорирует исполнителей, альбомы и избранное, которые есть в Music Assistant только как локальные файлы.',
   'settings.musicAssistantDescription':
     'Синхронизируй библиотеку Music Assistant, чтобы рекомендации пропускали музыку, которая у тебя уже есть.',
   'settings.subsonicDescription':

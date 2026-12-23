@@ -1123,7 +1123,7 @@ export const zhCN = {
   'settings.picker.tidal': '将喜爱的艺术家用作音乐品味种子。',
   'settings.picker.jellyfin': '曲库同步和歌单导出。',
   'settings.picker.media': '播放历史、曲库同步和歌单导出。',
-  'settings.picker.musicAssistant': '媒体库同步和播放列表导出。',
+  'settings.picker.musicAssistant': '收藏、媒体库同步和播放列表导出。',
   'settings.picker.subsonic': '星标收藏、曲库同步和歌单导出。',
   'settings.picker.discogs': '将你的收藏和心愿单用作音乐品味种子。',
   'settings.artistImagesPartiallySaved': '图片偏好已保存，但服务器图片设置保存失败。',
@@ -1173,6 +1173,12 @@ export const zhCN = {
   'settings.jellyfinUserIdHelp':
     '你的 Jellyfin 用户名（推荐）或 UUID。用户名会通过 Jellyfin API 自动解析。',
   'settings.embyDescription': '带收听历史和播放列表导出功能的媒体服务器',
+  'settings.musicAssistantFavoriteSeeds': '将收藏用作口味种子',
+  'settings.musicAssistantSimilarArtists': '推荐相似艺术家',
+  'settings.musicAssistantFavoriteApprove': '当你收藏推荐的艺术家或其音乐时批准该艺术家',
+  'settings.musicAssistantSkipLocal': '跳过本地文件',
+  'settings.musicAssistantSkipLocalHelp':
+    '忽略在 Music Assistant 中仅以本地文件形式存在的艺术家、专辑和收藏。',
   'settings.musicAssistantDescription':
     '同步你的 Music Assistant 媒体库，让推荐跳过你已经拥有的音乐。',
   'settings.subsonicDescription': '自托管音乐服务器（Navidrome、Airsonic），用于媒体库同步和发现',
