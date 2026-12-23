@@ -6,6 +6,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+### Fixed
+
+- Rejecting an artist while auto-approve is still running keeps the rejection. Before, the artist could still be added and shown as approved (#1391).
+
 ## v2.7.0 - 2026-12-23
 
 ### Upgrade notes

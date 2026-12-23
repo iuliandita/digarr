@@ -22,6 +22,7 @@ export type AutoApproveDeps = {
   getRecommendationsByBatch: (batchId: number) => Promise<AutoApproveCandidate[]>
   /** The user's pending artist recommendations, across batches. */
   getPendingRecommendations?: () => Promise<AutoApproveCandidate[]>
+  isPending?: (id: number) => Promise<boolean>
   getEnabledTargets: () => Promise<DestinationTarget[]>
   updateRecommendationStatus: (
     id: number,
@@ -74,6 +75,8 @@ export async function autoApprove(
   for (const rec of eligible) {
     checkPipelineCancelled(signal)
     if (deps.canApprove && !(await deps.canApprove(rec.score))) continue
+    // Adding to targets is slow, so the row may have been rejected since the list was read.
+    if (deps.isPending && !(await deps.isPending(rec.id))) continue
     const isAlbum = rec.kind === 'album'
     const recTargets = isAlbum ? albumTargets : addTargets
     if (

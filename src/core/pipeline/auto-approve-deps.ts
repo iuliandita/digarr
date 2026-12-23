@@ -16,6 +16,7 @@ export function buildAutoApproveDeps(options: {
     limit: number
     offset?: number
   }) => Promise<Pick<ListRecommendationsResult, 'items'>>
+  getRecommendation: (id: number) => Promise<{ status: string } | null>
   getEnabledTargets: AutoApproveDeps['getEnabledTargets']
   updateRecommendationStatus: AutoApproveDeps['updateRecommendationStatus']
   jobRecorder?: JobRecorder
@@ -53,13 +54,15 @@ export function buildAutoApproveDeps(options: {
             }
           },
         }),
+    isPending: async (id) => (await options.getRecommendation(id))?.status === 'pending',
     getEnabledTargets: options.getEnabledTargets,
     userId,
     jobRecorder: options.jobRecorder,
     ...(user && user.approvalPolicy !== 'direct'
       ? { canApprove: async (score: number) => !requiresApprovalRequest(user, score) }
       : {}),
-    updateRecommendationStatus: options.updateRecommendationStatus,
+    updateRecommendationStatus: (id, status, extra) =>
+      options.updateRecommendationStatus(id, status, { ...extra, onlyIfPending: true }),
     warmArtist: skyhookWarmer ? (mbid) => skyhookWarmer.warm(mbid) : undefined,
   }
 }

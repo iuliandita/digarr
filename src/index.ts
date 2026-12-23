@@ -705,6 +705,7 @@ async function buildDiscoveryModePipelineDeps(userId: number) {
     userId,
     user,
     listRecommendations: (filters) => listRecommendations(db, filters),
+    getRecommendation: (id) => getRecommendation(db, id),
     getEnabledTargets: () => getEnabledTargetsForResolvedUser(userId, userPreferences),
     updateRecommendationStatus: (id, status, extra) =>
       updateRecommendationStatus(db, id, status, extra),

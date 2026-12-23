@@ -198,7 +198,7 @@
         "src/db/queries/oauth-tokens.ts": "878479c899c2eeb1077296c3d8eb19a189bf7d6e1b87c2611e6dfe5b093d3e81",
         "src/db/queries/playlist-exports.ts": "e9960e26d65e30e9b310f859008ad529b959d45f9365cdc4410c6b3db160e365",
         "src/db/queries/playlists.ts": "35cb4429866b92b062c0d112190da911d7b1e0f2bd08b134a1bea6ef842af4bd",
-        "src/db/queries/recommendations.ts": "150ff2cc997aef18538dfd5b5d5a9c88a2ab0c9e6428ac58c960908997dca362",
+        "src/db/queries/recommendations.ts": "1d943082cb8ee7dc52abfbd96824a8088c25def249ad8157df653f9afa50ad84",
         "src/db/queries/recording-artist-cache.ts": "30f8ccf38d6084704bc809d6cd4c38821fcbaaeae11c95906fa057cef94aec31",
         "src/db/queries/sessions.ts": "ae5de14afbd4fe5a8d7315cb1232a785e59a3c0a569c27fc8ccc1de8b4b74ebd",
         "src/db/queries/settings.ts": "86660c18b1c95247e4c16141c77f631c82face72b6e40c31e36655fe7cd1eb26",
@@ -210,14 +210,14 @@
         "src/db/schema.ts": "dc869f5f50adb65f7943f09a790cde6e068046984a52543f28821e96dadfe80e",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "8a2a352dfe447368b147bdadbe36d7f3f92f5746d4d740b5b9bf5f6106d7072b",
+      "digest": "bb3024d361693324e1a1b4ba3949c539d723a26cd43b50524e757f41e625bf5a",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md", "docs/guides/switching-backends.md"],
-        "note": "v2.7.0 range: one additive migration, 0065, for imported recommendations.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "status update gains an optional pending-only condition; no schema, backup or restore change",
         "breaking": "none",
-        "migration": "Upgrade: migration 0065 adds a nullable column and runs at startup. Backup: take a database backup first. Rollback: v2.6.0 ignores the column and the new preference keys.",
-        "digest": "8a2a352dfe447368b147bdadbe36d7f3f92f5746d4d740b5b9bf5f6106d7072b"
+        "migration": "none; no migration, rollback and backups are unaffected",
+        "digest": "bb3024d361693324e1a1b4ba3949c539d723a26cd43b50524e757f41e625bf5a"
       }
     },
     "configuration": {
@@ -318,7 +318,7 @@
         "src/server/routes/mcp.ts": "0b1ec3b03d372b60cbacb8679fe2f1a6e826ae83de9972ce440a3e008cfb8ba9",
         "src/server/routes/media.ts": "900304a477a47ea0433eed2b4cd846c1fe0fe458484eed680eecd30a4f50284e",
         "src/server/routes/mood.ts": "dc8a0dd1c576b56210b8e5d0e877f84d65ff6607d7fe160eab0927143466732c",
-        "src/server/routes/pipeline.ts": "417d18ca3f96cdd21a78ee5d041f2281e84171185454139cf376e8b5d6df75a4",
+        "src/server/routes/pipeline.ts": "12ed3ed750e0a5df3fbdc7582398f951cbcda896df46fada25aa6a9709ef52ab",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "ca0bed1f64a888f9b745e0a4786ca4bd57aac3b6094ae43eea6ddf51f77e6710",
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
@@ -349,14 +349,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "33450c0016dbf6165ecfe4a77ad7738ce35705fdfd732b3a62bb3ea646088120",
+      "digest": "e54f93a947d404bf0702a64351bb2db4bced94d66000a5a4c15d1a98b17eb6bf",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md"],
-        "note": "Document Music Assistant favorites, similar artists, approve on favorite and the cover refresh.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "the scan route passes a recommendation lookup to auto-approve; no request or response change",
         "breaking": "none",
         "migration": "",
-        "digest": "33450c0016dbf6165ecfe4a77ad7738ce35705fdfd732b3a62bb3ea646088120"
+        "digest": "e54f93a947d404bf0702a64351bb2db4bced94d66000a5a4c15d1a98b17eb6bf"
       }
     },
     "interface": {
@@ -675,12 +675,12 @@
         "src/core/notifications/types.ts": "fe5b403a82583f85d36d2dd72c8bdcc3f4de375bca24f400ce8f6c1f126eccd6",
         "src/core/pipeline/album-profile-filter.ts": "2eb6c8e8bb2a4826b9ffddf2723e5c21718122762ec950529f551eae0d7d9921",
         "src/core/pipeline/analyze.ts": "4105aa7d0824325c71b9c51b2f401eff15f628db2e4b5dfe0a1c0dc5c1b96ce6",
-        "src/core/pipeline/auto-approve-deps.ts": "55d7da149df109320e5f531660b8f7dd9ae32227f8db4d0a26b4bb7526f98821",
-        "src/core/pipeline/auto-approve.ts": "abdfada1e53d5a5d08f960f7431f51adf0cf5f7db00a4322be82a8b9d2a17161",
+        "src/core/pipeline/auto-approve-deps.ts": "cc4c3b243e15d8f2a2084e15f4baa1e77b29814801eecdf08ace44539eeb6de5",
+        "src/core/pipeline/auto-approve.ts": "c269aa236d0f2d8b0e446cd67a162231189a1d4393b7f0e9689c37e7f8e67a91",
         "src/core/pipeline/cancel.ts": "6d28ad56bac72093e4558b8269cab606ba2dff0f058dc0ffdddba040666cffe1",
         "src/core/pipeline/discover.ts": "f9f431d1a96cdd549bd761dfbf8c112b8a9bff6897f6711ff119df0b8de24c2d",
         "src/core/pipeline/enrich.ts": "3744493e0cbad7c12aa697af3f9b8b429506e8a57566f1b3bbc0ad509ba318ff",
-        "src/core/pipeline/favorite-approve.ts": "254c84ebf86d6115368ad357f56cd9395eea3ad66b319a5f222f548bdc638d6d",
+        "src/core/pipeline/favorite-approve.ts": "f8427063ef7f257d54327c74547a54dd2f63abf7ed332ee8d22a9976fd2d519b",
         "src/core/pipeline/filter.ts": "593a7c3fc65f2f6e704a1e9701c53d38e8aa421bff232c86ffce26e243bf9ff9",
         "src/core/pipeline/genre-backfill.ts": "aa1dee05dfe3588e304070f80db1d31afc36cc851247f703732967b70e431230",
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
@@ -797,17 +797,17 @@
         "src/core/types.ts": "50824fe3e91ee6f647d49b3eae0feb2adbf63d6782e9256375b2dff7ed65ff17",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
         "src/core/validation.ts": "c67443ddbaa236bfbe3d31c29668531e20fce1c7cb53b206c2e392ac419d8af1",
-        "src/index.ts": "58aa5722bb5757af78c32ebcb90d78490fe1862274e02aaf0765947aadaeebbb",
+        "src/index.ts": "a2c89a39fec612ed0beb904dff1c6ca1aa6478e45612a5eeb5e6f629d4dc6879",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "235b1b14f6f656e3d46f86ea58330b43798a17ae99750e04b3a9a149bb734d1c",
+      "digest": "8389f986fe7bf8c875b8dc431bf76bf5436344be1fbf0cb7ac10b816eb771203",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
-        "note": "Document Music Assistant favorites, similar artists, approve on favorite and the cover refresh.",
+        "docs": ["CHANGELOG.md"],
+        "note": "changelog covers rejections made during a running auto-approve",
         "breaking": "none",
         "migration": "",
-        "digest": "235b1b14f6f656e3d46f86ea58330b43798a17ae99750e04b3a9a149bb734d1c"
+        "digest": "8389f986fe7bf8c875b8dc431bf76bf5436344be1fbf0cb7ac10b816eb771203"
       }
     },
     "deployment": {
