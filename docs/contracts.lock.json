@@ -433,7 +433,7 @@
         "src/web/components/library-unreconciled-review-row.tsx": "99e4e5160df5af12f9fb57a8fbbe02886e79f2566003f946e1a54c6ee9ac3587",
         "src/web/components/library-unreconciled-row.tsx": "10d04871a8b494730d439b6dd635d5273b83eb06bfdc2626ee120a4881f13795",
         "src/web/components/lidarr-tags.tsx": "4b244d11d1b6bdb1cf8fed2e7f015bfc9bdbeb4ac9687b4a6c4c203ce47d3a2c",
-        "src/web/components/logo.tsx": "26ca0b4e1ceaae96c031850c3bce923cb2a33abd6f60a62b2bacaa707fdec048",
+        "src/web/components/logo.tsx": "26b57936026d09bbadcf1492457695830640b7ec400a5a289a20e950ed346406",
         "src/web/components/missing-albums-dialog.tsx": "a026d772c018ce069f442571d9e85fb3988d82d0a34e07181a69e4cafb9dde4f",
         "src/web/components/monitoring-options.tsx": "ae88f90b8eee7c20523e29c7fd652cac184a6a4d56abfe529525d4ba1a81b6dd",
         "src/web/components/mood-prompt-bar.tsx": "44885cd062cd33559d06b452cd1bc6c3b1b28a1b3edac75b0da51d4753aa2f86",
@@ -488,7 +488,7 @@
         "src/web/hooks/use-spotify-autoload.ts": "8bda2af616b5f01bc62114ee3c48c0df533b4dc60dc98ba3e973797f0a940511",
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
         "src/web/hooks/use-swipe.ts": "d17f0c75cd42e8d91e31585bcf7d3ed9e5fbe939093a030d25cf2ce41adef250",
-        "src/web/index.css": "881bb9ef892525f4d71d6f187184f314dc417046601a05e285cb4c152884aafc",
+        "src/web/index.css": "3a28e9600a1c4aad2cb61ac84d22e748eddc60d610b840ddddf36aa5e9bd607b",
         "src/web/lib/api.ts": "78869fa11c84e3a3bdc261e919053c3e87e9093fb68e1ea7e6cf3cbc4c11bfd3",
         "src/web/lib/apple-music.ts": "95f57c9fdf0f3499cbdeaa55766e62e205147cf12c608fdaa2be527dd15a194d",
         "src/web/lib/approval.ts": "0c9308835f714b2815ccde73e6a0286037b6d0ea65dfd3778738e81736f04f14",
@@ -549,14 +549,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "bcaecfc2d9470de33d553fb6b38947aef62534b9e393c99643df1b9586c79741",
+      "digest": "dff1f06ad8f123531a7b18daad7bc59d6b623f1705e1285154ba9b17ee496a1b",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "Describe the logo and wordmark in the header, login and setup, and the icon-only header on narrow phones.",
+        "note": "Describe the README lockup in the header, login and setup, and the mark-only header on narrow phones.",
         "breaking": "none",
         "migration": "",
-        "digest": "bcaecfc2d9470de33d553fb6b38947aef62534b9e393c99643df1b9586c79741"
+        "digest": "dff1f06ad8f123531a7b18daad7bc59d6b623f1705e1285154ba9b17ee496a1b"
       }
     },
     "features": {

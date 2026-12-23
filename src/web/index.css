@@ -596,7 +596,6 @@ iframe {
 /* One offset scale for fixed bottom surfaces, stacked nav < player < bars and toasts. The
    preview player writes its measured height to --player-offset while it is visible. */
 :root {
-  --logo-ink: #0f0f0f;
   --nav-offset: calc(3.5rem + env(safe-area-inset-bottom));
   --player-offset: 0px;
   --bottom-stack: calc(var(--nav-offset) + var(--player-offset));
@@ -608,8 +607,9 @@ iframe {
   }
 }
 
-[data-theme$="-dark"] {
-  --logo-ink: #ffffff;
+[data-theme$="-dark"] .logo-on-light,
+[data-theme$="-light"] .logo-on-dark {
+  display: none;
 }
 
 /* Unlayered, so this beats Tailwind utilities without !important. Spinners stay: they are the
