@@ -128,6 +128,7 @@ export const it = {
   'app.runScan': 'Avvia scansione',
   'app.scan': 'Scansione',
   'app.scanning': 'Scansione in corso...',
+  'app.snow': 'Neve',
   'app.theme': 'Tema',
   'app.themeSettings': 'Impostazioni tema',
   'app.mainNavigation': 'Navigazione principale',

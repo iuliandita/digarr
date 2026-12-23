@@ -128,6 +128,7 @@ export const ptBR = {
   'app.runScan': 'Iniciar varredura',
   'app.scan': 'Varredura',
   'app.scanning': 'Varrendo...',
+  'app.snow': 'Neve',
   'app.theme': 'Tema',
   'app.themeSettings': 'Configurações do tema',
   'app.mainNavigation': 'Navegação principal',

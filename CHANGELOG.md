@@ -6,6 +6,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+### Added
+
+- Snow on December 25. It falls over the app and piles up on the cards. The snowflake button at the top right turns it off, and the browser remembers that. It starts off when your system asks for reduced motion (#1375).
+
 ## v2.6.0 - 2026-12-23
 
 ### Upgrade notes
