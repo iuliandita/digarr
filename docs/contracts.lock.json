@@ -843,9 +843,9 @@
       "digest": "e3c61f40338f11d3d02223b9e41446e0ccb54f5b5f071c498a26e8145a847346",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
-        "note": "Bump the chart and rendered manifests to v2.6.0; the changelog upgrade notes and OPERATIONS say which deployments need DIGARR_MEDIA_SERVER_ALLOW_LOCAL for playlist targets",
-        "breaking": "Playlist targets on loopback, tailnet or IPv6 ULA addresses stop working until DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true is set; see the CHANGELOG upgrade notes",
+        "docs": ["CHANGELOG.md"],
+        "note": "Back-merge of v2.6.0: chart, rendered manifest and compose examples bumped to 2.6.0; image pins follow via sync-deploy-digests",
+        "breaking": "none",
         "migration": "",
         "digest": "e3c61f40338f11d3d02223b9e41446e0ccb54f5b5f071c498a26e8145a847346"
       }
