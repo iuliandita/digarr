@@ -99,6 +99,20 @@ describe('autoApprove()', () => {
     )
   })
 
+  it('skips a recommendation rejected while an earlier one was being added', async () => {
+    let rejected = false
+    const deps = makeDeps({ isPending: async (id) => id !== 2 || !rejected })
+    const [target] = await deps.getEnabledTargets()
+    if (!target) throw new Error('expected a target')
+    target.addArtist = vi.fn(async () => {
+      rejected = true
+      return { success: true, targetType: 'lidarr', targetId: 1, externalId: 99 }
+    })
+    await autoApprove(1, { threshold: 0.5, monitorOption: 'all' }, deps)
+    expect(target.addArtist).toHaveBeenCalledOnce()
+    expect(deps.updateRecommendationStatus).toHaveBeenCalledOnce()
+  })
+
   it('skips non-pending recommendations', async () => {
     const deps = makeDeps({
       getRecommendationsByBatch: vi.fn().mockResolvedValue([

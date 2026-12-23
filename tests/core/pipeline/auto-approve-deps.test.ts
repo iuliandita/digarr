@@ -6,6 +6,7 @@ function makeOptions(overrides: Partial<Parameters<typeof buildAutoApproveDeps>[
     userId: 7,
     user: null,
     listRecommendations: vi.fn(async () => ({ items: [] })),
+    getRecommendation: vi.fn(async () => null),
     getEnabledTargets: vi.fn(async () => []),
     updateRecommendationStatus: vi.fn(async () => {}),
     ...overrides,
@@ -44,14 +45,32 @@ describe('buildAutoApproveDeps', () => {
     expect(listRecommendations).toHaveBeenCalledWith({ batchId: 42, limit: 1000 })
   })
 
-  it('passes the caller-owned target lookup, status writer, job recorder and user id through', () => {
+  it('passes the caller-owned target lookup, job recorder and user id through', () => {
     const options = makeOptions({ jobRecorder: { start: vi.fn() } as never })
     const deps = buildAutoApproveDeps(options)
 
     expect(deps.getEnabledTargets).toBe(options.getEnabledTargets)
-    expect(deps.updateRecommendationStatus).toBe(options.updateRecommendationStatus)
     expect(deps.jobRecorder).toBe(options.jobRecorder)
     expect(deps.userId).toBe(7)
+  })
+
+  it('checks the current status and never overwrites a decision', async () => {
+    const options = makeOptions({
+      getRecommendation: async (id) =>
+        id === 3 ? null : { status: id === 1 ? 'pending' : 'rejected' },
+    })
+    const deps = buildAutoApproveDeps(options)
+    expect(await Promise.all([1, 2, 3].map((id) => deps.isPending?.(id)))).toEqual([
+      true,
+      false,
+      false,
+    ])
+
+    await deps.updateRecommendationStatus(1, 'approved', { targetActions: {} })
+    expect(options.updateRecommendationStatus).toHaveBeenCalledWith(1, 'approved', {
+      targetActions: {},
+      onlyIfPending: true,
+    })
   })
 
   it.each([
