@@ -21,9 +21,10 @@
  * other and never exceed class A:
  *   - deploy/helm/digarr/values.yaml   (image tag)
  *   - deploy/unraid/digarr.xml         (<Repository>, <Tag>, and <TagDescription>)
+ *   - deploy/home-assistant/           (config.yaml version, Dockerfile FROM tag)
  *
  * Digest pins across deployment.yaml / values.yaml / rendered.yaml / the
- * Unraid XML comment must also be identical (enforced here on every PR).
+ * Unraid XML comment / the Home Assistant Dockerfile must also be identical (enforced here on every PR).
  *
  * Exits 1 with a per-finding list on any violation.
  */
@@ -125,6 +126,16 @@ const classBPatch: Array<{ path: string; pattern: RegExp; label: string }> = [
     pattern: /<TagDescription>v(\d+\.\d+\.\d+) release<\/TagDescription>/,
     label: 'unraid TagDescription',
   },
+  {
+    path: 'deploy/home-assistant/config.yaml',
+    pattern: /^version: "(\d+\.\d+\.\d+)"$/m,
+    label: 'home assistant version',
+  },
+  {
+    path: 'deploy/home-assistant/Dockerfile',
+    pattern: /^FROM ghcr\.io\/iuliandita\/digarr:(\d+\.\d+\.\d+)@/m,
+    label: 'home assistant image tag',
+  },
 ]
 
 const examplePatch: Array<{ path: string; pattern: RegExp; label: string }> = [
@@ -212,7 +223,7 @@ for (const [targets, expected] of [
   }
 }
 
-// --- Digest pins must be identical across all four deploy files -------------
+// --- Digest pins must be identical across the deploy files -------------
 
 const digestTargets: Array<{ path: string; pattern: RegExp; label: string }> = [
   {
@@ -234,6 +245,11 @@ const digestTargets: Array<{ path: string; pattern: RegExp; label: string }> = [
     path: 'deploy/unraid/digarr.xml',
     pattern: /Digest pin \(synced via scripts\/sync-deploy-digests\.ts\): (sha256:[a-f0-9]{64})/,
     label: 'unraid digest comment',
+  },
+  {
+    path: 'deploy/home-assistant/Dockerfile',
+    pattern: /^FROM ghcr\.io\/iuliandita\/digarr:\S+@(sha256:[a-f0-9]{64})$/m,
+    label: 'home assistant digest',
   },
 ]
 

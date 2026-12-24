@@ -1,6 +1,6 @@
 # Home Assistant and dashboards
 
-Show pending recommendations on a dashboard, start a scan from Home Assistant, and approve or reject the top pick from a phone notification. Everything here uses Digarr's API and webhooks; there is nothing extra to install.
+Show pending recommendations on a dashboard, start a scan from Home Assistant, and approve or reject the top pick from a phone notification. Everything here uses Digarr's API and webhooks; there is nothing extra to install. To run Digarr itself in Home Assistant, or to use it from a voice assistant, see [Digarr for Home Assistant](../../deploy/home-assistant/DOCS.md).
 
 Replace `http://digarr:3000` with an address the other app can reach.
 

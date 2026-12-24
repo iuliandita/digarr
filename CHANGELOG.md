@@ -6,6 +6,10 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+### Added
+
+- A Home Assistant app (add-on) that runs Digarr with its database included. With an API token, Home Assistant also offers Digarr's tools to your voice assistant. Experimental. See [Digarr for Home Assistant](deploy/home-assistant/DOCS.md) (#1379).
+
 ### Fixed
 
 - Rejecting an artist while auto-approve is still running keeps the rejection. Before, the artist could still be added and shown as approved (#1391).
