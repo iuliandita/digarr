@@ -1273,6 +1273,9 @@ export const ro = {
   'settings.importLikedSongs': 'Importă melodii apreciate',
   'settings.importPlaylist': 'Importă listă de redare',
   'settings.spotifyPlaylists': 'Playlisturile tale',
+  'settings.spotifyPlaylistSelect': 'Alege playlisturi',
+  'settings.spotifyPlaylistSelectAll': 'Selectează tot',
+  'settings.spotifyPlaylistsSelected': '{0} selectate',
   'settings.spotifyPlaylistsEmpty': 'Nu s-au găsit playlisturi pe acest cont Spotify',
   'settings.spotifyPlaylistsFailed':
     'Playlisturile Spotify nu au putut fi încărcate. Deconectează și reconectează Spotify pentru a acorda acces la playlisturi.',

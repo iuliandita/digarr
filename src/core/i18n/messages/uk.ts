@@ -1267,6 +1267,9 @@ export const uk = {
   'settings.importLikedSongs': 'Імпортувати вподобані пісні',
   'settings.importPlaylist': 'Імпортувати плейлист',
   'settings.spotifyPlaylists': 'Твої плейлисти',
+  'settings.spotifyPlaylistSelect': 'Вибрати плейлисти',
+  'settings.spotifyPlaylistSelectAll': 'Вибрати все',
+  'settings.spotifyPlaylistsSelected': '{0} вибрано',
   'settings.spotifyPlaylistsEmpty': 'На цьому обліковому записі Spotify плейлистів не знайдено',
   'settings.spotifyPlaylistsFailed':
     'Не вдалося завантажити плейлисти Spotify. Відключи й знову підключи Spotify, щоб надати доступ до плейлистів.',

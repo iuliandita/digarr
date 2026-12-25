@@ -1268,6 +1268,9 @@ export const pl = {
   'settings.importLikedSongs': 'Importuj polubione utwory',
   'settings.importPlaylist': 'Importuj playlistę',
   'settings.spotifyPlaylists': 'Twoje playlisty',
+  'settings.spotifyPlaylistSelect': 'Wybierz playlisty',
+  'settings.spotifyPlaylistSelectAll': 'Zaznacz wszystkie',
+  'settings.spotifyPlaylistsSelected': '{0} zaznaczonych',
   'settings.spotifyPlaylistsEmpty': 'Nie znaleziono playlist na tym koncie Spotify',
   'settings.spotifyPlaylistsFailed':
     'Nie udało się wczytać playlist Spotify. Rozłącz i ponownie połącz Spotify, aby przyznać dostęp do playlist.',

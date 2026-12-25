@@ -1276,6 +1276,9 @@ export const ptBR = {
   'settings.importLikedSongs': 'Importar músicas curtidas',
   'settings.importPlaylist': 'Importar playlist',
   'settings.spotifyPlaylists': 'Suas playlists',
+  'settings.spotifyPlaylistSelect': 'Selecionar playlists',
+  'settings.spotifyPlaylistSelectAll': 'Selecionar tudo',
+  'settings.spotifyPlaylistsSelected': '{0} selecionadas',
   'settings.spotifyPlaylistsEmpty': 'Nenhuma playlist encontrada nesta conta do Spotify',
   'settings.spotifyPlaylistsFailed':
     'Não foi possível carregar as playlists do Spotify. Desconecte e reconecte o Spotify para conceder acesso às playlists.',

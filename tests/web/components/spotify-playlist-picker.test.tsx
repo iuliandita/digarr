@@ -42,10 +42,19 @@ beforeEach(() => {
         canImport: true,
       },
       {
+        id: 'collab',
+        name: 'Shared mix',
+        trackCount: 4,
+        ownerId: 'user-2',
+        ownerName: 'Friend',
+        collaborative: true,
+        canImport: true,
+      },
+      {
         id: 'followed',
         name: 'Someone Else',
         trackCount: 3,
-        ownerId: 'user-2',
+        ownerId: 'user-3',
         ownerName: 'Other',
         collaborative: false,
         canImport: false,
@@ -60,24 +69,26 @@ beforeEach(() => {
 })
 
 describe('SpotifyPlaylistPicker', () => {
-  it('lists playlists and imports an owned playlist', async () => {
+  it('opens a dropdown with select all and imports the checked playlists', async () => {
     mount()
 
-    expect(await screen.findByText('Road trip')).toBeInTheDocument()
-    expect(screen.getByText('Someone Else')).toBeInTheDocument()
-    expect(
-      screen.getByText(/Only playlists you own or collaborate on can be imported/),
-    ).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Select playlists' }))
 
-    const importButtons = screen.getAllByRole('button', { name: 'Import Playlist' })
-    expect(importButtons[1]).toBeDisabled()
+    const selectAll = screen.getByRole('checkbox', { name: 'Select all' })
+    expect(screen.getByRole('checkbox', { name: /Road trip/ })).toBeEnabled()
+    expect(screen.getByRole('checkbox', { name: /Someone Else/ })).toBeDisabled()
 
-    const ownedImport = importButtons[0]
-    if (!ownedImport) throw new Error('owned playlist import button missing')
-    fireEvent.click(ownedImport)
+    fireEvent.click(selectAll)
+    expect(screen.getByRole('checkbox', { name: /Road trip/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Shared mix/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Someone Else/ })).not.toBeChecked()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import Playlist' }))
     await waitFor(() => {
       expect(mocked.importSpotifyPlaylist).toHaveBeenCalledWith('owned')
+      expect(mocked.importSpotifyPlaylist).toHaveBeenCalledWith('collab')
     })
+    expect(mocked.importSpotifyPlaylist).toHaveBeenCalledTimes(2)
   })
 
   it('asks the user to reconnect when playlist listing fails', async () => {

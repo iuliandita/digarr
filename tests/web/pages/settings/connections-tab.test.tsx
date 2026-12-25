@@ -18,7 +18,19 @@ vi.mock('@/web/lib/api', async (importOriginal) => ({
   getUserPreferences: vi.fn(),
   updateUserPreferences: vi.fn(),
   getOAuthStatus: vi.fn(),
-  listSpotifyPlaylists: vi.fn().mockResolvedValue({ playlists: [] }),
+  listSpotifyPlaylists: vi.fn().mockResolvedValue({
+    playlists: [
+      {
+        id: 'owned',
+        name: 'Road trip',
+        trackCount: 9,
+        ownerId: 'user-1',
+        ownerName: 'Listener',
+        collaborative: false,
+        canImport: true,
+      },
+    ],
+  }),
   disconnectOAuth: vi.fn(),
   getPlexSections: vi.fn().mockResolvedValue({ sections: [] }),
   getLidarrApproveOptions: vi

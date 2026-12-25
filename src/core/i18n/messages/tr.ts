@@ -1255,6 +1255,9 @@ export const tr = {
   'settings.importLikedSongs': 'Beğenilen şarkıları aktar',
   'settings.importPlaylist': 'Çalma listesini aktar',
   'settings.spotifyPlaylists': 'Çalma listelerin',
+  'settings.spotifyPlaylistSelect': 'Çalma listesi seç',
+  'settings.spotifyPlaylistSelectAll': 'Tümünü seç',
+  'settings.spotifyPlaylistsSelected': '{0} seçildi',
   'settings.spotifyPlaylistsEmpty': 'Bu Spotify hesabında çalma listesi bulunamadı',
   'settings.spotifyPlaylistsFailed':
     'Spotify çalma listeleri yüklenemedi. Çalma listesi erişimi vermek için Spotify bağlantısını kesip yeniden bağla.',

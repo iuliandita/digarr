@@ -1281,6 +1281,9 @@ export const fr = {
   'settings.importLikedSongs': 'Importer les titres aimés',
   'settings.importPlaylist': 'Importer une playlist',
   'settings.spotifyPlaylists': 'Tes playlists',
+  'settings.spotifyPlaylistSelect': 'Choisir des playlists',
+  'settings.spotifyPlaylistSelectAll': 'Tout sélectionner',
+  'settings.spotifyPlaylistsSelected': '{0} sélectionnées',
   'settings.spotifyPlaylistsEmpty': 'Aucune playlist trouvée sur ce compte Spotify',
   'settings.spotifyPlaylistsFailed':
     "Impossible de charger les playlists Spotify. Déconnecte puis reconnecte Spotify pour autoriser l'accès aux playlists.",

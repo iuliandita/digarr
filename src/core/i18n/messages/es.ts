@@ -1281,6 +1281,9 @@ export const es = {
   'settings.importLikedSongs': 'Importar canciones guardadas',
   'settings.importPlaylist': 'Importar lista de reproducción',
   'settings.spotifyPlaylists': 'Tus listas de reproducción',
+  'settings.spotifyPlaylistSelect': 'Seleccionar listas',
+  'settings.spotifyPlaylistSelectAll': 'Seleccionar todo',
+  'settings.spotifyPlaylistsSelected': '{0} seleccionadas',
   'settings.spotifyPlaylistsEmpty': 'No se encontraron listas en esta cuenta de Spotify',
   'settings.spotifyPlaylistsFailed':
     'No se pudieron cargar las listas de Spotify. Desconecta y vuelve a conectar Spotify para conceder acceso a las listas.',

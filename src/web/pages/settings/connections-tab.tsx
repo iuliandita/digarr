@@ -1346,7 +1346,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
             </div>
             <SpotifyPlaylistPicker />
             <p className="text-xs text-muted">{t('settings.spotifyPlaylistOrPaste')}</p>
-            <div className="flex gap-1.5 pt-1">
+            <div className="flex gap-1.5">
               <input
                 type="text"
                 value={playlistIdInput}

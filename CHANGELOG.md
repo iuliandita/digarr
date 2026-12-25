@@ -8,7 +8,7 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ### Added
 
-- Spotify connections now list the playlists on the connected account in Settings > Connections and Discover > Import Artists, so you can import one without pasting a URL. Listing needs the `playlist-read-private` and `playlist-read-collaborative` permissions. If you connected Spotify before this change, disconnect and reconnect it under Settings > Connections so those permissions are granted.
+- Spotify connections now show the playlists on the connected account in a dropdown in Settings > Connections and Discover > Import Artists. Check one or more playlists, or use Select all, then import them without pasting a URL. Listing needs the `playlist-read-private` and `playlist-read-collaborative` permissions. If you connected Spotify before this change, disconnect and reconnect it under Settings > Connections so those permissions are granted.
 - A Home Assistant app (add-on) that runs Digarr with its database included. With an API token, Home Assistant also offers Digarr's tools to your voice assistant. Experimental. See [Digarr for Home Assistant](deploy/home-assistant/DOCS.md) (#1379).
 
 ### Fixed

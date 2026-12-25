@@ -1273,6 +1273,9 @@ export const nl = {
   'settings.importLikedSongs': 'Gelikte nummers importeren',
   'settings.importPlaylist': 'Afspeellijst importeren',
   'settings.spotifyPlaylists': 'Jouw afspeellijsten',
+  'settings.spotifyPlaylistSelect': 'Afspeellijsten kiezen',
+  'settings.spotifyPlaylistSelectAll': 'Alles selecteren',
+  'settings.spotifyPlaylistsSelected': '{0} geselecteerd',
   'settings.spotifyPlaylistsEmpty': 'Geen afspeellijsten gevonden op dit Spotify-account',
   'settings.spotifyPlaylistsFailed':
     'Spotify-afspeellijsten konden niet worden geladen. Verbreek de Spotify-koppeling en koppel opnieuw om toegang tot afspeellijsten te geven.',

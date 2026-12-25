@@ -1257,6 +1257,9 @@ export const ja = {
   'settings.importLikedSongs': 'お気に入りの曲をインポート',
   'settings.importPlaylist': 'プレイリストをインポート',
   'settings.spotifyPlaylists': 'あなたのプレイリスト',
+  'settings.spotifyPlaylistSelect': 'プレイリストを選択',
+  'settings.spotifyPlaylistSelectAll': 'すべて選択',
+  'settings.spotifyPlaylistsSelected': '{0} 件選択中',
   'settings.spotifyPlaylistsEmpty': 'この Spotify アカウントにプレイリストはありません',
   'settings.spotifyPlaylistsFailed':
     'Spotify のプレイリストを読み込めませんでした。プレイリストへのアクセスを許可するには、Spotify を切断して再接続してください。',

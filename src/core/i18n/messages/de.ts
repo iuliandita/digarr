@@ -1284,6 +1284,9 @@ export const de = {
   'settings.importLikedSongs': 'Gelikte Songs importieren',
   'settings.importPlaylist': 'Playlist importieren',
   'settings.spotifyPlaylists': 'Deine Playlists',
+  'settings.spotifyPlaylistSelect': 'Playlists auswählen',
+  'settings.spotifyPlaylistSelectAll': 'Alle auswählen',
+  'settings.spotifyPlaylistsSelected': '{0} ausgewählt',
   'settings.spotifyPlaylistsEmpty': 'Auf diesem Spotify-Konto wurden keine Playlists gefunden',
   'settings.spotifyPlaylistsFailed':
     'Spotify-Playlists konnten nicht geladen werden. Trenne Spotify und verbinde es erneut, um Playlist-Zugriff zu gewähren.',

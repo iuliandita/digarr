@@ -1276,6 +1276,9 @@ export const ru = {
   'settings.importLikedSongs': 'Импортировать понравившиеся песни',
   'settings.importPlaylist': 'Импортировать плейлист',
   'settings.spotifyPlaylists': 'Твои плейлисты',
+  'settings.spotifyPlaylistSelect': 'Выбрать плейлисты',
+  'settings.spotifyPlaylistSelectAll': 'Выбрать все',
+  'settings.spotifyPlaylistsSelected': '{0} выбрано',
   'settings.spotifyPlaylistsEmpty': 'На этом аккаунте Spotify плейлисты не найдены',
   'settings.spotifyPlaylistsFailed':
     'Не удалось загрузить плейлисты Spotify. Отключи и снова подключи Spotify, чтобы выдать доступ к плейлистам.',

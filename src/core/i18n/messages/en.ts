@@ -1258,6 +1258,9 @@ export const en = {
   'settings.importLikedSongs': 'Import Liked Songs',
   'settings.importPlaylist': 'Import Playlist',
   'settings.spotifyPlaylists': 'Your playlists',
+  'settings.spotifyPlaylistSelect': 'Select playlists',
+  'settings.spotifyPlaylistSelectAll': 'Select all',
+  'settings.spotifyPlaylistsSelected': '{0} selected',
   'settings.spotifyPlaylistsEmpty': 'No playlists found on this Spotify account',
   'settings.spotifyPlaylistsFailed':
     'Could not load Spotify playlists. Disconnect and reconnect Spotify to grant playlist access.',

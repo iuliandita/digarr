@@ -1240,6 +1240,9 @@ export const ko = {
   'settings.importLikedSongs': '좋아요 한 곡 가져오기',
   'settings.importPlaylist': '재생목록 가져오기',
   'settings.spotifyPlaylists': '내 재생목록',
+  'settings.spotifyPlaylistSelect': '재생목록 선택',
+  'settings.spotifyPlaylistSelectAll': '모두 선택',
+  'settings.spotifyPlaylistsSelected': '{0}개 선택됨',
   'settings.spotifyPlaylistsEmpty': '이 Spotify 계정에서 재생목록을 찾지 못했습니다',
   'settings.spotifyPlaylistsFailed':
     'Spotify 재생목록을 불러오지 못했습니다. 재생목록 접근을 허용하려면 Spotify 연결을 해제한 뒤 다시 연결하세요.',

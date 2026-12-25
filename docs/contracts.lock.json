@@ -8,10 +8,7 @@
       "digest": "75c82ad67f55084ff5d00187cc6db596bd581962cb6976fff80460a69831158d",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/guides/unraid.md",
-          "CHANGELOG.md"
-        ],
+        "docs": ["docs/guides/unraid.md", "CHANGELOG.md"],
         "note": "Added a Backups path mapping for /app/backups to the bundled template because the image declares that volume and container updates orphaned pre-migration backups. The Unraid guide says the bundled template maps both paths and how to add the backups path to store templates that lack it. Community copy needs the same path after its open PR lands.",
         "breaking": "none",
         "migration": "",
@@ -231,11 +228,7 @@
       "digest": "7ec9e4b698dd3231607bc8b26ce85d3e65764e101c5419219576637f43d8aa71",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          ".env.example",
-          "deploy/docker/.env.example",
-          "docs/OPERATIONS.md"
-        ],
+        "docs": [".env.example", "deploy/docker/.env.example", "docs/OPERATIONS.md"],
         "note": "Comments only: the media server address setting names Music Assistant connections too, matching OPERATIONS",
         "breaking": "none",
         "migration": "",
@@ -283,10 +276,7 @@
       "digest": "eb54657972c94222696a15f2f5419359c027c62a35cca661d946e8b6f3dce989",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/AUTHENTICATION.md",
-          "CHANGELOG.md"
-        ],
+        "docs": ["docs/AUTHENTICATION.md", "CHANGELOG.md"],
         "note": "Spotify OAuth now requests playlist-read-private and playlist-read-collaborative so Digarr can list the connected account playlists. AUTHENTICATION.md tells existing connections to disconnect and reconnect once.",
         "breaking": "none",
         "migration": "",
@@ -362,10 +352,7 @@
       "digest": "59dd4793efd62178fb2977c0188da30352f6ffccc39abf0e54b8857f8cfea616",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/API.md",
-          "CHANGELOG.md"
-        ],
+        "docs": ["docs/API.md", "CHANGELOG.md"],
         "note": "Added GET /api/v1/subscriptions/import/spotify-playlists. API.md lists the route and notes that canImport is true only for owned or collaborative playlists.",
         "breaking": "none",
         "migration": "",
@@ -380,24 +367,24 @@
         "public/theme-init.js": "3bfcc4d824b970658531580ecabe21007196f596a7e6b5b568c22e586767e8f0",
         "spotify-embed-bridge.html": "8b5dcf38aa1bea0cf155cc1a2d705776e9def3aa719424d8f8f0f61748ded443",
         "src/core/i18n/locales.ts": "897165c00a1ba9e1b95224f94453841e9194f4ddc5e0b6c83239f85f8a32a727",
-        "src/core/i18n/messages/de.ts": "9cffd595b8884cf113fad36e786cd8d4b9b68f6343eab3680daf5cc01d335cea",
-        "src/core/i18n/messages/en.ts": "4ba0fb4538fd3f44f0cd8558c49692edea8eba616a8bca65b9bc233f9d4ae28a",
-        "src/core/i18n/messages/es.ts": "0c0bad6af07d0d5fabebca02c085a20c8616fc2443f884b0d3599bf84013d062",
-        "src/core/i18n/messages/fr.ts": "719ba3ea03be1c4c0e8e364489813c739ec2864f4385edaccbd18be63346930e",
+        "src/core/i18n/messages/de.ts": "ef89d0e995a32dc15a7ef7cdb464cbd59386aab79d0b58c605d4a51822f0136a",
+        "src/core/i18n/messages/en.ts": "f8631c33e54721d65ebce3eec15c5a7dbb2da981734ac22fb533ce58e0380946",
+        "src/core/i18n/messages/es.ts": "61d7a7c8d8865e9b762edcaab4bde89fc7c216f391c9cb5915c02a043e4278f3",
+        "src/core/i18n/messages/fr.ts": "103a90e3f86a631598a00575d6bcacd4ff363f3eae4f65d5c770e5be1960b73e",
         "src/core/i18n/messages/index.ts": "5695f25bdf4e5ffeb5a37d37667a36a0b5517a9f721322856efd950738e6615f",
-        "src/core/i18n/messages/it.ts": "703b9dfc02beeeab5145ddc238df29f0c613ee5dcac4bfaa9a9ec83a697f5f6f",
-        "src/core/i18n/messages/ja.ts": "7897c195cb96bf48a2e1e96aebd114e850f9775517cf9bcc4009496cbca9cf90",
-        "src/core/i18n/messages/ko.ts": "9a8395852ab2014fcc220a6c583cd9a833b04c534f7a36489c50e18f9b2366c7",
-        "src/core/i18n/messages/nl.ts": "668a48a0b4d5396af6e5819d80183ab1ea1832f67a6dda06748b24e6d2302070",
-        "src/core/i18n/messages/pl.ts": "88dc8cb640f93b3eb2ad89b0369baefa3c2bed89dd38f4e1ef73644f99dfea9c",
-        "src/core/i18n/messages/pt-BR.ts": "f446ae45268a938214ac1d2fce77fa071262ff3feb90675fd7ad9b5e8d6e0278",
-        "src/core/i18n/messages/ro.ts": "3f1b256152b61fbb82dc9267ccb6c2f03911c51926cd3818effc632f4ab531cc",
-        "src/core/i18n/messages/ru.ts": "a8a42f1a2d18f45e913394ea3e560fc5a175e3b81dc994a4e6b81f986d5012d1",
-        "src/core/i18n/messages/source-lock.json": "0f2d8d7560a73b018fd5e1d63e34ea6a2432c9452d582f1baaf3b233dd602caa",
-        "src/core/i18n/messages/tr.ts": "c2d00b3277d4c5d6a54443f5d7ca1f5149a25aa84f425bd13199ce8d73fd265c",
+        "src/core/i18n/messages/it.ts": "1ba015780be1f9d1d82ed6c1618f520bd430b509319e22d108be5eaa5ce5efdf",
+        "src/core/i18n/messages/ja.ts": "0f0ae0be9d07d3663d57edee181aa7f341a02d235f553f1550712c2cf83bf296",
+        "src/core/i18n/messages/ko.ts": "8f120705fdf8e078672c369a45ec01959d998b7c1931746880e3777de586636f",
+        "src/core/i18n/messages/nl.ts": "b385ab58cd4f7afb0edd37fbe465fda15ec4cdcac50c0099218ea1a0800d1ba1",
+        "src/core/i18n/messages/pl.ts": "b243bcdccf8a23573b1689c9fefb8912f184208af3d9714ab0e05e78aa26fadf",
+        "src/core/i18n/messages/pt-BR.ts": "d5bdb315cc8da4380e450e002defeefc23873c420fdf363310734bc72805a087",
+        "src/core/i18n/messages/ro.ts": "66c372833845c4254427e11336f22e5693156fc21dce497002d6f5edbe580d16",
+        "src/core/i18n/messages/ru.ts": "280253f7a16a6dea5f1a2e90367d3fc558d5639322e2fda6f69b4a734c8b2587",
+        "src/core/i18n/messages/source-lock.json": "de3a854a06a6b5ed2de1f6880d96e8abfe8c9d24f0428842951522f23e1f9859",
+        "src/core/i18n/messages/tr.ts": "0e09b2ff30d5cdc327f3591ae18f4c16fdf8dd032ab5cf0d6ec4c4939bb15070",
         "src/core/i18n/messages/types.ts": "c718007b119a617d179556aae299d41aa2d2bccf49b99847d93ec24a68d71052",
-        "src/core/i18n/messages/uk.ts": "a438d1a29074cf0f87e82e6ffaea919fe437c2086a13de5a6ee1c699fa5dae1b",
-        "src/core/i18n/messages/zh-CN.ts": "fb49ada6d47fab19fd334482e75cddf34c69a535c4427ad2e02bd0a7d6f94817",
+        "src/core/i18n/messages/uk.ts": "fa24764a20aaff3fe3b937de018ddf65c34fb4216e88d6118d22eff948d3a328",
+        "src/core/i18n/messages/zh-CN.ts": "3d934ad13f051d5adc9c05d26b5e73e34a27c308dd3fa4bf5b1f2c78697236b7",
         "src/core/i18n/prompt-locale.ts": "9fb5643f128f2ee1a0f3c094704a40844b2d2d6e4912a9a501650daa522efe04",
         "src/core/i18n/protected-terms.ts": "c928060ab4cff4481d45da6a900194da8fedc1380efdfd9d4a22712393bbaf0a",
         "src/core/i18n/translator.ts": "37a576b6327c38d0c652d1504b574bc98ddfa2b4b774df4210a426dba330809f",
@@ -470,7 +457,7 @@
         "src/web/components/service-card.tsx": "3794ef7b29c4acc4521de23bd960af497d10aef280181182176e619c921156ad",
         "src/web/components/service-icons.tsx": "9a1ef25ef8ae46b144a15d740c8d9b9874a9fc6f7d4315c74b6033620446da61",
         "src/web/components/snowfall.tsx": "e46d5894f7d722d00d4687e345d1c4c42de313007d18403ebf3300f634f81675",
-        "src/web/components/spotify-playlist-picker.tsx": "5efabbeb25774fb4c68a614dc63857ce4f2746b5dc2c8c660ce8f6634bb6447f",
+        "src/web/components/spotify-playlist-picker.tsx": "332d98c2582f69ad96b30eb1c8da111c6c1fb0c849d622811dbe189252f9d659",
         "src/web/components/stat-card.tsx": "21ec088cabf923156445bea2f492714077d45e9231c57aa3a1c6e467355a201f",
         "src/web/components/streaming-links.tsx": "1707a9eda8f9429eba51fbbd2e0c5e7a1f881ad67a1035b002de372c0cd5fd83",
         "src/web/components/subscription-form.tsx": "62165ec6e944a02ab6f43d775f774c6bd55a958424ab2257199580564bef01d9",
@@ -551,7 +538,7 @@
         "src/web/pages/settings/artist-images-card.tsx": "78d64e3e7c14ac2aeb6d2295a5bcdd949d812b202184bca5bf884bfbfe35a2e9",
         "src/web/pages/settings/auth-tab.tsx": "4a90161e7b320ddaaef920ff178c2dc1d159007bcd578c7ec857af182ca64c92",
         "src/web/pages/settings/connection-picker.tsx": "49360515b4df1d7ffb5b9b6c0affd640727cdcddcf4c364098b6a8f01a782e4e",
-        "src/web/pages/settings/connections-tab.tsx": "4f3873a97a4fe3f6239efdc38a4900e179e27dfcf5537231ea81eaf79332b8c7",
+        "src/web/pages/settings/connections-tab.tsx": "7e5c3c57a0a0e9067fe799aa2e2b421b3581662792fab1382c6e5dc6d4ef9722",
         "src/web/pages/settings/index.tsx": "ce0a3ad9ef3243fbf446d2bf50021136362c66e8967e227cc91159c1d9ba01ae",
         "src/web/pages/settings/lidarr-preferences.tsx": "8c776858bacdabafae751522e5b4571a951a47029d90fc26e07686fa722850e3",
         "src/web/pages/settings/notification-channels.tsx": "9f1b80a6fe34fb7b8a98010544d3511226daa024e0b8a5b1dc1672c2e6106b46",
@@ -570,17 +557,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "049af358c240425356673798af2d56660a7ec1036b041d87d929adc4b686f851",
+      "digest": "919e8858cb1eeaa7307ccce00282399e1bdaed0557b94d2f77226d079aedd975",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "README.md",
-          "CHANGELOG.md"
-        ],
-        "note": "Settings Connections and Discover Import Artists now show the connected Spotify playlists with an import action. README and CHANGELOG describe the picker and the one-time reconnect.",
+        "docs": ["README.md", "CHANGELOG.md"],
+        "note": "Spotify playlist import now uses a dropdown with checkboxes and a Select all entry so several lists can be imported together. README and CHANGELOG describe the picker.",
         "breaking": "none",
         "migration": "",
-        "digest": "049af358c240425356673798af2d56660a7ec1036b041d87d929adc4b686f851"
+        "digest": "919e8858cb1eeaa7307ccce00282399e1bdaed0557b94d2f77226d079aedd975"
       }
     },
     "features": {
@@ -820,11 +804,7 @@
       "digest": "7dd29ff5e6652f52069ab90590d0e0c3db8fddb813eaf7fe30ecc8c561ebdb8f",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "README.md",
-          "docs/API.md",
-          "CHANGELOG.md"
-        ],
+        "docs": ["README.md", "docs/API.md", "CHANGELOG.md"],
         "note": "The Spotify client can page GET /me/playlists and mark which lists Digarr can import. README, API.md, and CHANGELOG describe listing, import limits, and the new read scopes.",
         "breaking": "none",
         "migration": "",
@@ -875,10 +855,7 @@
       "digest": "6ca10a2ef6b43897db4b0bad29f4aed8648f18382b47c1aca9a6a7c87061172f",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "deploy/home-assistant/DOCS.md",
-          "CHANGELOG.md"
-        ],
+        "docs": ["deploy/home-assistant/DOCS.md", "CHANGELOG.md"],
         "note": "new Home Assistant app wraps the published image; guide covers install, token, address, backups",
         "breaking": "none",
         "migration": "",
@@ -906,11 +883,7 @@
       "digest": "a3b93a17d2007336b74d13b9eb6e69a9df90a261b07152db54877aa03a798bdb",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "CHANGELOG.md",
-          "README.md",
-          "docs/ROADMAP.md"
-        ],
+        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
         "note": "v2.7.0 notes, banner and upgrade path from older releases; migration 0065 is additive.",
         "breaking": "none",
         "migration": "",
@@ -949,9 +922,7 @@
       "digest": "6a428f6be3b85e292ed1382ae07e8f9afd7dd23f9df6a579464fbd404537d707",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/MAINTENANCE.md"
-        ],
+        "docs": ["docs/MAINTENANCE.md"],
         "note": "digest sync and version checks now also cover the Home Assistant app pins",
         "breaking": "none",
         "migration": "",

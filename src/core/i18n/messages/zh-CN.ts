@@ -1168,6 +1168,9 @@ export const zhCN = {
   'settings.importLikedSongs': '导入喜欢的歌曲',
   'settings.importPlaylist': '导入播放列表',
   'settings.spotifyPlaylists': '你的播放列表',
+  'settings.spotifyPlaylistSelect': '选择播放列表',
+  'settings.spotifyPlaylistSelectAll': '全选',
+  'settings.spotifyPlaylistsSelected': '已选 {0} 项',
   'settings.spotifyPlaylistsEmpty': '此 Spotify 帐户中没有播放列表',
   'settings.spotifyPlaylistsFailed':
     '无法加载 Spotify 播放列表。请断开并重新连接 Spotify 以授予播放列表访问权限。',
