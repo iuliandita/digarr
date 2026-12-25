@@ -863,9 +863,10 @@
     },
     "release": {
       "files": {
-        ".github/workflows/backmerge-develop.yml": "286043ccd7bd34868d51d5a489a4c9b66b707cc18d342cabf6119496b379194f",
+        ".github/workflows/backmerge-develop.yml": "3e29df4f33496c4f8a6f22e04c31a3f4c604a5a20e5b6bd2db44af48dd6e502b",
         ".github/workflows/ci.yml": "d95188064d7c6c056d6491468067236056fb36328785491ebe76a7d106fe9116",
         ".github/workflows/compatibility.yml": "36138c87310418ed3af1628282308519dc7d926fb031b76a0ffacf77e4cf9595",
+        ".github/workflows/dockerhub-description.yml": "7405da6b5868697047bd896c2c927202f44dd1e55595b4228b5082cb405e7199",
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
         ".github/workflows/evals.yml": "cb494b3787812b9c594eb73a2151840f44511b05b4144f0a93163f38b9cbedf4",
         ".github/workflows/labeler.yml": "456947f3b1bfaf2d486a079cd349dc9f4a67bb1a95b66736b7dad962fefcf240",
@@ -879,14 +880,14 @@
         "package.json": "d0e92834ccbc2c8a9f1e3bbec8715d85d1f213d69284164c0ceba1ababc4d9e4",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "a3b93a17d2007336b74d13b9eb6e69a9df90a261b07152db54877aa03a798bdb",
+      "digest": "b4fbd0771be71c4edaac5f807c5907f690e3492c56870f6d408fca3f09669235",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
-        "note": "v2.7.0 notes, banner and upgrade path from older releases; migration 0065 is additive.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Workflow-only change: publish the Docker Hub page and dispatch it after a back-merge; image builds, tags and release steps are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "a3b93a17d2007336b74d13b9eb6e69a9df90a261b07152db54877aa03a798bdb"
+        "digest": "b4fbd0771be71c4edaac5f807c5907f690e3492c56870f6d408fca3f09669235"
       }
     },
     "maintenance": {
@@ -916,16 +917,17 @@
         "scripts/recommendation-quality.ts": "c1916747ce26ba33a5baa3076ac02df4d754489e56b465d9c88924dc7d82b555",
         "scripts/recover-oidc-binding.ts": "f71b07c52a0c0d463d81a815e49cec7d19b88fe8bb6c7e5c13ca9d34280aca8f",
         "scripts/release-signed-branch.ts": "e014f913c02aab89c07990aa8bc7eb8e8130bbc647486f96f2b90acdc25d52d4",
-        "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731"
+        "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731",
+        "scripts/sync-dockerhub.ts": "3f84b393ca9e72b90f93a6e495e8a517825c09b750d5306f561b0a677c8f8496"
       },
-      "digest": "6a428f6be3b85e292ed1382ae07e8f9afd7dd23f9df6a579464fbd404537d707",
+      "digest": "ebdf31493cfccf6c1215c66e758f0ba35adc1c0ed1dd61f3a1e12f5c07e2ad07",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/MAINTENANCE.md"],
-        "note": "digest sync and version checks now also cover the Home Assistant app pins",
+        "note": "Document how the Docker Hub page is generated from the README, previewed and published.",
         "breaking": "none",
         "migration": "",
-        "digest": "6a428f6be3b85e292ed1382ae07e8f9afd7dd23f9df6a579464fbd404537d707"
+        "digest": "ebdf31493cfccf6c1215c66e758f0ba35adc1c0ed1dd61f3a1e12f5c07e2ad07"
       }
     }
   }
