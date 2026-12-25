@@ -4,6 +4,7 @@ import {
   guardedFetch,
   type TargetPolicy,
 } from '@/core/net/guarded-fetch'
+import { ResponseTooLargeError, readTextCapped } from '@/core/net/read-capped'
 import { sleep } from '@/core/sleep'
 
 const REDACTED_QUERY_VALUE = '[REDACTED]'
@@ -40,6 +41,9 @@ type HttpClientConfig = {
   onRequest?: (method: string, url: string) => void
 }
 
+// Room for a full library listing in one response, small enough for a 512 MiB container.
+export const MAX_GUARDED_BODY_BYTES = 64 * 1024 * 1024
+
 export type HttpRequestOptions = {
   retries?: number
   timeout?: number
@@ -56,6 +60,9 @@ export function createHttpClient(config: HttpClientConfig) {
     onRequest,
   } = config
   const targetPolicy = config.targetPolicy ?? (publicIpOnly ? 'public' : undefined)
+  // Guarded targets can be servers a user chose, so their bodies are capped.
+  const readBody = (res: Response) =>
+    targetPolicy ? readTextCapped(res, MAX_GUARDED_BODY_BYTES) : res.text()
   const baseUrl = config.baseUrl.replace(/\/+$/, '')
 
   async function send(
@@ -107,7 +114,7 @@ export function createHttpClient(config: HttpClientConfig) {
             } as RequestInit)
 
         // The timer stays armed through the body read so a stalled body cannot hang the caller.
-        if (res.ok) return { status: res.status, text: await res.text() }
+        if (res.ok) return { status: res.status, text: await readBody(res) }
 
         if (!followRedirects && res.status >= 300 && res.status < 400) {
           const location = res.headers.get('location')
@@ -118,7 +125,7 @@ export function createHttpClient(config: HttpClientConfig) {
           )
         }
 
-        const errorBody = await readResponseText(res)
+        const errorBody = (await readBody(res)) || '(empty response body)'
         const retryable = res.status === 429 || res.status >= 500
         if (!retryable || attempt >= maxRetries) {
           throw new HttpError(res.status, errorBody, url)
@@ -127,8 +134,14 @@ export function createHttpClient(config: HttpClientConfig) {
           (res.status === 429 ? parseRetryAfterMs(res.headers.get('retry-after')) : null) ??
           backoffMs(attempt)
       } catch (err: unknown) {
-        // A blocked target fails the same way on every attempt.
-        if (err instanceof HttpError || err instanceof BlockedTargetError) throw err
+        // Blocked targets and oversized bodies fail the same way on every attempt.
+        if (
+          err instanceof HttpError ||
+          err instanceof BlockedTargetError ||
+          err instanceof ResponseTooLargeError
+        ) {
+          throw err
+        }
         if (attempt >= maxRetries) {
           // A bare AbortError reads as "This operation was aborted", which tells
           // the user nothing about which budget they blew or that it is tunable.
@@ -243,11 +256,6 @@ function parseRetryAfterMs(raw: string | null): number | null {
     ms = Math.max(0, date - Date.now())
   }
   return Math.min(ms, MAX_RETRY_AFTER_MS)
-}
-
-async function readResponseText(res: Response): Promise<string> {
-  const text = await res.text()
-  return text || '(empty response body)'
 }
 
 export function redactUrlForLog(url: string): string {

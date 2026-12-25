@@ -13,6 +13,8 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 ### Fixed
 
 - Rejecting an artist while auto-approve is still running keeps the rejection. Before, the artist could still be added and shown as approved (#1391).
+- The search page waits for a short pause in typing before it searches, and searches that time out or are abandoned no longer keep MusicBrainz busy. Artist search is limited to 60 requests per minute per user.
+- Responses from Plex, Jellyfin, Emby, Subsonic and Music Assistant servers are limited to 64 MiB each, so a misbehaving server cannot use up Digarr's memory.
 
 ## v2.7.0 - 2026-12-23
 
