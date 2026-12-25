@@ -115,6 +115,24 @@ vi.mock('@/web/lib/api', async () => ({
     subscriptionId: 1,
     created: true,
   }),
+  importSpotifyPlaylist: vi.fn().mockResolvedValue({
+    message: 'started',
+    subscriptionId: 1,
+    created: true,
+  }),
+  listSpotifyPlaylists: vi.fn().mockResolvedValue({
+    playlists: [
+      {
+        id: 'owned',
+        name: 'Road trip',
+        trackCount: 9,
+        ownerId: 'user-1',
+        ownerName: 'Listener',
+        collaborative: false,
+        canImport: true,
+      },
+    ],
+  }),
   initiateOAuth: vi.fn().mockResolvedValue({ authUrl: '' }),
   disconnectOAuth: vi.fn().mockResolvedValue(undefined),
   changePassword: vi.fn().mockResolvedValue(undefined),
@@ -971,6 +989,8 @@ describe('SettingsPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Import Liked Songs')).toBeInTheDocument()
     })
+    await expandService('Spotify')
+    expect(await screen.findByRole('button', { name: 'Select playlists' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByText('Import Liked Songs'))
 

@@ -762,6 +762,8 @@ export const ro = {
   'subscriptions.deleteSubscription': 'Șterge programarea',
   'subscriptions.deleteSubscriptionPrompt': 'Șterge',
   'subscriptions.spotifyNotConnected': 'Spotify nu este conectat',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Reconectează Spotify pentru a acorda acces la playlisturi',
   'subscriptionPresets.getStarted': 'Începe cu un preset',
   'subscriptionPresets.intro':
     'Alege un preset pentru a crea programări automat sau construiește-ți propria configurație.',
@@ -1143,7 +1145,7 @@ export const ro = {
   'importArtists.likedSongsDescription':
     'Importă artiști din melodiile pe care le-ai apreciat pe Spotify',
   'importArtists.spotifyPlaylist': 'Listă de redare Spotify',
-  'importArtists.spotifyPlaylistDescription': 'Importă artiști din orice listă de redare Spotify',
+  'importArtists.spotifyPlaylistDescription': 'Alege un playlist din contul tău sau lipește un URL',
   'importArtists.csvFile': 'Fișier CSV/M3U/XSPF',
   'importArtists.csvDescription': 'Încarcă o listă de nume de artiști dintr-un fișier CSV/M3U/XSPF',
   'importArtists.import': 'Importă',
@@ -1270,6 +1272,17 @@ export const ro = {
     'Importă artiști din contul tău Spotify pentru a alimenta recomandările.',
   'settings.importLikedSongs': 'Importă melodii apreciate',
   'settings.importPlaylist': 'Importă listă de redare',
+  'settings.spotifyPlaylists': 'Playlisturile tale',
+  'settings.spotifyPlaylistSelect': 'Alege playlisturi',
+  'settings.spotifyPlaylistSelectAll': 'Selectează tot',
+  'settings.spotifyPlaylistsSelected': '{0} selectate',
+  'settings.spotifyPlaylistsEmpty': 'Nu s-au găsit playlisturi pe acest cont Spotify',
+  'settings.spotifyPlaylistsFailed':
+    'Playlisturile Spotify nu au putut fi încărcate. Deconectează și reconectează Spotify pentru a acorda acces la playlisturi.',
+  'settings.spotifyPlaylistTracks': '{0} piese',
+  'settings.spotifyPlaylistCannotImport':
+    'Pot fi importate doar playlisturile pe care le deții sau la care colaborezi',
+  'settings.spotifyPlaylistOrPaste': 'Sau lipește URL-ul ori ID-ul unui playlist',
   'settings.deezerDescription': 'Favorite, artiști urmăriți și liste de redare din Deezer.',
   'settings.deezerImportDescription':
     'Importă artiști din contul tău Deezer pentru a alimenta recomandările.',

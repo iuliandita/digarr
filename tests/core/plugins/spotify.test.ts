@@ -42,6 +42,7 @@ describe('createSpotifySource()', () => {
       getPopularAlbumsForArtist: vi.fn().mockResolvedValue([]),
       getSavedAlbums: vi.fn().mockResolvedValue([]),
       getFollowedArtists: vi.fn().mockResolvedValue([]),
+      getUserPlaylists: vi.fn().mockResolvedValue([]),
       testConnection: vi.fn().mockResolvedValue({
         success: true,
         message: 'Connected to Spotify as testuser',

@@ -751,6 +751,8 @@ export const tr = {
   'subscriptions.deleteSubscription': 'Zamanlamayı sil',
   'subscriptions.deleteSubscriptionPrompt': 'Sil',
   'subscriptions.spotifyNotConnected': 'Spotify bağlı değil',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    "Çalma listesi erişimi vermek için Spotify'ı yeniden bağla",
   'subscriptionPresets.getStarted': 'Bir ön ayarla başla',
   'subscriptionPresets.intro':
     'Zamanlamaları otomatik oluşturmak için bir ön ayar seç ya da kendi yapılandırmanı kur.',
@@ -1123,7 +1125,7 @@ export const tr = {
   'importArtists.likedSongsDescription': "Spotify'da beğendiğin sanatçıları içeri aktar",
   'importArtists.spotifyPlaylist': 'Spotify Çalma Listesi',
   'importArtists.spotifyPlaylistDescription':
-    'Herhangi bir Spotify çalma listesinden sanatçı aktar',
+    'Hesabındaki bir çalma listesini seç veya bir URL yapıştır',
   'importArtists.csvFile': 'CSV/M3U/XSPF Dosyası',
   'importArtists.csvDescription': 'CSV/M3U/XSPF dosyasından sanatçı adları listesi yükle',
   'importArtists.import': 'İçeri Aktar',
@@ -1252,6 +1254,17 @@ export const tr = {
     'Önerilerini başlatmak için Spotify hesabından sanatçı aktar.',
   'settings.importLikedSongs': 'Beğenilen şarkıları aktar',
   'settings.importPlaylist': 'Çalma listesini aktar',
+  'settings.spotifyPlaylists': 'Çalma listelerin',
+  'settings.spotifyPlaylistSelect': 'Çalma listesi seç',
+  'settings.spotifyPlaylistSelectAll': 'Tümünü seç',
+  'settings.spotifyPlaylistsSelected': '{0} seçildi',
+  'settings.spotifyPlaylistsEmpty': 'Bu Spotify hesabında çalma listesi bulunamadı',
+  'settings.spotifyPlaylistsFailed':
+    'Spotify çalma listeleri yüklenemedi. Çalma listesi erişimi vermek için Spotify bağlantısını kesip yeniden bağla.',
+  'settings.spotifyPlaylistTracks': '{0} parça',
+  'settings.spotifyPlaylistCannotImport':
+    'Yalnızca sahip olduğun veya birlikte çalıştığın çalma listeleri aktarılabilir',
+  'settings.spotifyPlaylistOrPaste': "Ya da bir çalma listesi URL'si veya kimliği yapıştır",
   'settings.deezerDescription': "Deezer'dan favoriler, takip edilen sanatçılar ve çalma listeleri.",
   'settings.deezerImportDescription': 'Önerilerini başlatmak için Deezer hesabından sanatçı aktar.',
   'settings.plexDescription': 'Dinleme geçmişine sahip medya sunucusu',

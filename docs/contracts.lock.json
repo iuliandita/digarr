@@ -262,7 +262,7 @@
         "src/server/routes/admin.ts": "5d3e55ca4d5c1cf7e849aef4c7d50788490095a090b189c869f223dd6626954d",
         "src/server/routes/auth.ts": "243c0cc405f066beceeafc2f5de1342c691f16210737b137a1ec9a18084a0910",
         "src/server/routes/oauth-callbacks.ts": "9afe6d6d34017118f84c679dfa82e2ce2ad529bd04a17833ab01aa0ba83ba4e9",
-        "src/server/routes/oauth-providers.ts": "55bdeb1d732c21a7d2cf5dd5b53f843f697424ff5e6e058f8ee2d0c2b55157fa",
+        "src/server/routes/oauth-providers.ts": "620b76597e2fa45306bbe7278eb6a2ffba98d3e1806f82d09aef700cdd2f651f",
         "src/server/routes/oauth.ts": "f368f95cb02d511985dc274c7b67b01de6ecd45e049e93fd02484ed9ec8df0fd",
         "src/server/routes/oidc.ts": "56574e482436139451590cbfe493e9af901ccde4f171d30836893be580ccdb92",
         "src/server/routes/setup.ts": "f616a984ec22ace42ed0fd80f926458b4e9d19107815d6a9bfdab269e273cdca",
@@ -273,14 +273,14 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "745da7618296e8f46c7330b55ae264f1bff70d50619ba7d1a27ea0800590d8c8",
+      "digest": "eb54657972c94222696a15f2f5419359c027c62a35cca661d946e8b6f3dce989",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "Document Music Assistant favorites, similar artists, approve on favorite and the cover refresh.",
+        "docs": ["docs/AUTHENTICATION.md", "CHANGELOG.md"],
+        "note": "Spotify OAuth now requests playlist-read-private and playlist-read-collaborative so Digarr can list the connected account playlists. AUTHENTICATION.md tells existing connections to disconnect and reconnect once.",
         "breaking": "none",
         "migration": "",
-        "digest": "745da7618296e8f46c7330b55ae264f1bff70d50619ba7d1a27ea0800590d8c8"
+        "digest": "eb54657972c94222696a15f2f5419359c027c62a35cca661d946e8b6f3dce989"
       }
     },
     "api": {
@@ -289,7 +289,7 @@
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
         "src/server/helpers/openapi-doc.ts": "f52a037eb8844731eeff5e69436dba89af7f0f052e51e770cf143bde37bcb3c1",
-        "src/server/helpers/openapi-routes.ts": "003a158c2c6af4afb5eccc93af33484cb5f72fa3169ee1b3229c5783ced4014d",
+        "src/server/helpers/openapi-routes.ts": "121665aa3c060416bc5cd4d81114e07c00698f53a8ff55c2e2da5c2027204cc9",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
@@ -324,7 +324,7 @@
         "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
         "src/server/routes/settings.ts": "b57c3c451a481dc2c9db983324d3ad9cfcd76281a5eecf93eacf9ec13dca3181",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
-        "src/server/routes/subscriptions.ts": "77fb5edc614cceed10db76e8cd3a19deed7f6267d6ccd906bcc8780fd112a674",
+        "src/server/routes/subscriptions.ts": "c563f0c9ea3a1053a90b2bf9d1ce33b42c818ffe91efcf037d91a5a864d69715",
         "src/server/routes/targets.ts": "b3682f7c1d2166ee234af764b65537100d1be73c66364cdec4b63c6ac4824c0d",
         "src/server/routes/test-seed.ts": "c69548244f1c788052a8a3d2bca5dbf5f2ff42af8fb8eb0cb2085d61b012660f",
         "src/server/routes/user-notifications.ts": "9d2889d4d02034d7e6890c5c4fef58a1b5f18f81a99edcc43ab52cb7e0d5abd7",
@@ -349,14 +349,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "e54f93a947d404bf0702a64351bb2db4bced94d66000a5a4c15d1a98b17eb6bf",
+      "digest": "59dd4793efd62178fb2977c0188da30352f6ffccc39abf0e54b8857f8cfea616",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "the scan route passes a recommendation lookup to auto-approve; no request or response change",
+        "outcome": "docs-updated",
+        "docs": ["docs/API.md", "CHANGELOG.md"],
+        "note": "Added GET /api/v1/subscriptions/import/spotify-playlists. API.md lists the route and notes that canImport is true only for owned or collaborative playlists.",
         "breaking": "none",
         "migration": "",
-        "digest": "e54f93a947d404bf0702a64351bb2db4bced94d66000a5a4c15d1a98b17eb6bf"
+        "digest": "59dd4793efd62178fb2977c0188da30352f6ffccc39abf0e54b8857f8cfea616"
       }
     },
     "interface": {
@@ -367,24 +367,24 @@
         "public/theme-init.js": "3bfcc4d824b970658531580ecabe21007196f596a7e6b5b568c22e586767e8f0",
         "spotify-embed-bridge.html": "8b5dcf38aa1bea0cf155cc1a2d705776e9def3aa719424d8f8f0f61748ded443",
         "src/core/i18n/locales.ts": "897165c00a1ba9e1b95224f94453841e9194f4ddc5e0b6c83239f85f8a32a727",
-        "src/core/i18n/messages/de.ts": "3b415b14f641ea844da4f7e3f7c8972fe6bcf5ea0fe171e47aa83a05dd7314c9",
-        "src/core/i18n/messages/en.ts": "2a52bc8cda583f4499cd18b92f6fdfb62c7366149eb47b828619fcdee3792cc5",
-        "src/core/i18n/messages/es.ts": "2f170c26f433fd96863a40df06ec31404b7f4969f6204f0cb53940704df98846",
-        "src/core/i18n/messages/fr.ts": "e0f089eafa0b736512e227d1d2ffdf1b725d6a75a597e47dadff1429a2b15d7c",
+        "src/core/i18n/messages/de.ts": "ef89d0e995a32dc15a7ef7cdb464cbd59386aab79d0b58c605d4a51822f0136a",
+        "src/core/i18n/messages/en.ts": "f8631c33e54721d65ebce3eec15c5a7dbb2da981734ac22fb533ce58e0380946",
+        "src/core/i18n/messages/es.ts": "61d7a7c8d8865e9b762edcaab4bde89fc7c216f391c9cb5915c02a043e4278f3",
+        "src/core/i18n/messages/fr.ts": "103a90e3f86a631598a00575d6bcacd4ff363f3eae4f65d5c770e5be1960b73e",
         "src/core/i18n/messages/index.ts": "5695f25bdf4e5ffeb5a37d37667a36a0b5517a9f721322856efd950738e6615f",
-        "src/core/i18n/messages/it.ts": "1a2370b96aa0523fc760a5919f96126ba15b2d19d393e01b7ceef77c7571b0c3",
-        "src/core/i18n/messages/ja.ts": "e7c25224a50dfdded8f230553a5b436b02f9409bd00a35d695fcbdda9c970bc7",
-        "src/core/i18n/messages/ko.ts": "4ba3fab2d58aa957476b5b15d8afe9252a3266d3835ea2e31d9edc06144a5b36",
-        "src/core/i18n/messages/nl.ts": "574b2dcf7d5c93bbbb494c2e2407409914ea428f92b341da9197e6ccf1a4caee",
-        "src/core/i18n/messages/pl.ts": "04d9e52e67ba16aca3cabdaef4cf5e0575fef662bb8f89540c5edd5934cf0b68",
-        "src/core/i18n/messages/pt-BR.ts": "f1f1ce9a5db82bab4a2d5cdf9bcded9cf4633b62ffe32ed4e3772ebdaf2abc79",
-        "src/core/i18n/messages/ro.ts": "f51e8b0245310a29bbf9c7ad2282a26a0fecde03f670afeb0e628932e1c2e483",
-        "src/core/i18n/messages/ru.ts": "60849a00bbd06ab5c30392d9b5521c07a1f462f623ef260dd7d799c5e3e74975",
-        "src/core/i18n/messages/source-lock.json": "20a4257e9fc7b82b9611258042d16bf36c23bb62f30f46c96b7b8a48ae4b5235",
-        "src/core/i18n/messages/tr.ts": "27c2c44ec418c5052ab97cbd2f94c9382109f02df6a0f4750e967303161804a3",
+        "src/core/i18n/messages/it.ts": "1ba015780be1f9d1d82ed6c1618f520bd430b509319e22d108be5eaa5ce5efdf",
+        "src/core/i18n/messages/ja.ts": "0f0ae0be9d07d3663d57edee181aa7f341a02d235f553f1550712c2cf83bf296",
+        "src/core/i18n/messages/ko.ts": "8f120705fdf8e078672c369a45ec01959d998b7c1931746880e3777de586636f",
+        "src/core/i18n/messages/nl.ts": "b385ab58cd4f7afb0edd37fbe465fda15ec4cdcac50c0099218ea1a0800d1ba1",
+        "src/core/i18n/messages/pl.ts": "b243bcdccf8a23573b1689c9fefb8912f184208af3d9714ab0e05e78aa26fadf",
+        "src/core/i18n/messages/pt-BR.ts": "d5bdb315cc8da4380e450e002defeefc23873c420fdf363310734bc72805a087",
+        "src/core/i18n/messages/ro.ts": "66c372833845c4254427e11336f22e5693156fc21dce497002d6f5edbe580d16",
+        "src/core/i18n/messages/ru.ts": "280253f7a16a6dea5f1a2e90367d3fc558d5639322e2fda6f69b4a734c8b2587",
+        "src/core/i18n/messages/source-lock.json": "de3a854a06a6b5ed2de1f6880d96e8abfe8c9d24f0428842951522f23e1f9859",
+        "src/core/i18n/messages/tr.ts": "0e09b2ff30d5cdc327f3591ae18f4c16fdf8dd032ab5cf0d6ec4c4939bb15070",
         "src/core/i18n/messages/types.ts": "c718007b119a617d179556aae299d41aa2d2bccf49b99847d93ec24a68d71052",
-        "src/core/i18n/messages/uk.ts": "9c705507803bc9e80f675975f5d3b28680b0f058a391b432fe6c3c17ee151afa",
-        "src/core/i18n/messages/zh-CN.ts": "1af23203dd051a98e3e6c41a4cdbedf13cb4373eea68e3c24fa356e5362fef92",
+        "src/core/i18n/messages/uk.ts": "fa24764a20aaff3fe3b937de018ddf65c34fb4216e88d6118d22eff948d3a328",
+        "src/core/i18n/messages/zh-CN.ts": "3d934ad13f051d5adc9c05d26b5e73e34a27c308dd3fa4bf5b1f2c78697236b7",
         "src/core/i18n/prompt-locale.ts": "9fb5643f128f2ee1a0f3c094704a40844b2d2d6e4912a9a501650daa522efe04",
         "src/core/i18n/protected-terms.ts": "c928060ab4cff4481d45da6a900194da8fedc1380efdfd9d4a22712393bbaf0a",
         "src/core/i18n/translator.ts": "37a576b6327c38d0c652d1504b574bc98ddfa2b4b774df4210a426dba330809f",
@@ -421,7 +421,7 @@
         "src/web/components/genre-grid.tsx": "2596a060fa428ce620bc584ca95f7e8be74b22f2970e4a9fc21e84fc09bf71d3",
         "src/web/components/health-check-card.tsx": "ee863a2364b8f6dcf0fd6d484eb000e02bd729d287502b53b5d9af527978bf81",
         "src/web/components/hint.tsx": "a96def275f02d1c67d4f46f589075cd5492c6f999c1b1f3a47048e412c8d9939",
-        "src/web/components/import-artists.tsx": "e17cfc4f24c54f2d53b83a37dca71c21f1b0370c6489b1b9317882e922d31538",
+        "src/web/components/import-artists.tsx": "09595563c057b4dc1603aa262d55937d36cf071296d6ab65f104a5c8d294d33a",
         "src/web/components/integration-capabilities.tsx": "2d293277a62bed1afd44b282b6d1b3e98cefb024986119641629d85873800897",
         "src/web/components/integration-health-card.tsx": "f3291fe3ae8dea72d876c1ee54c008ece0a89d3662ae46c5169a6017d1fba422",
         "src/web/components/job-run-row.tsx": "1de4704aa7ac5180dfdd725d442addb673e44e4a46f3020b0def280f1425ef30",
@@ -457,6 +457,7 @@
         "src/web/components/service-card.tsx": "3794ef7b29c4acc4521de23bd960af497d10aef280181182176e619c921156ad",
         "src/web/components/service-icons.tsx": "9a1ef25ef8ae46b144a15d740c8d9b9874a9fc6f7d4315c74b6033620446da61",
         "src/web/components/snowfall.tsx": "e46d5894f7d722d00d4687e345d1c4c42de313007d18403ebf3300f634f81675",
+        "src/web/components/spotify-playlist-picker.tsx": "332d98c2582f69ad96b30eb1c8da111c6c1fb0c849d622811dbe189252f9d659",
         "src/web/components/stat-card.tsx": "21ec088cabf923156445bea2f492714077d45e9231c57aa3a1c6e467355a201f",
         "src/web/components/streaming-links.tsx": "1707a9eda8f9429eba51fbbd2e0c5e7a1f881ad67a1035b002de372c0cd5fd83",
         "src/web/components/subscription-form.tsx": "62165ec6e944a02ab6f43d775f774c6bd55a958424ab2257199580564bef01d9",
@@ -495,7 +496,7 @@
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
         "src/web/hooks/use-swipe.ts": "d17f0c75cd42e8d91e31585bcf7d3ed9e5fbe939093a030d25cf2ce41adef250",
         "src/web/index.css": "3a28e9600a1c4aad2cb61ac84d22e748eddc60d610b840ddddf36aa5e9bd607b",
-        "src/web/lib/api.ts": "78869fa11c84e3a3bdc261e919053c3e87e9093fb68e1ea7e6cf3cbc4c11bfd3",
+        "src/web/lib/api.ts": "dec6d18195cef760d36350c184995865ef23c3281b88444403d10fde632855c3",
         "src/web/lib/apple-music.ts": "95f57c9fdf0f3499cbdeaa55766e62e205147cf12c608fdaa2be527dd15a194d",
         "src/web/lib/approval.ts": "0c9308835f714b2815ccde73e6a0286037b6d0ea65dfd3778738e81736f04f14",
         "src/web/lib/constants.ts": "caf03680f9edcca8f43ae1c6201e34a73c4a7a9f4a8a74f3c291eb043d7ef928",
@@ -537,7 +538,7 @@
         "src/web/pages/settings/artist-images-card.tsx": "78d64e3e7c14ac2aeb6d2295a5bcdd949d812b202184bca5bf884bfbfe35a2e9",
         "src/web/pages/settings/auth-tab.tsx": "4a90161e7b320ddaaef920ff178c2dc1d159007bcd578c7ec857af182ca64c92",
         "src/web/pages/settings/connection-picker.tsx": "49360515b4df1d7ffb5b9b6c0affd640727cdcddcf4c364098b6a8f01a782e4e",
-        "src/web/pages/settings/connections-tab.tsx": "a9420cbec0d380995d2d3d0cd9c270ade81b029d8bfd1fab6bd0c5b9a63605d7",
+        "src/web/pages/settings/connections-tab.tsx": "7e5c3c57a0a0e9067fe799aa2e2b421b3581662792fab1382c6e5dc6d4ef9722",
         "src/web/pages/settings/index.tsx": "ce0a3ad9ef3243fbf446d2bf50021136362c66e8967e227cc91159c1d9ba01ae",
         "src/web/pages/settings/lidarr-preferences.tsx": "8c776858bacdabafae751522e5b4571a951a47029d90fc26e07686fa722850e3",
         "src/web/pages/settings/notification-channels.tsx": "9f1b80a6fe34fb7b8a98010544d3511226daa024e0b8a5b1dc1672c2e6106b46",
@@ -556,14 +557,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "eb8cebf9039af59c0dfad4d87b99ec5fcbe804c8819f664dd571c8c9e4888541",
+      "digest": "919e8858cb1eeaa7307ccce00282399e1bdaed0557b94d2f77226d079aedd975",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md"],
-        "note": "Document Music Assistant favorites, similar artists, approve on favorite and the cover refresh.",
+        "docs": ["README.md", "CHANGELOG.md"],
+        "note": "Spotify playlist import now uses a dropdown with checkboxes and a Select all entry so several lists can be imported together. README and CHANGELOG describe the picker.",
         "breaking": "none",
         "migration": "",
-        "digest": "eb8cebf9039af59c0dfad4d87b99ec5fcbe804c8819f664dd571c8c9e4888541"
+        "digest": "919e8858cb1eeaa7307ccce00282399e1bdaed0557b94d2f77226d079aedd975"
       }
     },
     "features": {
@@ -601,7 +602,7 @@
         "src/core/clients/release-group-cache.ts": "dd116f66d0788007d3ef176553060740b16b9ea9ddd614e0ae3e1e51c6eb341c",
         "src/core/clients/scrobbler-write-back.ts": "7ef373927545b67ca1eec769314168ed770560238296251f5bf5c860e074cb84",
         "src/core/clients/slskd.ts": "aa09ef7caf876b354f77c5f99dc8ea689f7ce4dc6e7e4f5427a82f4068bd67b7",
-        "src/core/clients/spotify.ts": "9fe293a961c7abf46cabd02d3660d630f6882f5e9f206d4031829c8a9c18fc45",
+        "src/core/clients/spotify.ts": "160ac6bad5727c3bda159240f2fa6ffc0a098bd76a9abb8d02473eda6d4176ac",
         "src/core/clients/subsonic-auth.ts": "b1454552f41910541fff4c2a5514ac23a7c6b6a090a8e734e13ca982144f311f",
         "src/core/clients/subsonic.ts": "8fdc6167007367f6f5699be51a0a1d4ef81673283417727418ffd56dda3001cf",
         "src/core/clients/tag-radio-resolver.ts": "09bcaded570d0e05e1e60d34fbff8402af9a3f3823dfb73932c8b90f2fac80af",
@@ -800,14 +801,14 @@
         "src/index.ts": "a2c89a39fec612ed0beb904dff1c6ca1aa6478e45612a5eeb5e6f629d4dc6879",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "8389f986fe7bf8c875b8dc431bf76bf5436344be1fbf0cb7ac10b816eb771203",
+      "digest": "7dd29ff5e6652f52069ab90590d0e0c3db8fddb813eaf7fe30ecc8c561ebdb8f",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "changelog covers rejections made during a running auto-approve",
+        "docs": ["README.md", "docs/API.md", "CHANGELOG.md"],
+        "note": "The Spotify client can page GET /me/playlists and mark which lists Digarr can import. README, API.md, and CHANGELOG describe listing, import limits, and the new read scopes.",
         "breaking": "none",
         "migration": "",
-        "digest": "8389f986fe7bf8c875b8dc431bf76bf5436344be1fbf0cb7ac10b816eb771203"
+        "digest": "7dd29ff5e6652f52069ab90590d0e0c3db8fddb813eaf7fe30ecc8c561ebdb8f"
       }
     },
     "deployment": {

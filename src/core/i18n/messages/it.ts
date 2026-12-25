@@ -767,6 +767,8 @@ export const it = {
   'subscriptions.deleteSubscription': 'Elimina programma',
   'subscriptions.deleteSubscriptionPrompt': 'Elimina',
   'subscriptions.spotifyNotConnected': 'Spotify non è connesso',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    "Ricollega Spotify per concedere l'accesso alle playlist",
   'subscriptionPresets.getStarted': 'Inizia da un preset',
   'subscriptionPresets.intro':
     'Scegli un preset per creare programmi automaticamente oppure costruisci una configurazione personalizzata.',
@@ -1144,7 +1146,8 @@ export const it = {
   'importArtists.likedSongsDescription':
     'Importa gli artisti dei brani che hai messo mi piace su Spotify',
   'importArtists.spotifyPlaylist': 'Playlist Spotify',
-  'importArtists.spotifyPlaylistDescription': 'Importa artisti da qualsiasi playlist Spotify',
+  'importArtists.spotifyPlaylistDescription':
+    'Scegli una playlist dal tuo account, oppure incolla un URL',
   'importArtists.csvFile': 'File CSV/M3U/XSPF',
   'importArtists.csvDescription': 'Carica un elenco di nomi di artisti da un file CSV/M3U/XSPF',
   'importArtists.import': 'Importa',
@@ -1275,6 +1278,17 @@ export const it = {
     'Importa artisti dal tuo account Spotify per alimentare le tue raccomandazioni.',
   'settings.importLikedSongs': 'Importa brani preferiti',
   'settings.importPlaylist': 'Importa playlist',
+  'settings.spotifyPlaylists': 'Le tue playlist',
+  'settings.spotifyPlaylistSelect': 'Seleziona playlist',
+  'settings.spotifyPlaylistSelectAll': 'Seleziona tutto',
+  'settings.spotifyPlaylistsSelected': '{0} selezionate',
+  'settings.spotifyPlaylistsEmpty': 'Nessuna playlist trovata su questo account Spotify',
+  'settings.spotifyPlaylistsFailed':
+    "Impossibile caricare le playlist Spotify. Disconnetti e ricollega Spotify per concedere l'accesso alle playlist.",
+  'settings.spotifyPlaylistTracks': '{0} brani',
+  'settings.spotifyPlaylistCannotImport':
+    'Si possono importare solo le playlist di cui sei proprietario o a cui collabori',
+  'settings.spotifyPlaylistOrPaste': "Oppure incolla l'URL o l'ID di una playlist",
   'settings.deezerDescription': 'Preferiti, artisti seguiti e playlist da Deezer.',
   'settings.deezerImportDescription':
     'Importa artisti dal tuo account Deezer per alimentare le tue raccomandazioni.',

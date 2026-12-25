@@ -757,6 +757,8 @@ export const uk = {
   'subscriptions.deleteSubscription': 'Видалити розклад',
   'subscriptions.deleteSubscriptionPrompt': 'Видалити',
   'subscriptions.spotifyNotConnected': 'Spotify не підключено',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Підключи Spotify знову, щоб надати доступ до плейлистів',
   'subscriptionPresets.getStarted': 'Почни із пресета',
   'subscriptionPresets.intro':
     'Вибери пресет, щоб автоматично створювати розклади, або збери власну конфігурацію.',
@@ -1133,8 +1135,7 @@ export const uk = {
   'importArtists.likedSongs': 'Вподобані пісні',
   'importArtists.likedSongsDescription': 'Імпортувати виконавців із вподобаних у Spotify',
   'importArtists.spotifyPlaylist': 'Плейлист Spotify',
-  'importArtists.spotifyPlaylistDescription':
-    'Імпортувати виконавців з будь-якого плейлиста Spotify',
+  'importArtists.spotifyPlaylistDescription': 'Вибери плейлист з облікового запису або встав URL',
   'importArtists.csvFile': 'CSV/M3U/XSPF-файл',
   'importArtists.csvDescription': 'Завантаж список імен виконавців із CSV/M3U/XSPF-файлу',
   'importArtists.import': 'Імпортувати',
@@ -1265,6 +1266,17 @@ export const uk = {
     'Імпортуй виконавців зі свого акаунту Spotify для початкових рекомендацій.',
   'settings.importLikedSongs': 'Імпортувати вподобані пісні',
   'settings.importPlaylist': 'Імпортувати плейлист',
+  'settings.spotifyPlaylists': 'Твої плейлисти',
+  'settings.spotifyPlaylistSelect': 'Вибрати плейлисти',
+  'settings.spotifyPlaylistSelectAll': 'Вибрати все',
+  'settings.spotifyPlaylistsSelected': '{0} вибрано',
+  'settings.spotifyPlaylistsEmpty': 'На цьому обліковому записі Spotify плейлистів не знайдено',
+  'settings.spotifyPlaylistsFailed':
+    'Не вдалося завантажити плейлисти Spotify. Відключи й знову підключи Spotify, щоб надати доступ до плейлистів.',
+  'settings.spotifyPlaylistTracks': '{0} треків',
+  'settings.spotifyPlaylistCannotImport':
+    'Імпортувати можна лише плейлисти, якими ти володієш або в яких співпрацюєш',
+  'settings.spotifyPlaylistOrPaste': 'Або встав URL чи ID плейлиста',
   'settings.deezerDescription': 'Улюблені, відстежувані виконавці та плейлисти з Deezer.',
   'settings.deezerImportDescription':
     'Імпортуй виконавців зі свого акаунту Deezer для початкових рекомендацій.',

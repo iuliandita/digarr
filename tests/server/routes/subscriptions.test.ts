@@ -9,6 +9,13 @@ vi.mock('@/db/queries/oauth-tokens', () => ({
   getOAuthToken: vi.fn(),
 }))
 
+const mockGetUserPlaylists = vi.fn()
+vi.mock('@/core/clients/spotify', () => ({
+  createSpotifyClient: vi.fn(() => ({
+    getUserPlaylists: mockGetUserPlaylists,
+  })),
+}))
+
 const validBody = {
   name: 'Test Sub',
   sourceType: 'genre',
@@ -296,6 +303,65 @@ describe('POST /api/v1/subscriptions/import/spotify-liked-songs', () => {
     await expect(res.json()).resolves.toEqual({
       error: 'Spotify n est pas connecte',
     })
+  })
+})
+
+describe('GET /api/v1/subscriptions/import/spotify-playlists', () => {
+  const connectedToken = {
+    userId: USER_ID,
+    provider: 'spotify',
+    accessToken: 'spotify-token',
+    refreshToken: 'refresh-token',
+    expiresAt: new Date('2099-01-01'),
+    scopes: 'playlist-read-private',
+    clientId: 'cid',
+    clientSecret: 'secret',
+    createdAt: new Date('2026-04-01'),
+    updatedAt: new Date('2026-04-01'),
+  }
+
+  it('returns the connected user playlists', async () => {
+    mockGetOAuthToken.mockResolvedValue(connectedToken)
+    mockGetUserPlaylists.mockResolvedValue([
+      {
+        id: 'pl-1',
+        name: 'Road trip',
+        trackCount: 9,
+        ownerId: 'user-1',
+        ownerName: 'Listener',
+        collaborative: false,
+        canImport: true,
+      },
+    ])
+    const app = createTestApp(makeDeps(), USER_ID)
+
+    const res = await app.request('/api/v1/subscriptions/import/spotify-playlists')
+
+    expect(res.status).toBe(200)
+    await expect(res.json()).resolves.toEqual({
+      playlists: [
+        {
+          id: 'pl-1',
+          name: 'Road trip',
+          trackCount: 9,
+          ownerId: 'user-1',
+          ownerName: 'Listener',
+          collaborative: false,
+          canImport: true,
+        },
+      ],
+    })
+  })
+
+  it('rejects listing when Spotify is not connected', async () => {
+    mockGetOAuthToken.mockResolvedValueOnce(null)
+    const app = createTestApp(makeDeps(), USER_ID)
+
+    const res = await app.request('/api/v1/subscriptions/import/spotify-playlists')
+
+    expect(res.status).toBe(400)
+    await expect(res.json()).resolves.toEqual({ error: 'Spotify is not connected' })
+    expect(mockGetUserPlaylists).not.toHaveBeenCalled()
   })
 })
 

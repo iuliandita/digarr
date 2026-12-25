@@ -1153,6 +1153,20 @@ export const importSpotifyPlaylist = (playlistId: string) =>
     body: JSON.stringify({ playlistId }),
   })
 
+export type SpotifyPlaylistSummary = {
+  id: string
+  name: string
+  trackCount: number
+  ownerId: string
+  ownerName: string
+  collaborative: boolean
+  imageUrl?: string
+  canImport: boolean
+}
+
+export const listSpotifyPlaylists = () =>
+  fetchApi<{ playlists: SpotifyPlaylistSummary[] }>('/subscriptions/import/spotify-playlists')
+
 export const importDeezerFavorites = () => postImport('/subscriptions/import/deezer-favorites')
 
 export const importDeezerFollowed = () => postImport('/subscriptions/import/deezer-followed')

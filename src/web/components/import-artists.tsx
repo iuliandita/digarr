@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { importCsvFile, importSpotifyLikedSongs, importSpotifyPlaylist } from '../lib/api'
 import { useI18n } from '../lib/i18n'
+import { SpotifyPlaylistPicker } from './spotify-playlist-picker'
 
 type ImportArtistsProps = {
   spotifyConnected: boolean
@@ -123,25 +124,29 @@ export function ImportArtists({
             </div>
             <p className="text-xs text-muted">{t('importArtists.spotifyPlaylistDescription')}</p>
             {spotifyConnected ? (
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  value={playlistUrl}
-                  onChange={(e) => setPlaylistUrl(e.target.value)}
-                  placeholder={t('importArtists.playlistPlaceholder')}
-                  className="min-h-11 flex-1 min-w-0 rounded-md border border-border bg-bg px-2 py-1.5 text-xs text-text placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent sm:min-h-8"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handlePlaylist()
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={handlePlaylist}
-                  disabled={!playlistUrl.trim() || importing !== null}
-                  className="min-h-11 shrink-0 rounded-md bg-accent px-2.5 py-1.5 text-xs text-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:opacity-50 sm:min-h-8"
-                >
-                  {importing === 'playlist' ? '...' : t('importArtists.go')}
-                </button>
+              <div className="space-y-2">
+                <SpotifyPlaylistPicker compact onImported={onImportStarted} />
+                <p className="text-xs text-muted">{t('settings.spotifyPlaylistOrPaste')}</p>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={playlistUrl}
+                    onChange={(e) => setPlaylistUrl(e.target.value)}
+                    placeholder={t('importArtists.playlistPlaceholder')}
+                    className="min-h-11 flex-1 min-w-0 rounded-md border border-border bg-bg px-2 py-1.5 text-xs text-text placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent sm:min-h-8"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handlePlaylist()
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handlePlaylist}
+                    disabled={!playlistUrl.trim() || importing !== null}
+                    className="min-h-11 shrink-0 rounded-md bg-accent px-2.5 py-1.5 text-xs text-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:opacity-50 sm:min-h-8"
+                  >
+                    {importing === 'playlist' ? '...' : t('importArtists.go')}
+                  </button>
+                </div>
               </div>
             ) : (
               <p className="text-xs text-muted italic">

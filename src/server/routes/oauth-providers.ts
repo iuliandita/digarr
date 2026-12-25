@@ -1,7 +1,7 @@
 export const SPOTIFY_AUTH_URL = 'https://accounts.spotify.com/authorize'
 export const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token'
 export const SPOTIFY_SCOPES =
-  'user-top-read user-read-recently-played user-library-read user-follow-read playlist-modify-private playlist-modify-public'
+  'user-top-read user-read-recently-played user-library-read user-follow-read playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public'
 
 export const DEEZER_AUTH_URL = 'https://connect.deezer.com/oauth/auth.php'
 export const DEEZER_TOKEN_URL = 'https://connect.deezer.com/oauth/access_token.php'

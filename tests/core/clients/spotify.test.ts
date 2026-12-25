@@ -176,6 +176,110 @@ describe('createSpotifyClient', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('paginates user playlists and marks owned or collaborative lists as importable', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = new URL(String(input))
+      if (url.pathname === '/me') {
+        return jsonResponse({ display_name: 'Listener', id: 'user-1' })
+      }
+      if (url.pathname === '/me/playlists') {
+        const offset = url.searchParams.get('offset')
+        if (offset === '0') {
+          return jsonResponse({
+            items: [
+              {
+                id: 'owned',
+                name: 'Mine',
+                collaborative: false,
+                owner: { id: 'user-1', display_name: 'Listener' },
+                tracks: { total: 12 },
+                images: [{ url: 'https://img.test/owned' }],
+              },
+              {
+                id: 'collab',
+                name: 'Shared',
+                collaborative: true,
+                owner: { id: 'user-2', display_name: 'Friend' },
+                tracks: { total: 4 },
+              },
+              {
+                id: 'followed',
+                name: 'Someone Else',
+                collaborative: false,
+                owner: { id: 'user-3', display_name: 'Other' },
+                tracks: { total: 8 },
+              },
+              { id: '', name: 'Broken' },
+            ],
+            next: 'https://spotify.test/me/playlists?offset=50&limit=50',
+          })
+        }
+        if (offset === '50') {
+          return jsonResponse({
+            items: [
+              {
+                id: 'later',
+                name: 'Later',
+                collaborative: false,
+                owner: { id: 'user-1', display_name: 'Listener' },
+                tracks: { total: 1 },
+              },
+            ],
+            next: null,
+          })
+        }
+      }
+      throw new Error(`unexpected url: ${url}`)
+    })
+
+    const client = createSpotifyClient('token', { baseUrl: 'https://spotify.test' })
+    const playlists = await client.getUserPlaylists()
+
+    expect(playlists).toEqual([
+      {
+        id: 'owned',
+        name: 'Mine',
+        trackCount: 12,
+        ownerId: 'user-1',
+        ownerName: 'Listener',
+        collaborative: false,
+        imageUrl: 'https://img.test/owned',
+        canImport: true,
+      },
+      {
+        id: 'collab',
+        name: 'Shared',
+        trackCount: 4,
+        ownerId: 'user-2',
+        ownerName: 'Friend',
+        collaborative: true,
+        imageUrl: undefined,
+        canImport: true,
+      },
+      {
+        id: 'followed',
+        name: 'Someone Else',
+        trackCount: 8,
+        ownerId: 'user-3',
+        ownerName: 'Other',
+        collaborative: false,
+        imageUrl: undefined,
+        canImport: false,
+      },
+      {
+        id: 'later',
+        name: 'Later',
+        trackCount: 1,
+        ownerId: 'user-1',
+        ownerName: 'Listener',
+        collaborative: false,
+        imageUrl: undefined,
+        canImport: true,
+      },
+    ])
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
   it('finds the single exact Spotify artist match by name', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       jsonResponse({

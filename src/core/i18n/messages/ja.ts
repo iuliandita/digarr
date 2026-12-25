@@ -753,6 +753,8 @@ export const ja = {
   'subscriptions.deleteSubscription': 'スケジュールの削除',
   'subscriptions.deleteSubscriptionPrompt': '削除',
   'subscriptions.spotifyNotConnected': 'Spotify が接続されていません',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'プレイリストへのアクセスを許可するには Spotify を再接続してください',
   'subscriptionPresets.getStarted': 'プリセットから始める',
   'subscriptionPresets.intro':
     'プリセットを選んでスケジュールを自動作成するか、独自の構成を作成してください。',
@@ -1125,7 +1127,7 @@ export const ja = {
   'importArtists.likedSongsDescription': 'Spotify でいいねした曲のアーティストをインポートします',
   'importArtists.spotifyPlaylist': 'Spotify プレイリスト',
   'importArtists.spotifyPlaylistDescription':
-    '任意の Spotify プレイリストからアーティストをインポートします',
+    'アカウントのプレイリストを選ぶか、URL を貼り付けてください',
   'importArtists.csvFile': 'CSV/M3U/XSPF ファイル',
   'importArtists.csvDescription':
     'CSV/M3U/XSPF ファイルからアーティスト名のリストをアップロードします',
@@ -1254,6 +1256,17 @@ export const ja = {
     'Spotify アカウントからアーティストをインポートしておすすめのシードデータにします。',
   'settings.importLikedSongs': 'お気に入りの曲をインポート',
   'settings.importPlaylist': 'プレイリストをインポート',
+  'settings.spotifyPlaylists': 'あなたのプレイリスト',
+  'settings.spotifyPlaylistSelect': 'プレイリストを選択',
+  'settings.spotifyPlaylistSelectAll': 'すべて選択',
+  'settings.spotifyPlaylistsSelected': '{0} 件選択中',
+  'settings.spotifyPlaylistsEmpty': 'この Spotify アカウントにプレイリストはありません',
+  'settings.spotifyPlaylistsFailed':
+    'Spotify のプレイリストを読み込めませんでした。プレイリストへのアクセスを許可するには、Spotify を切断して再接続してください。',
+  'settings.spotifyPlaylistTracks': '{0} 曲',
+  'settings.spotifyPlaylistCannotImport':
+    '所有しているか共同編集しているプレイリストだけをインポートできます',
+  'settings.spotifyPlaylistOrPaste': 'またはプレイリストの URL か ID を貼り付け',
   'settings.deezerDescription': 'Deezer のお気に入り、フォロー中のアーティスト、プレイリスト。',
   'settings.deezerImportDescription':
     'Deezer アカウントからアーティストをインポートしておすすめのシードデータにします。',

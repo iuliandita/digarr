@@ -747,6 +747,7 @@ export const en = {
   'subscriptions.deleteSubscription': 'Delete schedule',
   'subscriptions.deleteSubscriptionPrompt': 'Delete',
   'subscriptions.spotifyNotConnected': 'Spotify is not connected',
+  'subscriptions.spotifyPlaylistAccessDenied': 'Reconnect Spotify to grant playlist access',
   'subscriptionPresets.getStarted': 'Get started with a preset',
   'subscriptionPresets.intro':
     'Choose a preset to create schedules automatically, or build a custom setup.',
@@ -1123,7 +1124,7 @@ export const en = {
   'importArtists.likedSongs': 'Liked Songs',
   'importArtists.likedSongsDescription': "Import artists you've liked on Spotify",
   'importArtists.spotifyPlaylist': 'Spotify Playlist',
-  'importArtists.spotifyPlaylistDescription': 'Import artists from any Spotify playlist',
+  'importArtists.spotifyPlaylistDescription': 'Pick a playlist from your account, or paste a URL',
   'importArtists.csvFile': 'CSV/M3U/XSPF File',
   'importArtists.csvDescription': 'Upload a list of artist names from a CSV/M3U/XSPF file',
   'importArtists.import': 'Import',
@@ -1256,6 +1257,17 @@ export const en = {
     'Import artists from your Spotify account to seed your recommendations.',
   'settings.importLikedSongs': 'Import Liked Songs',
   'settings.importPlaylist': 'Import Playlist',
+  'settings.spotifyPlaylists': 'Your playlists',
+  'settings.spotifyPlaylistSelect': 'Select playlists',
+  'settings.spotifyPlaylistSelectAll': 'Select all',
+  'settings.spotifyPlaylistsSelected': '{0} selected',
+  'settings.spotifyPlaylistsEmpty': 'No playlists found on this Spotify account',
+  'settings.spotifyPlaylistsFailed':
+    'Could not load Spotify playlists. Disconnect and reconnect Spotify to grant playlist access.',
+  'settings.spotifyPlaylistTracks': '{0} tracks',
+  'settings.spotifyPlaylistCannotImport':
+    'Only playlists you own or collaborate on can be imported',
+  'settings.spotifyPlaylistOrPaste': 'Or paste a playlist URL or ID',
   'settings.deezerDescription': 'Favorites, followed artists, and playlists from Deezer.',
   'settings.deezerImportDescription':
     'Import artists from your Deezer account to seed your recommendations.',

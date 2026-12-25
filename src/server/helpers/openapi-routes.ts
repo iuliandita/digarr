@@ -923,6 +923,13 @@ const routeCatalog: RouteSpec[] = [
     ok: accepted('Import started; inspect run history for the outcome.'),
   },
   {
+    method: 'get',
+    path: '/api/v1/subscriptions/import/spotify-playlists',
+    tag: 'Subscriptions',
+    auth: 'user',
+    summary: "List the caller's Spotify playlists",
+  },
+  {
     method: 'post',
     path: '/api/v1/subscriptions/import/csv',
     tag: 'Subscriptions',

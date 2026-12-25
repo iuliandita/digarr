@@ -125,6 +125,32 @@ type SpotifyFollowedArtistsResponse = {
   }
 }
 
+export type SpotifyPlaylistSummary = {
+  id: string
+  name: string
+  trackCount: number
+  ownerId: string
+  ownerName: string
+  collaborative: boolean
+  imageUrl?: string
+  canImport: boolean
+}
+
+type SpotifyUserPlaylistsResponse = {
+  items: Array<{
+    id?: string
+    name?: string
+    collaborative?: boolean
+    owner?: { id?: string; display_name?: string | null }
+    tracks?: { total?: number }
+    images?: Array<{ url?: string }>
+  } | null>
+  next: string | null
+}
+
+const SPOTIFY_PLAYLIST_PAGE_SIZE = 50
+const SPOTIFY_PLAYLIST_MAX_PAGES = 20
+
 export function createSpotifyClient(accessToken: string, options?: { baseUrl?: string }) {
   const http = createHttpClient({
     baseUrl: options?.baseUrl ?? BASE_URL,
@@ -297,6 +323,41 @@ export function createSpotifyClient(accessToken: string, options?: { baseUrl?: s
     return artists.slice(0, limit)
   }
 
+  async function getUserPlaylists(): Promise<SpotifyPlaylistSummary[]> {
+    const profile = await get<SpotifyProfileResponse>('/me')
+    const playlists: SpotifyPlaylistSummary[] = []
+
+    for (let page = 0; page < SPOTIFY_PLAYLIST_MAX_PAGES; page++) {
+      const params = new URLSearchParams({
+        limit: String(SPOTIFY_PLAYLIST_PAGE_SIZE),
+        offset: String(page * SPOTIFY_PLAYLIST_PAGE_SIZE),
+      })
+      const res = await get<SpotifyUserPlaylistsResponse>(`/me/playlists?${params}`)
+      const items = res.items ?? []
+      for (const item of items) {
+        if (!item) continue
+        const id = item.id?.trim()
+        const name = item.name?.trim()
+        if (!id || !name) continue
+        const ownerId = item.owner?.id?.trim() ?? ''
+        const collaborative = Boolean(item.collaborative)
+        playlists.push({
+          id,
+          name,
+          trackCount: item.tracks?.total ?? 0,
+          ownerId,
+          ownerName: item.owner?.display_name?.trim() || ownerId,
+          collaborative,
+          imageUrl: item.images?.[0]?.url,
+          canImport: ownerId === profile.id || collaborative,
+        })
+      }
+      if (!res.next || items.length === 0) break
+    }
+
+    return playlists
+  }
+
   async function testConnection(): Promise<ServiceTestResult> {
     try {
       const profile = await get<SpotifyProfileResponse>('/me')
@@ -318,6 +379,7 @@ export function createSpotifyClient(accessToken: string, options?: { baseUrl?: s
     getPopularAlbumsForArtist,
     getSavedAlbums,
     getFollowedArtists,
+    getUserPlaylists,
     testConnection,
   }
 }
