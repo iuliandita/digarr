@@ -766,6 +766,8 @@ export const fr = {
   'subscriptions.deleteSubscription': 'Supprimer la programmation',
   'subscriptions.deleteSubscriptionPrompt': 'Supprimer',
   'subscriptions.spotifyNotConnected': 'Spotify n est pas connecte',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    "Reconnecte Spotify pour autoriser l'accès aux playlists",
   'subscriptionPresets.getStarted': 'Commencer avec un preset',
   'subscriptionPresets.intro':
     'Choisis un preset pour créer des programmations automatiquement ou compose ta propre configuration.',
@@ -1147,7 +1149,7 @@ export const fr = {
   'importArtists.likedSongsDescription': 'Importe les artistes de tes titres aimés sur Spotify',
   'importArtists.spotifyPlaylist': 'Playlist Spotify',
   'importArtists.spotifyPlaylistDescription':
-    "Importe des artistes depuis n'importé quelle playlist Spotify",
+    'Choisis une playlist de ton compte, ou colle une URL',
   'importArtists.csvFile': 'Fichier CSV/M3U/XSPF',
   'importArtists.csvDescription':
     "Télécharge une liste de noms d'artistes depuis un fichier CSV/M3U/XSPF",
@@ -1278,6 +1280,14 @@ export const fr = {
     'Importe des artistes de ton compte Spotify pour alimenter tes recommandations.',
   'settings.importLikedSongs': 'Importer les titres aimés',
   'settings.importPlaylist': 'Importer une playlist',
+  'settings.spotifyPlaylists': 'Tes playlists',
+  'settings.spotifyPlaylistsEmpty': 'Aucune playlist trouvée sur ce compte Spotify',
+  'settings.spotifyPlaylistsFailed':
+    "Impossible de charger les playlists Spotify. Déconnecte puis reconnecte Spotify pour autoriser l'accès aux playlists.",
+  'settings.spotifyPlaylistTracks': '{0} titres',
+  'settings.spotifyPlaylistCannotImport':
+    'Seules les playlists que tu possèdes ou auxquelles tu collabores peuvent être importées',
+  'settings.spotifyPlaylistOrPaste': "Ou colle l'URL ou l'ID d'une playlist",
   'settings.deezerDescription': 'Favoris, artistes suivis et playlists depuis Deezer.',
   'settings.deezerImportDescription':
     'Importe des artistes de ton compte Deezer pour alimenter tes recommandations.',

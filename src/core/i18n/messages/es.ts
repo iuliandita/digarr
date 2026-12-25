@@ -769,6 +769,8 @@ export const es = {
   'subscriptions.deleteSubscription': 'Eliminar programación',
   'subscriptions.deleteSubscriptionPrompt': 'Eliminar',
   'subscriptions.spotifyNotConnected': 'Spotify no está conectado',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Vuelve a conectar Spotify para conceder acceso a las listas',
   'subscriptionPresets.getStarted': 'Empieza con un preajuste',
   'subscriptionPresets.intro':
     'Elige un preajuste para crear programaciones automáticamente o monta una configuración personalizada.',
@@ -1147,7 +1149,7 @@ export const es = {
   'importArtists.likedSongs': 'Canciones que te gustan',
   'importArtists.likedSongsDescription': 'Importa artistas de tus canciones guardadas en Spotify',
   'importArtists.spotifyPlaylist': 'Lista de reproducción de Spotify',
-  'importArtists.spotifyPlaylistDescription': 'Importa artistas de cualquier lista de Spotify',
+  'importArtists.spotifyPlaylistDescription': 'Elige una lista de tu cuenta o pega una URL',
   'importArtists.csvFile': 'Archivo CSV/M3U/XSPF',
   'importArtists.csvDescription':
     'Sube una lista de nombres de artistas desde un archivo CSV/M3U/XSPF',
@@ -1278,6 +1280,14 @@ export const es = {
     'Importa artistas de tu cuenta de Spotify para nutrir tus recomendaciones.',
   'settings.importLikedSongs': 'Importar canciones guardadas',
   'settings.importPlaylist': 'Importar lista de reproducción',
+  'settings.spotifyPlaylists': 'Tus listas de reproducción',
+  'settings.spotifyPlaylistsEmpty': 'No se encontraron listas en esta cuenta de Spotify',
+  'settings.spotifyPlaylistsFailed':
+    'No se pudieron cargar las listas de Spotify. Desconecta y vuelve a conectar Spotify para conceder acceso a las listas.',
+  'settings.spotifyPlaylistTracks': '{0} canciones',
+  'settings.spotifyPlaylistCannotImport':
+    'Solo se pueden importar listas que te pertenecen o en las que colaboras',
+  'settings.spotifyPlaylistOrPaste': 'O pega la URL o el ID de una lista',
   'settings.deezerDescription': 'Favoritos, artistas seguidos y listas de reproducción de Deezer.',
   'settings.deezerImportDescription':
     'Importa artistas de tu cuenta de Deezer para nutrir tus recomendaciones.',

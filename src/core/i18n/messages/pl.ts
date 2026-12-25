@@ -761,6 +761,8 @@ export const pl = {
   'subscriptions.deleteSubscription': 'Usuń harmonogram',
   'subscriptions.deleteSubscriptionPrompt': 'Usuń',
   'subscriptions.spotifyNotConnected': 'Spotify nie jest połączone',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Połącz Spotify ponownie, aby przyznać dostęp do playlist',
   'subscriptionPresets.getStarted': 'Zacznij od gotowego zestawu',
   'subscriptionPresets.intro':
     'Wybierz zestaw, aby automatycznie utworzyć harmonogramy, albo zbuduj własną konfigurację.',
@@ -1137,7 +1139,7 @@ export const pl = {
   'importArtists.likedSongs': 'Polubione utwory',
   'importArtists.likedSongsDescription': 'Importuj artystów, których polubiłeś na Spotify',
   'importArtists.spotifyPlaylist': 'Playlista Spotify',
-  'importArtists.spotifyPlaylistDescription': 'Importuj artystów z dowolnej playlisty Spotify',
+  'importArtists.spotifyPlaylistDescription': 'Wybierz playlistę z konta albo wklej URL',
   'importArtists.csvFile': 'Plik CSV/M3U/XSPF',
   'importArtists.csvDescription': 'Prześlij listę nazw artystów z pliku CSV/M3U/XSPF',
   'importArtists.import': 'Importuj',
@@ -1265,6 +1267,14 @@ export const pl = {
     'Importuj artystów ze swojego konta Spotify jako podstawę rekomendacji.',
   'settings.importLikedSongs': 'Importuj polubione utwory',
   'settings.importPlaylist': 'Importuj playlistę',
+  'settings.spotifyPlaylists': 'Twoje playlisty',
+  'settings.spotifyPlaylistsEmpty': 'Nie znaleziono playlist na tym koncie Spotify',
+  'settings.spotifyPlaylistsFailed':
+    'Nie udało się wczytać playlist Spotify. Rozłącz i ponownie połącz Spotify, aby przyznać dostęp do playlist.',
+  'settings.spotifyPlaylistTracks': '{0} utworów',
+  'settings.spotifyPlaylistCannotImport':
+    'Importować można tylko playlisty, które należą do ciebie lub przy których współpracujesz',
+  'settings.spotifyPlaylistOrPaste': 'Albo wklej URL lub ID playlisty',
   'settings.deezerDescription': 'Ulubione, obserwowani artyści i playlisty z Deezer.',
   'settings.deezerImportDescription':
     'Importuj artystów ze swojego konta Deezer jako podstawę rekomendacji.',

@@ -762,6 +762,8 @@ export const ru = {
   'subscriptions.deleteSubscription': 'Удалить расписание',
   'subscriptions.deleteSubscriptionPrompt': 'Удалить',
   'subscriptions.spotifyNotConnected': 'Spotify не подключен',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Подключи Spotify снова, чтобы выдать доступ к плейлистам',
   'subscriptionPresets.getStarted': 'Начни с пресета',
   'subscriptionPresets.intro':
     'Выбери пресет, чтобы автоматически создать расписания, или собери собственную конфигурацию.',
@@ -1141,8 +1143,7 @@ export const ru = {
   'importArtists.likedSongs': 'Понравившиеся песни',
   'importArtists.likedSongsDescription': 'Импортировать исполнителей из понравившегося в Spotify',
   'importArtists.spotifyPlaylist': 'Плейлист Spotify',
-  'importArtists.spotifyPlaylistDescription':
-    'Импортировать исполнителей из любого плейлиста Spotify',
+  'importArtists.spotifyPlaylistDescription': 'Выбери плейлист из аккаунта или вставь URL',
   'importArtists.csvFile': 'CSV/M3U/XSPF-файл',
   'importArtists.csvDescription': 'Загрузи список имён исполнителей из CSV/M3U/XSPF-файла',
   'importArtists.import': 'Импортировать',
@@ -1274,6 +1275,14 @@ export const ru = {
     'Импортируй исполнителей из своего аккаунта Spotify для начальных рекомендаций.',
   'settings.importLikedSongs': 'Импортировать понравившиеся песни',
   'settings.importPlaylist': 'Импортировать плейлист',
+  'settings.spotifyPlaylists': 'Твои плейлисты',
+  'settings.spotifyPlaylistsEmpty': 'На этом аккаунте Spotify плейлисты не найдены',
+  'settings.spotifyPlaylistsFailed':
+    'Не удалось загрузить плейлисты Spotify. Отключи и снова подключи Spotify, чтобы выдать доступ к плейлистам.',
+  'settings.spotifyPlaylistTracks': '{0} треков',
+  'settings.spotifyPlaylistCannotImport':
+    'Можно импортировать только плейлисты, которыми ты владеешь или в которых участвуешь',
+  'settings.spotifyPlaylistOrPaste': 'Или вставь URL либо ID плейлиста',
   'settings.deezerDescription': 'Избранное, отслеживаемые исполнители и плейлисты из Deezer.',
   'settings.deezerImportDescription':
     'Импортируй исполнителей из своего аккаунта Deezer для начальных рекомендаций.',

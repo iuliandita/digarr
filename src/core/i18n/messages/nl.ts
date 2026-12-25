@@ -764,6 +764,8 @@ export const nl = {
   'subscriptions.deleteSubscription': 'Schema verwijderen',
   'subscriptions.deleteSubscriptionPrompt': 'Verwijderen',
   'subscriptions.spotifyNotConnected': 'Spotify is niet gekoppeld',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Koppel Spotify opnieuw om toegang tot afspeellijsten te geven',
   'subscriptionPresets.getStarted': 'Begin met een voorinstelling',
   'subscriptionPresets.intro':
     "Kies een voorinstelling om automatisch schema's aan te maken of stel zelf een configuratie samen.",
@@ -1139,7 +1141,7 @@ export const nl = {
   'importArtists.likedSongsDescription': 'Artiesten importeren die je op Spotify hebt geliked',
   'importArtists.spotifyPlaylist': 'Spotify-afspeellijst',
   'importArtists.spotifyPlaylistDescription':
-    'Artiesten importeren uit een willekeurige Spotify-afspeellijst',
+    'Kies een afspeellijst van je account, of plak een URL',
   'importArtists.csvFile': 'CSV/M3U/XSPF-bestand',
   'importArtists.csvDescription':
     'Een lijst met artiestennamen uploaden vanuit een CSV/M3U/XSPF-bestand',
@@ -1270,6 +1272,14 @@ export const nl = {
     'Importeer artiesten uit je Spotify-account als basis voor je aanbevelingen.',
   'settings.importLikedSongs': 'Gelikte nummers importeren',
   'settings.importPlaylist': 'Afspeellijst importeren',
+  'settings.spotifyPlaylists': 'Jouw afspeellijsten',
+  'settings.spotifyPlaylistsEmpty': 'Geen afspeellijsten gevonden op dit Spotify-account',
+  'settings.spotifyPlaylistsFailed':
+    'Spotify-afspeellijsten konden niet worden geladen. Verbreek de Spotify-koppeling en koppel opnieuw om toegang tot afspeellijsten te geven.',
+  'settings.spotifyPlaylistTracks': '{0} nummers',
+  'settings.spotifyPlaylistCannotImport':
+    'Alleen afspeellijsten die van jou zijn of waaraan je meewerkt, kunnen worden geïmporteerd',
+  'settings.spotifyPlaylistOrPaste': 'Of plak een afspeellijst-URL of ID',
   'settings.deezerDescription': 'Favorieten, gevolgde artiesten en afspeellijsten van Deezer.',
   'settings.deezerImportDescription':
     'Importeer artiesten uit je Deezer-account als basis voor je aanbevelingen.',

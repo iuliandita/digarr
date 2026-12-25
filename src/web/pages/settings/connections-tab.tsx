@@ -29,6 +29,7 @@ import {
   TidalIcon,
   WebhookIcon,
 } from '../../components/service-icons'
+import { SpotifyPlaylistPicker } from '../../components/spotify-playlist-picker'
 import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import { Disclosure } from '../../components/ui/disclosure'
@@ -1343,6 +1344,8 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
                 {t('settings.disconnect')}
               </Button>
             </div>
+            <SpotifyPlaylistPicker />
+            <p className="text-xs text-muted">{t('settings.spotifyPlaylistOrPaste')}</p>
             <div className="flex gap-1.5 pt-1">
               <input
                 type="text"

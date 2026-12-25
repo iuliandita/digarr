@@ -771,6 +771,8 @@ export const de = {
   'subscriptions.deleteSubscription': 'Zeitplan löschen',
   'subscriptions.deleteSubscriptionPrompt': 'Löschen',
   'subscriptions.spotifyNotConnected': 'Spotify ist nicht verbunden',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Verbinde Spotify erneut, um Playlist-Zugriff zu gewähren',
   'subscriptionPresets.getStarted': 'Mit einem Preset starten',
   'subscriptionPresets.intro':
     'Wähle ein Preset, um Zeitpläne automatisch anzulegen, oder baue deine eigene Konfiguration.',
@@ -1152,7 +1154,7 @@ export const de = {
   'importArtists.likedSongsDescription': 'Künstler importieren, die du auf Spotify geliked hast',
   'importArtists.spotifyPlaylist': 'Spotify-Playlist',
   'importArtists.spotifyPlaylistDescription':
-    'Künstler aus einer beliebigen Spotify-Playlist importieren',
+    'Wähle eine Playlist aus deinem Konto oder füge eine URL ein',
   'importArtists.csvFile': 'CSV/M3U/XSPF-Datei',
   'importArtists.csvDescription': 'Liste von Künstlernamen aus einer CSV/M3U/XSPF-Datei hochladen',
   'importArtists.import': 'Importieren',
@@ -1281,6 +1283,14 @@ export const de = {
     'Importiere Künstler aus deinem Spotify-Konto als Basis für deine Empfehlungen.',
   'settings.importLikedSongs': 'Gelikte Songs importieren',
   'settings.importPlaylist': 'Playlist importieren',
+  'settings.spotifyPlaylists': 'Deine Playlists',
+  'settings.spotifyPlaylistsEmpty': 'Auf diesem Spotify-Konto wurden keine Playlists gefunden',
+  'settings.spotifyPlaylistsFailed':
+    'Spotify-Playlists konnten nicht geladen werden. Trenne Spotify und verbinde es erneut, um Playlist-Zugriff zu gewähren.',
+  'settings.spotifyPlaylistTracks': '{0} Titel',
+  'settings.spotifyPlaylistCannotImport':
+    'Nur Playlists, die dir gehören oder an denen du mitarbeitest, können importiert werden',
+  'settings.spotifyPlaylistOrPaste': 'Oder Playlist-URL oder ID einfügen',
   'settings.deezerDescription': 'Favoriten, gefolgten Künstler und Playlists von Deezer.',
   'settings.deezerImportDescription':
     'Importiere Künstler aus deinem Deezer-Konto als Basis für deine Empfehlungen.',

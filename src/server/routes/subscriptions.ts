@@ -1,5 +1,7 @@
 import { type Context, Hono } from 'hono'
 import { createDeezerUserClient } from '@/core/clients/deezer-user'
+import { HttpError } from '@/core/clients/http'
+import { createSpotifyClient } from '@/core/clients/spotify'
 import {
   buildDiscoveryModeExecutionContext,
   EMPTY_DISCOVERY_SNAPSHOT,
@@ -611,6 +613,35 @@ export function subscriptionRoutes(deps: AppDependencies) {
       },
       202,
     )
+  })
+
+  router.get('/api/v1/subscriptions/import/spotify-playlists', async (c) => {
+    const messages = resolveRequestMessages({
+      requestLocale: c.req.header('X-Digarr-Locale'),
+      acceptLanguage: c.req.header('Accept-Language'),
+    })
+    const userId = c.get('userId')
+    if (!userId) {
+      return notAuthenticated(c)
+    }
+
+    let accessToken: string
+    try {
+      accessToken = await resolveProviderToken(deps.db, userId, 'spotify')
+    } catch {
+      return c.json({ error: messages['subscriptions.spotifyNotConnected'] }, 400)
+    }
+
+    const client = createSpotifyClient(accessToken)
+    try {
+      const playlists = await client.getUserPlaylists()
+      return c.json({ playlists })
+    } catch (err: unknown) {
+      if (err instanceof HttpError && (err.status === 401 || err.status === 403)) {
+        return c.json({ error: messages['subscriptions.spotifyPlaylistAccessDenied'] }, 403)
+      }
+      throw err
+    }
   })
 
   router.get('/api/v1/subscriptions/import/deezer-playlists', async (c) => {

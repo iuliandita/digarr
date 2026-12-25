@@ -18,6 +18,7 @@ vi.mock('@/web/lib/api', async (importOriginal) => ({
   getUserPreferences: vi.fn(),
   updateUserPreferences: vi.fn(),
   getOAuthStatus: vi.fn(),
+  listSpotifyPlaylists: vi.fn().mockResolvedValue({ playlists: [] }),
   disconnectOAuth: vi.fn(),
   getPlexSections: vi.fn().mockResolvedValue({ sections: [] }),
   getLidarrApproveOptions: vi

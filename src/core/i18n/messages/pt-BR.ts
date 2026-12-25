@@ -766,6 +766,8 @@ export const ptBR = {
   'subscriptions.deleteSubscription': 'Excluir programação',
   'subscriptions.deleteSubscriptionPrompt': 'Excluir',
   'subscriptions.spotifyNotConnected': 'O Spotify não está conectado',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    'Reconecte o Spotify para conceder acesso às playlists',
   'subscriptionPresets.getStarted': 'Comece com um preset',
   'subscriptionPresets.intro':
     'Escolha um preset para criar programações automaticamente ou monte uma configuração personalizada.',
@@ -1142,7 +1144,7 @@ export const ptBR = {
   'importArtists.likedSongs': 'Músicas curtidas',
   'importArtists.likedSongsDescription': 'Importe artistas das músicas que você curtiu no Spotify',
   'importArtists.spotifyPlaylist': 'Playlist do Spotify',
-  'importArtists.spotifyPlaylistDescription': 'Importe artistas de qualquer playlist do Spotify',
+  'importArtists.spotifyPlaylistDescription': 'Escolha uma playlist da sua conta ou cole uma URL',
   'importArtists.csvFile': 'Arquivo CSV/M3U/XSPF',
   'importArtists.csvDescription': 'Envie uma lista de nomes de artistas de um arquivo CSV/M3U/XSPF',
   'importArtists.import': 'Importar',
@@ -1273,6 +1275,14 @@ export const ptBR = {
     'Importe artistas da sua conta do Spotify para alimentar suas recomendações.',
   'settings.importLikedSongs': 'Importar músicas curtidas',
   'settings.importPlaylist': 'Importar playlist',
+  'settings.spotifyPlaylists': 'Suas playlists',
+  'settings.spotifyPlaylistsEmpty': 'Nenhuma playlist encontrada nesta conta do Spotify',
+  'settings.spotifyPlaylistsFailed':
+    'Não foi possível carregar as playlists do Spotify. Desconecte e reconecte o Spotify para conceder acesso às playlists.',
+  'settings.spotifyPlaylistTracks': '{0} faixas',
+  'settings.spotifyPlaylistCannotImport':
+    'Só é possível importar playlists que você possui ou nas quais colabora',
+  'settings.spotifyPlaylistOrPaste': 'Ou cole a URL ou o ID de uma playlist',
   'settings.deezerDescription': 'Favoritos, artistas seguidos e playlists do Deezer.',
   'settings.deezerImportDescription':
     'Importe artistas da sua conta do Deezer para alimentar suas recomendações.',
