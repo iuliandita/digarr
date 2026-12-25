@@ -998,6 +998,8 @@ Each source includes a `stability` field (`stable` or `experimental`). TIDAL and
 - `sources` - optional comma-separated source IDs
 - `limit` - integer, clamped to 1-50 (default 20). Non-integer values return `400`
 
+Each user can send 60 searches per minute across sessions and tokens. An exhausted quota returns `429` with a `Retry-After` header. A source gets 5 seconds to answer; work still waiting on MusicBrainz is cancelled when that time is up or the caller disconnects.
+
 The response is `{ results }`. Each result has `name`, `images`, `genres`, `sources`, `inLibrary` and `inRecommendations`, plus optional `mbid`, `popularity`, `listeners` and `disambiguation` (MusicBrainz's note that tells same-named artists apart, present only when MusicBrainz has one).
 
 When one enabled source fails, Digarr still returns results from the healthy sources when possible.

@@ -970,12 +970,11 @@ export const getSearchSources = () => fetchApi<{ sources: SearchSourceOption[] }
 export async function searchArtists(
   query: string,
   sources?: string[],
-  limit?: number,
+  signal?: AbortSignal,
 ): Promise<{ results: SearchResult[] }> {
   const params = new URLSearchParams({ q: query })
   if (sources?.length) params.set('sources', sources.join(','))
-  if (limit) params.set('limit', String(limit))
-  return fetchApi(`/search?${params}`)
+  return fetchApi(`/search?${params}`, { signal })
 }
 
 // Mood discovery

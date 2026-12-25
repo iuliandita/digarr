@@ -10,31 +10,13 @@
 
 import PQueue from 'p-queue'
 import { guardedFetch } from '@/core/net/guarded-fetch'
+import { readTextCapped } from '@/core/net/read-capped'
 import type { ServiceTestResult } from '@/core/types'
 import { errMsg } from '@/core/validation'
 
 const DEFAULT_BASE_URL = 'https://bandcamp.com'
 const MAX_BODY_BYTES = 2 * 1024 * 1024
 const MAX_REDIRECTS = 3
-
-async function readCapped(res: Response): Promise<string> {
-  if (!res.body) return ''
-  const reader = res.body.getReader()
-  const decoder = new TextDecoder()
-  let received = 0
-  let out = ''
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    received += value.byteLength
-    if (received > MAX_BODY_BYTES) {
-      await reader.cancel()
-      throw new Error('Bandcamp response too large')
-    }
-    out += decoder.decode(value, { stream: true })
-  }
-  return out + decoder.decode()
-}
 
 export type BandcampSearchResult = {
   name: string
@@ -221,7 +203,7 @@ export function createBandcampClient(config?: { baseUrl?: string }) {
         throw new Error(`HTTP ${res.status} from ${startUrl}`)
       }
       // Read inside the timer so a stalled body is aborted too.
-      return await readCapped(res)
+      return await readTextCapped(res, MAX_BODY_BYTES)
     } finally {
       clearTimeout(timer)
     }

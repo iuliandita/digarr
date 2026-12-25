@@ -39,8 +39,34 @@ describe('SearchPage', () => {
     expect(screen.getByRole('button', { name: 'Sources (1)' })).toBeInTheDocument()
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'boards' } })
-    await waitFor(() => expect(searchArtists).toHaveBeenLastCalledWith('boards', ['deezer']))
+    await waitFor(() =>
+      expect(searchArtists).toHaveBeenLastCalledWith('boards', ['deezer'], expect.any(AbortSignal)),
+    )
   })
+
+  it('sends one search once typing pauses', async () => {
+    vi.mocked(searchArtists).mockClear()
+    vi.mocked(getSearchSources).mockResolvedValue({ sources: [] })
+    vi.mocked(searchArtists).mockResolvedValue({ results: [] })
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nProvider>
+          <SearchPage />
+        </I18nProvider>
+      </QueryClientProvider>,
+    )
+    const input = screen.getByRole('searchbox')
+    for (const value of ['bo', 'boa', 'boar', 'board', 'boards']) {
+      fireEvent.change(input, { target: { value } })
+    }
+    await waitFor(() => expect(searchArtists).toHaveBeenCalled())
+    expect(searchArtists).toHaveBeenCalledExactlyOnceWith(
+      'boards',
+      undefined,
+      expect.any(AbortSignal),
+    )
+  })
+
   it('shows experimental sources with badges when the source catalog includes them', async () => {
     vi.mocked(getSearchSources).mockResolvedValue({
       sources: [

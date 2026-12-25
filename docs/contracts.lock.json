@@ -289,14 +289,14 @@
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
         "src/server/helpers/openapi-doc.ts": "f52a037eb8844731eeff5e69436dba89af7f0f052e51e770cf143bde37bcb3c1",
-        "src/server/helpers/openapi-routes.ts": "003a158c2c6af4afb5eccc93af33484cb5f72fa3169ee1b3229c5783ced4014d",
+        "src/server/helpers/openapi-routes.ts": "893ff561f4166d990379b7150d212cd2df108bf6cb1960b07c72c27f19f52eba",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
         "src/server/helpers/preferences.ts": "2e693995349198c8a7d223105d63c78c281c08a163526957881e93bbd2b74510",
         "src/server/helpers/problem.ts": "850d10b3ead7cfcb6a9dd8b0169bc0c7a6f754b52eb7a953d74d28e43d04e61c",
         "src/server/helpers/require-user.ts": "d70b0dabfe1b55c745a00cbb977a7d90662c6d5e56e22ec8d84823d377ed8583",
-        "src/server/index.ts": "83a7af07c651f77e9aec84e618e36345726a5ac67631f6a34f4c758720d7bfe7",
+        "src/server/index.ts": "6246d28322939eb162d7d361dc643b33623ea53f3e1ff470b43941d60ae56d7d",
         "src/server/locale.ts": "2e52932685cf6fc9d626849248ae7eb3364d10566f7c969e20e0edd8a51a755c",
         "src/server/maintenance.ts": "3dcac7c46cd99416ad477206550eb4a04f9f12e9bd7958412f38d4376148fb20",
         "src/server/routes/album-blocks.ts": "7d94918c9afa52da9a861f622332d7f1212931931126d8b8f021ba56023f9839",
@@ -321,7 +321,7 @@
         "src/server/routes/pipeline.ts": "12ed3ed750e0a5df3fbdc7582398f951cbcda896df46fada25aa6a9709ef52ab",
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "ca0bed1f64a888f9b745e0a4786ca4bd57aac3b6094ae43eea6ddf51f77e6710",
-        "src/server/routes/search.ts": "b4bfb05b2ad246ee6ba17d6c1d28f8185b68188fa667c5d39fa998bec5d1203c",
+        "src/server/routes/search.ts": "4934618d01043c54769426776922d3472a79a6ddfdbc462b9b92aff5283898e6",
         "src/server/routes/settings.ts": "b57c3c451a481dc2c9db983324d3ad9cfcd76281a5eecf93eacf9ec13dca3181",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
         "src/server/routes/subscriptions.ts": "77fb5edc614cceed10db76e8cd3a19deed7f6267d6ccd906bcc8780fd112a674",
@@ -349,14 +349,14 @@
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "e54f93a947d404bf0702a64351bb2db4bced94d66000a5a4c15d1a98b17eb6bf",
+      "digest": "082db9f238b6b32319626e5760fb0f32ff029f1dfbb18ed6a8576f544bb256e2",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "the scan route passes a recommendation lookup to auto-approve; no request or response change",
+        "outcome": "docs-updated",
+        "docs": ["docs/API.md", "CHANGELOG.md"],
+        "note": "Artist search is limited to 60 requests per minute per user and cancels source work on timeout or disconnect; documented in the API reference and changelog.",
         "breaking": "none",
         "migration": "",
-        "digest": "e54f93a947d404bf0702a64351bb2db4bced94d66000a5a4c15d1a98b17eb6bf"
+        "digest": "082db9f238b6b32319626e5760fb0f32ff029f1dfbb18ed6a8576f544bb256e2"
       }
     },
     "interface": {
@@ -495,7 +495,7 @@
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
         "src/web/hooks/use-swipe.ts": "d17f0c75cd42e8d91e31585bcf7d3ed9e5fbe939093a030d25cf2ce41adef250",
         "src/web/index.css": "3a28e9600a1c4aad2cb61ac84d22e748eddc60d610b840ddddf36aa5e9bd607b",
-        "src/web/lib/api.ts": "78869fa11c84e3a3bdc261e919053c3e87e9093fb68e1ea7e6cf3cbc4c11bfd3",
+        "src/web/lib/api.ts": "cc387dc6eefc80c13a908439d2d10de6f13303be9972d72a6c9ccb4641516618",
         "src/web/lib/apple-music.ts": "95f57c9fdf0f3499cbdeaa55766e62e205147cf12c608fdaa2be527dd15a194d",
         "src/web/lib/approval.ts": "0c9308835f714b2815ccde73e6a0286037b6d0ea65dfd3778738e81736f04f14",
         "src/web/lib/constants.ts": "caf03680f9edcca8f43ae1c6201e34a73c4a7a9f4a8a74f3c291eb043d7ef928",
@@ -532,7 +532,7 @@
         "src/web/pages/library.tsx": "562ae854c00762927b11cb79018dc9708001af940eabe49b9799955158fc6e71",
         "src/web/pages/playlist-detail.tsx": "a94d75ee56fcd1bac87d813616d8d417d8d11e4fb4b4d1103341339c5e22999d",
         "src/web/pages/playlists.tsx": "c0307556923a04379f4a4abdd385ef324f45715ec6a8e5bd3fee2ac2246616d2",
-        "src/web/pages/search.tsx": "acc6f09b8c4d79d8167ace54404a4e46db01c06c95123ef9e902ef0d16f8f2e7",
+        "src/web/pages/search.tsx": "54a18b4d3652d1fa11559806577086103e78cf2ceaa837e85732e2760039e42c",
         "src/web/pages/settings/account-tab.tsx": "e6edcdb0bf6ef7c9ed0756efff69ee6bfbc06f9536143e9a9278ac4905c2eb61",
         "src/web/pages/settings/artist-images-card.tsx": "78d64e3e7c14ac2aeb6d2295a5bcdd949d812b202184bca5bf884bfbfe35a2e9",
         "src/web/pages/settings/auth-tab.tsx": "4a90161e7b320ddaaef920ff178c2dc1d159007bcd578c7ec857af182ca64c92",
@@ -556,14 +556,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "eb8cebf9039af59c0dfad4d87b99ec5fcbe804c8819f664dd571c8c9e4888541",
+      "digest": "a79fe38aa1e9e9b1809436eb094c5c2d580cd70e57eefcdbcac46f6df2413771",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md"],
-        "note": "Document Music Assistant favorites, similar artists, approve on favorite and the cover refresh.",
+        "docs": ["CHANGELOG.md"],
+        "note": "The search page waits 300 ms after typing before it searches and cancels superseded requests; no text or layout changes.",
         "breaking": "none",
         "migration": "",
-        "digest": "eb8cebf9039af59c0dfad4d87b99ec5fcbe804c8819f664dd571c8c9e4888541"
+        "digest": "a79fe38aa1e9e9b1809436eb094c5c2d580cd70e57eefcdbcac46f6df2413771"
       }
     },
     "features": {
@@ -574,13 +574,13 @@
         "src/core/clients/apple-preview.ts": "ad301d19f3cf1f44a9d50fab84214a1245147637cfb85dea08528d57ce5cf066",
         "src/core/clients/audiodb.ts": "fbc94fd431033224a093ef0d79691a9187339ee9ee992eb46d89caa065f9c801",
         "src/core/clients/audiomuse.ts": "8a3449ccde85f583a709e0a396996746b44fb7dc0c5606d7bb4134443b17d2d1",
-        "src/core/clients/bandcamp.ts": "7ca5e968ea34da9199108b0feff8d33d90752a721752fa9b5f6855bfb8e08729",
+        "src/core/clients/bandcamp.ts": "301acbc428ade4971fcf8f1a47046e6f1f64d6f09f0d40873f8c71858b584685",
         "src/core/clients/deezer-user.ts": "cb4c0abf9263b2bed6b6bf8e5a9867ea49f62759bee3fb269971b182d5652f01",
         "src/core/clients/deezer.ts": "a01af87c74dbd88b6cf3c3b52fc0a4fb0acee8e198204be682a7ff734427549b",
         "src/core/clients/discogs.ts": "7f7a7631fcc0be4847f8f3134099ff6006d0f233c794b1c153861f95f9561abe",
         "src/core/clients/emby.ts": "af5c6a9acea411ad7c0127b769f9099e224b59fb42e01dfd2c31db2227769872",
         "src/core/clients/fanart.ts": "d01e3b7138cdcc7b29c19e6f670678fbdca818c3b7eb63f75300da6849c5d1c1",
-        "src/core/clients/http.ts": "620b9072cc310a99a5878cefbc2a6cccb173deea4bb99ed32afa5fa404ed74c4",
+        "src/core/clients/http.ts": "707ff42636d8061f0e5eef9e33c6e443495b80d9ebb50beb41441dd38e77c1c1",
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
         "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
@@ -662,6 +662,7 @@
         "src/core/library/types.ts": "fa19ec5162fcfadb2ce061f938e4afe73fe1f076c6f359ad97935f47e2f35bbe",
         "src/core/lifecycle.ts": "ebff2573fe7b8faf00e868d1c58c5fa26e10c4f32b0c179e2d8638bcab61067b",
         "src/core/net/guarded-fetch.ts": "ea7d6c19c902d460d911fae21dcbd338ac5d4a5254ca06241fada9da41afbb50",
+        "src/core/net/read-capped.ts": "0d7376268249bfcd994b1027d8dbacdba1d2dd264551b89ac14e37efc4ec62aa",
         "src/core/notifications/album-ready.ts": "b235b4830bf5e026d03c66adf011a91f21716d301a8cbcb59d08ebb42912fa83",
         "src/core/notifications/channels/apprise.ts": "e7e4f6a6f17c8b4b712c520c5382ea17196ebb27cae60f32c55be471c96255d9",
         "src/core/notifications/channels/ntfy.ts": "5c5b7747a209a1f7f557a2e2f956d908f480372269a8185223eedf91ac77a0bb",
@@ -736,11 +737,11 @@
         "src/core/scrobbler-write-back.ts": "23f0bcdd53b4e7d93a698b6764bdb9420355cb112b76690311381262b83334e5",
         "src/core/search/catalog.ts": "25f07b63544c954435e9ce1d2b908137f4aac834613893a9f33f6ba86780eca4",
         "src/core/search/enrich.ts": "f9338f83f54adffc5557e715b10b977e1b203f1a222ba788611789a27eee37ab",
-        "src/core/search/multi-source.ts": "8a3b7b691636878ded6d2a6a424c227f7d9acb56b313df242c3e5909070ea768",
+        "src/core/search/multi-source.ts": "bf99e72201df5de71a483019dff33517c449045012cade3d72ead8a08477ade1",
         "src/core/search/relevance.ts": "1cb5314282187c74d205e7db0fce7d7b85e01053cba8b35d56f5b7cbab1b2e3f",
         "src/core/search/sources/bandcamp.ts": "8600f3f41d1b4937a4fc2540082669e6193d445e6b3e6672ff5ea5c82cb11199",
         "src/core/search/sources/deezer.ts": "1658c028a61594689096c4aa9ad1a7cec3c37fbdc7739532834e5f070eefa8d8",
-        "src/core/search/sources/musicbrainz.ts": "f4c5eb6576fab2a3446f2e48ab69b50463289f4561dededfb3dc80154574c465",
+        "src/core/search/sources/musicbrainz.ts": "9b68c1d4b39d260cd786d081409e7403e324aff58b695e77e3cbf32b9d75f745",
         "src/core/search/sources/spotify.ts": "0596bb7aa58f2e49e8bd83809f52baa1122b1d686f5be5fda1cfc51a09fcc2c4",
         "src/core/search/sources/tidal.ts": "9cb3766d9e888589153a75f904f49eee0d6586612ef078cd488e992e80f0ee38",
         "src/core/sleep.ts": "3352e179fc1eba280f637324234c8dbed6e670bd0dc60ecb31fa9e2450ca7955",
@@ -797,17 +798,17 @@
         "src/core/types.ts": "50824fe3e91ee6f647d49b3eae0feb2adbf63d6782e9256375b2dff7ed65ff17",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
         "src/core/validation.ts": "c67443ddbaa236bfbe3d31c29668531e20fce1c7cb53b206c2e392ac419d8af1",
-        "src/index.ts": "a2c89a39fec612ed0beb904dff1c6ca1aa6478e45612a5eeb5e6f629d4dc6879",
+        "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "8389f986fe7bf8c875b8dc431bf76bf5436344be1fbf0cb7ac10b816eb771203",
+      "digest": "513aef9c8b69a25029f806a23e1cb66162d0edf383e2666f7f61cc02b344792f",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "changelog covers rejections made during a running auto-approve",
+        "docs": ["CHANGELOG.md", "docs/API.md"],
+        "note": "Search sources receive an abort signal, and response bodies from address-checked targets are limited to 64 MiB.",
         "breaking": "none",
         "migration": "",
-        "digest": "8389f986fe7bf8c875b8dc431bf76bf5436344be1fbf0cb7ac10b816eb771203"
+        "digest": "513aef9c8b69a25029f806a23e1cb66162d0edf383e2666f7f61cc02b344792f"
       }
     },
     "deployment": {
