@@ -722,7 +722,7 @@
         "src/core/plugins/spotify.ts": "11c70bd47b76b3599b9b49de420505371338db38af689d4a7213df8d1b7ead5d",
         "src/core/plugins/subsonic.ts": "bcfe9ead0bda81542a653fede71e48c6442f36253dbbd62a2927e73cc0621d1a",
         "src/core/plugins/types.ts": "4a8b5e75abee2b0538174a754a7eb31799bde76f46f7960f9cc1938be55655f3",
-        "src/core/providers/anthropic.ts": "6ae2f50b49b4d374167fe29a9cac7fdb3f9c9be76faf546804ce5a32e51eb28b",
+        "src/core/providers/anthropic.ts": "cb2089ace7a89c9732baa26c334aebfd921319c716416ccba1e520d8f8ccf6ce",
         "src/core/providers/gemini.ts": "a72a215dc47829ff5c8ebe89cd11075cc7aa90085163718a4bd15abb257cdf80",
         "src/core/providers/ollama.ts": "4a15373a3fd24a64a536af6b07d4327ea2b41853c099ea3aee93eaf38a74b474",
         "src/core/providers/openai-compatible.ts": "b3ba55273c7c5c7439018ea746df8ba9590ab036c31a6f36cb9d6484f011d170",
@@ -801,14 +801,14 @@
         "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "513aef9c8b69a25029f806a23e1cb66162d0edf383e2666f7f61cc02b344792f",
+      "digest": "936f1e360e36d64c76da3f866997e12defa1a3c22fb4e9571507a5d86777fb4b",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "docs/API.md"],
-        "note": "Search sources receive an abort signal, and response bodies from address-checked targets are limited to 64 MiB.",
+        "docs": ["CHANGELOG.md"],
+        "note": "Raise the Anthropic output token limit from 4096 to 16000 and report a reply cut off at the limit.",
         "breaking": "none",
         "migration": "",
-        "digest": "513aef9c8b69a25029f806a23e1cb66162d0edf383e2666f7f61cc02b344792f"
+        "digest": "936f1e360e36d64c76da3f866997e12defa1a3c22fb4e9571507a5d86777fb4b"
       }
     },
     "deployment": {
