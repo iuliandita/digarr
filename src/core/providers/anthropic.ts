@@ -128,8 +128,14 @@ export class AnthropicProvider implements RecommendationProvider {
       return readRecommendations(response)
     } catch (err) {
       // `auto` does not guarantee the tool call. When the reply has neither
-      // the call nor a parseable array, ask once more before giving up.
-      if (response.content.some((block) => block.type === 'tool_use')) throw err
+      // the call nor a parseable array, ask once more before giving up. A reply
+      // cut off at the token limit would likely be cut off again.
+      if (
+        response.stop_reason === 'max_tokens' ||
+        response.content.some((block) => block.type === 'tool_use')
+      ) {
+        throw err
+      }
       return readRecommendations(await this.createMessage(params))
     }
   }
