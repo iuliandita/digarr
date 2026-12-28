@@ -280,11 +280,12 @@ describe('AnthropicProvider', () => {
       expect(args.max_tokens).toBe(16_000)
     })
 
-    test('says so when the output token limit cut the tool call short', async () => {
-      mockCreate.mockResolvedValueOnce({
-        stop_reason: 'max_tokens',
-        content: [{ type: 'tool_use', name: 'emit_recommendations', input: {} }],
-      })
+    test.each([
+      ['during the tool call', { type: 'tool_use', name: 'emit_recommendations', input: {} }],
+      ['while thinking', { type: 'thinking', thinking: '', signature: 'sig' }],
+      ['during a text answer', { type: 'text', text: 'Here are some' }],
+    ])('reports a reply cut off %s without retrying', async (_when, block) => {
+      mockCreate.mockResolvedValueOnce({ stop_reason: 'max_tokens', content: [block] })
 
       await expect(provider.getRecommendations(sampleProfile)).rejects.toThrow(
         'cut off at the 16000 output token limit',
