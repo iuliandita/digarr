@@ -264,6 +264,34 @@ describe('AnthropicProvider', () => {
       expect(mockCreate).toHaveBeenCalledOnce()
     })
 
+    test('leaves room for thinking on top of the recommendation list', async () => {
+      mockCreate.mockResolvedValueOnce({
+        content: [
+          {
+            type: 'tool_use',
+            name: 'emit_recommendations',
+            input: { recommendations: sampleRecommendations },
+          },
+        ],
+      })
+
+      await provider.getRecommendations(sampleProfile)
+      const args = mockCreate.mock.calls[0]?.[0] as { max_tokens: number }
+      expect(args.max_tokens).toBe(16_000)
+    })
+
+    test('says so when the output token limit cut the tool call short', async () => {
+      mockCreate.mockResolvedValueOnce({
+        stop_reason: 'max_tokens',
+        content: [{ type: 'tool_use', name: 'emit_recommendations', input: {} }],
+      })
+
+      await expect(provider.getRecommendations(sampleProfile)).rejects.toThrow(
+        'cut off at the 16000 output token limit',
+      )
+      expect(mockCreate).toHaveBeenCalledOnce()
+    })
+
     test('parses a text answer that follows a thinking block', async () => {
       mockCreate.mockResolvedValueOnce({
         content: [
