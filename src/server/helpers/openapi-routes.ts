@@ -1220,6 +1220,7 @@ const routeCatalog: RouteSpec[] = [
       limitQuery(),
       q('sources', str, 'Comma-separated source IDs from /api/v1/search/sources.'),
     ],
+    rateLimit: '60/min',
     errors: { '500': 'Search failed.' },
   },
   {

@@ -4,7 +4,9 @@ import { Hono } from 'hono'
 import { describe, expect, it, vi } from 'vitest'
 import type { SearchSourceDescriptor } from '@/core/search/catalog'
 import type { MergedSearchResult } from '@/core/search/multi-source'
+import { createSession } from '@/core/sessions'
 import { type SearchDeps, searchRoutes } from '@/server/routes/search'
+import { createTestApp } from '../../helpers/test-app'
 
 function makeResult(name: string): MergedSearchResult {
   return {
@@ -168,5 +170,26 @@ describe('GET /api/v1/search', () => {
     expect(res.status).toBe(500)
     const body = (await res.json()) as { error: string }
     expect(body.error).toBe('Search failed')
+  })
+})
+
+describe('GET /api/v1/search rate limit', () => {
+  it('allows 60/min per user and leaves the source list and other users alone', async () => {
+    const search = makeDeps()
+    const { app } = createTestApp({ search })
+    await createSession(1, 'search-session')
+    await createSession(2, 'other-search-session')
+    const get = (path: string, token = 'search-session') =>
+      app.request(path, { headers: { Authorization: `Bearer ${token}` } })
+
+    for (let i = 0; i < 60; i += 1) {
+      expect((await get(`/api/v1/search?q=artist${i}`)).status).toBe(200)
+    }
+    const limited = await get('/api/v1/search?q=one-more')
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('Retry-After')).toBeTruthy()
+    expect(search.search).toHaveBeenCalledTimes(60)
+    expect((await get('/api/v1/search/sources')).status).toBe(200)
+    expect((await get('/api/v1/search?q=other', 'other-search-session')).status).toBe(200)
   })
 })

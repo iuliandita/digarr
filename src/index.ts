@@ -1447,7 +1447,10 @@ const app = createApp({
       }
 
       const filtered = opts?.sources ? sources.filter((s) => opts.sources?.includes(s.id)) : sources
-      const merged = await multiSourceSearch(query, filtered, { limit: opts?.limit })
+      const merged = await multiSourceSearch(query, filtered, {
+        limit: opts?.limit,
+        signal: opts?.signal,
+      })
 
       return enrichSearchResultsWithImages(merged, {
         getCachedImages: async (mbids) => {

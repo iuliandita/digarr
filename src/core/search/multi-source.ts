@@ -7,7 +7,7 @@ export type SearchSource = {
   name: string
   available: boolean
   stability?: 'stable' | 'experimental'
-  search(query: string, limit: number): Promise<SearchResult[]>
+  search(query: string, limit: number, signal?: AbortSignal): Promise<SearchResult[]>
 }
 
 export type SearchResult = {
@@ -49,6 +49,7 @@ type SearchOptions = {
   limit?: number
   libraryMbids?: Set<string>
   recMbids?: Set<string>
+  signal?: AbortSignal
 }
 
 const SOURCE_TIMEOUT_MS = 5000
@@ -95,13 +96,30 @@ function mergeInto(target: MergedSearchResult, extra: MergedSearchResult): void 
   target.inRecommendations = target.inRecommendations || extra.inRecommendations
 }
 
-async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error(`Search source timed out after ${ms}ms`)), ms),
-    ),
-  ])
+async function searchWithTimeout(
+  source: SearchSource,
+  query: string,
+  limit: number,
+  callerSignal?: AbortSignal,
+): Promise<SearchResult[]> {
+  callerSignal?.throwIfAborted()
+  const timeout = new AbortController()
+  const timer = setTimeout(
+    () => timeout.abort(new Error(`Search source timed out after ${SOURCE_TIMEOUT_MS}ms`)),
+    SOURCE_TIMEOUT_MS,
+  )
+  const signal = callerSignal ? AbortSignal.any([callerSignal, timeout.signal]) : timeout.signal
+  try {
+    // Raced because a source may ignore the signal.
+    return await Promise.race([
+      source.search(query, limit, signal),
+      new Promise<never>((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 export async function multiSourceSearch(
@@ -124,17 +142,21 @@ export async function multiSourceSearch(
     availableSources.map((source) =>
       queue.add(async () => {
         try {
-          const results = await withTimeout(
-            source.search(query, Math.max(limit, SOURCE_FETCH_FLOOR)),
-            SOURCE_TIMEOUT_MS,
+          const results = await searchWithTimeout(
+            source,
+            query,
+            Math.max(limit, SOURCE_FETCH_FLOOR),
+            opts?.signal,
           )
           allResults.push(...results)
         } catch (err: unknown) {
+          if (opts?.signal?.aborted) return
           console.warn(`[search] source "${source.id}" failed:`, errMsg(err))
         }
       }),
     ),
   )
+  opts?.signal?.throwIfAborted()
 
   // Merge results: key by MBID when available, lowercase-trimmed name as fallback
   const byKey = new Map<string, MergedSearchResult>()

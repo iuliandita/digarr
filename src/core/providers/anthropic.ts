@@ -57,6 +57,11 @@ const RECOMMENDATION_INPUT_SCHEMA = toStrictSchema(
 
 const DEFAULT_MODEL = 'claude-haiku-4-5-20251001'
 
+// Thinking counts toward this limit, and newer models think by default. A
+// reply that reaches it stops mid-list. Only generated tokens are billed, so
+// the headroom is free; above about 21,000 the SDK requires streaming.
+const MAX_OUTPUT_TOKENS = 16_000
+
 export class AnthropicProvider implements RecommendationProvider {
   private client: Anthropic
   private model: string
@@ -89,7 +94,7 @@ export class AnthropicProvider implements RecommendationProvider {
 
     const params: Anthropic.MessageCreateParamsNonStreaming = {
       model: this.model,
-      max_tokens: 4096,
+      max_tokens: MAX_OUTPUT_TOKENS,
       system: [
         ...(useCachedPrelude
           ? [
@@ -123,8 +128,14 @@ export class AnthropicProvider implements RecommendationProvider {
       return readRecommendations(response)
     } catch (err) {
       // `auto` does not guarantee the tool call. When the reply has neither
-      // the call nor a parseable array, ask once more before giving up.
-      if (response.content.some((block) => block.type === 'tool_use')) throw err
+      // the call nor a parseable array, ask once more before giving up. A reply
+      // cut off at the token limit would likely be cut off again.
+      if (
+        response.stop_reason === 'max_tokens' ||
+        response.content.some((block) => block.type === 'tool_use')
+      ) {
+        throw err
+      }
       return readRecommendations(await this.createMessage(params))
     }
   }
@@ -153,6 +164,18 @@ export class AnthropicProvider implements RecommendationProvider {
 }
 
 function readRecommendations(response: Anthropic.Message): AiRecommendation[] {
+  try {
+    return parseRecommendations(response)
+  } catch (err) {
+    if (response.stop_reason !== 'max_tokens') throw err
+    throw new Error(
+      `Anthropic reply was cut off at the ${MAX_OUTPUT_TOKENS} output token limit before the recommendations were complete`,
+      { cause: err },
+    )
+  }
+}
+
+function parseRecommendations(response: Anthropic.Message): AiRecommendation[] {
   const toolUse = response.content.find((block) => block.type === 'tool_use')
   if (toolUse && toolUse.type === 'tool_use') {
     return validateAiRecommendations(toolUse.input)

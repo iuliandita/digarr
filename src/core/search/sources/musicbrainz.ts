@@ -27,15 +27,15 @@ export function selectMusicBrainzGenres(tags: MBTag[]): string[] {
 }
 
 export function createMusicBrainzSearchSource(mbClient: {
-  searchArtist(query: string): Promise<unknown>
+  searchArtist(query: string, options?: { signal?: AbortSignal }): Promise<unknown>
 }): SearchSource {
   return {
     id: 'musicbrainz',
     name: 'MusicBrainz',
     available: true,
 
-    async search(query: string, limit: number): Promise<SearchResult[]> {
-      const raw = await mbClient.searchArtist(query)
+    async search(query: string, limit: number, signal?: AbortSignal): Promise<SearchResult[]> {
+      const raw = await mbClient.searchArtist(query, { signal })
       const data = raw as MBSearchResult
       const tagVotes = (tags: MBTag[] = []) =>
         tags.reduce((sum, t) => sum + Math.max(0, t.count), 0)

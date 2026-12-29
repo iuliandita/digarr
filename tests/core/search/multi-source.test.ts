@@ -50,8 +50,16 @@ describe('multiSourceSearch', () => {
     // Genres should be merged (deduped)
     expect(results[0]?.genres).toContain('trip-hop')
     expect(results[0]?.genres).toContain('downtempo')
-    expect(src1.search).toHaveBeenCalledWith('portishead', expect.any(Number))
-    expect(src2.search).toHaveBeenCalledWith('portishead', expect.any(Number))
+    expect(src1.search).toHaveBeenCalledWith(
+      'portishead',
+      expect.any(Number),
+      expect.any(AbortSignal),
+    )
+    expect(src2.search).toHaveBeenCalledWith(
+      'portishead',
+      expect.any(Number),
+      expect.any(AbortSignal),
+    )
   })
 
   it('deduplicates by lowercase name when MBID missing', async () => {
@@ -437,5 +445,52 @@ describe('multiSourceSearch', () => {
     ])
     const results = await multiSourceSearch(query, [src], { limit: 1 })
     expect(results.map((r) => r.mbid)).toEqual([mbid1])
+  })
+})
+
+describe('multiSourceSearch cancellation', () => {
+  function stalledSource() {
+    const signals: AbortSignal[] = []
+    const source: SearchSource = {
+      ...makeSource('stalled', []),
+      search: (_query, _limit, signal) => {
+        if (signal) signals.push(signal)
+        return new Promise(() => {})
+      },
+    }
+    return { source, signals }
+  }
+
+  it('aborts a source that passes the timeout', async () => {
+    vi.useFakeTimers()
+    try {
+      const { source, signals } = stalledSource()
+      const pending = multiSourceSearch('slow', [source])
+      await vi.advanceTimersByTimeAsync(5000)
+      await expect(pending).resolves.toEqual([])
+      expect(signals[0]?.aborted).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('aborts running sources and skips waiting ones when the caller disconnects', async () => {
+    const running = [stalledSource(), stalledSource(), stalledSource()]
+    const waiting = makeSource('waiting', [])
+    const caller = new AbortController()
+    const pending = multiSourceSearch('gone', [...running.map((r) => r.source), waiting], {
+      signal: caller.signal,
+    })
+    await vi.waitFor(() => expect(running.every((r) => r.signals.length === 1)).toBe(true))
+    caller.abort()
+    await expect(pending).rejects.toThrow()
+    expect(running.every((r) => r.signals[0]?.aborted)).toBe(true)
+    expect(waiting.search).not.toHaveBeenCalled()
+  })
+
+  it('hands the signal to the MusicBrainz client', async () => {
+    const searchArtist = vi.fn(async () => ({ artists: [] }))
+    await multiSourceSearch('burial', [createMusicBrainzSearchSource({ searchArtist })])
+    expect(searchArtist).toHaveBeenCalledWith('burial', { signal: expect.any(AbortSignal) })
   })
 })
