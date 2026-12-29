@@ -46,7 +46,7 @@
     "@fontsource-variable/roboto-flex": "^6.0.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/react-query": "^5.108.10",
+    "@tanstack/react-query": "^5.109.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/bun": "^1.5.0",
