@@ -2,17 +2,18 @@
 
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SpotifyPlaylistPicker } from '@/web/components/spotify-playlist-picker'
 import * as api from '@/web/lib/api'
 import { I18nProvider } from '@/web/lib/i18n'
 import { createTestQueryClient } from '../helpers/query'
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }))
 vi.mock('@/web/lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/web/lib/api')>()),
   listSpotifyPlaylists: vi.fn(),
-  importSpotifyPlaylist: vi.fn(),
+  importSpotifyPlaylists: vi.fn(),
 }))
 
 const mocked = vi.mocked(api)
@@ -61,10 +62,11 @@ beforeEach(() => {
       },
     ],
   })
-  mocked.importSpotifyPlaylist.mockResolvedValue({
+  mocked.importSpotifyPlaylists.mockResolvedValue({
     message: 'started',
-    subscriptionId: 1,
-    created: true,
+    subscriptionIds: [1, 2],
+    created: 2,
+    failedPlaylistIds: [],
   })
 })
 
@@ -84,21 +86,52 @@ describe('SpotifyPlaylistPicker', () => {
     expect(screen.getByRole('checkbox', { name: /Someone Else/ })).not.toBeChecked()
 
     fireEvent.click(screen.getByRole('button', { name: 'Import Playlist' }))
-    await waitFor(() => {
-      expect(mocked.importSpotifyPlaylist).toHaveBeenCalledWith('owned')
-      expect(mocked.importSpotifyPlaylist).toHaveBeenCalledWith('collab')
-    })
-    expect(mocked.importSpotifyPlaylist).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(toast.success).toHaveBeenCalled())
+    expect(mocked.importSpotifyPlaylists).toHaveBeenCalledOnce()
+    expect(mocked.importSpotifyPlaylists.mock.calls[0]?.[0]).toMatchObject([
+      { id: 'owned', name: 'Road trip' },
+      { id: 'collab', name: 'Shared mix' },
+    ])
   })
 
-  it('asks the user to reconnect when playlist listing fails', async () => {
-    mocked.listSpotifyPlaylists.mockRejectedValue(new Error('forbidden'))
+  it('keeps the playlists that could not be started selected', async () => {
+    mocked.importSpotifyPlaylists.mockResolvedValue({
+      message: 'started',
+      subscriptionIds: [1],
+      created: 1,
+      failedPlaylistIds: ['collab'],
+    })
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: 'Select playlists' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Import Playlist' }))
+
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith(
+        'Started 1 of 2 playlist imports. The rest are still selected.',
+      ),
+    )
+    expect(screen.getByRole('checkbox', { name: /Shared mix/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Road trip/ })).not.toBeChecked()
+  })
+
+  it('closes on Escape', async () => {
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: 'Select playlists' }))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('checkbox', { name: 'Select all' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      403,
+      'Could not load Spotify playlists. Disconnect and reconnect Spotify to grant playlist access.',
+    ],
+    [500, 'Could not load Spotify playlists. Try again later, or paste a playlist URL.'],
+  ])('explains a %i listing failure', async (status, message) => {
+    mocked.listSpotifyPlaylists.mockRejectedValue(new api.ApiError(status, { error: 'nope' }))
     mount()
 
-    expect(
-      await screen.findByText(
-        'Could not load Spotify playlists. Disconnect and reconnect Spotify to grant playlist access.',
-      ),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(message)).toBeInTheDocument()
   })
 })

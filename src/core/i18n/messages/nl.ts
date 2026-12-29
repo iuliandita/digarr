@@ -1279,6 +1279,10 @@ export const nl = {
   'settings.spotifyPlaylistsEmpty': 'Geen afspeellijsten gevonden op dit Spotify-account',
   'settings.spotifyPlaylistsFailed':
     'Spotify-afspeellijsten konden niet worden geladen. Verbreek de Spotify-koppeling en koppel opnieuw om toegang tot afspeellijsten te geven.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Spotify-afspeellijsten konden niet worden geladen. Probeer het later opnieuw of plak de URL van een afspeellijst.',
+  'settings.spotifyPlaylistsPartial':
+    'Import van {0} van de {1} afspeellijsten gestart. De rest is nog geselecteerd.',
   'settings.spotifyPlaylistTracks': '{0} nummers',
   'settings.spotifyPlaylistCannotImport':
     'Alleen afspeellijsten die van jou zijn of waaraan je meewerkt, kunnen worden geïmporteerd',

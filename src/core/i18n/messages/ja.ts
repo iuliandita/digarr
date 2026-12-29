@@ -1263,6 +1263,10 @@ export const ja = {
   'settings.spotifyPlaylistsEmpty': 'この Spotify アカウントにプレイリストはありません',
   'settings.spotifyPlaylistsFailed':
     'Spotify のプレイリストを読み込めませんでした。プレイリストへのアクセスを許可するには、Spotify を切断して再接続してください。',
+  'settings.spotifyPlaylistsUnavailable':
+    'Spotify のプレイリストを読み込めませんでした。後でもう一度試すか、プレイリストの URL を貼り付けてください。',
+  'settings.spotifyPlaylistsPartial':
+    '{1} 件中 {0} 件のプレイリストの取り込みを開始しました。残りは選択されたままです。',
   'settings.spotifyPlaylistTracks': '{0} 曲',
   'settings.spotifyPlaylistCannotImport':
     '所有しているか共同編集しているプレイリストだけをインポートできます',

@@ -192,7 +192,8 @@ describe('createSpotifyClient', () => {
                 name: 'Mine',
                 collaborative: false,
                 owner: { id: 'user-1', display_name: 'Listener' },
-                tracks: { total: 12 },
+                items: { total: 12 },
+                tracks: { total: 99 },
                 images: [{ url: 'https://img.test/owned' }],
               },
               {
@@ -207,7 +208,6 @@ describe('createSpotifyClient', () => {
                 name: 'Someone Else',
                 collaborative: false,
                 owner: { id: 'user-3', display_name: 'Other' },
-                tracks: { total: 8 },
               },
               { id: '', name: 'Broken' },
             ],
@@ -259,7 +259,7 @@ describe('createSpotifyClient', () => {
       {
         id: 'followed',
         name: 'Someone Else',
-        trackCount: 8,
+        trackCount: null,
         ownerId: 'user-3',
         ownerName: 'Other',
         collaborative: false,

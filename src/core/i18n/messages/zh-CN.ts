@@ -1174,6 +1174,9 @@ export const zhCN = {
   'settings.spotifyPlaylistsEmpty': '此 Spotify 帐户中没有播放列表',
   'settings.spotifyPlaylistsFailed':
     '无法加载 Spotify 播放列表。请断开并重新连接 Spotify 以授予播放列表访问权限。',
+  'settings.spotifyPlaylistsUnavailable':
+    '无法加载 Spotify 播放列表。请稍后重试，或粘贴播放列表 URL。',
+  'settings.spotifyPlaylistsPartial': '已开始导入 {1} 个播放列表中的 {0} 个。其余仍保持选中。',
   'settings.spotifyPlaylistTracks': '{0} 首曲目',
   'settings.spotifyPlaylistCannotImport': '只能导入你拥有或参与协作的播放列表',
   'settings.spotifyPlaylistOrPaste': '或粘贴播放列表 URL 或 ID',

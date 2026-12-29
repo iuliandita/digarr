@@ -1279,6 +1279,10 @@ export const ro = {
   'settings.spotifyPlaylistsEmpty': 'Nu s-au găsit playlisturi pe acest cont Spotify',
   'settings.spotifyPlaylistsFailed':
     'Playlisturile Spotify nu au putut fi încărcate. Deconectează și reconectează Spotify pentru a acorda acces la playlisturi.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Playlisturile Spotify nu au putut fi încărcate. Încearcă din nou mai târziu sau lipește URL-ul unui playlist.',
+  'settings.spotifyPlaylistsPartial':
+    'Au pornit {0} din {1} importuri de playlisturi. Celelalte sunt încă selectate.',
   'settings.spotifyPlaylistTracks': '{0} piese',
   'settings.spotifyPlaylistCannotImport':
     'Pot fi importate doar playlisturile pe care le deții sau la care colaborezi',

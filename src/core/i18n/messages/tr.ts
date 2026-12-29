@@ -1261,6 +1261,10 @@ export const tr = {
   'settings.spotifyPlaylistsEmpty': 'Bu Spotify hesabında çalma listesi bulunamadı',
   'settings.spotifyPlaylistsFailed':
     'Spotify çalma listeleri yüklenemedi. Çalma listesi erişimi vermek için Spotify bağlantısını kesip yeniden bağla.',
+  'settings.spotifyPlaylistsUnavailable':
+    "Spotify çalma listeleri yüklenemedi. Daha sonra tekrar dene veya bir çalma listesi URL'si yapıştır.",
+  'settings.spotifyPlaylistsPartial':
+    '{1} çalma listesinden {0} tanesinin içe aktarımı başladı. Kalanlar hâlâ seçili.',
   'settings.spotifyPlaylistTracks': '{0} parça',
   'settings.spotifyPlaylistCannotImport':
     'Yalnızca sahip olduğun veya birlikte çalıştığın çalma listeleri aktarılabilir',

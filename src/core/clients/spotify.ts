@@ -128,7 +128,7 @@ type SpotifyFollowedArtistsResponse = {
 export type SpotifyPlaylistSummary = {
   id: string
   name: string
-  trackCount: number
+  trackCount: number | null
   ownerId: string
   ownerName: string
   collaborative: boolean
@@ -142,7 +142,9 @@ type SpotifyUserPlaylistsResponse = {
     name?: string
     collaborative?: boolean
     owner?: { id?: string; display_name?: string | null }
-    tracks?: { total?: number }
+    items?: { total?: number } | null
+    // Deprecated by Spotify in favor of `items`.
+    tracks?: { total?: number } | null
     images?: Array<{ url?: string }>
   } | null>
   next: string | null
@@ -344,7 +346,7 @@ export function createSpotifyClient(accessToken: string, options?: { baseUrl?: s
         playlists.push({
           id,
           name,
-          trackCount: item.tracks?.total ?? 0,
+          trackCount: item.items?.total ?? item.tracks?.total ?? null,
           ownerId,
           ownerName: item.owner?.display_name?.trim() || ownerId,
           collaborative,

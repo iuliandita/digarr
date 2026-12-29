@@ -1274,6 +1274,10 @@ export const pl = {
   'settings.spotifyPlaylistsEmpty': 'Nie znaleziono playlist na tym koncie Spotify',
   'settings.spotifyPlaylistsFailed':
     'Nie udało się wczytać playlist Spotify. Rozłącz i ponownie połącz Spotify, aby przyznać dostęp do playlist.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Nie udało się wczytać playlist Spotify. Spróbuj ponownie później lub wklej adres URL playlisty.',
+  'settings.spotifyPlaylistsPartial':
+    'Rozpoczęto import {0} z {1} playlist. Pozostałe są nadal zaznaczone.',
   'settings.spotifyPlaylistTracks': '{0} utworów',
   'settings.spotifyPlaylistCannotImport':
     'Importować można tylko playlisty, które należą do ciebie lub przy których współpracujesz',

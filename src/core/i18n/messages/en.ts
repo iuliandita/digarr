@@ -1264,6 +1264,10 @@ export const en = {
   'settings.spotifyPlaylistsEmpty': 'No playlists found on this Spotify account',
   'settings.spotifyPlaylistsFailed':
     'Could not load Spotify playlists. Disconnect and reconnect Spotify to grant playlist access.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Could not load Spotify playlists. Try again later, or paste a playlist URL.',
+  'settings.spotifyPlaylistsPartial':
+    'Started {0} of {1} playlist imports. The rest are still selected.',
   'settings.spotifyPlaylistTracks': '{0} tracks',
   'settings.spotifyPlaylistCannotImport':
     'Only playlists you own or collaborate on can be imported',

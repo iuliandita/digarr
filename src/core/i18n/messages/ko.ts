@@ -1246,6 +1246,10 @@ export const ko = {
   'settings.spotifyPlaylistsEmpty': '이 Spotify 계정에서 재생목록을 찾지 못했습니다',
   'settings.spotifyPlaylistsFailed':
     'Spotify 재생목록을 불러오지 못했습니다. 재생목록 접근을 허용하려면 Spotify 연결을 해제한 뒤 다시 연결하세요.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Spotify 재생목록을 불러오지 못했습니다. 나중에 다시 시도하거나 재생목록 URL을 붙여넣으세요.',
+  'settings.spotifyPlaylistsPartial':
+    '재생목록 {1}개 중 {0}개의 가져오기를 시작했습니다. 나머지는 선택된 상태로 남아 있습니다.',
   'settings.spotifyPlaylistTracks': '{0}곡',
   'settings.spotifyPlaylistCannotImport': '소유하거나 공동 작업하는 재생목록만 가져올 수 있습니다',
   'settings.spotifyPlaylistOrPaste': '또는 재생목록 URL이나 ID를 붙여넣으세요',

@@ -1282,6 +1282,10 @@ export const ptBR = {
   'settings.spotifyPlaylistsEmpty': 'Nenhuma playlist encontrada nesta conta do Spotify',
   'settings.spotifyPlaylistsFailed':
     'Não foi possível carregar as playlists do Spotify. Desconecte e reconecte o Spotify para conceder acesso às playlists.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Não foi possível carregar as playlists do Spotify. Tente novamente mais tarde ou cole a URL de uma playlist.',
+  'settings.spotifyPlaylistsPartial':
+    '{0} de {1} importações de playlists iniciadas. As demais continuam selecionadas.',
   'settings.spotifyPlaylistTracks': '{0} faixas',
   'settings.spotifyPlaylistCannotImport':
     'Só é possível importar playlists que você possui ou nas quais colabora',

@@ -428,6 +428,11 @@ describe('subscription imports', () => {
       '/api/v1/subscriptions/import/deezer-favorites',
       '/api/v1/subscriptions/import/deezer-followed',
     ])
+    for (const [, init] of fetchMock.mock.calls as Array<[string, RequestInit]>) {
+      expect(init.method).toBe('POST')
+      expect(init.body).toBeUndefined()
+      expectCookieRequest(init, true)
+    }
   })
 
   it('lists Spotify playlists with cookie credentials', async () => {

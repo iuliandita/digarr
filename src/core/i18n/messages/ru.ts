@@ -1282,6 +1282,10 @@ export const ru = {
   'settings.spotifyPlaylistsEmpty': 'На этом аккаунте Spotify плейлисты не найдены',
   'settings.spotifyPlaylistsFailed':
     'Не удалось загрузить плейлисты Spotify. Отключи и снова подключи Spotify, чтобы выдать доступ к плейлистам.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Не удалось загрузить плейлисты Spotify. Попробуй позже или вставь URL плейлиста.',
+  'settings.spotifyPlaylistsPartial':
+    'Запущен импорт плейлистов: {0} из {1}. Остальные всё ещё выбраны.',
   'settings.spotifyPlaylistTracks': '{0} треков',
   'settings.spotifyPlaylistCannotImport':
     'Можно импортировать только плейлисты, которыми ты владеешь или в которых участвуешь',

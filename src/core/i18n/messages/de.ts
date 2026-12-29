@@ -1290,6 +1290,10 @@ export const de = {
   'settings.spotifyPlaylistsEmpty': 'Auf diesem Spotify-Konto wurden keine Playlists gefunden',
   'settings.spotifyPlaylistsFailed':
     'Spotify-Playlists konnten nicht geladen werden. Trenne Spotify und verbinde es erneut, um Playlist-Zugriff zu gewähren.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Spotify-Playlists konnten nicht geladen werden. Versuche es später erneut oder füge eine Playlist-URL ein.',
+  'settings.spotifyPlaylistsPartial':
+    '{0} von {1} Playlist-Importen gestartet. Die übrigen sind noch ausgewählt.',
   'settings.spotifyPlaylistTracks': '{0} Titel',
   'settings.spotifyPlaylistCannotImport':
     'Nur Playlists, die dir gehören oder an denen du mitarbeitest, können importiert werden',

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { importSpotifyPlaylist, listSpotifyPlaylists } from '../lib/api'
+import { ApiError, importSpotifyPlaylists, listSpotifyPlaylists } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 
 type SpotifyPlaylistPickerProps = {
@@ -17,7 +17,7 @@ export function SpotifyPlaylistPicker({ compact = false, onImported }: SpotifyPl
   const [open, setOpen] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [importing, setImporting] = useState(false)
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ['spotify-playlists'],
     queryFn: listSpotifyPlaylists,
     retry: false,
@@ -35,8 +35,15 @@ export function SpotifyPlaylistPicker({ compact = false, onImported }: SpotifyPl
     function onPointerDown(event: PointerEvent) {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
     }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [open])
 
   function togglePlaylist(playlistId: string, checked: boolean) {
@@ -54,16 +61,29 @@ export function SpotifyPlaylistPicker({ compact = false, onImported }: SpotifyPl
     if (selectedImportable.length === 0) return
     setImporting(true)
     try {
-      let createdAny = false
-      for (const playlistId of selectedImportable) {
-        const res = await importSpotifyPlaylist(playlistId)
-        if (res.created) createdAny = true
-      }
-      toast.success(
-        createdAny ? t('settings.playlistImportStarted') : t('settings.playlistImportStartedAgain'),
+      const res = await importSpotifyPlaylists(
+        playlists.filter((playlist) => selectedImportable.includes(playlist.id)),
       )
-      setSelectedIds([])
-      setOpen(false)
+      const started = res.subscriptionIds.length
+      setSelectedIds(res.failedPlaylistIds)
+      if (started === 0) {
+        toast.error(t('settings.spotifyPlaylistFailed'))
+        return
+      }
+      if (res.failedPlaylistIds.length > 0) {
+        toast.warning(
+          t('settings.spotifyPlaylistsPartial')
+            .replace('{0}', String(started))
+            .replace('{1}', String(selectedImportable.length)),
+        )
+      } else {
+        toast.success(
+          res.created > 0 || started > 1
+            ? t('settings.playlistImportStarted')
+            : t('settings.playlistImportStartedAgain'),
+        )
+        setOpen(false)
+      }
       onImported?.()
     } catch {
       toast.error(t('settings.spotifyPlaylistFailed'))
@@ -84,7 +104,11 @@ export function SpotifyPlaylistPicker({ compact = false, onImported }: SpotifyPl
       {isLoading ? (
         <p className="text-xs text-muted">{t('common.loading')}</p>
       ) : isError ? (
-        <p className="text-xs text-muted">{t('settings.spotifyPlaylistsFailed')}</p>
+        <p className="text-xs text-muted">
+          {error instanceof ApiError && error.status === 403
+            ? t('settings.spotifyPlaylistsFailed')
+            : t('settings.spotifyPlaylistsUnavailable')}
+        </p>
       ) : playlists.length === 0 ? (
         <p className="text-xs text-muted">{t('settings.spotifyPlaylistsEmpty')}</p>
       ) : (
@@ -111,6 +135,7 @@ export function SpotifyPlaylistPicker({ compact = false, onImported }: SpotifyPl
                     <input
                       type="checkbox"
                       checked={allSelected}
+                      disabled={importing}
                       ref={(node) => {
                         if (node) node.indeterminate = someSelected
                       }}
@@ -144,12 +169,14 @@ export function SpotifyPlaylistPicker({ compact = false, onImported }: SpotifyPl
                           className="rounded border-border"
                         />
                         <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
-                        <span className="shrink-0 text-xs text-muted">
-                          {t('settings.spotifyPlaylistTracks').replace(
-                            '{0}',
-                            String(playlist.trackCount),
-                          )}
-                        </span>
+                        {playlist.trackCount !== null ? (
+                          <span className="shrink-0 text-xs text-muted">
+                            {t('settings.spotifyPlaylistTracks').replace(
+                              '{0}',
+                              String(playlist.trackCount),
+                            )}
+                          </span>
+                        ) : null}
                       </label>
                     </li>
                   )

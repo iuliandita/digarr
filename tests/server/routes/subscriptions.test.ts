@@ -1,6 +1,7 @@
 // @vitest-environment node
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { HttpError } from '@/core/clients/http'
 import type { SettingsRow } from '@/db/queries/settings'
 import type { AppDependencies } from '@/server'
 import { makeDeps as makeSharedDeps } from '../../helpers/test-app'
@@ -363,6 +364,106 @@ describe('GET /api/v1/subscriptions/import/spotify-playlists', () => {
     await expect(res.json()).resolves.toEqual({ error: 'Spotify is not connected' })
     expect(mockGetUserPlaylists).not.toHaveBeenCalled()
   })
+
+  it.each([
+    [403, 403],
+    [429, 500],
+  ])('maps a Spotify %i to %i', async (upstream, expected) => {
+    mockGetOAuthToken.mockResolvedValue(connectedToken)
+    mockGetUserPlaylists.mockRejectedValueOnce(
+      new HttpError(upstream, 'nope', 'https://api.spotify.com/v1/me/playlists'),
+    )
+    const app = createTestApp(makeDeps(), USER_ID)
+
+    const res = await app.request('/api/v1/subscriptions/import/spotify-playlists')
+
+    expect(res.status).toBe(expected)
+  })
+})
+
+describe('POST /api/v1/subscriptions/import/spotify-playlists', () => {
+  const playlists = [
+    { id: 'pl1', name: 'Road trip' },
+    { id: 'pl2', name: 'Gym' },
+    { id: 'pl3', name: 'Sleep' },
+  ]
+
+  beforeEach(() => {
+    mockGetOAuthToken.mockResolvedValue({ accessToken: 'spotify-token' })
+    mockSubQueries.getSubscriptionsByUser.mockResolvedValue([
+      {
+        ...mockSub,
+        id: 7,
+        sourceType: 'spotify-playlist',
+        sourceProvider: 'spotify',
+        sourceConfig: { playlistId: 'pl2' },
+      },
+    ])
+  })
+
+  afterEach(() => {
+    mockSubQueries.createSubscription.mockReset()
+    mockSubQueries.getSubscriptionsByUser.mockReset()
+  })
+
+  const post = (app: ReturnType<typeof createTestApp>, body: unknown) =>
+    app.request('/api/v1/subscriptions/import/spotify-playlists', json(body))
+
+  it('names new schedules, reuses existing ones and reports the ones that failed', async () => {
+    mockSubQueries.createSubscription
+      .mockResolvedValueOnce({ ...mockSub, id: 11 })
+      .mockRejectedValueOnce(new Error('db down'))
+    const app = createTestApp(makeDeps(), USER_ID)
+
+    const res = await post(app, { playlists })
+
+    expect(res.status).toBe(202)
+    await expect(res.json()).resolves.toMatchObject({
+      subscriptionIds: [11, 7],
+      created: 1,
+      failedPlaylistIds: ['pl3'],
+    })
+    expect(mockSubQueries.createSubscription).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        name: 'Road trip',
+        sourceConfig: { playlistId: 'pl1', playlistName: 'Road trip' },
+      }),
+    )
+  })
+
+  it('runs the imports one at a time and continues after a failure', async () => {
+    mockSubQueries.createSubscription
+      .mockResolvedValueOnce({ ...mockSub, id: 11 })
+      .mockResolvedValueOnce({ ...mockSub, id: 12 })
+    let failFirst: (err: Error) => void = () => {}
+    const runSubscription = vi
+      .fn<(id: number) => Promise<void>>()
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            failFirst = reject
+          }),
+      )
+      .mockResolvedValue(undefined)
+    const app = createTestApp(makeDeps({ runSubscription }), USER_ID)
+
+    await post(app, { playlists })
+    expect(runSubscription.mock.calls).toEqual([[11]])
+
+    failFirst(new Error('spotify said no'))
+    await vi.waitFor(() => expect(runSubscription.mock.calls).toEqual([[11], [7], [12]]))
+  })
+
+  it.each([{ playlists: [] }, { playlists: [{ id: '../me', name: 'x' }] }])(
+    'rejects an invalid selection: %j',
+    async (body) => {
+      const app = createTestApp(makeDeps(), USER_ID)
+      const res = await post(app, body)
+      expect(res.status).toBe(400)
+      expect(mockSubQueries.createSubscription).not.toHaveBeenCalled()
+    },
+  )
 })
 
 describe('PATCH /api/v1/subscriptions/:id', () => {

@@ -1273,6 +1273,9 @@ export const uk = {
   'settings.spotifyPlaylistsEmpty': 'На цьому обліковому записі Spotify плейлистів не знайдено',
   'settings.spotifyPlaylistsFailed':
     'Не вдалося завантажити плейлисти Spotify. Відключи й знову підключи Spotify, щоб надати доступ до плейлистів.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Не вдалося завантажити плейлисти Spotify. Спробуй пізніше або встав URL плейлиста.',
+  'settings.spotifyPlaylistsPartial': 'Запущено імпорт плейлистів: {0} з {1}. Решта досі вибрані.',
   'settings.spotifyPlaylistTracks': '{0} треків',
   'settings.spotifyPlaylistCannotImport':
     'Імпортувати можна лише плейлисти, якими ти володієш або в яких співпрацюєш',

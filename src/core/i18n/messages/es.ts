@@ -1287,6 +1287,10 @@ export const es = {
   'settings.spotifyPlaylistsEmpty': 'No se encontraron listas en esta cuenta de Spotify',
   'settings.spotifyPlaylistsFailed':
     'No se pudieron cargar las listas de Spotify. Desconecta y vuelve a conectar Spotify para conceder acceso a las listas.',
+  'settings.spotifyPlaylistsUnavailable':
+    'No se pudieron cargar las listas de Spotify. Inténtalo más tarde o pega la URL de una lista.',
+  'settings.spotifyPlaylistsPartial':
+    'Se iniciaron {0} de {1} importaciones de listas. Las demás siguen seleccionadas.',
   'settings.spotifyPlaylistTracks': '{0} canciones',
   'settings.spotifyPlaylistCannotImport':
     'Solo se pueden importar listas que te pertenecen o en las que colaboras',
