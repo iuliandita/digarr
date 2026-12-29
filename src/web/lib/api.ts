@@ -1152,6 +1152,31 @@ export const importSpotifyPlaylist = (playlistId: string) =>
     body: JSON.stringify({ playlistId }),
   })
 
+export type SpotifyPlaylistSummary = {
+  id: string
+  name: string
+  trackCount: number | null
+  ownerId: string
+  ownerName: string
+  collaborative: boolean
+  imageUrl?: string
+  canImport: boolean
+}
+
+export const listSpotifyPlaylists = () =>
+  fetchApi<{ playlists: SpotifyPlaylistSummary[] }>('/subscriptions/import/spotify-playlists')
+
+export const importSpotifyPlaylists = (playlists: Array<{ id: string; name: string }>) =>
+  fetchApi<{
+    message: string
+    subscriptionIds: number[]
+    created: number
+    failedPlaylistIds: string[]
+  }>('/subscriptions/import/spotify-playlists', {
+    method: 'POST',
+    body: JSON.stringify({ playlists: playlists.map(({ id, name }) => ({ id, name })) }),
+  })
+
 export const importDeezerFavorites = () => postImport('/subscriptions/import/deezer-favorites')
 
 export const importDeezerFollowed = () => postImport('/subscriptions/import/deezer-followed')

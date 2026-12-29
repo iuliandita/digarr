@@ -17,6 +17,7 @@ import {
   importDeezerFavorites,
   importDeezerFollowed,
   importSpotifyLikedSongs,
+  listSpotifyPlaylists,
   loginUser,
   migrateLegacySession,
   quickDiscover,
@@ -432,5 +433,23 @@ describe('subscription imports', () => {
       expect(init.body).toBeUndefined()
       expectCookieRequest(init, true)
     }
+  })
+
+  it('lists Spotify playlists with cookie credentials', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        playlists: [{ id: 'pl-1', name: 'Road trip', trackCount: 9, canImport: true }],
+      }),
+    )
+
+    await expect(listSpotifyPlaylists()).resolves.toEqual({
+      playlists: [{ id: 'pl-1', name: 'Road trip', trackCount: 9, canImport: true }],
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/subscriptions/import/spotify-playlists',
+      expect.objectContaining({ credentials: 'same-origin' }),
+    )
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expectCookieRequest(init, false)
   })
 })

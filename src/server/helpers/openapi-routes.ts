@@ -43,6 +43,7 @@ import {
   createSubscriptionSchema,
   deezerPlaylistImportSchema,
   spotifyPlaylistImportSchema,
+  spotifyPlaylistsImportSchema,
   updateSubscriptionSchema,
 } from '@/server/schemas/subscriptions'
 import { createTargetSchema, updateTargetSchema } from '@/server/schemas/targets'
@@ -921,6 +922,22 @@ const routeCatalog: RouteSpec[] = [
     summary: 'Import a Spotify playlist (URL, URI, or ID)',
     ...body(spotifyPlaylistImportSchema),
     ok: accepted('Import started; inspect run history for the outcome.'),
+  },
+  {
+    method: 'get',
+    path: '/api/v1/subscriptions/import/spotify-playlists',
+    tag: 'Subscriptions',
+    auth: 'user',
+    summary: "List the caller's Spotify playlists",
+  },
+  {
+    method: 'post',
+    path: '/api/v1/subscriptions/import/spotify-playlists',
+    tag: 'Subscriptions',
+    auth: 'user',
+    summary: 'Import several Spotify playlists, one after another',
+    ...body(spotifyPlaylistsImportSchema),
+    ok: accepted('Imports started; inspect run history for the outcomes.'),
   },
   {
     method: 'post',
