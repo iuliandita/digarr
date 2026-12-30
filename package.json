@@ -43,7 +43,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
-    "@fontsource-variable/roboto-flex": "^6.0.1",
+    "@fontsource-variable/roboto-flex": "^6.0.2",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.109.0",
