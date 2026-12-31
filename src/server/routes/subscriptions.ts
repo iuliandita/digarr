@@ -1,5 +1,7 @@
 import { type Context, Hono } from 'hono'
 import { createDeezerUserClient } from '@/core/clients/deezer-user'
+import { HttpError } from '@/core/clients/http'
+import { createSpotifyClient } from '@/core/clients/spotify'
 import {
   buildDiscoveryModeExecutionContext,
   EMPTY_DISCOVERY_SNAPSHOT,
@@ -23,6 +25,7 @@ import {
   createSubscriptionSchema,
   deezerPlaylistImportSchema,
   spotifyPlaylistImportSchema,
+  spotifyPlaylistsImportSchema,
   subscriptionIdParamSchema,
   updateSubscriptionSchema,
 } from '@/server/schemas/subscriptions'
@@ -133,6 +136,34 @@ export function subscriptionRoutes(deps: AppDependencies) {
       }
     }
     return { ok: true as const, subscription }
+  }
+
+  const findOrCreateSpotifyPlaylistSubscription = async (
+    existingSubs: Awaited<ReturnType<typeof deps.subscriptionQueries.getSubscriptionsByUser>>,
+    userId: number,
+    playlistId: string,
+    playlistName?: string,
+  ) => {
+    const existing = existingSubs.find(
+      (sub) =>
+        sub.sourceType === 'spotify-playlist' &&
+        (sub.sourceConfig as Record<string, unknown>).playlistId === playlistId,
+    )
+    if (existing) return { subscription: existing, created: false }
+
+    const subscription = await deps.subscriptionQueries.createSubscription({
+      name: playlistName ?? 'Spotify Playlist Import',
+      userId,
+      sourceType: 'spotify-playlist',
+      sourceProvider: 'spotify',
+      sourceConfig: { playlistId, ...(playlistName ? { playlistName } : {}) },
+      cron: '0 6 * * 1',
+      enabled: false,
+      maxArtistsPerRun: 100,
+      action: 'add_to_recommendations',
+      scoringWeightPreset: 'default',
+    })
+    return { subscription, created: true }
   }
 
   router.get('/api/v1/subscriptions/adapter-types', (c) => {
@@ -483,26 +514,11 @@ export function subscriptionRoutes(deps: AppDependencies) {
       const playlistId = extractPlaylistId(rawId)
 
       const existingSubs = await deps.subscriptionQueries.getSubscriptionsByUser(userId)
-      const existing = existingSubs.find(
-        (sub) =>
-          sub.sourceType === 'spotify-playlist' &&
-          (sub.sourceConfig as Record<string, unknown>).playlistId === playlistId,
+      const { subscription, created } = await findOrCreateSpotifyPlaylistSubscription(
+        existingSubs,
+        userId,
+        playlistId,
       )
-
-      const subscription =
-        existing ??
-        (await deps.subscriptionQueries.createSubscription({
-          name: `Spotify Playlist Import`,
-          userId,
-          sourceType: 'spotify-playlist',
-          sourceProvider: 'spotify',
-          sourceConfig: { playlistId },
-          cron: '0 6 * * 1',
-          enabled: false,
-          maxArtistsPerRun: 100,
-          action: 'add_to_recommendations',
-          scoringWeightPreset: 'default',
-        }))
 
       deps.runSubscription(subscription.id).catch((err: unknown) => {
         console.error('Spotify playlist import failed:', err)
@@ -512,7 +528,7 @@ export function subscriptionRoutes(deps: AppDependencies) {
         {
           message: 'Spotify playlist import started',
           subscriptionId: subscription.id,
-          created: !existing,
+          created,
         },
         202,
       )
@@ -612,6 +628,98 @@ export function subscriptionRoutes(deps: AppDependencies) {
       202,
     )
   })
+
+  router.get('/api/v1/subscriptions/import/spotify-playlists', async (c) => {
+    const messages = resolveRequestMessages({
+      requestLocale: c.req.header('X-Digarr-Locale'),
+      acceptLanguage: c.req.header('Accept-Language'),
+    })
+    const userId = c.get('userId')
+    if (!userId) {
+      return notAuthenticated(c)
+    }
+
+    let accessToken: string
+    try {
+      accessToken = await resolveProviderToken(deps.db, userId, 'spotify')
+    } catch {
+      return c.json({ error: messages['subscriptions.spotifyNotConnected'] }, 400)
+    }
+
+    const client = createSpotifyClient(accessToken)
+    try {
+      const playlists = await client.getUserPlaylists()
+      return c.json({ playlists })
+    } catch (err: unknown) {
+      if (err instanceof HttpError && (err.status === 401 || err.status === 403)) {
+        return c.json({ error: messages['subscriptions.spotifyPlaylistAccessDenied'] }, 403)
+      }
+      throw err
+    }
+  })
+
+  router.post(
+    '/api/v1/subscriptions/import/spotify-playlists',
+    zJson(spotifyPlaylistsImportSchema),
+    async (c) => {
+      const userId = c.get('userId')
+      if (!userId) {
+        return notAuthenticated(c)
+      }
+      const messages = resolveRequestMessages({
+        requestLocale: c.req.header('X-Digarr-Locale'),
+        acceptLanguage: c.req.header('Accept-Language'),
+      })
+
+      const spotifyToken = await getOAuthToken(deps.db, userId, 'spotify')
+      if (!isConnectedToken(spotifyToken)) {
+        return c.json({ error: messages['subscriptions.spotifyNotConnected'] }, 400)
+      }
+
+      const requested = new Map(c.req.valid('json').playlists.map((p) => [p.id, p.name]))
+      const existingSubs = await deps.subscriptionQueries.getSubscriptionsByUser(userId)
+      const subscriptionIds: number[] = []
+      const failedPlaylistIds: string[] = []
+      let created = 0
+      for (const [playlistId, name] of requested) {
+        try {
+          const result = await findOrCreateSpotifyPlaylistSubscription(
+            existingSubs,
+            userId,
+            playlistId,
+            name,
+          )
+          subscriptionIds.push(result.subscription.id)
+          if (result.created) created++
+        } catch (err: unknown) {
+          console.error('Spotify playlist import could not be prepared:', err)
+          failedPlaylistIds.push(playlistId)
+        }
+      }
+
+      // One at a time, so a large selection does not hit Spotify and
+      // MusicBrainz with every playlist at once.
+      void (async () => {
+        for (const id of subscriptionIds) {
+          try {
+            await deps.runSubscription(id)
+          } catch (err: unknown) {
+            console.error('Spotify playlist import failed:', err)
+          }
+        }
+      })()
+
+      return c.json(
+        {
+          message: 'Spotify playlist imports started',
+          subscriptionIds,
+          created,
+          failedPlaylistIds,
+        },
+        202,
+      )
+    },
+  )
 
   router.get('/api/v1/subscriptions/import/deezer-playlists', async (c) => {
     const userId = c.get('userId')

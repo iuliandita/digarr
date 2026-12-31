@@ -13,10 +13,10 @@
 [![Tests](https://img.shields.io/badge/tests-vitest%20%2B%20playwright-brightgreen)](https://github.com/iuliandita/digarr/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/iuliandita/digarr?label=release)](https://github.com/iuliandita/digarr/releases)
 
-**Self-hosted music discovery for your library.** Digarr finds artists and albums from your listening history or a mood. Review the suggestions, listen to previews, then send what you like to Lidarr, slskd, or a playlist. Bring your own AI provider or local model. Lidarr is optional.
+**Self-hosted music discovery for your library.** Digarr finds artists and albums from your listening history or a mood. Review the suggestions, listen to previews, then send what you like to Lidarr, slskd, or a playlist. Bring your own AI provider or local model. Lidarr is optional. Website: [digarr.app](https://digarr.app).
 
 > [!NOTE]
-> **v2.7.0 is out.** Lidarr can tell Digarr when an approved album has been imported, and notification channels can report new approval requests and imported albums. Music Assistant favorites and similar artists can feed scans. There is a guide for [Home Assistant, Homepage and Glance](docs/guides/home-assistant-and-dashboards.md), the app shows the Digarr logo, and it snows on December 25. One small migration runs at startup, so back up first and read the [upgrade notes](CHANGELOG.md#v270---2026-12-23). Coming from v2.5.x, read the [v2.6.0 upgrade notes](CHANGELOG.md#v260---2026-12-23) too: playlist targets on loopback or tailnet addresses need `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`. From v2.4.x, read the [v2.5.0 upgrade notes](CHANGELOG.md#v250---2026-12-17) as well, from v2.3.x the [v2.4.0 upgrade notes](CHANGELOG.md#v240---2026-11-29), and from v1.19.0 follow the [v2.0.x upgrade procedure](docs/OPERATIONS.md#upgrading-from-v1190-to-v200) first.
+> **v2.8.0 is out.** Spotify playlists can be picked from a list, there is an experimental [Home Assistant app](deploy/home-assistant/DOCS.md), and scans cope better with long Claude replies and busy MusicBrainz servers. There are no database migrations; see the [upgrade notes](CHANGELOG.md#v280---2026-12-31). Coming from v2.6.x or older, read the [v2.7.0 upgrade notes](CHANGELOG.md#v270---2026-12-23). Coming from v2.5.x, read the [v2.6.0 upgrade notes](CHANGELOG.md#v260---2026-12-23) too: playlist targets on loopback or tailnet addresses need `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`. From v2.4.x, read the [v2.5.0 upgrade notes](CHANGELOG.md#v250---2026-12-17) as well, from v2.3.x the [v2.4.0 upgrade notes](CHANGELOG.md#v240---2026-11-29), and from v1.19.0 follow the [v2.0.x upgrade procedure](docs/OPERATIONS.md#upgrading-from-v1190-to-v200) first.
 
 ![Dashboard](docs/screenshots/dashboard-dark.png)
 
@@ -46,6 +46,8 @@ AI suggestions and MusicBrainz matches can be wrong, so check the artist and rel
 | [Audio similarity](docs/OPERATIONS.md#audiomuse-ai-audio-similarity) | AudioMuse-AI (optional, experimental; v3.6.4+) |
 | AI recommendations | Anthropic, OpenAI, Gemini, Ollama, OpenAI-compatible endpoints |
 | Notifications | Webhooks, ntfy, Telegram, Apprise |
+
+If MusicBrainz is busy, Digarr [slows down scans automatically](docs/OPERATIONS.md#musicbrainz-mirrors). No Compose changes are needed.
 
 Navidrome/Subsonic library sync uses tagged MusicBrainz artist IDs and exact album evidence to resolve untagged names. See [matching and retry behavior](docs/OPERATIONS.md#navidrome-and-subsonic-matching).
 
@@ -80,7 +82,7 @@ Open `http://localhost:3000` and complete setup. Create the first account or sig
 
 For unattended first boot, set both `DIGARR_INITIAL_USERNAME` and `DIGARR_INITIAL_PASSWORD` before starting. The configured admin must be created before HTTP opens; partial credentials or a password shorter than 12 characters stop startup. Leave both unset for manual registration. These settings never reset an existing account. Restrict access until you verify the intended admin. See [first-boot access](docs/AUTHENTICATION.md#users-and-targets).
 
-Use `:latest` for the newest release, a minor tag like `:2.7` for patch updates, or a specific patch like `:2.7.0` to pin a release. Only the newest release receives security fixes. See [image channels](deploy/docker/README.md#image-channels). Images are Alpine-based by default; [choose an image variant](deploy/docker/README.md#choosing-an-image-variant) if you need the Debian/glibc one.
+Use `:latest` for the newest release, a minor tag like `:2.8` for patch updates, or a specific patch like `:2.8.0` to pin a release. Only the newest release receives security fixes. See [image channels](deploy/docker/README.md#image-channels). Images are Alpine-based by default; [choose an image variant](deploy/docker/README.md#choosing-an-image-variant) if you need the Debian/glibc one.
 
 For Compose, backend selection, and updates, follow the [Docker guide](deploy/docker/README.md). Keep one app instance per database, verify its backend at `/health`, and [back up before upgrading](deploy/docker/README.md#back-up-and-update).
 
@@ -91,7 +93,7 @@ For Compose, backend selection, and updates, follow the [Docker guide](deploy/do
 3. Run a scan from Dashboard or Discover.
 4. Preview, approve, or reject suggestions. Adjust genre priorities in **Settings > Recommendations** if needed. Personal saves work for non-admins. Image-source keys and switches live under Settings > Connections > Artist images; server rows are read-only for non-admins. Use Release Radar or Library Gap-Fill for albums. The net-new album toggle defaults to off and persists when saved.
 
-Open Discovery Modes > Run a mode > Presets and imports for CSV, M3U, XSPF, and connected-service imports. File and playlist imports process the listed artists into recommendations through separate subscription runs. Spotify's `Import Liked Songs` does the same for saved tracks. Imports do not become inputs to a normal scan. Spotify playlist imports honor the saved artist cap across pages; see [limits and playlist access](docs/API.md#subscriptions).
+Open Discovery Modes > Run a mode > Presets and imports for CSV, M3U, XSPF, and connected-service imports. File and playlist imports process the listed artists into recommendations through separate subscription runs. Spotify's `Import Liked Songs` does the same for saved tracks. After Spotify is connected, Digarr lists the playlists on that account so you can import one without pasting a URL. Imports do not become inputs to a normal scan. Spotify playlist imports honor the saved artist cap across pages; see [limits and playlist access](docs/API.md#subscriptions) and [Spotify app setup](docs/AUTHENTICATION.md#spotify-app-setup).
 
 A scan can complete with a failed source. Admins can check Job History for partial results; other users can refresh Discover. Services without similar-artist lookup still contribute their supported listening and library data. See the [pipeline guide](docs/ARCHITECTURE.md#pipeline) for the details.
 
@@ -124,6 +126,7 @@ Selecting a backup in Settings > Administration opens a replacement confirmation
 | Helm chart | [`deploy/helm/digarr/`](deploy/helm/digarr/) | Kubernetes. Embedded PGlite, bundled PostgreSQL, or your own database. Keep one app replica. |
 | Raw k8s manifests | [`deploy/k8s/`](deploy/k8s/) | Reference manifests for advanced setups. |
 | Unraid | [`docs/guides/unraid.md`](docs/guides/unraid.md) | In the Community Applications store (search "Digarr"); bundled template ([`deploy/unraid/digarr.xml`](deploy/unraid/digarr.xml)) as manual fallback. Embedded PGlite by default; external PostgreSQL optional. |
+| Home Assistant | [`deploy/home-assistant/`](deploy/home-assistant/DOCS.md) | Experimental. App (add-on) for Home Assistant OS with the database included. Can offer Digarr's tools to your voice assistant. |
 | Synology NAS | [`docs/guides/synology.md`](docs/guides/synology.md) | DSM 7.1+ (Docker/Container Manager). SSH or GUI. |
 | Docker Desktop | [`docs/guides/docker-desktop.md`](docs/guides/docker-desktop.md) | macOS and Windows (WSL 2 or PowerShell). |
 

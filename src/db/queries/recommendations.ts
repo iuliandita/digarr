@@ -278,6 +278,8 @@ export async function getRecommendation(
 
 export type StatusUpdateExtra = {
   preserveActedOnAt?: boolean
+  /** Leave the row alone when someone decided on it meanwhile. */
+  onlyIfPending?: boolean
   lidarrArtistId?: number
   lidarrError?: string
   targetActions?: Record<string, unknown>
@@ -289,11 +291,16 @@ export async function updateRecommendationStatus(
   status: string,
   extra: StatusUpdateExtra = {},
 ): Promise<void> {
-  const { preserveActedOnAt = false, ...values } = extra
+  const { preserveActedOnAt = false, onlyIfPending = false, ...values } = extra
   await db
     .update(recommendations)
     .set({ status, ...(preserveActedOnAt ? {} : { actedOnAt: new Date() }), ...values })
-    .where(eq(recommendations.id, id))
+    .where(
+      and(
+        eq(recommendations.id, id),
+        onlyIfPending ? eq(recommendations.status, 'pending') : undefined,
+      ),
+    )
 }
 
 export type RejectRecommendationParams = {

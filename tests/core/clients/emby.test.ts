@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEmbyClient } from '@/core/clients/emby'
+import { fakeResponse } from '../../helpers/fake-response'
 
 // Media-server clients resolve and pin targets; offline, hostnames resolve to themselves.
 vi.mock('node:dns/promises', () => ({
@@ -34,10 +35,8 @@ describe('createEmbyClient', () => {
   it('maps top artists from the Emby items endpoint', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: async () =>
+      vi.fn().mockResolvedValue(
+        fakeResponse(
           JSON.stringify({
             Items: [
               {
@@ -50,7 +49,8 @@ describe('createEmbyClient', () => {
             ],
             TotalRecordCount: 1,
           }),
-      }),
+        ),
+      ),
     )
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -71,10 +71,8 @@ describe('createEmbyClient', () => {
   it('passes through MusicBrainz artist ids for full-library artist sync', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: async () =>
+      vi.fn().mockResolvedValue(
+        fakeResponse(
           JSON.stringify({
             Items: [
               {
@@ -86,7 +84,8 @@ describe('createEmbyClient', () => {
             ],
             TotalRecordCount: 1,
           }),
-      }),
+        ),
+      ),
     )
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -110,15 +109,14 @@ describe('createEmbyClient', () => {
       'fetch',
       vi.fn((url: string) => {
         const startIndex = Number(new URL(url).searchParams.get('StartIndex'))
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          text: async () =>
+        return Promise.resolve(
+          fakeResponse(
             JSON.stringify({
               Items: artists.slice(startIndex, startIndex + 200),
               TotalRecordCount: artists.length,
             }),
-        })
+          ),
+        )
       }),
     )
 
@@ -149,15 +147,14 @@ describe('createEmbyClient', () => {
       'fetch',
       vi.fn((url: string) => {
         const startIndex = Number(new URL(url).searchParams.get('StartIndex'))
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          text: async () =>
+        return Promise.resolve(
+          fakeResponse(
             JSON.stringify({
               Items: albums.slice(startIndex, startIndex + 200),
               TotalRecordCount: albums.length,
             }),
-        })
+          ),
+        )
       }),
     )
 
@@ -182,11 +179,9 @@ describe('createEmbyClient', () => {
       'fetch',
       vi.fn((url: string) => {
         const startIndex = Number(new URL(url).searchParams.get('StartIndex'))
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          text: async () => JSON.stringify({ Items: artists.slice(startIndex, startIndex + 200) }),
-        })
+        return Promise.resolve(
+          fakeResponse(JSON.stringify({ Items: artists.slice(startIndex, startIndex + 200) })),
+        )
       }),
     )
 
@@ -197,11 +192,9 @@ describe('createEmbyClient', () => {
   it('rejects totals larger than the pagination limit', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: async () => JSON.stringify({ Items: [], TotalRecordCount: 200001 }),
-      }),
+      vi
+        .fn()
+        .mockResolvedValue(fakeResponse(JSON.stringify({ Items: [], TotalRecordCount: 200001 }))),
     )
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -211,15 +204,14 @@ describe('createEmbyClient', () => {
   })
 
   it('fails instead of returning a partial result after 1000 short pages', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
+    const fetchMock = vi.fn().mockResolvedValue(
+      fakeResponse(
         JSON.stringify({
           Items: [{ Id: 'artist-1', Name: 'Artist', Genres: [] }],
           TotalRecordCount: 1001,
         }),
-    })
+      ),
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -232,11 +224,9 @@ describe('createEmbyClient', () => {
   it.each([-1, 1.5, '201', null])('rejects invalid total %j', async (total) => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: async () => JSON.stringify({ Items: [], TotalRecordCount: total }),
-      }),
+      vi
+        .fn()
+        .mockResolvedValue(fakeResponse(JSON.stringify({ Items: [], TotalRecordCount: total }))),
     )
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -248,17 +238,10 @@ describe('createEmbyClient', () => {
   it('stops on missing total counts and empty pages', async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: async () =>
-          JSON.stringify({ Items: [{ Id: 'artist-1', Name: 'Artist', Genres: [] }] }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: async () => JSON.stringify({ Items: [] }),
-      })
+      .mockResolvedValueOnce(
+        fakeResponse(JSON.stringify({ Items: [{ Id: 'artist-1', Name: 'Artist', Genres: [] }] })),
+      )
+      .mockResolvedValueOnce(fakeResponse(JSON.stringify({ Items: [] })))
     vi.stubGlobal('fetch', fetchMock)
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -270,11 +253,11 @@ describe('createEmbyClient', () => {
   it('returns a friendly connection message from /System/Info', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: async () => JSON.stringify({ ServerName: 'My Emby', Version: '4.9.0.1' }),
-      }),
+      vi
+        .fn()
+        .mockResolvedValue(
+          fakeResponse(JSON.stringify({ ServerName: 'My Emby', Version: '4.9.0.1' })),
+        ),
     )
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -289,21 +272,11 @@ describe('createEmbyClient', () => {
       'fetch',
       vi
         .fn()
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          text: async () => JSON.stringify({ ServerName: 'My Emby', Version: '4.9.0.1' }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          text: async () => JSON.stringify({ Items: [] }), // /Users/{id}/Views
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          text: async () => JSON.stringify({ Items: [] }),
-        }),
+        .mockResolvedValueOnce(
+          fakeResponse(JSON.stringify({ ServerName: 'My Emby', Version: '4.9.0.1' })),
+        )
+        .mockResolvedValueOnce(fakeResponse(JSON.stringify({ Items: [] })))
+        .mockResolvedValueOnce(fakeResponse(JSON.stringify({ Items: [] }))),
     )
 
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
@@ -330,16 +303,10 @@ describe('createEmbyClient', () => {
       'fetch',
       vi
         .fn()
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          text: async () => JSON.stringify({ ServerName: 'My Emby', Version: '4.9.0.1' }),
-        })
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 404,
-          text: async () => 'User not found',
-        }),
+        .mockResolvedValueOnce(
+          fakeResponse(JSON.stringify({ ServerName: 'My Emby', Version: '4.9.0.1' })),
+        )
+        .mockResolvedValueOnce(fakeResponse('User not found', 404)),
     )
 
     const client = createEmbyClient('http://emby:8096', 'key', 'missing-user')
@@ -358,10 +325,8 @@ describe('emby client.searchTracks()', () => {
   it('uses queued user-scoped audio requests with real paths and the configured library', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: async () =>
+      vi.fn().mockResolvedValue(
+        fakeResponse(
           JSON.stringify({
             Items: [
               {
@@ -374,7 +339,8 @@ describe('emby client.searchTracks()', () => {
               { Name: 'Missing path', Artists: ['Artist'], Id: 'id-only' },
             ],
           }),
-      }),
+        ),
+      ),
     )
     const client = createEmbyClient('http://emby:8096', 'key', 'user/1', {
       libraryId: 'library & 1',
@@ -401,12 +367,8 @@ describe('emby client.searchTracks()', () => {
   it('rejects malformed and unauthorized responses without returning empty results', async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: async () => JSON.stringify({ Items: null }),
-      })
-      .mockResolvedValueOnce({ ok: false, status: 401, text: async () => 'Unauthorized' })
+      .mockResolvedValueOnce(fakeResponse(JSON.stringify({ Items: null })))
+      .mockResolvedValueOnce(fakeResponse('Unauthorized', 401))
     vi.stubGlobal('fetch', fetchMock)
     const client = createEmbyClient('http://emby:8096', 'key', 'user-1')
 
@@ -429,7 +391,7 @@ describe('emby library selection', () => {
   })
 
   function jsonResponse(body: string) {
-    return { ok: true, status: 200, text: async () => body }
+    return fakeResponse(body)
   }
 
   it('testConnection() reports the selected library and all music libraries', async () => {

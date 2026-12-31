@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createHttpClient } from '@/core/clients/http'
+import { createHttpClient, MAX_GUARDED_BODY_BYTES } from '@/core/clients/http'
 
 const lookupMock = vi.hoisted(() => vi.fn())
 
@@ -113,5 +113,35 @@ describe('createHttpClient + publicIpOnly DNS rebinding defence', () => {
     const headers = new Headers(captured?.init.headers)
     expect(headers.get('host')).toBeNull()
     expect(captured?.init.tls).toBeUndefined()
+  })
+})
+
+describe('createHttpClient guarded body limit', () => {
+  const CHUNK = new Uint8Array(1024 * 1024)
+
+  it.each([200, 500])('stops reading an endless %i body and does not retry', async (status) => {
+    lookupMock.mockResolvedValue({ address: '93.184.216.34', family: 4 })
+    let sent = 0
+    const cancel = vi.fn()
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          new ReadableStream({
+            pull(controller) {
+              sent += CHUNK.byteLength
+              controller.enqueue(CHUNK)
+            },
+            cancel,
+          }),
+          { status },
+        ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const client = createHttpClient({ baseUrl: 'http://example.com', targetPolicy: 'lan' })
+
+    await expect(client.get('/library')).rejects.toThrow(/byte limit/)
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(sent).toBeLessThanOrEqual(MAX_GUARDED_BODY_BYTES + 2 * CHUNK.byteLength)
   })
 })

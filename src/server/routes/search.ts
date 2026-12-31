@@ -9,7 +9,7 @@ export type SearchDeps = {
   listSources: (userId?: number) => Promise<SearchSourceDescriptor[]>
   search: (
     query: string,
-    opts?: { limit?: number; sources?: string[]; userId?: number },
+    opts?: { limit?: number; sources?: string[]; userId?: number; signal?: AbortSignal },
   ) => Promise<MergedSearchResult[]>
 }
 
@@ -35,10 +35,15 @@ export function searchRoutes(deps: SearchDeps) {
     const userId = c.get('userId')
 
     try {
-      const results = await deps.search(query, { limit, sources: sourcesParam, userId })
+      const results = await deps.search(query, {
+        limit,
+        sources: sourcesParam,
+        userId,
+        signal: c.req.raw.signal,
+      })
       return c.json({ results })
     } catch (err: unknown) {
-      console.error('[search] failed:', errMsg(err))
+      if (!c.req.raw.signal.aborted) console.error('[search] failed:', errMsg(err))
       return c.json({ error: 'Search failed' }, 500)
     }
   })

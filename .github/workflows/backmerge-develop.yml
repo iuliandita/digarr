@@ -26,7 +26,7 @@ jobs:
     # Upstream release flow only; a fork syncing main must not push to its develop.
     if: github.repository == 'iuliandita/digarr'
     permissions:
-      actions: write # dispatch nightly.yml after a clean back-merge
+      actions: write # dispatch nightly.yml and dockerhub-description.yml after a clean back-merge
       contents: write
       pull-requests: write
     steps:
@@ -47,7 +47,8 @@ jobs:
           case "$code" in
             201)
               gh workflow run nightly.yml --ref develop
-              echo "main merged into develop (signed) and nightly dispatched" >> "$GITHUB_STEP_SUMMARY"
+              gh workflow run dockerhub-description.yml --ref develop
+              echo "main merged into develop (signed); nightly and Docker Hub page dispatched" >> "$GITHUB_STEP_SUMMARY"
               exit 0
               ;;
             204)

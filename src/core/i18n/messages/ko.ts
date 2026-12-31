@@ -747,6 +747,8 @@ export const ko = {
   'subscriptions.deleteSubscription': '일정 삭제',
   'subscriptions.deleteSubscriptionPrompt': '삭제',
   'subscriptions.spotifyNotConnected': 'Spotify가 연결되지 않았습니다',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    '재생목록 접근을 허용하려면 Spotify를 다시 연결하세요',
   'subscriptionPresets.getStarted': '프리셋으로 시작하기',
   'subscriptionPresets.intro': '프리셋을 선택해 일정을 자동으로 만들거나 직접 구성하세요.',
   'subscriptionPresets.spotifyChartsNote':
@@ -879,6 +881,7 @@ export const ko = {
   'pipeline.firstScanDescription':
     'Digarr는 귀하의 음악 취향을 분석하고 귀하가 좋아할 만한 아티스트를 찾아드립니다. 일반적으로 처음 실행 시 2~5분 정도 소요됩니다.',
   'pipeline.runningFor': '실행 시간',
+  'pipeline.musicBrainzBusy': 'MusicBrainz가 혼잡합니다. 스캔이 더 오래 걸릴 수 있습니다.',
   'pipeline.stalled': '평소보다 오래 걸리고 있습니다 - 잠시만 기다려 주세요',
   'pipeline.stop': '스캔 중지',
   'pipeline.stopping': '중지 중...',
@@ -1111,7 +1114,7 @@ export const ko = {
   'importArtists.likedSongs': '좋아요 한 곡',
   'importArtists.likedSongsDescription': 'Spotify에서 좋아요 한 곡의 아티스트를 가져옵니다',
   'importArtists.spotifyPlaylist': 'Spotify 재생목록',
-  'importArtists.spotifyPlaylistDescription': '모든 Spotify 재생목록에서 아티스트를 가져옵니다',
+  'importArtists.spotifyPlaylistDescription': '계정의 재생목록을 고르거나 URL을 붙여넣으세요',
   'importArtists.csvFile': 'CSV/M3U/XSPF 파일',
   'importArtists.csvDescription': 'CSV/M3U/XSPF 파일에서 아티스트 이름 목록을 업로드합니다',
   'importArtists.import': '가져오기',
@@ -1237,6 +1240,20 @@ export const ko = {
     'Spotify 계정에서 아티스트를 가져와 추천의 시드 데이터로 활용합니다.',
   'settings.importLikedSongs': '좋아요 한 곡 가져오기',
   'settings.importPlaylist': '재생목록 가져오기',
+  'settings.spotifyPlaylists': '내 재생목록',
+  'settings.spotifyPlaylistSelect': '재생목록 선택',
+  'settings.spotifyPlaylistSelectAll': '모두 선택',
+  'settings.spotifyPlaylistsSelected': '{0}개 선택됨',
+  'settings.spotifyPlaylistsEmpty': '이 Spotify 계정에서 재생목록을 찾지 못했습니다',
+  'settings.spotifyPlaylistsFailed':
+    'Spotify 재생목록을 불러오지 못했습니다. 재생목록 접근을 허용하려면 Spotify 연결을 해제한 뒤 다시 연결하세요.',
+  'settings.spotifyPlaylistsUnavailable':
+    'Spotify 재생목록을 불러오지 못했습니다. 나중에 다시 시도하거나 재생목록 URL을 붙여넣으세요.',
+  'settings.spotifyPlaylistsPartial':
+    '재생목록 {1}개 중 {0}개의 가져오기를 시작했습니다. 나머지는 선택된 상태로 남아 있습니다.',
+  'settings.spotifyPlaylistTracks': '{0}곡',
+  'settings.spotifyPlaylistCannotImport': '소유하거나 공동 작업하는 재생목록만 가져올 수 있습니다',
+  'settings.spotifyPlaylistOrPaste': '또는 재생목록 URL이나 ID를 붙여넣으세요',
   'settings.deezerDescription': 'Deezer의 즐겨찾기, 팔로우 중인 아티스트, 재생목록.',
   'settings.deezerImportDescription':
     'Deezer 계정에서 아티스트를 가져와 추천의 시드 데이터로 활용합니다.',

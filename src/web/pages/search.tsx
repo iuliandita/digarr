@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { SearchIcon } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SearchResultCard } from '../components/search-result-card'
 import { Disclosure } from '../components/ui/disclosure'
 import { PageHeader } from '../components/ui/page-header'
@@ -45,8 +45,13 @@ const SOURCE_STYLES = {
 
 export function SearchPage() {
   const [query, setQuery] = useState('')
-  const deferredQuery = useDeferredValue(query)
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const [activeSources, setActiveSources] = useState<SourceId[]>([])
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 300)
+    return () => clearTimeout(timer)
+  }, [query])
+
   const { data: sourceData } = useQuery({
     queryKey: ['search-sources'],
     queryFn: getSearchSources,
@@ -81,19 +86,20 @@ export function SearchPage() {
   }
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['search', deferredQuery, effectiveActiveSources],
-    queryFn: () =>
+    queryKey: ['search', debouncedQuery, effectiveActiveSources],
+    queryFn: ({ signal }) =>
       searchArtists(
-        deferredQuery,
+        debouncedQuery,
         effectiveActiveSources.length ? effectiveActiveSources : undefined,
+        signal,
       ),
-    enabled: deferredQuery.length >= 2,
+    enabled: debouncedQuery.length >= 2,
     staleTime: 30_000,
   })
 
   const results = data?.results ?? []
-  const showResults = deferredQuery.length >= 2
-  const isPending = query !== deferredQuery || isLoading
+  const showResults = debouncedQuery.length >= 2
+  const isPending = query !== debouncedQuery || isLoading
 
   const { t } = useI18n()
 
@@ -198,7 +204,7 @@ export function SearchPage() {
 
       {showResults && !isPending && !isError && results.length === 0 && (
         <p className="text-sm text-muted text-center pt-8">
-          {t('search.noResultsFor')} &ldquo;{deferredQuery}&rdquo;
+          {t('search.noResultsFor')} &ldquo;{debouncedQuery}&rdquo;
         </p>
       )}
 

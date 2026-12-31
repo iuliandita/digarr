@@ -193,12 +193,14 @@ describe('preflighted target updates', () => {
     })
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(writeFile).toHaveBeenCalledTimes(7)
+    expect(writeFile).toHaveBeenCalledTimes(9)
     expect(writeFile.mock.calls.map(([path]) => path)).toEqual([
       'deploy/k8s/deployment.yaml',
       'deploy/helm/digarr/values.yaml',
       'deploy/k8s/rendered.yaml',
       'deploy/unraid/digarr.xml',
+      'deploy/home-assistant/config.yaml',
+      'deploy/home-assistant/Dockerfile',
       'deploy/docker/docker-compose.yml',
       'deploy/docker/docker-compose.pglite.yml',
       'README.md',
@@ -217,6 +219,10 @@ describe('preflighted target updates', () => {
     expect(writes.get('deploy/unraid/digarr.xml')).toContain('<Tag>9.8.7</Tag>')
     expect(writes.get('deploy/unraid/digarr.xml')).toContain(
       '<TagDescription>v9.8.7 release</TagDescription>',
+    )
+    expect(writes.get('deploy/home-assistant/config.yaml')).toContain('version: "9.8.7"')
+    expect(writes.get('deploy/home-assistant/Dockerfile')).toContain(
+      `FROM ghcr.io/iuliandita/digarr:9.8.7@${digest}\n`,
     )
     expect(writes.get('deploy/docker/docker-compose.yml')).toContain(
       ':9.8 -> current minor release line',

@@ -161,6 +161,8 @@ it('persists waiting approval options and discovers them without a schema migrat
     targetActions: { 'lidarr-1': { status: 'added', externalId: 42 } },
   })
   expect((await listWaitingApprovals(db as never)).map((r) => r.id)).not.toContain(rec.id)
+  await updateRecommendationStatus(db as never, rec.id, 'approved', { onlyIfPending: true })
+  expect((await getRecommendation(db as never, rec.id))?.status).toBe('added_to_lidarr')
   await db.delete(schema.recommendations).where(eq(schema.recommendations.id, rec.id))
   await db.delete(schema.recommendationBatches).where(eq(schema.recommendationBatches.id, batch.id))
   await db.delete(schema.artists).where(eq(schema.artists.id, artist.id))
