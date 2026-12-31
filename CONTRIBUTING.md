@@ -111,6 +111,8 @@ Run `bun run check:docs` with every change. Review affected guides and record so
 5. Open a PR against `develop` and fill in the template. `main` receives release PRs (a branch cut from `develop` carrying the `chore(release)` bump), not normal feature branches
 6. A maintainer will review; be ready to iterate
 
+A `feat` or `fix` PR needs a line under Unreleased in `CHANGELOG.md`; CI checks for it. Release notes are taken from that file.
+
 ## Commit style
 
 Conventional commits: `type(scope): description`

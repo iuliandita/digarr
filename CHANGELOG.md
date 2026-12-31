@@ -2,7 +2,7 @@
 
 All notable user-facing changes are documented here.
 
-Releases that have been promoted to the `:stable` Docker channel carry a `(stable)` marker after the version heading. Promotion happens after a release has been live for at least seven days with no follow-up patch.
+The `:stable` Docker channel follows the newest release once it has been live for at least seven days with no follow-up patch.
 
 ## Unreleased
 
@@ -28,7 +28,7 @@ No database migrations. To list your Spotify playlists, disconnect and reconnect
 - Responses from Plex, Jellyfin, Emby, Subsonic and Music Assistant servers are limited to 64 MiB each, so a misbehaving server cannot use up Digarr's memory.
 - Scans with Claude no longer lose the AI picks when the model needs more than 4,096 output tokens. The limit is now 16,000, and a reply that still reaches it is reported as cut off and not requested again (#1405).
 
-## v2.7.0 (stable) - 2026-12-23
+## v2.7.0 - 2026-12-23
 
 ### Upgrade notes
 

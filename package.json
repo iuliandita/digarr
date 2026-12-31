@@ -12,6 +12,7 @@
     "i18n:stamp": "bun scripts/i18n-stamp.ts",
     "i18n:spell": "bun scripts/i18n-spell.ts",
     "check:docker-identity": "./scripts/check-docker-identity.sh",
+    "release:prepare": "bun scripts/release-prepare.ts",
     "check:versions": "bun scripts/check-version-drift.ts",
     "check:api-docs": "bun scripts/check-api-docs.ts",
     "check:docs": "bun run check:versions && bun run check:api-docs && bun scripts/check-docs-content.ts && bun scripts/check-docs-impact.ts",
