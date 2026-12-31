@@ -28,7 +28,7 @@ No database migrations. To list your Spotify playlists, disconnect and reconnect
 - Responses from Plex, Jellyfin, Emby, Subsonic and Music Assistant servers are limited to 64 MiB each, so a misbehaving server cannot use up Digarr's memory.
 - Scans with Claude no longer lose the AI picks when the model needs more than 4,096 output tokens. The limit is now 16,000, and a reply that still reaches it is reported as cut off and not requested again (#1405).
 
-## v2.7.0 - 2026-12-23
+## v2.7.0 (stable) - 2026-12-23
 
 ### Upgrade notes
 
