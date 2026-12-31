@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { isMusicBrainzThrottled } from '@/core/clients/musicbrainz'
 import type { AlbumCoverageService } from '@/core/library/album-coverage'
 import type { LibraryHealthService } from '@/core/library/health'
 import type { SkyHookWarmer } from '@/core/library/skyhook-warmer'
@@ -142,7 +143,11 @@ export function libraryRoutes(deps: LibraryRouteDeps) {
     const auth = requireSessionUser(c)
     if (!auth.ok) return auth.response
     const sources = await deps.librarySyncStore.listSyncStateForUser(auth.userId)
-    return c.json({ sources })
+    const running = sources.some((source) => source.lastSyncStatus === 'running')
+    return c.json({
+      sources,
+      musicBrainzThrottled: (running && isMusicBrainzThrottled()) || undefined,
+    })
   })
 
   // POST /api/v1/library/sync - manual "Sync now", rate-limited 5/min

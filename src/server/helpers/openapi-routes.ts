@@ -512,7 +512,7 @@ const routeCatalog: RouteSpec[] = [
     auth: 'user',
     summary: 'Current pipeline status',
     description:
-      'Admins see the global run, queue, and last batch; other users see only their own runs.',
+      'Admins see the global run, queue, and last batch; other users see only their own runs. musicBrainzThrottled is true when the shared queue has slowed during a visible run.',
   },
   {
     method: 'get',
@@ -1322,6 +1322,8 @@ const routeCatalog: RouteSpec[] = [
     tag: 'Library',
     auth: 'user',
     summary: 'Per-source library sync state',
+    description:
+      'Includes musicBrainzThrottled when the shared queue has slowed during a visible sync.',
   },
   {
     method: 'post',

@@ -881,6 +881,7 @@ export const ko = {
   'pipeline.firstScanDescription':
     'Digarr는 귀하의 음악 취향을 분석하고 귀하가 좋아할 만한 아티스트를 찾아드립니다. 일반적으로 처음 실행 시 2~5분 정도 소요됩니다.',
   'pipeline.runningFor': '실행 시간',
+  'pipeline.musicBrainzBusy': 'MusicBrainz가 혼잡합니다. 스캔이 더 오래 걸릴 수 있습니다.',
   'pipeline.stalled': '평소보다 오래 걸리고 있습니다 - 잠시만 기다려 주세요',
   'pipeline.stop': '스캔 중지',
   'pipeline.stopping': '중지 중...',

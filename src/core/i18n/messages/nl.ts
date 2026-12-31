@@ -901,6 +901,7 @@ export const nl = {
   'pipeline.firstScanDescription':
     'Digarr analyseert je muzieksmaak en vindt artiesten die je misschien leuk vindt. Dit duurt gewoonlijk 2-5 minuten bij de eerste run.',
   'pipeline.runningFor': 'Actief sinds',
+  'pipeline.musicBrainzBusy': 'MusicBrainz is overbelast. Deze scan kan langer duren.',
   'pipeline.stalled': 'Dit duurt langer dan normaal - nog even geduld',
   'pipeline.stop': 'Scan stoppen',
   'pipeline.stopping': 'Stoppen...',

@@ -894,6 +894,7 @@ export const uk = {
   'pipeline.firstScanDescription':
     'Digarr аналізує твій музичний смак і знаходить виконавців, які можуть тобі сподобатися. Зазвичай це займає 2-5 хвилин під час першого запуску.',
   'pipeline.runningFor': 'У роботі',
+  'pipeline.musicBrainzBusy': 'MusicBrainz перевантажений. Сканування може тривати довше.',
   'pipeline.stalled': 'Це триває довше, ніж зазвичай - зачекай трохи',
   'pipeline.stop': 'Зупинити сканування',
   'pipeline.stopping': 'Зупинка...',

@@ -47,6 +47,8 @@ AI suggestions and MusicBrainz matches can be wrong, so check the artist and rel
 | AI recommendations | Anthropic, OpenAI, Gemini, Ollama, OpenAI-compatible endpoints |
 | Notifications | Webhooks, ntfy, Telegram, Apprise |
 
+If MusicBrainz is busy, Digarr [slows down scans automatically](docs/OPERATIONS.md#musicbrainz-mirrors). No Compose changes are needed.
+
 Navidrome/Subsonic library sync uses tagged MusicBrainz artist IDs and exact album evidence to resolve untagged names. See [matching and retry behavior](docs/OPERATIONS.md#navidrome-and-subsonic-matching).
 
 A connection's capabilities differ by service. Release Radar requires ListenBrainz, Spotify, or Last.fm. Spotify Saved Albums and Followed Artists, Deezer Flow, and Subsonic Starred have focused discovery modes.

@@ -38,6 +38,7 @@ vi.mock('@/core/clients/lidarr', () => ({
 }))
 
 vi.mock('@/core/clients/musicbrainz', () => ({
+  isMusicBrainzThrottled: () => true,
   createMusicBrainzClient: vi.fn(() => mocks.musicBrainzClient),
 }))
 
@@ -440,6 +441,7 @@ describe('GET /api/v1/pipeline/status', () => {
     const user = createApp(makeDeps({ orchestrator, getLastBatch }))
     const userBody = await (await authedRequest(user, '/api/v1/pipeline/status')).json()
     expect(userBody).toMatchObject({ running: false, stage: null, queueLength: 0 })
+    expect(userBody.musicBrainzThrottled).toBeUndefined()
     expect(userBody.lastRun).toBeUndefined()
 
     const admin = createApp(
@@ -451,6 +453,7 @@ describe('GET /api/v1/pipeline/status', () => {
     )
     const adminBody = await (await authedRequest(admin, '/api/v1/pipeline/status')).json()
     expect(adminBody).toMatchObject({ running: true, stage: 'resolve', queueLength: 3 })
+    expect(adminBody.musicBrainzThrottled).toBe(true)
     expect(adminBody.lastRun.batchId).toBe(42)
   })
 

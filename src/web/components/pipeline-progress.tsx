@@ -276,8 +276,10 @@ export function PipelineProgress({
       {!cancelled && description && <p className="text-xs text-muted">{description}</p>}
 
       {/* Stall warning */}
-      {stalled && !isTerminal && (
-        <p className="text-xs text-muted italic">{t('pipeline.stalled')}</p>
+      {!isTerminal && (status?.musicBrainzThrottled || stalled) && (
+        <p role="status" className="text-xs text-muted italic">
+          {status?.musicBrainzThrottled ? t('pipeline.musicBrainzBusy') : t('pipeline.stalled')}
+        </p>
       )}
 
       {/* SSE message */}

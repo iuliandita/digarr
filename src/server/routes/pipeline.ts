@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { envConfig } from '@/config/env'
 import { createLastFmClient } from '@/core/clients/lastfm'
 import { createLidarrClient } from '@/core/clients/lidarr'
-import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
+import { createMusicBrainzClient, isMusicBrainzThrottled } from '@/core/clients/musicbrainz'
 import {
   buildDiscoveryModeExecutionContext,
   EMPTY_DISCOVERY_SNAPSHOT,
@@ -228,9 +228,11 @@ export function pipelineRoutes(deps: AppDependencies) {
     const queuePosition = userId ? deps.orchestrator.queuePositionFor(userId) : 0
     // Non-admins see only their own run and queue entry; batches carry no owner.
     const ownRun = deps.orchestrator.isRunning && deps.orchestrator.currentUserId === userId
+    const running = isAdmin ? deps.orchestrator.isRunning : ownRun
     const lastBatch = isAdmin ? await deps.getLastBatch() : null
     return c.json({
-      running: isAdmin ? deps.orchestrator.isRunning : ownRun,
+      running,
+      musicBrainzThrottled: (running && isMusicBrainzThrottled()) || undefined,
       stage: isAdmin || ownRun ? deps.orchestrator.stage : null,
       message: isAdmin || ownRun ? deps.orchestrator.stageMessage : null,
       queueLength: isAdmin ? deps.orchestrator.queueLength : queuePosition > 0 ? 1 : 0,

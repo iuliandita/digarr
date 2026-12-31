@@ -900,6 +900,7 @@ export const ro = {
   'pipeline.firstScanDescription':
     'Digarr îți analizează gustul muzical și găsește artiști care ți-ar putea plăcea. Acest lucru durează de obicei 2-5 minute la prima rulare.',
   'pipeline.runningFor': 'În execuție de',
+  'pipeline.musicBrainzBusy': 'MusicBrainz este suprasolicitat. Scanarea poate dura mai mult.',
   'pipeline.stalled': 'Durează mai mult decât de obicei - mai așteaptă puțin',
   'pipeline.stop': 'Oprește scanarea',
   'pipeline.stopping': 'Se oprește...',
