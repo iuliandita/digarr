@@ -849,18 +849,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "4c41100024b865f93e02cf7bb131353c5f544ab2257be271d6d528688fe23c06",
+        "deploy/k8s/rendered.yaml": "912670ce96b0e0225f8707f7fcbeb3743bc4f9328d28ad49eaaf133dd6f68790",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "6ca10a2ef6b43897db4b0bad29f4aed8648f18382b47c1aca9a6a7c87061172f",
+      "digest": "811c696303929fe76bbc9d6d84c91e0f55f7d8038635700bf89b252e84d61e6d",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["deploy/home-assistant/DOCS.md", "CHANGELOG.md"],
-        "note": "new Home Assistant app wraps the published image; guide covers install, token, address, backups",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Regenerated manifest changes only chart version labels and config checksums for v2.8.0.",
         "breaking": "none",
         "migration": "",
-        "digest": "6ca10a2ef6b43897db4b0bad29f4aed8648f18382b47c1aca9a6a7c87061172f"
+        "digest": "811c696303929fe76bbc9d6d84c91e0f55f7d8038635700bf89b252e84d61e6d"
       }
     },
     "release": {
@@ -879,17 +879,17 @@
         ".github/workflows/release.yml": "ddf30cf25f44fe02a8cdedfbde35c2d1cccf1947e6feac67523997abedf7ebc4",
         ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
-        "package.json": "d0e92834ccbc2c8a9f1e3bbec8715d85d1f213d69284164c0ceba1ababc4d9e4",
+        "package.json": "73eaa045fd9865d9d721bae8a3dafab8690758d3fa8fce3bdf329712554e9dab",
         "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
       },
-      "digest": "b4fbd0771be71c4edaac5f807c5907f690e3492c56870f6d408fca3f09669235",
+      "digest": "f8fac42d743d2ea666f704fd1e8444971690b1ad0b9083981c7c2aa2a389a467",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Workflow-only change: publish the Docker Hub page and dispatch it after a back-merge; image builds, tags and release steps are unchanged.",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
+        "note": "Bump to v2.8.0 with changelog heading, upgrade notes, README banner and roadmap release paragraph.",
         "breaking": "none",
         "migration": "",
-        "digest": "b4fbd0771be71c4edaac5f807c5907f690e3492c56870f6d408fca3f09669235"
+        "digest": "f8fac42d743d2ea666f704fd1e8444971690b1ad0b9083981c7c2aa2a389a467"
       }
     },
     "maintenance": {

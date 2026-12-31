@@ -6,6 +6,14 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ## Unreleased
 
+## v2.8.0 - 2026-12-31
+
+Spotify playlists can be picked from a list, Digarr runs as an experimental Home Assistant app, and scans cope better with long Claude replies and busy MusicBrainz servers.
+
+### Upgrade notes
+
+No database migrations. To list your Spotify playlists, disconnect and reconnect Spotify under Settings > Connections.
+
 ### Added
 
 - Spotify connections now show the playlists on the connected account in a dropdown in Settings > Connections and Discover > Import Artists. Check one or more playlists, or use Select all, then import them without pasting a URL. The imports run one after another, and each schedule is named after its playlist. Listing needs the `playlist-read-private` and `playlist-read-collaborative` permissions. If you connected Spotify before this change, disconnect and reconnect it under Settings > Connections so those permissions are granted.
