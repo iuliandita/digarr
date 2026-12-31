@@ -887,6 +887,7 @@ export const tr = {
   'pipeline.firstScanDescription':
     'Digarr müzik zevkini analiz ediyor ve beğenebileceğin sanatçıları buluyor. Bu genellikle ilk çalıştırmada 2-5 dakika sürer.',
   'pipeline.runningFor': 'Çalışıyor',
+  'pipeline.musicBrainzBusy': 'MusicBrainz şu anda yoğun. Tarama daha uzun sürebilir.',
   'pipeline.stalled': 'Bu normalden uzun sürüyor - biraz daha bekle',
   'pipeline.stop': 'Taramayı durdur',
   'pipeline.stopping': 'Durduruluyor...',

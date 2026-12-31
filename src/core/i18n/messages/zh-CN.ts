@@ -834,6 +834,7 @@ export const zhCN = {
   'pipeline.firstScanDescription':
     'Digarr 正在分析您的音乐品味并寻找您可能喜欢的艺术家。第一次运行通常需要 2-5 分钟。',
   'pipeline.runningFor': '已运行',
+  'pipeline.musicBrainzBusy': 'MusicBrainz 繁忙，本次扫描可能需要更长时间。',
   'pipeline.stalled': '这比平时花的时间更长 - 请稍等',
   'pipeline.stop': '停止扫描',
   'pipeline.stopping': '正在停止...',

@@ -66,6 +66,17 @@ describe('PipelineProgress', () => {
     })
   })
 
+  it('explains slower scans during MusicBrainz throttling', async () => {
+    mockGetPipelineStatus.mockResolvedValue({
+      running: true,
+      stage: 'resolve',
+      musicBrainzThrottled: true,
+    })
+    mockUseSSE.mockReturnValue({ data: null, connected: false })
+    renderWithQuery(<PipelineProgress />)
+    expect(await screen.findByText(/MusicBrainz is busy/)).toBeInTheDocument()
+  })
+
   it('renders stage label and percentage when pipeline is running', async () => {
     mockGetPipelineStatus.mockResolvedValue({ running: true, stage: 'analyze' })
     mockUseSSE.mockReturnValue({ data: null, connected: false })

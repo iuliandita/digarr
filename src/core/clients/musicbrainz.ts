@@ -1,3 +1,4 @@
+import { debuglog } from 'node:util'
 import PQueue from 'p-queue'
 import { z } from 'zod'
 import { envConfig } from '@/config/env'
@@ -158,6 +159,20 @@ const MAX_RETRY_AFTER_MS = 30_000
 const MAX_GLOBAL_RESET_MS = 10_000
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
+export function isTransientMusicBrainzError(error: unknown): boolean {
+  if (error instanceof MusicBrainzHttpError) return TRANSIENT_STATUSES.has(error.status)
+  return isNetworkError(error)
+}
+
+function isNetworkError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.name === 'AbortError' ||
+      error instanceof TypeError ||
+      /fetch failed|network|ECONN|ENOTFOUND|ETIMEDOUT|ECONNRESET/i.test(error.message))
+  )
+}
+
 const releaseGroupSearchSchema = z.object({
   count: z.number().int().nonnegative().optional(),
   'release-groups': z.array(
@@ -222,6 +237,56 @@ const sharedQueue = new PQueue({
   intervalCap: 1,
   strict: envConfig.musicbrainzIntervalMs > 0,
 })
+
+const GLOBAL_WINDOW_MS = 30_000
+const MAX_EXTRA_INTERVAL_MS = 4000
+let lastGlobalLimit = -Infinity
+let extraIntervalMs = 0
+
+export function isMusicBrainzThrottled(): boolean {
+  return extraIntervalMs > 0 && Date.now() - lastGlobalLimit < GLOBAL_WINDOW_MS
+}
+
+function paceQueue(startedAt: number, response?: Response) {
+  if (!isMusicBrainzThrottled()) extraIntervalMs = 0
+  if (response?.status === 503 && response.headers.get('x-ratelimit-zone') === 'global') {
+    if (Date.now() - lastGlobalLimit < GLOBAL_WINDOW_MS) {
+      extraIntervalMs = Math.min(MAX_EXTRA_INTERVAL_MS, extraIntervalMs + 1000)
+    }
+    lastGlobalLimit = Date.now()
+  } else if (response?.ok) {
+    extraIntervalMs = Math.max(0, extraIntervalMs - 500)
+  }
+  if (!extraIntervalMs) return
+
+  // Pause before p-queue picks the next task so priority changes still take effect.
+  const remaining = startedAt + envConfig.musicbrainzIntervalMs + extraIntervalMs - Date.now()
+  if (remaining > 0) {
+    sharedQueue.pause()
+    setTimeout(() => sharedQueue.start(), Math.min(remaining, 2_147_483_647))
+  }
+}
+
+const debug = debuglog('musicbrainz')
+let pending = 0
+let recovered = 0
+let failed = 0
+let globalResponses = 0
+let summaryTimer: ReturnType<typeof setTimeout> | undefined
+
+function scheduleSummary() {
+  if (summaryTimer) return
+  summaryTimer = setTimeout(() => {
+    console.info(
+      `[musicbrainz] Global throttling: ${globalResponses} HTTP 503 responses, ${recovered} recovered, ${failed} failed, ${pending} pending`,
+    )
+    recovered = 0
+    failed = 0
+    globalResponses = 0
+    summaryTimer = undefined
+  }, GLOBAL_WINDOW_MS)
+  summaryTimer.unref()
+}
 
 const DEFAULT_RELEASE_TYPES = ['album', 'ep', 'single'] as const
 
@@ -296,17 +361,21 @@ export function createMusicBrainzClient(
   }
 
   async function fetchOnce(path: string, signal?: AbortSignal): Promise<Response> {
+    const startedAt = Date.now()
+    let response: Response | undefined
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 10_000)
     try {
-      return await fetch(`${BASE_URL}${path}`, {
+      response = await fetch(`${BASE_URL}${path}`, {
         headers: { 'User-Agent': USER_AGENT },
         signal: signal ? AbortSignal.any([signal, controller.signal]) : controller.signal,
         // request() follows only redirects that stay on the configured service.
         redirect: 'manual',
       })
+      return response
     } finally {
       clearTimeout(timer)
+      paceQueue(startedAt, response)
     }
   }
 
@@ -344,6 +413,40 @@ export function createMusicBrainzClient(
     signal?: AbortSignal,
     requestPriority: number | CatalogRequestPriority = priority,
   ): Promise<T> {
+    let limited = false
+    try {
+      const result = await requestWithRetries<T>(path, signal, requestPriority, () => {
+        if (!limited) pending++
+        limited = true
+        if (++globalResponses === 1) {
+          console.warn(
+            '[musicbrainz] HTTP 503 (x-ratelimit-zone=global). MusicBrainz is limiting requests. Repeated limits slow the shared queue.',
+          )
+        }
+        scheduleSummary()
+      })
+      if (limited) recovered++
+      return result
+    } catch (error) {
+      if (limited && !signal?.aborted) {
+        failed++
+        debug(`Lookup failed for ${path}: ${errMsg(error)}`)
+      }
+      throw error
+    } finally {
+      if (limited) {
+        pending--
+        scheduleSummary()
+      }
+    }
+  }
+
+  async function requestWithRetries<T>(
+    path: string,
+    signal: AbortSignal | undefined,
+    requestPriority: number | CatalogRequestPriority,
+    onGlobalLimit: () => void,
+  ): Promise<T> {
     let lastErr: unknown
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
       signal?.throwIfAborted()
@@ -369,19 +472,22 @@ export function createMusicBrainzClient(
           throw new MusicBrainzHttpError(res.status, path)
         }
 
+        const zone = res.headers.get('x-ratelimit-zone')
+        const globalLimit = res.status === 503 && zone === 'global'
+        if (globalLimit) onGlobalLimit()
         // Honor Retry-After without shortening exponential backoff.
         if (attempt === MAX_RETRIES) {
           throw new MusicBrainzHttpError(res.status, path)
         }
         const retryAfter = parseRetryAfterMs(res.headers.get('retry-after'))
-        const zone = res.headers.get('x-ratelimit-zone')
         const backoff = Math.max(
           retryAfter ?? 0,
-          res.status === 503 && zone === 'global' ? globalResetDelayMs(res.headers) : 0,
+          globalLimit ? globalResetDelayMs(res.headers) : 0,
           BASE_BACKOFF_MS * 2 ** attempt + Math.random() * 250,
         )
         const zoneLabel = zone ? `, x-ratelimit-zone=${zone}` : ''
-        console.warn(
+        const log = globalLimit ? debug : console.warn
+        log(
           `[musicbrainz] HTTP ${res.status} for ${path} (attempt ${attempt + 1}/${MAX_RETRIES + 1}${zoneLabel}); retrying in ${Math.round(backoff)}ms`,
         )
         await sleep(backoff)
@@ -389,12 +495,7 @@ export function createMusicBrainzClient(
       } catch (err) {
         signal?.throwIfAborted()
         // Network/timeout errors are retryable. The final attempt rethrows.
-        const retryable =
-          err instanceof Error &&
-          (err.name === 'AbortError' ||
-            err instanceof TypeError ||
-            /fetch failed|network|ECONN|ENOTFOUND|ETIMEDOUT|ECONNRESET/i.test(err.message))
-        if (!retryable || attempt === MAX_RETRIES) {
+        if (!isNetworkError(err) || attempt === MAX_RETRIES) {
           throw err
         }
         const backoff = BASE_BACKOFF_MS * 2 ** attempt + Math.random() * 250

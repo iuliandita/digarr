@@ -321,7 +321,7 @@ Setup validation rules:
 |--------|------|------|-------------|
 | POST | `/api/v1/pipeline/run` | Yes | Start a full discovery scan, or queue it behind an in-flight run. Returns 202 with `{ message, status, queued, position }`; `status` is `started`, `queued`, or `duplicate`. |
 | POST | `/api/v1/pipeline/cancel` | Yes | Request cancellation of the caller's in-flight run (any run for admins) and drop the caller's queued run. Returns 202 with `{ cancelled, message }`; `cancelled` is false when idle or already finishing. Returns 403 when another user's run is in progress and the caller has nothing queued. |
-| GET | `/api/v1/pipeline/status` | Yes | Current pipeline status (running, stage, last run, `queueLength`, caller `queuePosition`). Admins see the global run, queue, and last batch. Other users see only their own run (`running`, `stage`, `message`), a `queueLength` of 0 or 1 for their own queue entry, and no `lastRun` |
+| GET | `/api/v1/pipeline/status` | Yes | Current pipeline status (running, stage, last run, `queueLength`, caller `queuePosition`). Optional `musicBrainzThrottled: true` indicates slower MusicBrainz requests during a visible run. Admins see the global run, queue, and last batch. Other users see only their own run (`running`, `stage`, `message`), a `queueLength` of 0 or 1 for their own queue entry, and no `lastRun` |
 | GET | `/api/v1/pipeline/events` | Yes | SSE stream of the caller's pipeline progress events; other users' runs are not sent |
 | POST | `/api/v1/pipeline/quick-discover` | Yes | Fire-and-forget: try saving the named seed, then discover similar artists. Rate limited: 5/min |
 | POST | `/api/v1/pipeline/rescan` | Admin | Re-fetch images/metadata for up to 200 existing recommendations. Deduplicates artists, safely reuses shared-provider misses for seven days, and returns `{ attempted, updated, failed, total }` (`total` is a compatibility alias for `attempted`). Rate limited to 2/min; concurrent rescans return 409. |
@@ -1051,6 +1051,8 @@ When one enabled source fails, Digarr still returns results from the healthy sou
 - `POST /api/v1/library/health/:checkId/fix` uses the last persisted scan after a restart and returns 400 when no scan results exist for that check
 
 **GET /api/v1/library/sources** response notes:
+
+- The top-level `musicBrainzThrottled` flag appears only when a visible sync is running and Digarr has slowed its shared MusicBrainz queue. Its absence means no slowdown is reported.
 - `lastSyncCounts.albumsSynced` is present for album-capable sources after a successful sync
 - Lidarr, Plex, and Jellyfin source rows now include artist sync counts plus the number of reconciled album rows written for that source snapshot
 - `lastSyncCounts.unreconciledLookupFailed` counts artist rows left unresolved because their MusicBrainz lookup failed. It is optional and may be absent from historical stored count objects; consumers treat absence as zero

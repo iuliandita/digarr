@@ -13,6 +13,8 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 
 ### Fixed
 
+- Repeated global MusicBrainz 503s slow down requests automatically. Library Sources and scan progress explain the delay, logs group retries, and discovery gives temporarily unavailable candidates one more pass before skipping them (#1412, #1413, #1414).
+
 - Rejecting an artist while auto-approve is still running keeps the rejection. Before, the artist could still be added and shown as approved (#1391).
 - The search page waits for a short pause in typing before it searches, and searches that time out or are abandoned no longer keep MusicBrainz busy. Artist search is limited to 60 requests per minute per user.
 - Responses from Plex, Jellyfin, Emby, Subsonic and Music Assistant servers are limited to 64 MiB each, so a misbehaving server cannot use up Digarr's memory.
