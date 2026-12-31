@@ -705,6 +705,7 @@ async function buildDiscoveryModePipelineDeps(userId: number) {
     userId,
     user,
     listRecommendations: (filters) => listRecommendations(db, filters),
+    getRecommendation: (id) => getRecommendation(db, id),
     getEnabledTargets: () => getEnabledTargetsForResolvedUser(userId, userPreferences),
     updateRecommendationStatus: (id, status, extra) =>
       updateRecommendationStatus(db, id, status, extra),
@@ -1446,7 +1447,10 @@ const app = createApp({
       }
 
       const filtered = opts?.sources ? sources.filter((s) => opts.sources?.includes(s.id)) : sources
-      const merged = await multiSourceSearch(query, filtered, { limit: opts?.limit })
+      const merged = await multiSourceSearch(query, filtered, {
+        limit: opts?.limit,
+        signal: opts?.signal,
+      })
 
       return enrichSearchResultsWithImages(merged, {
         getCachedImages: async (mbids) => {

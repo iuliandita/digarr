@@ -15,6 +15,10 @@ function jsonOk(data: unknown): Response {
   })
 }
 
+function global503(): Response {
+  return new Response('', { status: 503, headers: { 'X-RateLimit-Zone': 'global' } })
+}
+
 beforeEach(() => {
   vi.stubEnv('DIGARR_MUSICBRAINZ_URL', undefined)
   vi.stubEnv('DIGARR_MUSICBRAINZ_INTERVAL_MS', undefined)
@@ -254,6 +258,60 @@ describe('MusicBrainz shared queue timing (real p-queue)', () => {
     // the slot). Pre-fix, A held the slot through its in-slot sleep, so B's
     // fetch could not run until A's whole retry cycle finished -> b.t >= aRetry.t.
     expect(b?.t).toBeLessThan(aRetry?.t ?? Number.POSITIVE_INFINITY)
+  })
+
+  it('slows all clients after repeated global limits and gradually restores normal spacing', async () => {
+    vi.resetModules()
+    const { createMusicBrainzClient, isMusicBrainzThrottled } = await import(
+      '@/core/clients/musicbrainz'
+    )
+    const times: number[] = []
+    const order: string[] = []
+    mockFetch.mockImplementation(async (url: string) => {
+      times.push(Date.now())
+      order.push(new URL(url).searchParams.get('query') ?? '')
+      return times.length <= 6 ? global503() : jsonOk({ artists: [] })
+    })
+    const background = createMusicBrainzClient({ priority: 'background' })
+    const requests = Array.from({ length: 12 }, (_, i) => background.searchArtist(String(i)))
+    await vi.advanceTimersByTimeAsync(1099)
+    expect(isMusicBrainzThrottled()).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(isMusicBrainzThrottled()).toBe(true)
+    const interactive = createMusicBrainzClient()
+    requests.push(interactive.searchArtist('interactive'))
+    for (let i = 0; i < 4; i++) requests.push(interactive.searchArtist(`scan-${i}`))
+    await vi.advanceTimersByTimeAsync(60_000)
+    await Promise.all(requests)
+    expect(order.slice(0, 3)).toEqual(['0', '1', 'interactive'])
+    expect(times.slice(1, 16).map((time, i) => time - (times[i] ?? 0))).toEqual([
+      1100, 2100, 3100, 4100, 5100, 5100, 4600, 4100, 3600, 3100, 2600, 2100, 1600, 1100, 1100,
+    ])
+    expect(isMusicBrainzThrottled()).toBe(false)
+  })
+
+  it('groups global warnings and counts each recovered or failed lookup once', async () => {
+    vi.resetModules()
+    const { createMusicBrainzClient } = await import('@/core/clients/musicbrainz')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    let first = true
+    mockFetch.mockImplementation(async (url: string) => {
+      if (new URL(url).searchParams.get('query') === 'down') return global503()
+      if (!first) return jsonOk({ artists: [] })
+      first = false
+      return global503()
+    })
+    const client = createMusicBrainzClient()
+    const recovered = client.searchArtist('recovered')
+    const failed = expect(client.searchArtist('down')).rejects.toMatchObject({ status: 503 })
+    await vi.advanceTimersByTimeAsync(30_000)
+    await Promise.all([recovered, failed])
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('x-ratelimit-zone=global'))
+    expect(info).toHaveBeenCalledWith(
+      expect.stringContaining('5 HTTP 503 responses, 1 recovered, 1 failed, 0 pending'),
+    )
   })
 
   it.each([

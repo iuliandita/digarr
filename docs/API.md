@@ -1,6 +1,6 @@
 # API Reference
 
-This reference covers v2.7.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
+This reference covers v2.8.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
 
 Except for [MCP](#mcp), all endpoints require either a `digarr_session` cookie or an
 `Authorization: Bearer <token>` header unless marked as public. Personal API tokens are recommended for scripts; bearer sessions
@@ -321,7 +321,7 @@ Setup validation rules:
 |--------|------|------|-------------|
 | POST | `/api/v1/pipeline/run` | Yes | Start a full discovery scan, or queue it behind an in-flight run. Returns 202 with `{ message, status, queued, position }`; `status` is `started`, `queued`, or `duplicate`. |
 | POST | `/api/v1/pipeline/cancel` | Yes | Request cancellation of the caller's in-flight run (any run for admins) and drop the caller's queued run. Returns 202 with `{ cancelled, message }`; `cancelled` is false when idle or already finishing. Returns 403 when another user's run is in progress and the caller has nothing queued. |
-| GET | `/api/v1/pipeline/status` | Yes | Current pipeline status (running, stage, last run, `queueLength`, caller `queuePosition`). Admins see the global run, queue, and last batch. Other users see only their own run (`running`, `stage`, `message`), a `queueLength` of 0 or 1 for their own queue entry, and no `lastRun` |
+| GET | `/api/v1/pipeline/status` | Yes | Current pipeline status (running, stage, last run, `queueLength`, caller `queuePosition`). Optional `musicBrainzThrottled: true` indicates slower MusicBrainz requests during a visible run. Admins see the global run, queue, and last batch. Other users see only their own run (`running`, `stage`, `message`), a `queueLength` of 0 or 1 for their own queue entry, and no `lastRun` |
 | GET | `/api/v1/pipeline/events` | Yes | SSE stream of the caller's pipeline progress events; other users' runs are not sent |
 | POST | `/api/v1/pipeline/quick-discover` | Yes | Fire-and-forget: try saving the named seed, then discover similar artists. Rate limited: 5/min |
 | POST | `/api/v1/pipeline/rescan` | Admin | Re-fetch images/metadata for up to 200 existing recommendations. Deduplicates artists, safely reuses shared-provider misses for seven days, and returns `{ attempted, updated, failed, total }` (`total` is a compatibility alias for `attempted`). Rate limited to 2/min; concurrent rescans return 409. |
@@ -721,6 +721,8 @@ Path params:
 | GET | `/api/v1/subscriptions/:id/runs` | Yes | Run history |
 | POST | `/api/v1/subscriptions/import/spotify-liked-songs` | Yes | Create/reuse the helper Spotify Liked Songs subscription and trigger an import run (202) |
 | POST | `/api/v1/subscriptions/import/spotify-playlist` | Yes | Create/reuse a Spotify playlist import subscription (URL, URI, or bare ID). Returns 202; inspect run history for the outcome. |
+| GET | `/api/v1/subscriptions/import/spotify-playlists` | Yes | List the caller's Spotify playlists (owned, followed, and collaborative). Each item includes `canImport`, which is true only for playlists the connected user owns or collaborates on, and `trackCount`, which is null when Spotify does not report it. |
+| POST | `/api/v1/subscriptions/import/spotify-playlists` | Yes | Import up to 1000 Spotify playlists (`{"playlists": [{"id", "name"}]}`). Creates or reuses one subscription per playlist, named after it, and runs them one after another. Returns 202 with `subscriptionIds`, `created`, and `failedPlaylistIds`; inspect run history for the outcomes. |
 | POST | `/api/v1/subscriptions/import/csv` | Yes | Upload a CSV of artist names, or an M3U/M3U8/XSPF playlist, chosen by file extension (multipart form, field: `file`, max 1MB, 500 artists). M3U reads `#EXTINF` artist names and falls back to unambiguous `Artist/Album/NN - Title` or `Artist - Title` paths; XSPF reads `<creator>`. Returns 202 with `unreadable` (entries whose artist could not be determined). Malformed XSPF or one with a DOCTYPE/ENTITY declaration returns 400. |
 | POST | `/api/v1/subscriptions/import/deezer-favorites` | Yes | Create/reuse Deezer Favorites subscription and trigger import (202) |
 | POST | `/api/v1/subscriptions/import/deezer-followed` | Yes | Create/reuse Deezer Followed Artists subscription and trigger import (202) |
@@ -998,6 +1000,8 @@ Each source includes a `stability` field (`stable` or `experimental`). TIDAL and
 - `sources` - optional comma-separated source IDs
 - `limit` - integer, clamped to 1-50 (default 20). Non-integer values return `400`
 
+Each user can send 60 searches per minute across sessions and tokens. An exhausted quota returns `429` with a `Retry-After` header. A source gets 5 seconds to answer; work still waiting on MusicBrainz is cancelled when that time is up or the caller disconnects.
+
 The response is `{ results }`. Each result has `name`, `images`, `genres`, `sources`, `inLibrary` and `inRecommendations`, plus optional `mbid`, `popularity`, `listeners` and `disambiguation` (MusicBrainz's note that tells same-named artists apart, present only when MusicBrainz has one).
 
 When one enabled source fails, Digarr still returns results from the healthy sources when possible.
@@ -1047,6 +1051,8 @@ When one enabled source fails, Digarr still returns results from the healthy sou
 - `POST /api/v1/library/health/:checkId/fix` uses the last persisted scan after a restart and returns 400 when no scan results exist for that check
 
 **GET /api/v1/library/sources** response notes:
+
+- The top-level `musicBrainzThrottled` flag appears only when a visible sync is running and Digarr has slowed its shared MusicBrainz queue. Its absence means no slowdown is reported.
 - `lastSyncCounts.albumsSynced` is present for album-capable sources after a successful sync
 - Lidarr, Plex, and Jellyfin source rows now include artist sync counts plus the number of reconciled album rows written for that source snapshot
 - `lastSyncCounts.unreconciledLookupFailed` counts artist rows left unresolved because their MusicBrainz lookup failed. It is optional and may be absent from historical stored count objects; consumers treat absence as zero

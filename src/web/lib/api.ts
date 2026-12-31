@@ -347,6 +347,7 @@ export const getPipelineStatus = () =>
     message?: string
     queueLength?: number
     queuePosition?: number
+    musicBrainzThrottled?: boolean
     lastRun?: unknown
   }>('/pipeline/status')
 export const rescanArtists = () =>
@@ -738,7 +739,7 @@ export type LibraryAlbumOverrideInput = {
   note?: string
 }
 export const getLibrarySources = () =>
-  fetchApi<{ sources: LibrarySyncSourceRow[] }>('/library/sources')
+  fetchApi<{ sources: LibrarySyncSourceRow[]; musicBrainzThrottled?: boolean }>('/library/sources')
 // 202: the sync runs in the background; progress is read from getLibrarySources().
 export const triggerLibrarySync = (source?: string) =>
   fetchApi<{ source?: string; status: 'started' }>('/library/sync', {
@@ -970,12 +971,11 @@ export const getSearchSources = () => fetchApi<{ sources: SearchSourceOption[] }
 export async function searchArtists(
   query: string,
   sources?: string[],
-  limit?: number,
+  signal?: AbortSignal,
 ): Promise<{ results: SearchResult[] }> {
   const params = new URLSearchParams({ q: query })
   if (sources?.length) params.set('sources', sources.join(','))
-  if (limit) params.set('limit', String(limit))
-  return fetchApi(`/search?${params}`)
+  return fetchApi(`/search?${params}`, { signal })
 }
 
 // Mood discovery
@@ -1151,6 +1151,31 @@ export const importSpotifyPlaylist = (playlistId: string) =>
   fetchApi<SubscriptionImportResult>('/subscriptions/import/spotify-playlist', {
     method: 'POST',
     body: JSON.stringify({ playlistId }),
+  })
+
+export type SpotifyPlaylistSummary = {
+  id: string
+  name: string
+  trackCount: number | null
+  ownerId: string
+  ownerName: string
+  collaborative: boolean
+  imageUrl?: string
+  canImport: boolean
+}
+
+export const listSpotifyPlaylists = () =>
+  fetchApi<{ playlists: SpotifyPlaylistSummary[] }>('/subscriptions/import/spotify-playlists')
+
+export const importSpotifyPlaylists = (playlists: Array<{ id: string; name: string }>) =>
+  fetchApi<{
+    message: string
+    subscriptionIds: number[]
+    created: number
+    failedPlaylistIds: string[]
+  }>('/subscriptions/import/spotify-playlists', {
+    method: 'POST',
+    body: JSON.stringify({ playlists: playlists.map(({ id, name }) => ({ id, name })) }),
   })
 
 export const importDeezerFavorites = () => postImport('/subscriptions/import/deezer-favorites')

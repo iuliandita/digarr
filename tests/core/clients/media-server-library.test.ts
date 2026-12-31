@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEmbyClient } from '@/core/clients/emby'
 import { createJellyfinClient } from '@/core/clients/jellyfin'
+import { fakeResponse } from '../../helpers/fake-response'
 
 // Media-server clients resolve and pin targets; offline, hostnames resolve to themselves.
 vi.mock('node:dns/promises', () => ({
@@ -60,17 +61,9 @@ const VIEWS = {
 function respondWith(...bodies: unknown[]) {
   const fetchMock = vi.fn()
   for (const body of bodies) {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      text: async () => JSON.stringify(body),
-    })
+    fetchMock.mockResolvedValueOnce(fakeResponse(JSON.stringify(body)))
   }
-  fetchMock.mockResolvedValue({
-    ok: true,
-    status: 200,
-    text: async () => JSON.stringify({ Items: [], TotalRecordCount: 0 }),
-  })
+  fetchMock.mockResolvedValue(fakeResponse(JSON.stringify({ Items: [], TotalRecordCount: 0 })))
   vi.stubGlobal('fetch', fetchMock)
 }
 

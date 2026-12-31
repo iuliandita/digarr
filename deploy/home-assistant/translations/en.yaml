@@ -1,0 +1,12 @@
+configuration:
+  allowed_origin:
+    name: Public address
+    description: >-
+      Only needed behind a reverse proxy, or to connect Last.fm, TIDAL or single sign-on.
+      The exact address you open Digarr on, such as https://digarr.example.com.
+  mcp_token:
+    name: MCP token
+    description: >-
+      A Digarr API token. Home Assistant then offers Digarr's tools to your voice assistant.
+network:
+  3000/tcp: Web interface and API

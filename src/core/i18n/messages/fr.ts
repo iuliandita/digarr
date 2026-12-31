@@ -766,6 +766,8 @@ export const fr = {
   'subscriptions.deleteSubscription': 'Supprimer la programmation',
   'subscriptions.deleteSubscriptionPrompt': 'Supprimer',
   'subscriptions.spotifyNotConnected': 'Spotify n est pas connecte',
+  'subscriptions.spotifyPlaylistAccessDenied':
+    "Reconnecte Spotify pour autoriser l'accès aux playlists",
   'subscriptionPresets.getStarted': 'Commencer avec un preset',
   'subscriptionPresets.intro':
     'Choisis un preset pour créer des programmations automatiquement ou compose ta propre configuration.',
@@ -902,6 +904,8 @@ export const fr = {
   'pipeline.firstScanDescription':
     'Digarr analyse tes goûts musicaux et cherche des artistes qui pourraient te plaire. Cela prend généralement 2 a 5 minutes au premier lancement.',
   'pipeline.runningFor': 'En cours depuis',
+  'pipeline.musicBrainzBusy':
+    'MusicBrainz est surchargé. Cette analyse peut prendre plus de temps.',
   'pipeline.stalled': 'Cela prend plus de temps que d’habitude - patiente',
   'pipeline.stop': 'Arrêter le scan',
   'pipeline.stopping': 'Arrêt...',
@@ -1147,7 +1151,7 @@ export const fr = {
   'importArtists.likedSongsDescription': 'Importe les artistes de tes titres aimés sur Spotify',
   'importArtists.spotifyPlaylist': 'Playlist Spotify',
   'importArtists.spotifyPlaylistDescription':
-    "Importe des artistes depuis n'importé quelle playlist Spotify",
+    'Choisis une playlist de ton compte, ou colle une URL',
   'importArtists.csvFile': 'Fichier CSV/M3U/XSPF',
   'importArtists.csvDescription':
     "Télécharge une liste de noms d'artistes depuis un fichier CSV/M3U/XSPF",
@@ -1278,6 +1282,21 @@ export const fr = {
     'Importe des artistes de ton compte Spotify pour alimenter tes recommandations.',
   'settings.importLikedSongs': 'Importer les titres aimés',
   'settings.importPlaylist': 'Importer une playlist',
+  'settings.spotifyPlaylists': 'Tes playlists',
+  'settings.spotifyPlaylistSelect': 'Choisir des playlists',
+  'settings.spotifyPlaylistSelectAll': 'Tout sélectionner',
+  'settings.spotifyPlaylistsSelected': '{0} sélectionnées',
+  'settings.spotifyPlaylistsEmpty': 'Aucune playlist trouvée sur ce compte Spotify',
+  'settings.spotifyPlaylistsFailed':
+    "Impossible de charger les playlists Spotify. Déconnecte puis reconnecte Spotify pour autoriser l'accès aux playlists.",
+  'settings.spotifyPlaylistsUnavailable':
+    "Impossible de charger les playlists Spotify. Réessaie plus tard ou colle l'URL d'une playlist.",
+  'settings.spotifyPlaylistsPartial':
+    '{0} imports de playlists sur {1} lancés. Les autres playlists restent sélectionnées.',
+  'settings.spotifyPlaylistTracks': '{0} titres',
+  'settings.spotifyPlaylistCannotImport':
+    'Seules les playlists que tu possèdes ou auxquelles tu collabores peuvent être importées',
+  'settings.spotifyPlaylistOrPaste': "Ou colle l'URL ou l'ID d'une playlist",
   'settings.deezerDescription': 'Favoris, artistes suivis et playlists depuis Deezer.',
   'settings.deezerImportDescription':
     'Importe des artistes de ton compte Deezer pour alimenter tes recommandations.',

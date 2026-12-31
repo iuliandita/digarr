@@ -18,16 +18,14 @@ export async function approveFavorited(
   deps: AutoApproveDeps,
   { monitorOption, blockedMbids, lookupMbid, signal }: FavoriteApproveOptions,
 ): Promise<{ approved: number; failed: number }> {
-  const totals = { approved: 0, failed: 0 }
-  if (favorites.length === 0 || !deps.getPendingRecommendations) return totals
-  const { getPendingRecommendations } = deps
+  if (favorites.length === 0 || !deps.getPendingRecommendations) return { approved: 0, failed: 0 }
   const byName = new Map<string, NamedArtist[]>()
   for (const favorite of favorites) {
     const key = normalizeExactName(favorite.name)
     byName.set(key, [...(byName.get(key) ?? []), favorite])
   }
 
-  const pending = await getPendingRecommendations()
+  const pending = await deps.getPendingRecommendations()
   const pendingMbids = new Map<string, Set<string>>()
   for (const { artist } of pending) {
     const key = normalizeExactName(artist.name)
@@ -50,21 +48,14 @@ export async function approveFavorited(
   }
   for (const mbid of blockedMbids) approvedMbids.delete(mbid.toLowerCase())
 
-  for (const { id, artist } of pending) {
-    if (!approvedMbids.has(artist.mbid.toLowerCase())) continue
-    // Adding to Lidarr is slow; read the row again so a rejection made meanwhile stands.
-    const result = await autoApprove(
-      0,
-      { threshold: 0, monitorOption },
-      {
-        ...deps,
-        getRecommendationsByBatch: async () =>
-          (await getPendingRecommendations()).filter((r) => r.id === id),
-      },
-      signal,
-    )
-    totals.approved += result.approved
-    totals.failed += result.failed
-  }
-  return totals
+  return autoApprove(
+    0,
+    { threshold: 0, monitorOption },
+    {
+      ...deps,
+      getRecommendationsByBatch: async () =>
+        pending.filter(({ artist }) => approvedMbids.has(artist.mbid.toLowerCase())),
+    },
+    signal,
+  )
 }

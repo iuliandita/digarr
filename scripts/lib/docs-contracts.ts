@@ -70,6 +70,7 @@ export const DOMAINS = {
     allowedDocs: [
       'deploy/docker/README.md',
       'deploy/helm/digarr/README.md',
+      'deploy/home-assistant/DOCS.md',
       'docs/guides/docker-desktop.md',
       'docs/guides/synology.md',
       'docs/guides/unraid.md',
@@ -194,7 +195,7 @@ export function normalizeSource(path: string, content: string): string {
       .replace(/(@<pin>["']?)[ \t]+# v?\d+(?:\.\d+){0,2}[ \t]*$/gm, '$1')
   if (path.startsWith('deploy/') || path.startsWith('.github/workflows/'))
     normalized = normalized.replace(
-      /((?:ghcr\.io|docker\.io)\/iuliandita\/digarr)(?:@sha256:[a-f0-9]{64}|:\d+\.\d+(?:\.\d+)?(?:-debian|-alpine)?)/g,
+      /((?:ghcr\.io|docker\.io)\/iuliandita\/digarr)(?:@sha256:[a-f0-9]{64}|:\d+\.\d+(?:\.\d+)?(?:-debian|-alpine)?(?:@sha256:[a-f0-9]{64})?)/g,
       '$1:<pin>',
     )
   if (path.startsWith('deploy/docker/'))
@@ -202,6 +203,8 @@ export function normalizeSource(path: string, content: string): string {
       /^([ \t]*#\s+):\d+\.\d+(\s+-> current minor release line[^\n]*)$/gm,
       '$1:<pin>$2',
     )
+  if (path === 'deploy/home-assistant/config.yaml')
+    normalized = normalized.replace(/^version:[^\n]*$/m, 'version: <pin>')
   if (path === 'deploy/helm/digarr/Chart.yaml')
     normalized = normalized.replace(/^(version|appVersion):[^\n]*$/gm, '$1: <pin>')
   if (path === 'deploy/helm/digarr/values.yaml') {

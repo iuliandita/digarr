@@ -87,6 +87,11 @@ export function LibrarySourcesPanel() {
         </Button>
       </div>
 
+      {anyRunning && sourcesQuery.data?.musicBrainzThrottled && (
+        <p role="status" className="text-sm text-muted">
+          {t('pipeline.musicBrainzBusy')}
+        </p>
+      )}
       {sources.length === 0 ? (
         <div className="bg-surface border border-border rounded-lg px-4 py-8 text-center text-muted text-sm">
           {t('librarySources.noSources')}

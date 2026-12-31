@@ -73,3 +73,16 @@ export const deezerPlaylistImportSchema = z.object({
 export const spotifyPlaylistImportSchema = z.object({
   playlistId: z.string().trim().min(1).max(100),
 })
+
+// 1000 matches the most playlists the listing endpoint returns.
+export const spotifyPlaylistsImportSchema = z.object({
+  playlists: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[A-Za-z0-9]{1,100}$/),
+        name: z.string().trim().min(1).max(200),
+      }),
+    )
+    .min(1)
+    .max(1000),
+})

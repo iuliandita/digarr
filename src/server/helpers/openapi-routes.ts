@@ -43,6 +43,7 @@ import {
   createSubscriptionSchema,
   deezerPlaylistImportSchema,
   spotifyPlaylistImportSchema,
+  spotifyPlaylistsImportSchema,
   updateSubscriptionSchema,
 } from '@/server/schemas/subscriptions'
 import { createTargetSchema, updateTargetSchema } from '@/server/schemas/targets'
@@ -511,7 +512,7 @@ const routeCatalog: RouteSpec[] = [
     auth: 'user',
     summary: 'Current pipeline status',
     description:
-      'Admins see the global run, queue, and last batch; other users see only their own runs.',
+      'Admins see the global run, queue, and last batch; other users see only their own runs. musicBrainzThrottled is true when the shared queue has slowed during a visible run.',
   },
   {
     method: 'get',
@@ -923,6 +924,22 @@ const routeCatalog: RouteSpec[] = [
     ok: accepted('Import started; inspect run history for the outcome.'),
   },
   {
+    method: 'get',
+    path: '/api/v1/subscriptions/import/spotify-playlists',
+    tag: 'Subscriptions',
+    auth: 'user',
+    summary: "List the caller's Spotify playlists",
+  },
+  {
+    method: 'post',
+    path: '/api/v1/subscriptions/import/spotify-playlists',
+    tag: 'Subscriptions',
+    auth: 'user',
+    summary: 'Import several Spotify playlists, one after another',
+    ...body(spotifyPlaylistsImportSchema),
+    ok: accepted('Imports started; inspect run history for the outcomes.'),
+  },
+  {
     method: 'post',
     path: '/api/v1/subscriptions/import/csv',
     tag: 'Subscriptions',
@@ -1213,6 +1230,7 @@ const routeCatalog: RouteSpec[] = [
       limitQuery(),
       q('sources', str, 'Comma-separated source IDs from /api/v1/search/sources.'),
     ],
+    rateLimit: '60/min',
     errors: { '500': 'Search failed.' },
   },
   {
@@ -1304,6 +1322,8 @@ const routeCatalog: RouteSpec[] = [
     tag: 'Library',
     auth: 'user',
     summary: 'Per-source library sync state',
+    description:
+      'Includes musicBrainzThrottled when the shared queue has slowed during a visible sync.',
   },
   {
     method: 'post',

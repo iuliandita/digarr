@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Sync image digest across deploy artefacts (k8s, Helm, Unraid).
+ * Sync image digest across deploy artefacts (k8s, Helm, Unraid, Home Assistant).
  *
  * Usage: bun scripts/sync-deploy-digests.ts <tag>
  *   <tag> may be "vX.Y.Z" or "X.Y.Z" (leading "v" stripped).
@@ -12,6 +12,7 @@
  *   - deploy/k8s/rendered.yaml        (image ref with @sha256:...)
  *   - deploy/unraid/digarr.xml        (digest comment + <Repository> :tag,
  *                                      <Tag>, <TagDescription>)
+ *   - deploy/home-assistant/config.yaml, Dockerfile (version, image ref)
  *   - deploy/docker/docker-compose.yml        (example pin comments)
  *   - deploy/docker/docker-compose.pglite.yml (example pin comments)
  *   - README.md                               (example tag pins)
@@ -136,6 +137,16 @@ function createTargets(tag: string): SyncTarget[] {
       path: 'deploy/unraid/digarr.xml',
       pattern: /<TagDescription>[^<]*<\/TagDescription>/,
       replacement: () => `<TagDescription>v${tag} release</TagDescription>`,
+    },
+    {
+      path: 'deploy/home-assistant/config.yaml',
+      pattern: /(^version: ")[^"]+(")/m,
+      replacement: (_d, _match, prefix, suffix) => `${prefix}${tag}${suffix}`,
+    },
+    {
+      path: 'deploy/home-assistant/Dockerfile',
+      pattern: /(^FROM ghcr\.io\/iuliandita\/digarr:)\S+/m,
+      replacement: (d, _match, prefix) => `${prefix}${tag}@${d}`,
     },
     // Example pins in compose comments and the README. Never the active image
     // (compose defaults to :latest), but stale examples read as the current

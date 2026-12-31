@@ -1,0 +1,23 @@
+name: Digarr
+version: "2.7.0"
+slug: digarr
+description: Music discovery for Lidarr and your media servers
+url: https://github.com/iuliandita/digarr/blob/main/deploy/home-assistant/DOCS.md
+arch:
+  - amd64
+  - aarch64
+stage: experimental
+startup: application
+webui: http://[HOST]:[PORT:3000]
+watchdog: http://[HOST]:[PORT:3000]/health
+ports:
+  3000/tcp: 3000
+discovery:
+  - mcp
+# The embedded database must not change while it is copied.
+backup: cold
+timeout: 30
+options: {}
+schema:
+  allowed_origin: url?
+  mcp_token: password?
