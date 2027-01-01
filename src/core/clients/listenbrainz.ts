@@ -33,6 +33,7 @@ export type RecentListen = {
 
 export type SimilarArtist = {
   name: string
+  mbid: string
   score: number
 }
 
@@ -263,7 +264,11 @@ export function createListenBrainzClient(username: string, token?: string) {
         if (rec.similar_artist_mbid === mbid) continue
         if (seen.has(rec.similar_artist_mbid)) continue
         seen.add(rec.similar_artist_mbid)
-        artists.push({ name: rec.similar_artist_name, score: 0.7 })
+        artists.push({
+          name: rec.similar_artist_name,
+          mbid: rec.similar_artist_mbid,
+          score: 0.7,
+        })
       }
     }
     return artists

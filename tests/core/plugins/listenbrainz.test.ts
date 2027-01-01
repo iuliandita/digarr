@@ -16,8 +16,8 @@ describe('createListenBrainzSource()', () => {
         { name: 'Portishead', mbid: 'mbid-ph', playCount: 300, source: 'listenbrainz' },
       ]),
       getSimilarArtists: vi.fn().mockResolvedValue([
-        { name: 'Thom Yorke', score: 0.9 },
-        { name: 'Massive Attack', score: 0.7 },
+        { name: 'Thom Yorke', mbid: 'mbid-ty', score: 0.9 },
+        { name: 'Massive Attack', mbid: 'mbid-ma', score: 0.7 },
       ]),
       getListeningActivity: vi
         .fn()
@@ -58,6 +58,7 @@ describe('createListenBrainzSource()', () => {
     expect(similar).toHaveLength(2)
     expect(similar[0]).toEqual({
       name: 'Thom Yorke',
+      mbid: 'mbid-ty',
       similarityScore: 0.9,
       source: 'listenbrainz',
     })

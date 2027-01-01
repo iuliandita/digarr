@@ -16,6 +16,7 @@ The `:stable` Docker channel follows the newest release once it has been live fo
 ### Fixed
 
 - The web app loads with much less data. Scripts, styles and translations are now sent compressed; before, they were only compressed if your reverse proxy did it (#1430).
+- Scans with ListenBrainz need fewer MusicBrainz lookups. Digarr now keeps the artist IDs that ListenBrainz sends, so it skips the name search and drops artists you already have or rejected before looking them up. It also waits as long as ListenBrainz asks when it hits the request limit (#1432).
 - TIDAL search works with TIDAL's current API. The old address stopped answering and every search came back empty. Failed searches are now logged, and the connection test reports them. Not tested with a live TIDAL account yet (#1425).
 
 ## v2.8.0 - 2026-12-31

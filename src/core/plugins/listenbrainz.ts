@@ -24,6 +24,7 @@ export function createListenBrainzSource(username: string, token?: string): Disc
       const similar = await client.getSimilarArtists(mbid)
       return similar.map((s) => ({
         name: s.name,
+        mbid: s.mbid,
         similarityScore: s.score,
         source: 'listenbrainz',
       }))

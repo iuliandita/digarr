@@ -131,8 +131,12 @@ export function createHttpClient(config: HttpClientConfig) {
           throw new HttpError(res.status, errorBody, url)
         }
         delayMs =
-          (res.status === 429 ? parseRetryAfterMs(res.headers.get('retry-after')) : null) ??
-          backoffMs(attempt)
+          (res.status === 429
+            ? parseRetryAfterMs(
+                // ListenBrainz sends only the second header.
+                res.headers.get('retry-after') ?? res.headers.get('x-ratelimit-reset-in'),
+              )
+            : null) ?? backoffMs(attempt)
       } catch (err: unknown) {
         // Blocked targets and oversized bodies fail the same way on every attempt.
         if (
