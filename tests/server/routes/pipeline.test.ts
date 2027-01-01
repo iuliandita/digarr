@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   audiodbClient: { getArtistImages: vi.fn(), searchArtistByName: vi.fn() },
   fanartClient: { getArtistImages: vi.fn() },
   lastfmClient: { getSimilarArtists: vi.fn(async () => []) },
+  listenBrainzSource: { getSimilarArtists: vi.fn(async () => [] as unknown[]) },
   lidarrClient: { lookupArtist: vi.fn() },
   musicBrainzClient: { lookupArtist: vi.fn(), searchArtist: vi.fn() },
   musicinfoClient: { lookupArtistImages: vi.fn() },
@@ -40,6 +41,10 @@ vi.mock('@/core/clients/lidarr', () => ({
 vi.mock('@/core/clients/musicbrainz', () => ({
   isMusicBrainzThrottled: () => true,
   createMusicBrainzClient: vi.fn(() => mocks.musicBrainzClient),
+}))
+
+vi.mock('@/core/plugins/listenbrainz', () => ({
+  createListenBrainzSource: vi.fn(() => mocks.listenBrainzSource),
 }))
 
 vi.mock('@/core/clients/musicinfo', () => ({
@@ -820,6 +825,26 @@ describe('quick-discover seed policy and completed storage counts', () => {
       expect(deps.getBatch).toHaveBeenCalledTimes(stored === 1 ? 1 : 2)
     },
   )
+
+  it('uses account-free ListenBrainz lookups when Last.fm refuses the key', async () => {
+    const { deps } = fixture()
+    vi.mocked(getUserConnections).mockResolvedValueOnce({
+      lastfmUsername: 'listener',
+      lastfmApiKey: 'lastfm-key',
+    } as never)
+    mocks.lastfmClient.getSimilarArtists.mockRejectedValueOnce(new Error('needs Pro'))
+    mocks.listenBrainzSource.getSimilarArtists.mockResolvedValueOnce([
+      { name: 'Similar Artist', similarityScore: 0.7, source: 'listenbrainz' },
+    ])
+    await run(deps)
+    expect(mocks.listenBrainzSource.getSimilarArtists).toHaveBeenCalledExactlyOnceWith(
+      'Seed Artist',
+      seedMbid,
+    )
+    expect(vi.mocked(resolve).mock.calls[1]?.[0]).toEqual([
+      { name: 'Similar Artist', similarityScore: 0.7, source: 'listenbrainz' },
+    ])
+  })
 
   it.each([0, 1])('reports %s successful writes when candidate writes fail', async (successful) => {
     const { deps, storeDb } = fixture(['Similar Artist', 'Other Artist'])

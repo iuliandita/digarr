@@ -24,10 +24,10 @@ What each route needs:
 | Artist Relationships mode | Nothing. It reads MusicBrainz. | Always available. |
 | CSV, M3U or XSPF import (Run a mode > Presets and imports) | A file with artist names. | Always available. |
 | Describe a mood (Discover) | An AI provider | The request fails with "AI provider not configured". |
-| Search (MusicBrainz) then Add to discovery queue, or adding a mood result | The searched artist is stored with no account. Similar artists also need a Last.fm API key or an AI provider. | Only the artist you picked is stored. |
+| Search (MusicBrainz) then Add to discovery queue, or adding a mood result | The searched artist is stored with no account. Similar artists also need a Last.fm API key (Last.fm Pro) or an AI provider. | Only the artist you picked is stored. |
 | Scan | At least one connected listening source, library source, or AI provider | The run stops with "At least one listening source or AI provider must be configured". |
 | ListenBrainz modes (Weekly Jams, Weekly Exploration, Artist Radio, Tag Radio, and others) | ListenBrainz username and token | The mode shows "Connect ListenBrainz to use this mode." |
-| Charts | Last.fm API key | "Connect Last.fm to use this mode." |
+| Charts | Last.fm API key from a Last.fm Pro account | "Connect Last.fm to use this mode." |
 
 Fastest path with no accounts:
 
@@ -41,6 +41,14 @@ Another no-account start: open Search, look up an artist (MusicBrainz is always 
 Artist Relationships returns people and bands connected to your seeds in MusicBrainz, such as collaborators and side projects. It is not a sound-alike list. For sound-alikes you need a similarity source: ListenBrainz, Last.fm, Plex (when the library metadata has it), AudioMuse-AI (experimental), or an AI provider.
 
 To add a source later, use Settings > Connections > Add connection. For unattended setups the server-wide AI provider can be set with `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` and `AI_BASE_URL`; see [Operations](../OPERATIONS.md#unattended-setup).
+
+### Last.fm needs Last.fm Pro
+
+Since December 1, 2026, Last.fm [only answers API keys whose owner has Last.fm Pro](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030). With a key from a free account, listening history, similar artists, charts and tags all fail. Sending track loves is not affected.
+
+[ListenBrainz](https://listenbrainz.org) is free and can import your Last.fm history. Connect it under Settings > Connections.
+
+If Last.fm refuses a similar-artist lookup and you have no ListenBrainz account connected, scans and Add to discovery queue ask ListenBrainz's public lookup instead. It gets the MusicBrainz ID of the seed artist and nothing about you. Seeds without a MusicBrainz ID are skipped. Your listening history still needs a connected source.
 
 ## 2. Existing library to the first useful listen
 

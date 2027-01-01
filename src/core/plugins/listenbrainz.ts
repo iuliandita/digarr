@@ -1,7 +1,7 @@
 import { createListenBrainzClient } from '@/core/clients/listenbrainz'
 import type { DiscoverySource } from './types'
 
-export function createListenBrainzSource(username: string, token: string): DiscoverySource {
+export function createListenBrainzSource(username: string, token?: string): DiscoverySource {
   const client = createListenBrainzClient(username, token)
 
   return {
@@ -24,6 +24,7 @@ export function createListenBrainzSource(username: string, token: string): Disco
       const similar = await client.getSimilarArtists(mbid)
       return similar.map((s) => ({
         name: s.name,
+        mbid: s.mbid,
         similarityScore: s.score,
         source: 'listenbrainz',
       }))

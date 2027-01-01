@@ -109,7 +109,17 @@ export async function resolve(
     byReleaseGroup.set(key, existing)
   }
 
-  const total = byMbid.size + byName.size + byReleaseGroup.size
+  // A source that only knows the name joins the one MBID group with that name, so both still
+  // count toward consensus without a name search.
+  const nameKeyByMbid = new Map<string, string>()
+  const mbidsPerName = new Map<string, number>()
+  for (const [mbid, [first]] of byMbid) {
+    const key = normalizeExactName(first?.name ?? '')
+    nameKeyByMbid.set(mbid, key)
+    mbidsPerName.set(key, (mbidsPerName.get(key) ?? 0) + 1)
+  }
+
+  let total = byMbid.size + byName.size + byReleaseGroup.size
   let current = 0
   const pending: Array<Promise<ResolvedArtist | null>> = []
   const images = new Map<string, ReturnType<typeof fetchArtistImage>>()
@@ -175,7 +185,17 @@ export async function resolve(
   async function resolveById(mbid: string, discoveries: DiscoveredArtist[]) {
     await attempt(async () => {
       const artist = await lookup(mbid)
-      if (artist) enqueue(artist, discoveries)
+      if (!artist) return
+      const nameKey = nameKeyByMbid.get(mbid) ?? ''
+      const namesakes = mbidsPerName.get(nameKey) === 1 ? byName.get(nameKey) : undefined
+      const genres = namesakes?.flatMap((d) => d.genres ?? []) ?? []
+      if (!namesakes || genreOverlapScore(genres, artist.tags ?? []) === 0) {
+        enqueue(artist, discoveries)
+        return
+      }
+      byName.delete(nameKey)
+      total--
+      enqueue(artist, [...discoveries, ...namesakes])
     })
   }
 

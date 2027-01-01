@@ -177,7 +177,11 @@ ALLOWED_ORIGIN=http://<host-or-ip>:3000
 
 `ALLOWED_ORIGIN` must match the URL typed into the address bar exactly, scheme
 and port included. On plain HTTP the session cookie travels unencrypted, so
-prefer TLS wherever a proxy can provide it. A production instance that would hit
+prefer TLS wherever a proxy can provide it. The README quick start also publishes
+its port on `127.0.0.1` only, so these settings alone do not open it to other
+devices. See
+[Open Digarr from other devices](../deploy/docker/README.md#open-digarr-from-other-devices)
+for the full commands. A production instance that would hit
 this logs a warning naming both remedies at startup.
 
 ## OIDC (optional)
@@ -419,7 +423,7 @@ Without a qualifying Spotify app, use Plex, Jellyfin, Emby, Subsonic, Last.fm, o
    <your-digarr-url>/api/v1/auth/oauth/spotify/callback
    ```
 
-   Spotify does not accept `localhost` redirect URIs. For local HTTP use `http://127.0.0.1:3000/api/v1/auth/oauth/spotify/callback`, open Digarr at `http://127.0.0.1:3000`, and set `ALLOWED_ORIGIN` to that same origin. For a remote instance, use its public HTTPS URL, such as `https://digarr.example.com/api/v1/auth/oauth/spotify/callback`. See [Spotify redirect URI requirements](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri).
+   Spotify does not accept `localhost` redirect URIs. The quick start already uses `127.0.0.1`. If you installed with `ALLOWED_ORIGIN=http://localhost:3000` (the quick start before v2.8.1), recreate the container with the new value first. For local HTTP use `http://127.0.0.1:3000/api/v1/auth/oauth/spotify/callback`, open Digarr at `http://127.0.0.1:3000`, and set `ALLOWED_ORIGIN` to that same origin. For a remote instance, use its public HTTPS URL, such as `https://digarr.example.com/api/v1/auth/oauth/spotify/callback`. See [Spotify redirect URI requirements](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri).
 3. In Digarr, open **Settings > Connections > Add connection > Spotify** (or expand the saved Spotify row), paste your **Client ID** and **Client Secret**, then click **Connect with Spotify**. The connect form shows the exact Redirect URI to register (with a copy button), so you can match it without guessing.
 
 After Spotify is connected, Settings > Connections and Discover > Import Artists list the playlists on that account. Digarr can import playlists the connected user owns or collaborates on. Followed playlists appear in the list, but Spotify still refuses to read their tracks unless the user owns or collaborates on them.

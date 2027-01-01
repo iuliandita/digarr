@@ -45,6 +45,47 @@ describe('static caching headers', () => {
   })
 })
 
+describe('precompressed static files', () => {
+  let root: string
+  let app: Hono
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), 'digarr-web-'))
+    mkdirSync(join(root, 'assets'))
+    for (const file of ['assets/app-abc123.js', 'index.html']) {
+      writeFileSync(join(root, file), 'plain')
+      writeFileSync(join(root, `${file}.br`), 'br-copy')
+      writeFileSync(join(root, `${file}.gz`), 'gzip-copy')
+    }
+    writeFileSync(join(root, 'assets', 'tiny-abc123.js'), 'tiny')
+    app = new Hono()
+    mountStatic(app, root)
+  })
+
+  afterAll(() => rmSync(root, { recursive: true, force: true }))
+
+  it.each([
+    ['/assets/app-abc123.js', 'gzip, deflate, br', 'br', 'br-copy'],
+    ['/assets/app-abc123.js', 'gzip', 'gzip', 'gzip-copy'],
+    ['/some/spa/route', 'gzip, br', 'br', 'br-copy'],
+    ['/assets/app-abc123.js', 'identity', null, 'plain'],
+    ['/assets/tiny-abc123.js', 'gzip, br', null, 'tiny'],
+  ])('serves %s for "%s" as %s', async (path, accept, encoding, body) => {
+    const res = await app.request(path, { headers: { 'Accept-Encoding': accept } })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-encoding')).toBe(encoding)
+    expect(await res.text()).toBe(body)
+    expect(res.headers.get('content-type')).toMatch(path.endsWith('.js') ? /javascript/ : /html/)
+    if (encoding) expect(res.headers.get('vary')).toContain('Accept-Encoding')
+  })
+
+  it('keeps the long cache lifetime on compressed assets', async () => {
+    const res = await app.request('/assets/app-abc123.js', { headers: { 'Accept-Encoding': 'br' } })
+    expect(res.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+    expect(res.headers.get('access-control-allow-origin')).toBe('*')
+  })
+})
+
 describe('static asset CORS', () => {
   let root: string
   let app: Hono

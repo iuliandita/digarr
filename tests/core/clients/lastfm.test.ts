@@ -374,6 +374,21 @@ describe('createLastFmClient', () => {
       expect(result.success).toBe(false)
       expect(result.message).toMatch(/API key invalid/)
     })
+
+    it('explains that a rejected free-account key needs Last.fm Pro', async () => {
+      mockGet.mockRejectedValueOnce(
+        new HttpError(
+          403,
+          '{"error":33,"message":"Pro Required"}',
+          'https://ws.audioscrobbler.com',
+        ),
+      )
+      const result = await createLastFmClient(TEST_USERNAME, TEST_API_KEY).testConnection()
+      expect(result).toEqual({
+        success: false,
+        message: expect.stringMatching(/does not have Last\.fm Pro.*ListenBrainz/),
+      })
+    })
   })
 
   describe('getTopAlbumsForArtist(artist, mbid, limit)', () => {

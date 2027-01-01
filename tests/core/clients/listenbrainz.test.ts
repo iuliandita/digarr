@@ -42,6 +42,12 @@ describe('createListenBrainzClient', () => {
   })
 
   describe('constructor / auth header', () => {
+    it('sends no Authorization header without a token', () => {
+      createListenBrainzClient('')
+      const config = vi.mocked(createHttpClient).mock.lastCall?.[0]
+      expect(config?.headers).toEqual({})
+    })
+
     it('creates an HTTP client with Authorization: Token header', () => {
       createListenBrainzClient(TEST_USERNAME, TEST_TOKEN)
       expect(createHttpClient).toHaveBeenCalledOnce()
@@ -171,7 +177,7 @@ describe('createListenBrainzClient', () => {
       const result = await client.getSimilarArtists(mbid)
       expect(mockGet).toHaveBeenCalledWith(expect.stringContaining(`/1/lb-radio/artist/${mbid}`))
       expect(result).toHaveLength(2)
-      expect(result[0]).toMatchObject({ name: 'Thom Yorke', score: 0.7 })
+      expect(result[0]).toMatchObject({ name: 'Thom Yorke', mbid: 'some-mbid', score: 0.7 })
       expect(result[1]).toMatchObject({ name: 'Portishead', score: 0.7 })
     })
 

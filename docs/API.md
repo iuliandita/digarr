@@ -1,6 +1,6 @@
 # API Reference
 
-This reference covers v2.8.0; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
+This reference covers v2.8.1; consult the [changelog](../CHANGELOG.md) for release changes. Unversioned `/api/*` routes have been removed; use `/api/v1/*`.
 
 Except for [MCP](#mcp), all endpoints require either a `digarr_session` cookie or an
 `Authorization: Bearer <token>` header unless marked as public. Personal API tokens are recommended for scripts; bearer sessions
@@ -370,6 +370,8 @@ rate-limited lookups are not cached as misses.
 `mbid` is optional. When it is set, the seed is looked up by that MusicBrainz ID and the name is not searched again. Without it, a name shared by several MusicBrainz artists cannot be resolved and no seed is stored; the job then completes with `seedUnresolved: true` in its metadata, shown in Job History. The Search page sends the result's MBID when it has one ([#1306](https://github.com/iuliandita/digarr/issues/1306)).
 
 In v2.0.0, Quick Discover treats the submitted artist as an explicit add-to-queue request: it resolves the seed through MusicBrainz and retains its score of `1.0`. Before storage, both the seed and similar results follow the same library, existing-recommendation, permanent-block, owner-scoped rejection-cooldown, and score-threshold checks. The seed can remain pending even when no similar artists are found; a newly saved seed is excluded from the later similar results.
+
+Similar artists come from the caller's Last.fm key and the AI provider. If Last.fm refuses or fails the lookup, for example because the key's owner has no Last.fm Pro, ListenBrainz's public lookup is asked instead. It needs no account and receives only the seed's MusicBrainz ID ([#1424](https://github.com/iuliandita/digarr/issues/1424)).
 
 Job `artistsStored` counts successful recommendation writes from both completed storage batches, including a seed-only result; failed per-artist writes do not inflate it. `artistsDiscovered` continues to count similar-provider candidates, excluding the explicit seed. Fatal storage errors or unavailable completed-batch statistics fail the job; completed writes are retained, so inspect Job History and the queue before retrying. Individual write failures remain recorded in the storage batch.
 

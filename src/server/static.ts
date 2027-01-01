@@ -20,6 +20,6 @@ export function mountStatic<E extends Env>(app: Hono<E>, webRoot: string): void 
       c.res.headers.set('cache-control', 'no-cache')
     }
   })
-  app.use('/*', serveStatic({ root: webRoot }))
-  app.get('*', serveStatic({ root: webRoot, path: 'index.html' }))
+  app.use('/*', serveStatic({ root: webRoot, precompressed: true }))
+  app.get('*', serveStatic({ root: webRoot, path: 'index.html', precompressed: true }))
 }

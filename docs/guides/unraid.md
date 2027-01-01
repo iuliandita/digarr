@@ -15,7 +15,7 @@ PostgreSQL, that stays fully supported via the optional Database URL field (see
 ## Prerequisites
 
 - Unraid 6.9+. The **Community Applications** plugin is needed only for Option A.
-- Access to an AI provider or local model. Hosted providers need an API key; a local Ollama server does not. Configure this during setup.
+- Optional: an AI provider or local model, for mood search and AI suggestions. Hosted providers need an API key; a local Ollama server does not. You can add it during setup or later.
 
 The first account becomes admin. Restrict access to the published port until the intended admin account exists and you have verified it. Configured admin creation finishes before HTTP opens: with no users, set both initial-account fields and use at least 12 password characters, or leave both blank for manual registration. Partial or short first-boot credentials stop startup; existing accounts ignore these fields. The template exposes the service on host interfaces unless you restrict the binding or firewall. See [bootstrap recovery](../OPERATIONS.md#unattended-setup).
 
@@ -88,7 +88,7 @@ The bundled template exposes these fields (matching
 | AI Base URL | `AI_BASE_URL` | No | Base URL for openai-compatible/ollama endpoints |
 | Lidarr URL / API Key | `LIDARR_URL`, `LIDARR_API_KEY` | No | Optional - discovery works without Lidarr |
 | ListenBrainz | `LISTENBRAINZ_USERNAME`, `LISTENBRAINZ_TOKEN` | No | Listening source (advanced) |
-| Last.fm | `LASTFM_USERNAME`, `LASTFM_API_KEY` | No | Listening source (advanced) |
+| Last.fm | `LASTFM_USERNAME`, `LASTFM_API_KEY` | No | Listening source (advanced); the API key's owner needs Last.fm Pro |
 | Allowed Origin | `ALLOWED_ORIGIN` | Set explicitly | Exact browser origin for direct HTTP or a reverse proxy, e.g. `http://<server-ip>:3000` or `https://digarr.example.com`; no path or trailing slash |
 | Allow Insecure Cookies | `DIGARR_ALLOW_INSECURE_COOKIES` | Direct HTTP only | Defaults to `false`. Set `true` only for an intentional direct-HTTP deployment; direct HTTP exposes the session cookie to interception |
 | Encryption Key | `DIGARR_ENCRYPTION_KEY` | Recommended | Random key (32+ characters recommended) for encrypting API keys, tokens, and connection passwords. If blank, those fields are stored unencrypted and the app logs a production warning; use [protected key generation](../AUTHENTICATION.md#generate-a-new-encryption-key) and copy the value into this field before entering secrets; retain the same key on upgrades |

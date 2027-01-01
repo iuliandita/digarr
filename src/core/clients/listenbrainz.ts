@@ -33,6 +33,7 @@ export type RecentListen = {
 
 export type SimilarArtist = {
   name: string
+  mbid: string
   score: number
 }
 
@@ -157,10 +158,11 @@ function extractRadioArtists(res: LbRadioResponse, excludeMbid?: string): RadioA
   return artists
 }
 
-export function createListenBrainzClient(username: string, token: string) {
+/** Artist radio needs no account: without a token the requests are sent unauthenticated. */
+export function createListenBrainzClient(username: string, token?: string) {
   const http = createHttpClient({
     baseUrl: BASE_URL,
-    headers: { Authorization: `Token ${token}` },
+    headers: token ? { Authorization: `Token ${token}` } : {},
   })
 
   async function getArtistStats(path: string): Promise<LbTopArtistsResponse> {
@@ -262,7 +264,11 @@ export function createListenBrainzClient(username: string, token: string) {
         if (rec.similar_artist_mbid === mbid) continue
         if (seen.has(rec.similar_artist_mbid)) continue
         seen.add(rec.similar_artist_mbid)
-        artists.push({ name: rec.similar_artist_name, score: 0.7 })
+        artists.push({
+          name: rec.similar_artist_name,
+          mbid: rec.similar_artist_mbid,
+          score: 0.7,
+        })
       }
     }
     return artists

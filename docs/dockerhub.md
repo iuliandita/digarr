@@ -13,6 +13,8 @@ Source, docs, and issues: [github.com/iuliandita/digarr](https://github.com/iuli
 
 [More screenshots](SCREENSHOTS.md)
 
+<!-- readme: Works with the apps you already use -->
+
 <!-- readme: What you can do -->
 
 <!-- readme: Quick start -->
