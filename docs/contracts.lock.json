@@ -894,7 +894,7 @@
     },
     "maintenance": {
       "files": {
-        "scripts/capture-screenshots.ts": "a7fd13b01ce07b2af78251d101f7fc392ef434c07e317e552de8c66f0a74c54d",
+        "scripts/capture-screenshots.ts": "8f6950ce8ad9db522ec2a6fac8838cdb9be719c92da0201cc5bdea7e1b35278f",
         "scripts/check-api-docs.ts": "3fef3a7b58d3281882cd7993a637146784476cb343fcef3ecc68608409f563d6",
         "scripts/check-changelog.ts": "2df7c20c5407f48608439d8a9d9586f48d8b23cc78e4793c2b21f6d7e90544cb",
         "scripts/check-docker-identity.sh": "5a812b3dfcb4405ddef7e937937d21ed75b11102937f7fc8c92ad81033e103d4",
@@ -925,14 +925,14 @@
         "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731",
         "scripts/sync-dockerhub.ts": "3f84b393ca9e72b90f93a6e495e8a517825c09b750d5306f561b0a677c8f8496"
       },
-      "digest": "de5ee8467461cceefd29b08e24ab66e334a44fd0efdd1f9278c440586ff40d38",
+      "digest": "c36ac161788a25cfd25dff02b0f59992edc9453ca00a404fada2218f7755beb0",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/MAINTENANCE.md"],
-        "note": "Document release:prepare, changelog-sourced release notes and the changelog requirement for feat and fix PRs.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Screenshot capture now blocks requests that change data, skips recommendations without a picture, and stops on error or unrendered pages. Its usage and environment variables are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "de5ee8467461cceefd29b08e24ab66e334a44fd0efdd1f9278c440586ff40d38"
+        "digest": "c36ac161788a25cfd25dff02b0f59992edc9453ca00a404fada2218f7755beb0"
       }
     }
   }

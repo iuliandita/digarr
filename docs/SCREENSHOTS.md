@@ -1,6 +1,7 @@
 # Screenshots
 
-Captured from a v2.1.0 (`97eefd8d`) installation with the Youtarr theme at 1280x800.
+Captured from a v2.8.0 nightly (`f88757ae`) installation with the Youtarr theme at 1280x800.
+Recommendations without an artist picture are left out.
 Account names, email addresses, the instance host, private IP addresses, service URLs,
 internal hostnames, and credential values are redacted. Capture a fresh set with
 `bun scripts/capture-screenshots.ts`; see that script's header for environment variables.
