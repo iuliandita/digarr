@@ -849,18 +849,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "912670ce96b0e0225f8707f7fcbeb3743bc4f9328d28ad49eaaf133dd6f68790",
+        "deploy/k8s/rendered.yaml": "a3e0f959a4e7b8861c9b36237ea2399c1146711fec842173b04201f5f07a300a",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "811c696303929fe76bbc9d6d84c91e0f55f7d8038635700bf89b252e84d61e6d",
+      "digest": "26c89af2ef2c361be1bf91be26875c3095109108d8fba5ccb1b5f1768e4d0b3e",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Regenerated manifest changes only chart version labels and config checksums for v2.8.0.",
+        "note": "Only the chart version labels in the rendered manifests move to 2.8.1; image pins follow in the digest sync after publishing.",
         "breaking": "none",
         "migration": "",
-        "digest": "811c696303929fe76bbc9d6d84c91e0f55f7d8038635700bf89b252e84d61e6d"
+        "digest": "26c89af2ef2c361be1bf91be26875c3095109108d8fba5ccb1b5f1768e4d0b3e"
       }
     },
     "release": {
@@ -879,17 +879,17 @@
         ".github/workflows/release.yml": "5e9cbf1cfb7f127810921deb429a7a91e007d161034093742f6c1051bd8c5d37",
         ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
-        "package.json": "1f3acec3d1ad0c57e65cf250e2f6704606bcbe99087f18504e2438743e47367e",
+        "package.json": "70902af2f0a8b138daa5dea492adbad2635b586cb3c393648cd52b597d274c78",
         "vite.config.ts": "ded50feb31042bccd1ab2cf9377eef166bf0e509ccaae8a30cc949f3e0a5a42d"
       },
-      "digest": "c846becd958e72c7cf0c64286f5136579c9765f8d9b7ee2a1b9ea918a329cab6",
+      "digest": "dcbf41371e19d8a87d18d0ce2dbfcfea24f9d7f17174972c1d8c80a613337c93",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "The web build writes Brotli and gzip copies next to each text asset; the changelog describes the smaller first load.",
+        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
+        "note": "Bump to v2.8.1 with the changelog section, upgrade notes, README banner and roadmap release paragraph.",
         "breaking": "none",
         "migration": "",
-        "digest": "c846becd958e72c7cf0c64286f5136579c9765f8d9b7ee2a1b9ea918a329cab6"
+        "digest": "dcbf41371e19d8a87d18d0ce2dbfcfea24f9d7f17174972c1d8c80a613337c93"
       }
     },
     "maintenance": {
@@ -919,20 +919,20 @@
         "scripts/lib/docs-contracts.ts": "4e06a395ebaca190aca483509eb08a934c48ffef3121217d908922320937ff07",
         "scripts/recommendation-quality.ts": "c1916747ce26ba33a5baa3076ac02df4d754489e56b465d9c88924dc7d82b555",
         "scripts/recover-oidc-binding.ts": "f71b07c52a0c0d463d81a815e49cec7d19b88fe8bb6c7e5c13ca9d34280aca8f",
-        "scripts/release-notes.ts": "bd0f4788e9024ff079f4027541a421ef3ea3164c8ad765b18cdb28652b394635",
+        "scripts/release-notes.ts": "764239218e18e56a60bba6afd8a6956e10f8d97676543f4785d722567fec4943",
         "scripts/release-prepare.ts": "53361fa323755a82efaeb68e7ac5a29980df4bef57c9cb42b3d34535df368edb",
         "scripts/release-signed-branch.ts": "e014f913c02aab89c07990aa8bc7eb8e8130bbc647486f96f2b90acdc25d52d4",
         "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731",
         "scripts/sync-dockerhub.ts": "3f84b393ca9e72b90f93a6e495e8a517825c09b750d5306f561b0a677c8f8496"
       },
-      "digest": "c36ac161788a25cfd25dff02b0f59992edc9453ca00a404fada2218f7755beb0",
+      "digest": "298a19dee3d5464e0d537d095e43848f7637d156336def4e89cf7cd714588ce0",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Screenshot capture now blocks requests that change data, skips recommendations without a picture, and stops on error or unrendered pages. Its usage and environment variables are unchanged.",
+        "note": "Release notes find their changelog section by comparing tags instead of building a pattern; usage and output are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "c36ac161788a25cfd25dff02b0f59992edc9453ca00a404fada2218f7755beb0"
+        "digest": "298a19dee3d5464e0d537d095e43848f7637d156336def4e89cf7cd714588ce0"
       }
     }
   }

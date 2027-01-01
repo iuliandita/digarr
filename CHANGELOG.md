@@ -6,10 +6,17 @@ The `:stable` Docker channel follows the newest release once it has been live fo
 
 ## Unreleased
 
+## v2.8.1 - 2027-01-02
+
+Scans that use ListenBrainz finish faster, the web app loads with less data, and Last.fm errors say what is wrong.
+
+### Upgrade notes
+
+No database migrations and no new settings. If your Last.fm API key belongs to an account without Last.fm Pro, Last.fm refuses it; connect ListenBrainz instead, which is free and can import your Last.fm history.
+
 ### Changed
 
 - Last.fm now only accepts API keys whose owner has Last.fm Pro. Digarr says so on the Last.fm card, in the connection test and in Job History, instead of showing a raw error or "no seeds". When Last.fm refuses a lookup and you have no ListenBrainz account connected, scans and Add to discovery queue get similar artists from ListenBrainz's public lookup, which needs no account (#1424).
-
 - The quick start now uses `http://127.0.0.1:3000` instead of `http://localhost:3000`, because Spotify does not accept `localhost`. Existing installs keep working as they are (#1429).
 - The Docker guide has full commands for [opening Digarr from other devices](deploy/docker/README.md#open-digarr-from-other-devices), and the setup docs now say that AI is optional and that the Windows quick start needs WSL 2 (#1429).
 
