@@ -6,6 +6,10 @@ The `:stable` Docker channel follows the newest release once it has been live fo
 
 ## Unreleased
 
+### Fixed
+
+- A long scan that is still working is no longer marked as stuck after 10 minutes. It now only counts as stuck after 10 minutes without progress (#1433).
+
 ## v2.8.1 - 2027-01-02
 
 Scans that use ListenBrainz finish faster, the web app loads with less data, and Last.fm errors say what is wrong.
