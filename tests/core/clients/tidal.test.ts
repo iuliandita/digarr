@@ -10,6 +10,8 @@ let authBaseUrl: string
 let searchBaseUrl: string
 
 let tokenRequestCount = 0
+let lastSearchParams: URLSearchParams | undefined
+let omitIncluded = false
 
 function sendJson(res: http.ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body)
@@ -53,37 +55,50 @@ beforeAll(async () => {
   searchServer = http.createServer((req, res) => {
     const parsed = new URL(req.url ?? '/', 'http://localhost')
 
-    // Match /v2/searchresults/{query}/relationships/artists
-    if (parsed.pathname.includes('/relationships/artists')) {
+    if (parsed.pathname === '/v2/searchResults') {
       const authHeader = req.headers.authorization ?? ''
       if (!authHeader.startsWith('Bearer ')) {
         sendJson(res, 401, { error: 'Unauthorized' })
         return
       }
+      lastSearchParams = parsed.searchParams
 
       sendJson(res, 200, {
         data: [
           {
-            id: '42',
-            attributes: {
-              name: 'Portishead',
-              popularity: 78,
-              images: [
-                { href: 'https://resources.tidal.com/portishead.jpg', meta: { type: 'ARTIST' } },
-              ],
-              externalLinks: [{ href: 'https://tidal.com/artist/42', meta: { type: 'TIDAL' } }],
-            },
-          },
-          {
-            id: '99',
-            attributes: {
-              name: 'Massive Attack',
-              popularity: 85,
-              images: [],
-              externalLinks: [],
+            id: 'opaque-id',
+            type: 'searchResults',
+            relationships: {
+              artists: {
+                data: [
+                  { id: '42', type: 'artists' },
+                  { id: '99', type: 'artists' },
+                ],
+              },
             },
           },
         ],
+        // Deliberately not in relevance order.
+        included: omitIncluded
+          ? []
+          : [
+              {
+                id: '99',
+                type: 'artists',
+                attributes: { name: 'Massive Attack', popularity: 0.85 },
+              },
+              {
+                id: '42',
+                type: 'artists',
+                attributes: {
+                  name: 'Portishead',
+                  popularity: 0.78,
+                  externalLinks: [
+                    { href: 'https://tidal.com/browse/artist/42', meta: { type: 'TIDAL_SHARING' } },
+                  ],
+                },
+              },
+            ],
       })
       return
     }
@@ -136,71 +151,62 @@ describe('createTidalClient', () => {
       expect(tokenRequestCount - before).toBe(1)
     })
 
-    it('returns empty results when auth fails (bad credentials)', async () => {
+    it('throws when auth fails (bad credentials)', async () => {
       const client = createTidalClient({
         clientId: 'bad-id',
         clientSecret: 'bad-secret',
         tokenUrl: `${authBaseUrl}/token`,
         baseUrl: searchBaseUrl,
       })
-      const results = await client.searchArtists('portishead')
-      expect(results).toEqual([])
+      await expect(client.searchArtists('portishead')).rejects.toThrow('TIDAL auth failed (401)')
     })
   })
 
   describe('searchArtists(query, limit)', () => {
-    it('returns mapped TidalSearchResult array', async () => {
-      const client = createTidalClient({
+    const makeClient = (baseUrl = searchBaseUrl) =>
+      createTidalClient({
         clientId: 'test-id',
         clientSecret: 'test-secret',
         tokenUrl: `${authBaseUrl}/token`,
-        baseUrl: searchBaseUrl,
+        baseUrl,
       })
-      const results = await client.searchArtists('portishead')
-      expect(results.length).toBeGreaterThan(0)
-      expect(results[0]).toMatchObject({
-        id: 42,
-        name: 'Portishead',
-        popularity: 78,
-        url: 'https://tidal.com/artist/42',
-        imageUrl: 'https://resources.tidal.com/portishead.jpg',
+
+    it('searches by text and returns artists in relevance order', async () => {
+      await expect(makeClient().searchArtists('portishead & co')).resolves.toEqual([
+        {
+          id: 42,
+          name: 'Portishead',
+          popularity: 78,
+          url: 'https://tidal.com/browse/artist/42',
+        },
+        { id: 99, name: 'Massive Attack', popularity: 85, url: 'https://tidal.com/artist/99' },
+      ])
+      expect(Object.fromEntries(lastSearchParams ?? [])).toEqual({
+        'filter[query]': 'portishead & co',
+        countryCode: 'US',
+        include: 'artists',
       })
     })
 
-    it('falls back to generated URL when no externalLinks', async () => {
-      const client = createTidalClient({
-        clientId: 'test-id',
-        clientSecret: 'test-secret',
-        tokenUrl: `${authBaseUrl}/token`,
-        baseUrl: searchBaseUrl,
-      })
-      const results = await client.searchArtists('massive attack')
-      const massiveAttack = results.find((r) => r.name === 'Massive Attack')
-      expect(massiveAttack?.url).toBe('https://tidal.com/artist/99')
+    it('applies the limit', async () => {
+      await expect(makeClient().searchArtists('portishead', 1)).resolves.toHaveLength(1)
     })
 
-    it('returns undefined imageUrl when images array is empty', async () => {
-      const client = createTidalClient({
-        clientId: 'test-id',
-        clientSecret: 'test-secret',
-        tokenUrl: `${authBaseUrl}/token`,
-        baseUrl: searchBaseUrl,
-      })
-      const results = await client.searchArtists('massive attack')
-      const massiveAttack = results.find((r) => r.name === 'Massive Attack')
-      expect(massiveAttack?.imageUrl).toBeUndefined()
+    it('throws when the artists are not sideloaded', async () => {
+      omitIncluded = true
+      try {
+        await expect(makeClient().searchArtists('portishead')).rejects.toThrow(
+          'response shape has changed',
+        )
+      } finally {
+        omitIncluded = false
+      }
     })
 
-    it('returns empty array when server is unreachable (resilience)', async () => {
-      const client = createTidalClient({
-        clientId: 'test-id',
-        clientSecret: 'test-secret',
-        tokenUrl: `${authBaseUrl}/token`,
-        baseUrl: 'http://127.0.0.1:1/v2',
-      })
-      // Auth succeeds (real auth server), search fails - should not throw
-      const results = await client.searchArtists('portishead')
-      expect(results).toEqual([])
+    it('throws when the search request fails', async () => {
+      await expect(
+        makeClient(`${searchBaseUrl}/gone`).searchArtists('portishead'),
+      ).rejects.toThrow()
     })
   })
 

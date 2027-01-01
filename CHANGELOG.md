@@ -6,6 +6,14 @@ The `:stable` Docker channel follows the newest release once it has been live fo
 
 ## Unreleased
 
+### Changed
+
+- Last.fm now only accepts API keys whose owner has Last.fm Pro. Digarr says so on the Last.fm card, in the connection test and in Job History, instead of showing a raw error or "no seeds". When Last.fm refuses a lookup and you have no ListenBrainz account connected, scans and Add to discovery queue get similar artists from ListenBrainz's public lookup, which needs no account (#1424).
+
+### Fixed
+
+- TIDAL search works with TIDAL's current API. The old address stopped answering and every search came back empty. Failed searches are now logged, and the connection test reports them. Not tested with a live TIDAL account yet (#1425).
+
 ## v2.8.0 - 2026-12-31
 
 Spotify playlists can be picked from a list, Digarr runs as an experimental Home Assistant app, and scans cope better with long Claude replies and busy MusicBrainz servers.

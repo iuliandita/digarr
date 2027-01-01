@@ -1267,7 +1267,8 @@ export const ro = {
   'settings.connectionsTip':
     'Conectează cel puțin o sursă de ascultare - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby sau Discogs. Descoperirea pornește de la artiștii pe care îi asculți sau îi deții deja.',
   'settings.listenbrainzDescription': 'Urmărire open source a istoricului de ascultare.',
-  'settings.lastfmDescription': 'Scrobbling muzical și istoric de ascultare.',
+  'settings.lastfmDescription':
+    'Scrobbling muzical și istoric de ascultare. Cheia API funcționează doar dacă proprietarul ei are Last.fm Pro. ListenBrainz este o alternativă gratuită.',
   'settings.spotifyDescription': 'Istoric de ascultare din Spotify.',
   'settings.spotifyImportDescription':
     'Importă artiști din contul tău Spotify pentru a alimenta recomandările.',

@@ -42,6 +42,12 @@ describe('createListenBrainzClient', () => {
   })
 
   describe('constructor / auth header', () => {
+    it('sends no Authorization header without a token', () => {
+      createListenBrainzClient('')
+      const config = vi.mocked(createHttpClient).mock.lastCall?.[0]
+      expect(config?.headers).toEqual({})
+    })
+
     it('creates an HTTP client with Authorization: Token header', () => {
       createListenBrainzClient(TEST_USERNAME, TEST_TOKEN)
       expect(createHttpClient).toHaveBeenCalledOnce()

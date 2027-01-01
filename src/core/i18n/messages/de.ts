@@ -1278,7 +1278,8 @@ export const de = {
   'settings.connectionsTip':
     'Verbinde mindestens eine Hörquelle - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby oder Discogs. Die Entdeckung geht von den Künstlern aus, die du schon hörst oder besitzt.',
   'settings.listenbrainzDescription': 'Open-Source-Hörverlaufsverfolgung.',
-  'settings.lastfmDescription': 'Musik-Scrobbling und Hörverlauf.',
+  'settings.lastfmDescription':
+    'Musik-Scrobbling und Hörverlauf. Der API-Schlüssel funktioniert nur, wenn sein Besitzer Last.fm Pro hat. ListenBrainz ist eine kostenlose Alternative.',
   'settings.spotifyDescription': 'Hörverlauf von Spotify.',
   'settings.spotifyImportDescription':
     'Importiere Künstler aus deinem Spotify-Konto als Basis für deine Empfehlungen.',

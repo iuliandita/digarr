@@ -96,6 +96,8 @@ type LfmArtistTopTagsResponse = {
 
 // Last.fm error 6: "The artist you supplied could not be found".
 const LASTFM_INVALID_ARTIST = 6
+// Since 2026-12-01 read methods reject keys whose owner has no Last.fm Pro subscription.
+const LASTFM_PRO_REQUIRED = 33
 
 class LastFmApiError extends Error {
   constructor(
@@ -113,6 +115,12 @@ function apiError(body: unknown, httpStatus?: number): LastFmApiError | null {
   const { error, message } = body as { error: unknown; message?: unknown }
   const code = typeof error === 'string' && /^\d+$/.test(error) ? Number(error) : error
   if (typeof code !== 'number' || !Number.isInteger(code)) return null
+  if (code === LASTFM_PRO_REQUIRED) {
+    return new LastFmApiError(
+      code,
+      'Last.fm refused this API key because its owner does not have Last.fm Pro (error 33). ListenBrainz is a free alternative and can import your Last.fm history.',
+    )
+  }
   const status = httpStatus === undefined ? '' : ` (HTTP ${httpStatus})`
   return new LastFmApiError(
     code,

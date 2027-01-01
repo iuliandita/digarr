@@ -440,6 +440,42 @@ describe('PipelineOrchestrator', () => {
     },
   )
 
+  it('falls back to account-free ListenBrainz lookups when only Last.fm is connected', async () => {
+    mockDiscover.mockImplementation(async (_p, sources, _l, _seeds, _r, options) => {
+      expect(sources.lastfmFallback?.id).toBe('listenbrainz')
+      expect(sources.listeningSources?.map((s: DiscoverySource) => s.id)).toEqual(['lastfm'])
+      options?.onSeedCount?.(1)
+      options?.onSourceFailure?.('lastfm', 'needs Pro')
+      return discovered
+    })
+    const jobRecorder = makeJobRecorder()
+    await run({
+      jobRecorder,
+      userConnections: { lastfmUsername: 'user', lastfmApiKey: 'key' } as UserConnections,
+    })
+    expect(createListenBrainzSource).toHaveBeenCalledExactlyOnceWith('')
+    expectSourceResult(jobRecorder, 'lastfm', { status: 'error', artists: 0, error: 'needs Pro' })
+    expectSourceResult(jobRecorder, 'listenbrainz', { status: 'ok', artists: 1 })
+  })
+
+  it('reports a failed history request instead of "no seeds"', async () => {
+    mockAnalyze.mockImplementation(async (_sources, options) => {
+      options?.onSourceFailure?.('lastfm', 'needs Pro')
+      return tasteProfile
+    })
+    mockDiscover.mockImplementation(async (_p, _s, _l, _seeds, _r, options) => {
+      options?.onSeedCount?.(0)
+      return []
+    })
+    const jobRecorder = makeJobRecorder()
+    await run({
+      jobRecorder,
+      userConnections: { lastfmUsername: 'user', lastfmApiKey: 'key' } as UserConnections,
+    })
+    expectSourceResult(jobRecorder, 'lastfm', { status: 'error', artists: 0, error: 'needs Pro' })
+    expectSourceResult(jobRecorder, 'listenbrainz', { status: 'skipped', reason: 'not_configured' })
+  })
+
   describe('AudioMuse', () => {
     const audiomuse = { url: 'https://audiomuse.example' }
 

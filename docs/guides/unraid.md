@@ -88,7 +88,7 @@ The bundled template exposes these fields (matching
 | AI Base URL | `AI_BASE_URL` | No | Base URL for openai-compatible/ollama endpoints |
 | Lidarr URL / API Key | `LIDARR_URL`, `LIDARR_API_KEY` | No | Optional - discovery works without Lidarr |
 | ListenBrainz | `LISTENBRAINZ_USERNAME`, `LISTENBRAINZ_TOKEN` | No | Listening source (advanced) |
-| Last.fm | `LASTFM_USERNAME`, `LASTFM_API_KEY` | No | Listening source (advanced) |
+| Last.fm | `LASTFM_USERNAME`, `LASTFM_API_KEY` | No | Listening source (advanced); the API key's owner needs Last.fm Pro |
 | Allowed Origin | `ALLOWED_ORIGIN` | Set explicitly | Exact browser origin for direct HTTP or a reverse proxy, e.g. `http://<server-ip>:3000` or `https://digarr.example.com`; no path or trailing slash |
 | Allow Insecure Cookies | `DIGARR_ALLOW_INSECURE_COOKIES` | Direct HTTP only | Defaults to `false`. Set `true` only for an intentional direct-HTTP deployment; direct HTTP exposes the session cookie to interception |
 | Encryption Key | `DIGARR_ENCRYPTION_KEY` | Recommended | Random key (32+ characters recommended) for encrypting API keys, tokens, and connection passwords. If blank, those fields are stored unencrypted and the app logs a production warning; use [protected key generation](../AUTHENTICATION.md#generate-a-new-encryption-key) and copy the value into this field before entering secrets; retain the same key on upgrades |

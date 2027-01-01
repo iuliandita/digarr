@@ -27,6 +27,7 @@ import { fetchArtistImage, resolve } from '@/core/pipeline/resolve'
 import { score } from '@/core/pipeline/score'
 import { store } from '@/core/pipeline/store'
 import { getAudioMuseConfig } from '@/core/plugins/audiomuse'
+import { createListenBrainzSource } from '@/core/plugins/listenbrainz'
 import { resolveProviderToken } from '@/core/provider-auth'
 import { normalizeExactName } from '@/core/text/exact-name'
 import type { DiscoveredArtist, ScoredArtist } from '@/core/types'
@@ -426,6 +427,17 @@ export function pipelineRoutes(deps: AppDependencies) {
             discovered.push(...similar)
           } catch (err: unknown) {
             console.warn('Last.fm similar artists lookup failed:', errMsg(err))
+            try {
+              const similar = await createListenBrainzSource('').getSimilarArtists(
+                trimmedArtistName,
+                seedResolved[0]?.mbid,
+              )
+              discovered.push(
+                ...similar.map((artist) => ({ ...artist, source: 'listenbrainz' as const })),
+              )
+            } catch (fallbackErr: unknown) {
+              console.warn('ListenBrainz similar artists lookup failed:', errMsg(fallbackErr))
+            }
           }
         }
 

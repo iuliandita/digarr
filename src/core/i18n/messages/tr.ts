@@ -1249,7 +1249,8 @@ export const tr = {
   'settings.connectionsTip':
     'En az bir dinleme kaynağı bağla - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby veya Discogs. Keşif, zaten dinlediğin ya da sahip olduğun sanatçılardan başlar.',
   'settings.listenbrainzDescription': 'Açık kaynak dinleme geçmişi takibi.',
-  'settings.lastfmDescription': 'Müzik scrobbling ve dinleme geçmişi.',
+  'settings.lastfmDescription':
+    'Müzik scrobbling ve dinleme geçmişi. API anahtarı yalnızca sahibinde Last.fm Pro varsa çalışır. ListenBrainz ücretsiz bir alternatiftir.',
   'settings.spotifyDescription': "Spotify'dan dinleme geçmişi.",
   'settings.spotifyImportDescription':
     'Önerilerini başlatmak için Spotify hesabından sanatçı aktar.',
