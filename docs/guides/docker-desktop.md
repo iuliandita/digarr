@@ -27,13 +27,13 @@ mkdir digarr && cd digarr &&
 (set -C; umask 077 && key=$(openssl rand -hex 32) && printf 'DIGARR_ENCRYPTION_KEY=%s\n' "$key" > digarr.env) &&
 docker run -d --name digarr --restart unless-stopped -p 127.0.0.1:3000:3000 \
   --env-file ./digarr.env \
-  -e ALLOWED_ORIGIN=http://localhost:3000 \
+  -e ALLOWED_ORIGIN=http://127.0.0.1:3000 \
   -e DIGARR_ALLOW_INSECURE_COOKIES=true \
   -v digarr-data:/app/data -v digarr-backups:/app/backups \
   docker.io/iuliandita/digarr:latest
 ```
 
-This example is local to this computer and explicitly enables HTTP cookies. Use an HTTPS public origin for access from other devices. OpenSSL generates the encryption key in the protected `digarr.env` file. Keep that file, back it up separately, and reuse it when recreating the container.
+This example is local to this computer and explicitly enables HTTP cookies. To open Digarr from your phone or another computer, [recreate the container with a different address](../../deploy/docker/README.md#open-digarr-from-other-devices). OpenSSL generates the encryption key in the protected `digarr.env` file. Keep that file, back it up separately, and reuse it when recreating the container.
 
 Or with Compose:
 
@@ -44,7 +44,7 @@ test ! -e .env && curl -fL -o .env https://raw.githubusercontent.com/iuliandita/
 chmod 600 .env
 ```
 
-In WSL 2 or macOS, follow [protected key generation](../AUTHENTICATION.md#generate-a-new-encryption-key), then save the value as `DIGARR_ENCRYPTION_KEY` in `.env`. Set `ALLOWED_ORIGIN=http://localhost:3000` and `DIGARR_ALLOW_INSECURE_COOKIES=true` for this local HTTP setup. Keep a backup of the key. For HTTPS, use the public origin and leave insecure cookies disabled. These settings apply to the PGlite Compose option above and the PostgreSQL Compose options below. After saving `.env`, start the PGlite stack:
+In WSL 2 or macOS, follow [protected key generation](../AUTHENTICATION.md#generate-a-new-encryption-key), then save the value as `DIGARR_ENCRYPTION_KEY` in `.env`. Set `ALLOWED_ORIGIN=http://127.0.0.1:3000` and `DIGARR_ALLOW_INSECURE_COOKIES=true` for this local HTTP setup. Keep a backup of the key. For HTTPS, use the public origin and leave insecure cookies disabled. These settings apply to the PGlite Compose option above and the PostgreSQL Compose options below. After saving `.env`, start the PGlite stack:
 
 ```sh
 docker compose -f docker-compose.pglite.yml up -d
@@ -108,7 +108,7 @@ $encryptionKey = [System.BitConverter]::ToString($keyBytes).Replace('-', '').ToL
 [System.IO.File]::AppendAllText($envPath, "`nDIGARR_ENCRYPTION_KEY=$encryptionKey`n")
 ```
 
-Edit `secrets/postgres_password` with a real password. In `.env`, set `ALLOWED_ORIGIN=http://localhost:3000` and `DIGARR_ALLOW_INSECURE_COOKIES=true` for this local HTTP setup. Retain the generated key, restrict access to both files with Windows file permissions, and back up the key separately. Then:
+Edit `secrets/postgres_password` with a real password. In `.env`, set `ALLOWED_ORIGIN=http://127.0.0.1:3000` and `DIGARR_ALLOW_INSECURE_COOKIES=true` for this local HTTP setup. Retain the generated key, restrict access to both files with Windows file permissions, and back up the key separately. Then:
 
 ```powershell
 docker compose up -d
@@ -119,7 +119,7 @@ docker compose up -d
 
 ## Verify
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000) in your browser. The address must match `ALLOWED_ORIGIN`, so `localhost` does not work with these settings.
 
 You can also check container status in Docker Desktop's **Containers** tab
 or via `docker ps`.
