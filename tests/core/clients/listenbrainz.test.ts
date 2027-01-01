@@ -153,6 +153,44 @@ describe('createListenBrainzClient', () => {
   })
 
   describe('getSimilarArtists(mbid)', () => {
+    it.each([
+      [200, 2],
+      [404, 1],
+    ])(
+      'after a failed lookup with HTTP %i it makes %i request(s) in total',
+      async (status, calls) => {
+        mockGet.mockReset()
+        mockGet.mockRejectedValue(new HttpError(status, 'Invalid JSON: <', 'https://example.com'))
+        const client = createListenBrainzClient(TEST_USERNAME, TEST_TOKEN)
+        await expect(client.getSimilarArtists('seed')).rejects.toMatchObject({ status })
+        expect(mockGet).toHaveBeenCalledTimes(calls)
+        mockGet.mockReset()
+      },
+    )
+
+    it('starts at most two lookups per second across clients', async () => {
+      // A fresh module, so the fake clock never reaches the queue the other tests share.
+      vi.resetModules()
+      vi.useFakeTimers()
+      try {
+        const fresh = await import('@/core/clients/listenbrainz')
+        mockGet.mockResolvedValue({})
+        const lookups = ['a', 'b', 'c', 'd', 'e'].map((mbid) =>
+          fresh.createListenBrainzClient(TEST_USERNAME, TEST_TOKEN).getSimilarArtists(mbid),
+        )
+        await vi.advanceTimersByTimeAsync(900)
+        expect(mockGet).toHaveBeenCalledTimes(2)
+        await vi.advanceTimersByTimeAsync(1000)
+        expect(mockGet).toHaveBeenCalledTimes(4)
+        await vi.advanceTimersByTimeAsync(1000)
+        await Promise.all(lookups)
+        expect(mockGet).toHaveBeenCalledTimes(5)
+      } finally {
+        vi.useRealTimers()
+        mockGet.mockReset()
+      }
+    })
+
     it('GETs /1/lb-radio/artist/{mbid} and extracts unique similar artists', async () => {
       const mbid = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
       mockGet.mockResolvedValueOnce({
