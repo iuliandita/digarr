@@ -23,6 +23,7 @@
  * hostnames from any visible text, masks URL / token / password /
  * labelled-credential input values, and saves PNGs to OUT_DIR. It exits
  * without saving if any of those values are still visible after sanitizing.
+ * After the login it blocks every request that could change data.
  *
  * The script keeps credentials out of the repo - everything comes from env.
  */
@@ -74,6 +75,8 @@ const specs: PageSpec[] = [
     onPage: async (page) => {
       await page.getByRole('button', { name: 'Stack view' }).click()
       await page.waitForTimeout(1500)
+      // Keep the card's buttons in the frame.
+      await page.evaluate(() => window.scrollBy(0, 110))
     },
   },
   { path: '/discovery-modes', file: 'discovery-modes.png', theme: 'dark' },
@@ -163,7 +166,11 @@ try {
   if (apex && apex !== u.hostname) hostPatterns.push(apex)
 } catch {}
 
-const browser = await chromium.launch({ headless: true })
+// With site isolation, embedded players are drawn at half size when DEVICE_SCALE is 2.
+const browser = await chromium.launch({
+  headless: true,
+  args: ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process'],
+})
 const ctx = await browser.newContext({
   viewport: { width: VIEWPORT_WIDTH, height: VIEWPORT_HEIGHT },
   deviceScaleFactor: DEVICE_SCALE,
@@ -181,6 +188,33 @@ await Promise.all([
   page.locator('button[type="submit"]').first().click(),
 ])
 console.log('Logged in.')
+
+// Read-only from here on: opening a page must not start scans or save settings.
+// The album coverage lookup is a POST that only reads.
+await ctx.route(`${new URL(BASE_URL).origin}/**`, async (route) => {
+  const request = route.request()
+  const { pathname } = new URL(request.url())
+  if (
+    ['GET', 'HEAD', 'OPTIONS'].includes(request.method()) ||
+    pathname === '/api/v1/library/album-coverage'
+  )
+    return route.continue()
+  console.log(`  blocked ${request.method()} ${pathname}`)
+  return route.abort()
+})
+
+// Leave out recommendations that have no artist picture yet.
+await ctx.route(
+  (url) => url.pathname === '/api/v1/recommendations',
+  async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback()
+    const response = await route.fetch()
+    if (!response.ok()) return route.fulfill({ response })
+    const body = (await response.json()) as { items: { artist: { imageUrl?: string | null } }[] }
+    const items = body.items.filter((item) => item.artist.imageUrl)
+    return route.fulfill({ response, json: { ...body, items } })
+  },
+)
 
 // Every account's username, email and linked-service account names are scrubbed,
 // not only the logged-in user's: admin pages list other users.
@@ -431,6 +465,13 @@ for (const spec of specs) {
   await setTheme(spec.theme)
   if (spec.onPage) await spec.onPage(page)
   await page.waitForTimeout(300)
+  if (await page.getByRole('heading', { name: 'Something went wrong' }).count()) {
+    await page.getByRole('button', { name: 'Details' }).click()
+    const details = await page.locator('pre').allInnerTexts()
+    throw new Error(`${spec.file}: the app shows its error page\n${details.join('\n')}`)
+  }
+  // A page that has not rendered would be saved blank.
+  await page.getByRole('navigation').first().waitFor({ timeout: 15000 })
   await sanitize()
   await assertNoLeaks(spec.file)
   await page.waitForTimeout(200)

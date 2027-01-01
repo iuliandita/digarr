@@ -2,9 +2,30 @@
 
 All notable user-facing changes are documented here.
 
-Releases that have been promoted to the `:stable` Docker channel carry a `(stable)` marker after the version heading. Promotion happens after a release has been live for at least seven days with no follow-up patch.
+The `:stable` Docker channel follows the newest release once it has been live for at least seven days with no follow-up patch.
 
 ## Unreleased
+
+## v2.8.1 - 2027-01-02
+
+Scans that use ListenBrainz finish faster, the web app loads with less data, and Last.fm errors say what is wrong.
+
+### Upgrade notes
+
+No database migrations and no new settings. If your Last.fm API key belongs to an account without Last.fm Pro, Last.fm refuses it; connect ListenBrainz instead, which is free and can import your Last.fm history.
+
+### Changed
+
+- Last.fm now only accepts API keys whose owner has Last.fm Pro. Digarr says so on the Last.fm card, in the connection test and in Job History, instead of showing a raw error or "no seeds". When Last.fm refuses a lookup and you have no ListenBrainz account connected, scans and Add to discovery queue get similar artists from ListenBrainz's public lookup, which needs no account (#1424).
+- The quick start now uses `http://127.0.0.1:3000` instead of `http://localhost:3000`, because Spotify does not accept `localhost`. Existing installs keep working as they are (#1429).
+- The Docker guide has full commands for [opening Digarr from other devices](deploy/docker/README.md#open-digarr-from-other-devices), and the setup docs now say that AI is optional and that the Windows quick start needs WSL 2 (#1429).
+
+### Fixed
+
+- The web app loads with much less data. Scripts, styles and translations are now sent compressed; before, they were only compressed if your reverse proxy did it (#1430).
+- Scans with ListenBrainz need fewer MusicBrainz lookups. Digarr now keeps the artist IDs that ListenBrainz sends, so it skips the name search and drops artists you already have or rejected before looking them up. It also waits as long as ListenBrainz asks when it hits the request limit (#1432).
+- Similar-artist lookups on ListenBrainz are sent at a steady pace, so ListenBrainz no longer refuses some of them during a scan. Job History shows a short reason instead of a whole HTML page when a service answers with one (#1435).
+- TIDAL search works with TIDAL's current API. The old address stopped answering and every search came back empty. Failed searches are now logged, and the connection test reports them. Not tested with a live TIDAL account yet (#1425).
 
 ## v2.8.0 - 2026-12-31
 

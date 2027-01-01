@@ -1267,7 +1267,8 @@ export const nl = {
   'settings.connectionsTip':
     'Koppel minstens één luisterbron - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby of Discogs. Ontdekken begint bij de artiesten die je al afspeelt of bezit.',
   'settings.listenbrainzDescription': 'Open-source luistergeschiedenisregistratie.',
-  'settings.lastfmDescription': 'Muziek-scrobbling en luistergeschiedenis.',
+  'settings.lastfmDescription':
+    'Muziek-scrobbling en luistergeschiedenis. De API-sleutel werkt alleen als de eigenaar Last.fm Pro heeft. ListenBrainz is een gratis alternatief.',
   'settings.spotifyDescription': 'Luistergeschiedenis van Spotify.',
   'settings.spotifyImportDescription':
     'Importeer artiesten uit je Spotify-account als basis voor je aanbevelingen.',

@@ -222,6 +222,10 @@ export class PipelineOrchestrator extends EventEmitter {
       if (lfUsername && lfApiKey) {
         registry.register(createLastFmSource(lfUsername, lfApiKey))
       }
+      const lastfmFallback =
+        registry.get('lastfm') && !registry.get('listenbrainz')
+          ? createListenBrainzSource('')
+          : undefined
 
       // Spotify (OAuth - token resolved before pipeline run)
       if (settings.spotifyAccessToken) {
@@ -463,16 +467,17 @@ export class PipelineOrchestrator extends EventEmitter {
       }
       ckpt()
       this.emit('progress', { stage: 'analyze', message: t('pipeline.message.buildingProfile') })
+      const historyFailures = new Map<string, string>()
       const tasteProfile = {
-        ...(await analyze(
-          registry.all(),
-          genreDb
+        ...(await analyze(registry.all(), {
+          onSourceFailure: (sourceId, error) => historyFailures.set(sourceId, error),
+          ...(genreDb
             ? {
                 genreHydrator: (artists) =>
                   hydrateArtistGenres(artists, genreDb, genreLibraryArtists),
               }
-            : {},
-        )),
+            : {}),
+        })),
         responseLocale: deps.responseLocale,
         promptLocale: deps.promptLocale ?? null,
       }
@@ -496,6 +501,7 @@ export class PipelineOrchestrator extends EventEmitter {
         tasteProfile,
         {
           listeningSources: registry.all(),
+          lastfmFallback,
           musicbrainz: mbClient,
           ai: aiProvider,
         },
@@ -545,10 +551,24 @@ export class PipelineOrchestrator extends EventEmitter {
         const src = d.source ?? 'unknown'
         sourceArtistCounts.set(src, (sourceArtistCounts.get(src) ?? 0) + 1)
       }
+      if (lastfmFallback) {
+        const count = sourceArtistCounts.get(lastfmFallback.id) ?? 0
+        const failure = discoverFailures.get(lastfmFallback.id)
+        if (failure !== undefined) {
+          sourceResults[lastfmFallback.id] = { status: 'error', artists: count, error: failure }
+        } else if (count > 0) {
+          sourceResults[lastfmFallback.id] = { status: 'ok', artists: count }
+        }
+      }
       for (const source of registry.all()) {
         if (!sourceResults[source.id]) {
           const count = sourceArtistCounts.get(source.id) ?? 0
-          const failure = discoverFailures.get(source.id)
+          // Without seeds no lookup ran, so a failed history request is the real reason.
+          const failure =
+            discoverFailures.get(source.id) ??
+            (discoverySeedCount === 0 && source.id !== 'audiomuse'
+              ? historyFailures.get(source.id)
+              : undefined)
           const summary = source.getDiscoverySummary?.()
           const hasResults = count > 0 || (summary?.seedsWithResults ?? 0) > 0
           sourceResults[source.id] = !source.capabilities.includes('similarArtists')

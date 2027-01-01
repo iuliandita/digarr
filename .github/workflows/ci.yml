@@ -17,6 +17,9 @@ concurrency:
 jobs:
   lint-typecheck-test:
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -42,6 +45,19 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bun scripts/check-docs-impact.ts --base "$BASE_SHA"
+      - name: Require a changelog entry
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          # Read labels live so that a re-run picks up a label added after the event.
+          PR_LABELS=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --jq 'map(.name) | join(",")')
+          export PR_LABELS
+          bun scripts/check-changelog.ts "$BASE_SHA"
       - run: bun run test
 
 

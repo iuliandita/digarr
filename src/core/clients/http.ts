@@ -125,14 +125,18 @@ export function createHttpClient(config: HttpClientConfig) {
           )
         }
 
-        const errorBody = (await readBody(res)) || '(empty response body)'
+        const errorBody = errorText(res, await readBody(res))
         const retryable = res.status === 429 || res.status >= 500
         if (!retryable || attempt >= maxRetries) {
           throw new HttpError(res.status, errorBody, url)
         }
         delayMs =
-          (res.status === 429 ? parseRetryAfterMs(res.headers.get('retry-after')) : null) ??
-          backoffMs(attempt)
+          (res.status === 429
+            ? parseRetryAfterMs(
+                // ListenBrainz sends only the second header.
+                res.headers.get('retry-after') ?? res.headers.get('x-ratelimit-reset-in'),
+              )
+            : null) ?? backoffMs(attempt)
       } catch (err: unknown) {
         // Blocked targets and oversized bodies fail the same way on every attempt.
         if (
@@ -239,6 +243,13 @@ export class HttpTimeoutError extends Error {
 const RETRYABLE_METHODS = new Set(['GET', 'HEAD'])
 const MAX_REDIRECTS = 5
 const MAX_RETRY_AFTER_MS = 30_000
+
+/** Error bodies end up in job errors and logs, so an HTML page is reduced to its title. */
+function errorText(res: Response, body: string): string {
+  if (!body) return '(empty response body)'
+  if (!res.headers.get('content-type')?.includes('text/html')) return body
+  return /<title>([^<]*)<\/title>/i.exec(body)?.[1]?.trim() || '(HTML error page)'
+}
 
 function backoffMs(attempt: number): number {
   return 2 ** attempt * 500

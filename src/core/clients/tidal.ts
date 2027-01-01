@@ -1,6 +1,5 @@
-// FRAGILE: TIDAL has no official public API. This uses client credentials OAuth2
-// against undocumented/semi-public endpoints that may change without notice.
-// All errors are caught and return empty results or failure - do NOT throw here.
+// Catalog search with app credentials, built from TIDAL's published OpenAPI spec and not
+// verified against a live account. Search errors are thrown so callers can report them.
 
 import { createHttpClient } from '@/core/clients/http'
 import type { ServiceTestResult } from '@/core/types'
@@ -8,13 +7,15 @@ import { errMsg, redactSecrets } from '@/core/validation'
 
 const DEFAULT_TOKEN_URL = 'https://auth.tidal.com/v1/oauth2/token'
 const DEFAULT_SEARCH_BASE_URL = 'https://openapi.tidal.com/v2'
+// App tokens carry no user country.
+const COUNTRY_CODE = 'US'
+const MAX_QUERY_LENGTH = 256
 
 export type TidalSearchResult = {
   id: number
   name: string
   popularity: number
   url: string
-  imageUrl?: string
 }
 
 type TidalTokenResponse = {
@@ -23,20 +24,15 @@ type TidalTokenResponse = {
   expires_in: number
 }
 
-// TIDAL's search response shape is undocumented and subject to change.
-// We only extract what we need and ignore the rest.
-type TidalArtistItem = {
-  id?: string | number
+type TidalArtistAttributes = {
   name?: string
   popularity?: number
   externalLinks?: Array<{ href?: string; meta?: { type?: string } }>
-  images?: Array<{ href?: string; meta?: { type?: string } }>
-  [key: string]: unknown
 }
 
 type TidalSearchResponse = {
-  data?: Array<{ attributes?: TidalArtistItem; id?: string | number }>
-  [key: string]: unknown
+  data?: Array<{ relationships?: { artists?: { data?: Array<{ id?: string }> } } }>
+  included?: Array<{ id?: string; type?: string; attributes?: TidalArtistAttributes }>
 }
 
 type CachedToken = {
@@ -94,72 +90,65 @@ export function createTidalClient(config: {
     }
   }
 
-  function extractImageUrl(item: TidalArtistItem): string | undefined {
-    if (!Array.isArray(item.images)) return undefined
-    const img = item.images.find((i) => i.meta?.type === 'ARTIST' || i.meta?.type === 'COVER')
-    return img?.href || item.images[0]?.href || undefined
-  }
-
-  function extractUrl(item: TidalArtistItem, id: string | number): string {
-    if (Array.isArray(item.externalLinks)) {
-      const tidalLink = item.externalLinks.find((l) => l.meta?.type === 'TIDAL')
-      if (tidalLink?.href) return tidalLink.href
-    }
-    return `https://tidal.com/artist/${id}`
-  }
-
-  async function searchArtistsOrThrow(query: string, limit: number): Promise<TidalSearchResult[]> {
-    {
-      const token = await getAccessToken()
-      // Create a fresh http client per search so the Authorization header reflects
-      // the current (possibly just-refreshed) token. The token fetch above uses raw
-      // fetch because it hits a different base URL (auth.tidal.com) with form-encoded
-      // body - createHttpClient only handles JSON, so the auth endpoint stays as-is.
-      const http = createHttpClient({
-        baseUrl: searchBaseUrl,
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.api+json',
-        },
-      })
-
-      const encodedQuery = encodeURIComponent(query)
-      const params = new URLSearchParams({ limit: String(limit) })
-      const data = await http.get<TidalSearchResponse>(
-        `/searchresults/${encodedQuery}/relationships/artists?${params}`,
-      )
-      const items = data.data ?? []
-
-      return items.flatMap((entry) => {
-        const attrs = entry.attributes ?? {}
-        const id = entry.id ?? attrs.id
-        if (!id || !attrs.name) return []
-        return [
-          {
-            id: Number(id),
-            name: String(attrs.name),
-            popularity: Number(attrs.popularity ?? 0),
-            url: extractUrl(attrs, id),
-            imageUrl: extractImageUrl(attrs),
-          },
-        ]
-      })
-    }
+  function extractUrl(attrs: TidalArtistAttributes, id: string): string {
+    const link = attrs.externalLinks?.find((l) => l.meta?.type === 'TIDAL_SHARING')
+    return link?.href ?? `https://tidal.com/artist/${id}`
   }
 
   async function searchArtists(query: string, limit = 25): Promise<TidalSearchResult[]> {
-    try {
-      return await searchArtistsOrThrow(query, limit)
-    } catch {
-      // TIDAL API is fragile - swallow all errors and return empty
-      return []
+    const token = await getAccessToken()
+    // Create a fresh http client per search so the Authorization header reflects
+    // the current (possibly just-refreshed) token. The token fetch above uses raw
+    // fetch because it hits a different base URL (auth.tidal.com) with form-encoded
+    // body - createHttpClient only handles JSON, so the auth endpoint stays as-is.
+    const http = createHttpClient({
+      baseUrl: searchBaseUrl,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.api+json',
+      },
+    })
+
+    const params = new URLSearchParams({
+      'filter[query]': query.slice(0, MAX_QUERY_LENGTH),
+      countryCode: COUNTRY_CODE,
+      include: 'artists',
+    })
+    const doc = await http.get<TidalSearchResponse>(`/searchResults?${params}`)
+
+    const byId = new Map<string, TidalArtistAttributes>()
+    for (const inc of doc.included ?? []) {
+      if (inc.type === 'artists' && inc.id) byId.set(inc.id, inc.attributes ?? {})
     }
+    // `included` is unordered; the relationship data carries the relevance order.
+    const refs = (doc.data ?? []).flatMap((entry) => entry.relationships?.artists?.data ?? [])
+    if (refs.length > 0 && byId.size === 0) {
+      throw new Error(
+        `TIDAL returned ${refs.length} search results but no sideloaded "artists" resources - the include=artists response shape has changed`,
+      )
+    }
+
+    return refs
+      .flatMap(({ id }) => {
+        const attrs = id ? byId.get(id) : undefined
+        if (!id || !attrs?.name) return []
+        return [
+          {
+            id: Number(id),
+            name: attrs.name,
+            // TIDAL reports 0.0-1.0; the other search sources use 0-100.
+            popularity: Math.round((attrs.popularity ?? 0) * 100),
+            url: extractUrl(attrs, id),
+          },
+        ]
+      })
+      .slice(0, limit)
   }
 
   async function testConnection(): Promise<ServiceTestResult> {
     try {
       await getAccessToken()
-      const results = await searchArtistsOrThrow('test', 1)
+      const results = await searchArtists('test', 1)
       return {
         success: true,
         message: `Connected to TIDAL - API responding`,

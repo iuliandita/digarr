@@ -22,7 +22,7 @@ export function createTidalSearchSource(
       })
       return ranked.map((item) => ({
         name: item.name,
-        images: item.imageUrl ? [{ url: item.imageUrl, source: 'tidal' }] : [],
+        images: [],
         genres: [],
         popularity: item.popularity,
         sourceId: 'tidal',

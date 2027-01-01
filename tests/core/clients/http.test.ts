@@ -364,6 +364,33 @@ describe('send timing (mocked fetch, fake timers)', () => {
     await expect(promise).resolves.toEqual({ ok: true })
   })
 
+  it.each([
+    ['<html><head><title>429 Too Many Requests</title></head></html>', '429 Too Many Requests'],
+    ['<html><body>nope</body></html>', '(HTML error page)'],
+  ])('reduces an HTML error page to its title', async (html, expected) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(html, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } }),
+    )
+    await expect(createHttpClient({ baseUrl: 'http://x.test' }).get('/a')).rejects.toMatchObject({
+      body: expected,
+    })
+  })
+
+  it('retries 429 after X-RateLimit-Reset-In when Retry-After is missing', async () => {
+    vi.useFakeTimers()
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response('slow', { status: 429, headers: { 'x-ratelimit-reset-in': '7' } }),
+      )
+      .mockResolvedValueOnce(new Response('{"ok":true}', { status: 200 }))
+    const promise = createHttpClient({ baseUrl: 'http://x.test' }).get('/a')
+    await vi.advanceTimersByTimeAsync(6999)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    await expect(promise).resolves.toEqual({ ok: true })
+  })
+
   it('does not retry 429 for a POST by default', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')

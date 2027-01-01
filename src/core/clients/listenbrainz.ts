@@ -1,9 +1,14 @@
+import PQueue from 'p-queue'
 import type { ListeningActivityEntry } from '@/core/plugins/types'
 import type { ServiceTestResult } from '@/core/types'
 import { errMsg } from '@/core/validation'
 import { createHttpClient, HttpError } from './http'
 
 const BASE_URL = 'https://api.listenbrainz.org'
+
+// Shared by all clients because ListenBrainz limits per caller: 30 requests per 10 seconds, and
+// its gateway also rejects bursts. Two per second leaves room for history and stats requests.
+const artistRadioQueue = new PQueue({ concurrency: 2, interval: 1000, intervalCap: 2 })
 
 export type ListenBrainzRange =
   'week' | 'month' | 'year' | 'this_week' | 'this_month' | 'this_year' | 'all_time'
@@ -33,6 +38,7 @@ export type RecentListen = {
 
 export type SimilarArtist = {
   name: string
+  mbid: string
   score: number
 }
 
@@ -157,11 +163,26 @@ function extractRadioArtists(res: LbRadioResponse, excludeMbid?: string): RadioA
   return artists
 }
 
-export function createListenBrainzClient(username: string, token: string) {
+/** Artist radio needs no account: without a token the requests are sent unauthenticated. */
+export function createListenBrainzClient(username: string, token?: string) {
   const http = createHttpClient({
     baseUrl: BASE_URL,
-    headers: { Authorization: `Token ${token}` },
+    headers: token ? { Authorization: `Token ${token}` } : {},
   })
+
+  async function fetchArtistRadio(mbid: string, params: URLSearchParams): Promise<LbRadioResponse> {
+    const lookup = () =>
+      artistRadioQueue.add(() =>
+        http.get<LbRadioResponse>(`/1/lb-radio/artist/${encodeURIComponent(mbid)}?${params}`),
+      )
+    try {
+      return await lookup()
+    } catch (err) {
+      // ListenBrainz occasionally answers 200 with a body that is not JSON; a repeat works.
+      if (err instanceof HttpError && err.status === 200) return lookup()
+      throw err
+    }
+  }
 
   async function getArtistStats(path: string): Promise<LbTopArtistsResponse> {
     try {
@@ -250,9 +271,7 @@ export function createListenBrainzClient(username: string, token: string) {
       pop_begin: '0',
       pop_end: '100',
     })
-    const res = await http.get<LbRadioResponse>(
-      `/1/lb-radio/artist/${encodeURIComponent(mbid)}?${params.toString()}`,
-    )
+    const res = await fetchArtistRadio(mbid, params)
     // Each key is an artist MBID containing recordings from that similar artist.
     // Deduplicate by MBID and filter out the seed artist.
     const seen = new Set<string>()
@@ -262,7 +281,11 @@ export function createListenBrainzClient(username: string, token: string) {
         if (rec.similar_artist_mbid === mbid) continue
         if (seen.has(rec.similar_artist_mbid)) continue
         seen.add(rec.similar_artist_mbid)
-        artists.push({ name: rec.similar_artist_name, score: 0.7 })
+        artists.push({
+          name: rec.similar_artist_name,
+          mbid: rec.similar_artist_mbid,
+          score: 0.7,
+        })
       }
     }
     return artists
@@ -276,9 +299,7 @@ export function createListenBrainzClient(username: string, token: string) {
       pop_begin: '0',
       pop_end: '100',
     })
-    const res = await http.get<LbRadioResponse>(
-      `/1/lb-radio/artist/${encodeURIComponent(mbid)}?${params.toString()}`,
-    )
+    const res = await fetchArtistRadio(mbid, params)
     return extractRadioArtists(res, mbid)
   }
 
