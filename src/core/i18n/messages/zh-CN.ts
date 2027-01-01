@@ -1163,7 +1163,8 @@ export const zhCN = {
   'settings.connectionsTip':
     '至少连接一个收听来源 - ListenBrainz、Last.fm、Spotify、Plex、Jellyfin、Emby 或 Discogs。发现会从你已经在听或已收藏的艺人开始。',
   'settings.listenbrainzDescription': '开源收听历史追踪。',
-  'settings.lastfmDescription': '音乐打点记录与收听历史。',
+  'settings.lastfmDescription':
+    '音乐打点记录与收听历史。只有当 API 密钥的所有者开通了 Last.fm Pro 时，该密钥才能使用。ListenBrainz 是免费的替代选择。',
   'settings.spotifyDescription': '来自 Spotify 的收听历史。',
   'settings.spotifyImportDescription': '从你的 Spotify 账户导入艺术家，作为推荐的种子数据。',
   'settings.importLikedSongs': '导入喜欢的歌曲',

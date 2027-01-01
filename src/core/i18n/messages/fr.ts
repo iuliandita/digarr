@@ -1276,7 +1276,8 @@ export const fr = {
   'settings.connectionsTip':
     "Connecte au moins une source d'écoute - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby ou Discogs. La découverte part des artistes que tu écoutes ou possèdes déjà.",
   'settings.listenbrainzDescription': "Suivi de l'historique d'écoute open source.",
-  'settings.lastfmDescription': "Scrobbling et historique d'écoute.",
+  'settings.lastfmDescription':
+    "Scrobbling et historique d'écoute. La clé API ne fonctionne que si son propriétaire a Last.fm Pro. ListenBrainz est une alternative gratuite.",
   'settings.spotifyDescription': "Historique d'écoute depuis Spotify.",
   'settings.spotifyImportDescription':
     'Importe des artistes de ton compte Spotify pour alimenter tes recommandations.',

@@ -51,7 +51,7 @@ If MusicBrainz is busy, Digarr [slows down scans automatically](docs/OPERATIONS.
 
 Navidrome/Subsonic library sync uses tagged MusicBrainz artist IDs and exact album evidence to resolve untagged names. See [matching and retry behavior](docs/OPERATIONS.md#navidrome-and-subsonic-matching).
 
-A connection's capabilities differ by service. Release Radar requires ListenBrainz, Spotify, or Last.fm. Spotify Saved Albums and Followed Artists, Deezer Flow, and Subsonic Starred have focused discovery modes.
+A connection's capabilities differ by service. Last.fm needs an API key from a Last.fm Pro account; ListenBrainz is free. Release Radar requires ListenBrainz, Spotify, or Last.fm. Spotify Saved Albums and Followed Artists, Deezer Flow, and Subsonic Starred have focused discovery modes.
 
 In **Settings > Connections**, on the ListenBrainz and Last.fm cards, you can opt in separately to ListenBrainz track loves, ListenBrainz playlists from manual generation, and Last.fm track loves. Scheduled playlist regenerations never send to ListenBrainz. Only exact-track approvals from previews or Audition send loves; rejects and artist-only approvals stay local. Last.fm requires an encrypted per-user connection. See [scrobbler setup and privacy](docs/AUTHENTICATION.md#scrobbler-write-back).
 

@@ -1234,7 +1234,8 @@ export const ko = {
   'settings.connectionsTip':
     '청취 소스를 하나 이상 연결하세요 - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby 또는 Discogs. 디스커버리는 이미 듣거나 소장한 아티스트에서 시작합니다.',
   'settings.listenbrainzDescription': '오픈소스 청취 기록 추적.',
-  'settings.lastfmDescription': '음악 스크로블링 및 청취 기록.',
+  'settings.lastfmDescription':
+    '음악 스크로블링 및 청취 기록. API 키는 소유자가 Last.fm Pro를 구독 중일 때만 작동합니다. ListenBrainz는 무료 대안입니다.',
   'settings.spotifyDescription': 'Spotify의 청취 기록.',
   'settings.spotifyImportDescription':
     'Spotify 계정에서 아티스트를 가져와 추천의 시드 데이터로 활용합니다.',

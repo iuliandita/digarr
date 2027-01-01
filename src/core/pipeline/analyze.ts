@@ -1,4 +1,5 @@
 import type { DiscoverySource, ListeningActivityEntry, TopArtistEntry } from '@/core/plugins/types'
+import { redactSecrets } from '@/core/providers/retry'
 import type { GenreCoverage, GenreSource, TasteProfile } from '@/core/types'
 import { errMsg, isValidMbid } from '@/core/validation'
 
@@ -8,6 +9,7 @@ export type AnalyzeOptions = {
   genreHydrator?: (
     artists: AnalyzeArtist[],
   ) => Promise<{ artists: AnalyzeArtist[]; coverage: GenreCoverage }>
+  onSourceFailure?: (sourceId: string, error: string) => void
 }
 
 function preferredGenreSource(
@@ -146,6 +148,7 @@ export async function analyze(
       const reason = r && r.status === 'rejected' ? r.reason : 'unknown'
       const msg = errMsg(reason)
       console.warn(`[analyze] source ${sourceId} failed: ${msg}`)
+      options.onSourceFailure?.(sourceId, redactSecrets(msg))
       continue
     }
     const artists = dedupeArtists(r.value.artists.map(cleanArtistGenres), ambiguousNames)

@@ -1274,7 +1274,8 @@ export const it = {
   'settings.connectionsTip':
     'Collega almeno una fonte di ascolto - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby o Discogs. La scoperta parte dagli artisti che già ascolti o possiedi.',
   'settings.listenbrainzDescription': 'Tracciamento open source della cronologia di ascolto.',
-  'settings.lastfmDescription': 'Scrobbling musicale e cronologia di ascolto.',
+  'settings.lastfmDescription':
+    "Scrobbling musicale e cronologia di ascolto. La chiave API funziona solo se il suo proprietario ha Last.fm Pro. ListenBrainz è un'alternativa gratuita.",
   'settings.spotifyDescription': 'Cronologia di ascolto da Spotify.',
   'settings.spotifyImportDescription':
     'Importa artisti dal tuo account Spotify per alimentare le tue raccomandazioni.',

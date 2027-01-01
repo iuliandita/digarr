@@ -1252,7 +1252,8 @@ export const ja = {
   'settings.connectionsTip':
     '再生履歴のソースを少なくとも 1 つ接続してください - ListenBrainz、Last.fm、Spotify、Plex、Jellyfin、Emby、Discogs。ディスカバリーはすでに聴いている・持っているアーティストから始まります。',
   'settings.listenbrainzDescription': 'オープンソースの視聴履歴トラッキング。',
-  'settings.lastfmDescription': '音楽スクロブルと視聴履歴。',
+  'settings.lastfmDescription':
+    '音楽スクロブルと視聴履歴。API キーは、所有者が Last.fm Pro に加入している場合のみ使えます。ListenBrainz は無料で使える代替サービスです。',
   'settings.spotifyDescription': 'Spotify からの視聴履歴。',
   'settings.spotifyImportDescription':
     'Spotify アカウントからアーティストをインポートしておすすめのシードデータにします。',

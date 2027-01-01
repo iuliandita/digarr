@@ -115,6 +115,8 @@ interface AiSource {
 export interface DiscoverSources {
   /** Listening source plugins (ListenBrainz, Last.fm, etc.) */
   listeningSources?: DiscoverySource[]
+  /** Asked for similar artists only for seeds whose Last.fm lookup failed. */
+  lastfmFallback?: DiscoverySource
   musicbrainz?: MusicBrainzSimilarSource | null
   ai?: AiSource | null
 }
@@ -236,29 +238,37 @@ export async function discover(
   // For each seed artist, query each configured listening source for similar artists
   // Aggregate per-source failures so a dead source is logged once, not per seed.
   const sourceFailures = new Map<string, { count: number; lastError: string }>()
-  await Promise.all(
-    seedArtists.map(async (artist) => {
-      for (const source of listeningSources) {
-        try {
-          const similar = await source.getSimilarArtists(artist.name, artist.mbid)
-          for (const s of similar) {
-            results.push({
-              name: s.name,
-              mbid: s.mbid,
-              similarityScore: s.similarityScore,
-              source: source.id,
-            })
-          }
-        } catch (err) {
-          const prev = sourceFailures.get(source.id)
-          sourceFailures.set(source.id, {
-            count: (prev?.count ?? 0) + 1,
-            lastError: redactSecrets(errMsg(err)),
+  const lastfmFailedSeeds: typeof seedArtists = []
+  const collectSimilar = async (
+    artist: TasteProfile['topArtists'][number],
+    similarSources: DiscoverySource[],
+  ) => {
+    for (const source of similarSources) {
+      try {
+        const similar = await source.getSimilarArtists(artist.name, artist.mbid)
+        for (const s of similar) {
+          results.push({
+            name: s.name,
+            mbid: s.mbid,
+            similarityScore: s.similarityScore,
+            source: source.id,
           })
         }
+      } catch (err) {
+        if (source.id === 'lastfm') lastfmFailedSeeds.push(artist)
+        const prev = sourceFailures.get(source.id)
+        sourceFailures.set(source.id, {
+          count: (prev?.count ?? 0) + 1,
+          lastError: redactSecrets(errMsg(err)),
+        })
       }
-    }),
-  )
+    }
+  }
+  await Promise.all(seedArtists.map((artist) => collectSimilar(artist, listeningSources)))
+  const { lastfmFallback } = sources
+  if (lastfmFallback) {
+    await Promise.all(lastfmFailedSeeds.map((artist) => collectSimilar(artist, [lastfmFallback])))
+  }
   for (const [sourceId, { count, lastError }] of sourceFailures) {
     console.warn(
       `[discover] source ${sourceId} failed for ${count} seed artist(s); last error: ${lastError}`,

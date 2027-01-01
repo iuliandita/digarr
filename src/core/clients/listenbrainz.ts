@@ -157,10 +157,11 @@ function extractRadioArtists(res: LbRadioResponse, excludeMbid?: string): RadioA
   return artists
 }
 
-export function createListenBrainzClient(username: string, token: string) {
+/** Artist radio needs no account: without a token the requests are sent unauthenticated. */
+export function createListenBrainzClient(username: string, token?: string) {
   const http = createHttpClient({
     baseUrl: BASE_URL,
-    headers: { Authorization: `Token ${token}` },
+    headers: token ? { Authorization: `Token ${token}` } : {},
   })
 
   async function getArtistStats(path: string): Promise<LbTopArtistsResponse> {

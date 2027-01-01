@@ -554,3 +554,28 @@ describe('discover() explicit runs', () => {
     expect(out.map((d) => d.releaseGroupMbid).sort()).toEqual(expected)
   })
 })
+
+describe('discover() Last.fm fallback', () => {
+  it('asks the fallback only for seeds whose Last.fm lookup failed', async () => {
+    const lastfm = makeLfm()
+    lastfm.getSimilarArtists = vi.fn(async (name) => {
+      if (name === 'Radiohead') throw new Error('needs Pro')
+      return [{ name: 'Tricky', similarityScore: 0.7, source: 'lastfm' }]
+    })
+    const lastfmFallback = makeLb()
+    const onSourceFailure = vi.fn()
+    const result = await discover(
+      profile,
+      { listeningSources: [lastfm], lastfmFallback },
+      10,
+      undefined,
+      0,
+      { onSourceFailure },
+    )
+    expect(similarCalls(lastfmFallback)).toEqual([['Radiohead', 'mbid-rh']])
+    expect(new Set(result.map((artist) => artist.source))).toEqual(
+      new Set(['lastfm', 'listenbrainz']),
+    )
+    expect(onSourceFailure).toHaveBeenCalledExactlyOnceWith('lastfm', 'needs Pro')
+  })
+})

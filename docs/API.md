@@ -371,6 +371,8 @@ rate-limited lookups are not cached as misses.
 
 In v2.0.0, Quick Discover treats the submitted artist as an explicit add-to-queue request: it resolves the seed through MusicBrainz and retains its score of `1.0`. Before storage, both the seed and similar results follow the same library, existing-recommendation, permanent-block, owner-scoped rejection-cooldown, and score-threshold checks. The seed can remain pending even when no similar artists are found; a newly saved seed is excluded from the later similar results.
 
+Similar artists come from the caller's Last.fm key and the AI provider. If Last.fm refuses or fails the lookup, for example because the key's owner has no Last.fm Pro, ListenBrainz's public lookup is asked instead. It needs no account and receives only the seed's MusicBrainz ID ([#1424](https://github.com/iuliandita/digarr/issues/1424)).
+
 Job `artistsStored` counts successful recommendation writes from both completed storage batches, including a seed-only result; failed per-artist writes do not inflate it. `artistsDiscovered` continues to count similar-provider candidates, excluding the explicit seed. Fatal storage errors or unavailable completed-batch statistics fail the job; completed writes are retained, so inspect Job History and the queue before retrying. Individual write failures remain recorded in the storage batch.
 
 v1.19.0 bypasses the seed filters and excludes the seed from job stored counts ([#795](https://github.com/iuliandita/digarr/issues/795)). After upgrading, an excluded seed will no longer be added explicitly. Existing saved recommendations are unchanged; no schema migration is added. Rollback restores the bypass and old counts.

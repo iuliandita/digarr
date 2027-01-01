@@ -1261,7 +1261,8 @@ export const uk = {
   'settings.connectionsTip':
     'Підключи хоча б одне джерело прослуховувань - ListenBrainz, Last.fm, Spotify, Plex, Jellyfin, Emby або Discogs. Пошук починається з виконавців, яких ти вже слухаєш або маєш.',
   'settings.listenbrainzDescription': 'Відкритий трекінг історії прослуховування.',
-  'settings.lastfmDescription': 'Скроблінг музики та історія прослуховування.',
+  'settings.lastfmDescription':
+    'Скроблінг музики та історія прослуховування. Ключ API працює, лише якщо його власник має Last.fm Pro. ListenBrainz - безкоштовна альтернатива.',
   'settings.spotifyDescription': 'Історія прослуховування зі Spotify.',
   'settings.spotifyImportDescription':
     'Імпортуй виконавців зі свого акаунту Spotify для початкових рекомендацій.',

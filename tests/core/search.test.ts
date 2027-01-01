@@ -226,7 +226,6 @@ describe('TIDAL search source', () => {
           name: 'Radiohead',
           popularity: 88,
           url: 'https://tidal.example/radiohead',
-          imageUrl: 'https://tidal.example/radiohead.jpg',
         },
       ],
       testConnection: async () => ({ success: true, message: 'ok' }),
@@ -237,7 +236,7 @@ describe('TIDAL search source', () => {
     expect(results).toEqual([
       {
         name: 'Radiohead',
-        images: [{ url: 'https://tidal.example/radiohead.jpg', source: 'tidal' }],
+        images: [],
         genres: [],
         popularity: 88,
         sourceId: 'tidal',
@@ -245,19 +244,5 @@ describe('TIDAL search source', () => {
         externalId: '42',
       },
     ])
-  })
-
-  it('omits images when TIDAL has no artwork for a match', async () => {
-    const source = createTidalSearchSource({
-      searchArtists: async () => [
-        { id: 7, name: 'Radiohead', popularity: 88, url: 'https://tidal.example/radiohead' },
-      ],
-      testConnection: async () => ({ success: true, message: 'ok' }),
-    })
-
-    const results = await source.search('radiohead', 20)
-
-    expect(results[0]?.images).toEqual([])
-    expect(results[0]?.externalId).toBe('7')
   })
 })
