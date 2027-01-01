@@ -12,7 +12,7 @@ Known gaps and integration limitations are tracked in [OPERATIONS.md](OPERATIONS
 
 ## Current focus
 
-Stay a small app that does one job well: find music worth hearing, let you review it, and pass it on to the apps you already use. Security and reliability remain release requirements.
+Do one job well: find music worth hearing, let you review it, and pass it on to the apps you already use. Security and reliability remain release requirements.
 
 1. **Good discovery without Last.fm.** Last.fm now only accepts API keys from Last.fm Pro accounts. Find similar artists without a paid key, and keep working when ListenBrainz is down.
 2. **Koito as a listening source.** Build your taste profile from a scrobbler you host yourself.
