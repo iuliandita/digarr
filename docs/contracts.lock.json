@@ -581,14 +581,14 @@
         "src/core/clients/discogs.ts": "7f7a7631fcc0be4847f8f3134099ff6006d0f233c794b1c153861f95f9561abe",
         "src/core/clients/emby.ts": "af5c6a9acea411ad7c0127b769f9099e224b59fb42e01dfd2c31db2227769872",
         "src/core/clients/fanart.ts": "d01e3b7138cdcc7b29c19e6f670678fbdca818c3b7eb63f75300da6849c5d1c1",
-        "src/core/clients/http.ts": "73c942fdbdd70ee8c2fa479edc44ae28dfa06eb9b7e6a33712c6e2dc8d207141",
+        "src/core/clients/http.ts": "aac92925c65347b720ee430be896301ab3b8cde1ded89bdca7c2a1cf7b7b7c5d",
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
         "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
         "src/core/clients/lastfm.ts": "bed02cca437ffc61a85474b34100e199e2160e349c302f5a98f5dc51aff2495d",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
         "src/core/clients/lidarr.ts": "fd7a99d543b25f8cfa15a6537c129275d991e353ae99aa3f00a90bd6364910d3",
-        "src/core/clients/listenbrainz.ts": "3ba5ef2428b6280538d7bbe2bddd9e859e5b2dad13abfc75322bda7cee0d70c2",
+        "src/core/clients/listenbrainz.ts": "95eb82c2b00991d2683b101efab27013dd7fd849c509561a98e70c68c9af8814",
         "src/core/clients/media-browser.ts": "6f76a4470992dc426d59d3882a3e3a28d437b038a25ff5486cf21522752e7345",
         "src/core/clients/media-server-policy.ts": "9427a10634e92cb28fc40203cc1fbef444079bf5328fe8cfe89e394ae3f74831",
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
@@ -802,14 +802,14 @@
         "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "0f6bfe2d5604c7994924fdfa97406c0a5385822c1865bfe41f5cafdf20323a63",
+      "digest": "5e849ed60dcf906f997c97a7597801e793f326bf8c9997b566d33a43313e7b1a",
       "review": {
         "outcome": "docs-updated",
         "docs": ["CHANGELOG.md"],
-        "note": "ListenBrainz suggestions keep their MusicBrainz IDs, so scans need fewer lookups, and 429 waits follow X-RateLimit-Reset-In. Setup and scan instructions are unchanged, so only the changelog needs an entry.",
+        "note": "ListenBrainz similar-artist lookups are paced at two per second and repeated once after a non-JSON reply; HTML error pages are shortened in Job History. No settings or setup steps change.",
         "breaking": "none",
         "migration": "",
-        "digest": "0f6bfe2d5604c7994924fdfa97406c0a5385822c1865bfe41f5cafdf20323a63"
+        "digest": "5e849ed60dcf906f997c97a7597801e793f326bf8c9997b566d33a43313e7b1a"
       }
     },
     "deployment": {
@@ -919,20 +919,20 @@
         "scripts/lib/docs-contracts.ts": "4e06a395ebaca190aca483509eb08a934c48ffef3121217d908922320937ff07",
         "scripts/recommendation-quality.ts": "c1916747ce26ba33a5baa3076ac02df4d754489e56b465d9c88924dc7d82b555",
         "scripts/recover-oidc-binding.ts": "f71b07c52a0c0d463d81a815e49cec7d19b88fe8bb6c7e5c13ca9d34280aca8f",
-        "scripts/release-notes.ts": "bd0f4788e9024ff079f4027541a421ef3ea3164c8ad765b18cdb28652b394635",
+        "scripts/release-notes.ts": "764239218e18e56a60bba6afd8a6956e10f8d97676543f4785d722567fec4943",
         "scripts/release-prepare.ts": "53361fa323755a82efaeb68e7ac5a29980df4bef57c9cb42b3d34535df368edb",
         "scripts/release-signed-branch.ts": "e014f913c02aab89c07990aa8bc7eb8e8130bbc647486f96f2b90acdc25d52d4",
         "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731",
         "scripts/sync-dockerhub.ts": "3f84b393ca9e72b90f93a6e495e8a517825c09b750d5306f561b0a677c8f8496"
       },
-      "digest": "c36ac161788a25cfd25dff02b0f59992edc9453ca00a404fada2218f7755beb0",
+      "digest": "298a19dee3d5464e0d537d095e43848f7637d156336def4e89cf7cd714588ce0",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Screenshot capture now blocks requests that change data, skips recommendations without a picture, and stops on error or unrendered pages. Its usage and environment variables are unchanged.",
+        "note": "Release notes find their changelog section by comparing tags instead of building a pattern; usage and output are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "c36ac161788a25cfd25dff02b0f59992edc9453ca00a404fada2218f7755beb0"
+        "digest": "298a19dee3d5464e0d537d095e43848f7637d156336def4e89cf7cd714588ce0"
       }
     }
   }

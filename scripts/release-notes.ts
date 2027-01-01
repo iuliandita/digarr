@@ -14,14 +14,15 @@ import { fileURLToPath } from 'node:url'
 
 const REPO_URL = 'https://github.com/iuliandita/digarr'
 
+function sectionTag(section = ''): string | undefined {
+  return /^## (v\d+\.\d+\.\d+)(?![\d.])/.exec(section)?.[1]
+}
+
 export function releaseNotes(changelog: string, tag: string): string {
-  const version = /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1]
-  if (!version) throw new Error(`Release tag must be vX.Y.Z, got ${tag}.`)
+  if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error(`Release tag must be vX.Y.Z, got ${tag}.`)
 
   const sections = changelog.split(/^(?=## )/m)
-  const index = sections.findIndex((section) =>
-    new RegExp(`^## v${version.replaceAll('.', '\\.')}(?![\\d.])`).test(section),
-  )
+  const index = sections.findIndex((section) => sectionTag(section) === tag)
   if (index === -1) throw new Error(`CHANGELOG.md has no section for ${tag}.`)
 
   const body = (sections[index] ?? '').replace(/^.*\n?/, '').trim()
@@ -35,7 +36,7 @@ export function releaseNotes(changelog: string, tag: string): string {
     )
     .replace(/^### /gm, '## ')
 
-  const previous = /^## (v\d+\.\d+\.\d+)/.exec(sections[index + 1] ?? '')?.[1]
+  const previous = sectionTag(sections[index + 1])
   const compare = previous ? `\n\n**Full Changelog**: ${REPO_URL}/compare/${previous}...${tag}` : ''
   return `${linked}${compare}\n`
 }
