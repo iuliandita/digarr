@@ -10,8 +10,12 @@ The `:stable` Docker channel follows the newest release once it has been live fo
 
 - Last.fm now only accepts API keys whose owner has Last.fm Pro. Digarr says so on the Last.fm card, in the connection test and in Job History, instead of showing a raw error or "no seeds". When Last.fm refuses a lookup and you have no ListenBrainz account connected, scans and Add to discovery queue get similar artists from ListenBrainz's public lookup, which needs no account (#1424).
 
+- The quick start now uses `http://127.0.0.1:3000` instead of `http://localhost:3000`, because Spotify does not accept `localhost`. Existing installs keep working as they are (#1429).
+- The Docker guide has full commands for [opening Digarr from other devices](deploy/docker/README.md#open-digarr-from-other-devices), and the setup docs now say that AI is optional and that the Windows quick start needs WSL 2 (#1429).
+
 ### Fixed
 
+- The web app loads with much less data. Scripts, styles and translations are now sent compressed; before, they were only compressed if your reverse proxy did it (#1430).
 - TIDAL search works with TIDAL's current API. The old address stopped answering and every search came back empty. Failed searches are now logged, and the connection test reports them. Not tested with a live TIDAL account yet (#1425).
 
 ## v2.8.0 - 2026-12-31

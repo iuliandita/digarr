@@ -346,17 +346,17 @@
         "src/server/schemas/validator.ts": "ac6b42d5851b8b5806d774eee1ed12de27adfb4355137eed3b6e0f2f7b52d631",
         "src/server/schemas/webhooks.ts": "7d3bfc4c1fe77109b57b72b4dd66f6de6b2e0ee6b28826753bd5ecf9488e7c69",
         "src/server/sse.ts": "ea2fd18393dcf5d517b8e7e53f392bf79e03c25445a36d8b6ac3efde7b14cde1",
-        "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
+        "src/server/static.ts": "43e5cf2902ebb6cab0eebd8f0858c0248b490026a7ba1d9c59d6beb96562db95",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "e023d864e8c371a0ceb6198afce96a9e54a0aeaf93528544a9df5aa67aab9d31",
+      "digest": "c7e9a2cf6412adaa5ad0d456602208c42216b51574c9810a9435e623aecc0fc7",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/API.md"],
-        "note": "Document that quick-discover asks ListenBrainz's public lookup for similar artists when Last.fm refuses or fails the lookup.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Static web files are now served from precompressed copies; API routes, request shapes and responses are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "e023d864e8c371a0ceb6198afce96a9e54a0aeaf93528544a9df5aa67aab9d31"
+        "digest": "c7e9a2cf6412adaa5ad0d456602208c42216b51574c9810a9435e623aecc0fc7"
       }
     },
     "interface": {
@@ -880,16 +880,16 @@
         ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
         "package.json": "1f3acec3d1ad0c57e65cf250e2f6704606bcbe99087f18504e2438743e47367e",
-        "vite.config.ts": "df0470de29389d7a098dedc1e75fdb5b44c79bb452ca750471f1ec1c9eab36b2"
+        "vite.config.ts": "ded50feb31042bccd1ab2cf9377eef166bf0e509ccaae8a30cc949f3e0a5a42d"
       },
-      "digest": "621634b270c486037205743d7d76d5997943c145fd2830127978a13e232de802",
+      "digest": "c846becd958e72c7cf0c64286f5136579c9765f8d9b7ee2a1b9ea918a329cab6",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
-        "note": "Release notes now come from the changelog section; the changelog intro no longer promises a stable marker.",
+        "docs": ["CHANGELOG.md"],
+        "note": "The web build writes Brotli and gzip copies next to each text asset; the changelog describes the smaller first load.",
         "breaking": "none",
         "migration": "",
-        "digest": "621634b270c486037205743d7d76d5997943c145fd2830127978a13e232de802"
+        "digest": "c846becd958e72c7cf0c64286f5136579c9765f8d9b7ee2a1b9ea918a329cab6"
       }
     },
     "maintenance": {

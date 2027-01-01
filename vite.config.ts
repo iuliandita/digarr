@@ -1,5 +1,8 @@
 import { copyFileSync, mkdirSync } from 'node:fs'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { promisify } from 'node:util'
+import { brotliCompress, gzip } from 'node:zlib'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
@@ -20,8 +23,37 @@ function copyApiDocsViewer(): Plugin {
   }
 }
 
+// Writes .br and .gz copies that the server's static handler picks by Accept-Encoding.
+function precompressWebOutput(): Plugin {
+  let outDir = ''
+  return {
+    name: 'precompress-web-output',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    async closeBundle() {
+      const files = await readdir(outDir, { recursive: true })
+      await Promise.all(
+        files
+          .filter((file) => /\.(js|css|html|svg|json)$/.test(file))
+          .map(async (file) => {
+            const target = path.join(outDir, file)
+            const source = await readFile(target)
+            if (source.length < 1024) return
+            const [br, gz] = await Promise.all([
+              promisify(brotliCompress)(source),
+              promisify(gzip)(source, { level: 9 }),
+            ])
+            await Promise.all([writeFile(`${target}.br`, br), writeFile(`${target}.gz`, gz)])
+          }),
+      )
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), copyApiDocsViewer()],
+  plugins: [react(), tailwindcss(), copyApiDocsViewer(), precompressWebOutput()],
   // Fallbacks ('dev'/'local') must stay in sync with src/version.ts.
   define: {
     'process.env.DIGARR_GIT_SHA': JSON.stringify(process.env.DIGARR_GIT_SHA ?? 'dev'),

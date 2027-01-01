@@ -15,7 +15,7 @@ PostgreSQL, that stays fully supported via the optional Database URL field (see
 ## Prerequisites
 
 - Unraid 6.9+. The **Community Applications** plugin is needed only for Option A.
-- Access to an AI provider or local model. Hosted providers need an API key; a local Ollama server does not. Configure this during setup.
+- Optional: an AI provider or local model, for mood search and AI suggestions. Hosted providers need an API key; a local Ollama server does not. You can add it during setup or later.
 
 The first account becomes admin. Restrict access to the published port until the intended admin account exists and you have verified it. Configured admin creation finishes before HTTP opens: with no users, set both initial-account fields and use at least 12 password characters, or leave both blank for manual registration. Partial or short first-boot credentials stop startup; existing accounts ignore these fields. The template exposes the service on host interfaces unless you restrict the binding or firewall. See [bootstrap recovery](../OPERATIONS.md#unattended-setup).
 

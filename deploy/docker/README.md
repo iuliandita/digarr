@@ -248,14 +248,53 @@ docker pull docker.io/iuliandita/digarr:latest
 docker rm digarr
 docker run -d --name digarr --restart unless-stopped -p 127.0.0.1:3000:3000 \
   --env-file ./digarr.env \
-  -e ALLOWED_ORIGIN=http://localhost:3000 \
+  -e ALLOWED_ORIGIN=http://127.0.0.1:3000 \
   -e DIGARR_ALLOW_INSECURE_COOKIES=true \
   -v digarr-data:/app/data -v digarr-backups:/app/backups \
   docker.io/iuliandita/digarr:latest
 docker logs --tail 100 digarr
 ```
 
-`docker rm` without `-v` preserves these named volumes. This command matches the README example; retain your own ports, origin, environment, mounts, and restart policy if you changed them. Check `/health` and sign in after startup. Keep the previous image ID until the upgrade is verified. An older image may be incompatible with a migrated database; [recovery](../../docs/guides/switching-backends.md#backup-boundaries-and-recovery) can require restoring a compatible database backup rather than changing the image tag.
+`docker rm` without `-v` preserves these named volumes. This command matches the README example, which used `http://localhost:3000` before v2.8.1. If you keep the old address, leave `ALLOWED_ORIGIN` as it was; if you switch to `127.0.0.1`, open that address and sign in again. Retain your own ports, origin, environment, mounts, and restart policy if you changed them. Check `/health` and sign in after startup. Keep the previous image ID until the upgrade is verified. An older image may be incompatible with a migrated database; [recovery](../../docs/guides/switching-backends.md#backup-boundaries-and-recovery) can require restoring a compatible database backup rather than changing the image tag.
+
+## Open Digarr from other devices
+
+The README quick start publishes port 3000 on `127.0.0.1`, so only the computer running Docker can reach it. To open Digarr from a phone or another computer, recreate the container with a new port binding and a matching `ALLOWED_ORIGIN`. Create your admin account first, because the first account becomes admin.
+
+Run these commands in the folder that holds `digarr.env`. Your data stays in the two named volumes.
+
+### With HTTPS (recommended)
+
+Use this when a reverse proxy such as Caddy, Traefik, or Nginx runs directly on the same computer and forwards `https://digarr.example.com` to `127.0.0.1:3000`. The port stays private, and only the address changes:
+
+```sh
+docker stop digarr && docker rm digarr
+docker run -d --name digarr --restart unless-stopped -p 127.0.0.1:3000:3000 \
+  --env-file ./digarr.env \
+  -e ALLOWED_ORIGIN=https://digarr.example.com \
+  -v digarr-data:/app/data -v digarr-backups:/app/backups \
+  docker.io/iuliandita/digarr:latest
+```
+
+If the proxy runs in its own container, `127.0.0.1` there means the proxy itself. Put both containers on one Docker network, forward to `digarr:3000`, and leave out the `-p` option.
+
+### Plain HTTP on your home network
+
+Replace `192.168.1.50` with the address of the computer running Docker:
+
+```sh
+docker stop digarr && docker rm digarr
+docker run -d --name digarr --restart unless-stopped -p 3000:3000 \
+  --env-file ./digarr.env \
+  -e ALLOWED_ORIGIN=http://192.168.1.50:3000 \
+  -e DIGARR_ALLOW_INSECURE_COOKIES=true \
+  -v digarr-data:/app/data -v digarr-backups:/app/backups \
+  docker.io/iuliandita/digarr:latest
+```
+
+Anyone on that network can reach the sign-in page, and the session cookie travels unencrypted. Do not forward this port to the internet. On Linux, published Docker ports can bypass firewall rules such as ufw.
+
+In both cases, open Digarr at exactly the `ALLOWED_ORIGIN` address, on the host computer too. Signing in at any other address fails. Spotify accepts the HTTPS address but not plain HTTP on a home network address. With Compose, change `ALLOWED_ORIGIN` in `.env` instead; the Compose stacks already publish the port on all interfaces.
 
 ## Development with compose
 
