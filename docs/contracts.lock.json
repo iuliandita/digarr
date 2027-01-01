@@ -581,14 +581,14 @@
         "src/core/clients/discogs.ts": "7f7a7631fcc0be4847f8f3134099ff6006d0f233c794b1c153861f95f9561abe",
         "src/core/clients/emby.ts": "af5c6a9acea411ad7c0127b769f9099e224b59fb42e01dfd2c31db2227769872",
         "src/core/clients/fanart.ts": "d01e3b7138cdcc7b29c19e6f670678fbdca818c3b7eb63f75300da6849c5d1c1",
-        "src/core/clients/http.ts": "707ff42636d8061f0e5eef9e33c6e443495b80d9ebb50beb41441dd38e77c1c1",
+        "src/core/clients/http.ts": "73c942fdbdd70ee8c2fa479edc44ae28dfa06eb9b7e6a33712c6e2dc8d207141",
         "src/core/clients/image-utils.ts": "a9642430c70a7df1a693f5f542dbd1e22e8891303a0ff5434469bc28a5a65278",
         "src/core/clients/itunes.ts": "f0d7aafb502151e2a5f70e0745ca1af01cac2ebe2acf283f40742f8fa75298c5",
         "src/core/clients/jellyfin.ts": "b8c90b18b4f234abf34586bd334d89798fb991057123defe3e3adcdfda74d473",
         "src/core/clients/lastfm.ts": "bed02cca437ffc61a85474b34100e199e2160e349c302f5a98f5dc51aff2495d",
         "src/core/clients/library-paging.ts": "e04e71d5c409f29027b51436246ac91787e63d8e395f8725865fe9c10f06f9ec",
         "src/core/clients/lidarr.ts": "fd7a99d543b25f8cfa15a6537c129275d991e353ae99aa3f00a90bd6364910d3",
-        "src/core/clients/listenbrainz.ts": "88add42199dd63066f8532a9c6b131387824e03fc2a3f4648386d865cc50b978",
+        "src/core/clients/listenbrainz.ts": "3ba5ef2428b6280538d7bbe2bddd9e859e5b2dad13abfc75322bda7cee0d70c2",
         "src/core/clients/media-browser.ts": "6f76a4470992dc426d59d3882a3e3a28d437b038a25ff5486cf21522752e7345",
         "src/core/clients/media-server-policy.ts": "9427a10634e92cb28fc40203cc1fbef444079bf5328fe8cfe89e394ae3f74831",
         "src/core/clients/media-server-queue.ts": "2f7fd59f67d7f3debb2f811de9fa3d0bc81a720d4943cba177783f0265ad54af",
@@ -688,7 +688,7 @@
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
         "src/core/pipeline/orchestrator.ts": "b3be8dd3db49bf3fb92445a0803753fbc571e0057cb5a1df0f6028b1eeb13df6",
         "src/core/pipeline/recently-played.ts": "1470f3b9f79ddb0539388c2f6670993f36c70e3eb169d9c6c649068e216ef6e5",
-        "src/core/pipeline/resolve.ts": "4ca5a7a627f8cac7c71c39293d9ba971eaa77c91331c67e313fda2220fd0bf8d",
+        "src/core/pipeline/resolve.ts": "5912b1b40f862719648c19f5943d9ea7ff85aae21d4c94bf808ed1a6b4e0a5e4",
         "src/core/pipeline/scheduled-run.ts": "8a6c933e8f86261184e0fdd656997f6f0e2e176165f14ed3991bfd485abd8f81",
         "src/core/pipeline/score.ts": "53ff3e1f2d247b2cfc4ad0609e0e631642032432ac009abf9863810527cf34f1",
         "src/core/pipeline/store.ts": "cb91df06287d9eca2fbab0ecf57fd1769a39eabd58ac173f2820d17a92141e57",
@@ -716,7 +716,7 @@
         "src/core/plugins/jellyfin-family.ts": "e5bde5b7aaa28f346472a155e9db08a9e08734a241ebc0deebd280201ab52f06",
         "src/core/plugins/jellyfin.ts": "100152b99e8270b3d81f7d0d19e853f0a7c527fb17d53749b2702e6cb513cbc4",
         "src/core/plugins/lastfm.ts": "8b5acb4c9428e04ed87010bdada11e96bf0cc805ca5d3e0a076461a997d18895",
-        "src/core/plugins/listenbrainz.ts": "81a4e7339d21f72376e8bbd12d2ac8769e6662580face07e425b7bc230362781",
+        "src/core/plugins/listenbrainz.ts": "85a605f43424fc64fb13c8604697e9f9adef22c08044e92e185adf474bd80721",
         "src/core/plugins/music-assistant.ts": "10d9c03d5611a665df29333ca343e9868971c10818950a21ff56fb26a35e0095",
         "src/core/plugins/plex.ts": "8715319fe5c07a94e44d515486457e58989ac43c8a58172c71760c89b9db57ae",
         "src/core/plugins/registry.ts": "6966dcf6e2666ebdd3c64d56ed503878fdd37cf9baeb43f9af2b3036572fdf3f",
@@ -802,14 +802,14 @@
         "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "064949ea22437f485d6703116cdac6a576d35b2ef4f209657222253da1b799b9",
+      "digest": "0f6bfe2d5604c7994924fdfa97406c0a5385822c1865bfe41f5cafdf20323a63",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md"],
-        "note": "Document the Last.fm Pro requirement, the account-free ListenBrainz fallback and the new TIDAL search endpoint; the discovery recipes guide has the details.",
+        "docs": ["CHANGELOG.md"],
+        "note": "ListenBrainz suggestions keep their MusicBrainz IDs, so scans need fewer lookups, and 429 waits follow X-RateLimit-Reset-In. Setup and scan instructions are unchanged, so only the changelog needs an entry.",
         "breaking": "none",
         "migration": "",
-        "digest": "064949ea22437f485d6703116cdac6a576d35b2ef4f209657222253da1b799b9"
+        "digest": "0f6bfe2d5604c7994924fdfa97406c0a5385822c1865bfe41f5cafdf20323a63"
       }
     },
     "deployment": {

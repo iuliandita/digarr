@@ -177,7 +177,7 @@ describe('createListenBrainzClient', () => {
       const result = await client.getSimilarArtists(mbid)
       expect(mockGet).toHaveBeenCalledWith(expect.stringContaining(`/1/lb-radio/artist/${mbid}`))
       expect(result).toHaveLength(2)
-      expect(result[0]).toMatchObject({ name: 'Thom Yorke', score: 0.7 })
+      expect(result[0]).toMatchObject({ name: 'Thom Yorke', mbid: 'some-mbid', score: 0.7 })
       expect(result[1]).toMatchObject({ name: 'Portishead', score: 0.7 })
     })
 

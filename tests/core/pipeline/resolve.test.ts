@@ -261,6 +261,35 @@ describe('resolve()', () => {
     expect(result[0]?.discoveries).toHaveLength(2)
   })
 
+  describe('name-only discoveries of an artist another source identified', () => {
+    const byId = radiohead({ source: 'listenbrainz' })
+    const byNameOnly = (overrides: Partial<DiscoveredArtist> = {}) =>
+      radiohead({ mbid: undefined, source: 'ai', ...overrides })
+
+    it('joins the identified artist without a search and keeps both sources', async () => {
+      const mb = radioheadMb()
+      const results = await resolveWith([byNameOnly({ genres: ['rock'] }), byId], mb)
+      expect(mb.searchArtist).not.toHaveBeenCalled()
+      expect(mb.lookupArtist).toHaveBeenCalledTimes(1)
+      expect(results).toHaveLength(1)
+      expect(results[0]?.discoveries.map((d) => d.source).sort()).toEqual(['ai', 'listenbrainz'])
+    })
+
+    it('stays separate when its genres contradict the identified artist', async () => {
+      const mb = radioheadMb()
+      const results = await resolveWith([byNameOnly({ genres: ['polka'] }), byId], mb)
+      expect(mb.searchArtist).toHaveBeenCalledTimes(1)
+      expect(results[0]?.discoveries.map((d) => d.source)).toEqual(['listenbrainz'])
+    })
+
+    it('stays separate when two identified artists share the name', async () => {
+      const mb = radioheadMb()
+      const other = radiohead({ mbid: 'mbid-other', source: 'listenbrainz' })
+      await resolveWith([byNameOnly(), byId, other], mb)
+      expect(mb.searchArtist).toHaveBeenCalledTimes(1)
+    })
+  })
+
   describe('MBID disambiguation', () => {
     function burialSearch(tagsById: Record<string, string[]>) {
       const mb = makeMb()
