@@ -1,12 +1,12 @@
 import { type AudiodbClient, RateLimitedError } from '@/core/clients/audiodb'
 import { extractImages, type ImageEntry } from '@/core/clients/image-utils'
 import type { MBArtist, MBSearchResult } from '@/core/clients/musicbrainz'
-import { parseYear } from '@/core/clients/musicbrainz'
+import { isTransientMusicBrainzError, parseYear } from '@/core/clients/musicbrainz'
 import { isSpecialPurposeArtist } from '@/core/clients/musicbrainz-special-purpose'
 import type { Translator } from '@/core/i18n/translator'
 import { normalizeExactName } from '@/core/text/exact-name'
 import type { DiscoveredArtist, PipelineProgress, ResolvedArtist } from '@/core/types'
-import { PipelineCancelledError } from './cancel'
+import { checkPipelineCancelled, PipelineCancelledError } from './cancel'
 
 interface MusicBrainzClient {
   lookupArtist: (mbid: string) => Promise<MBArtist>
@@ -144,6 +144,41 @@ export async function resolve(
     )
   }
 
+  const lookups = new Map<string, Promise<MBArtist | null>>()
+  const transientMbids = new Set<string>()
+  const deferred: Array<(retry: boolean) => Promise<void>> = []
+  function lookup(mbid: string) {
+    checkPipelineCancelled(signal)
+    const cached = lookups.get(mbid)
+    if (cached) return cached
+    const result = mb.lookupArtist(mbid).catch((error) => {
+      if (error instanceof PipelineCancelledError) throw error
+      if (!isTransientMusicBrainzError(error)) return null
+      transientMbids.add(mbid)
+      throw error
+    })
+    lookups.set(mbid, result)
+    return result
+  }
+
+  async function attempt(task: (retry: boolean) => Promise<void>, retry = false) {
+    checkPipelineCancelled(signal)
+    try {
+      await task(retry)
+    } catch (error) {
+      checkPipelineCancelled(signal)
+      if (error instanceof PipelineCancelledError) throw error
+      if (!retry && isTransientMusicBrainzError(error)) deferred.push(task)
+    }
+  }
+
+  async function resolveById(mbid: string, discoveries: DiscoveredArtist[]) {
+    await attempt(async () => {
+      const artist = await lookup(mbid)
+      if (artist) enqueue(artist, discoveries)
+    })
+  }
+
   onProgress?.({
     stage: 'resolve',
     current: 0,
@@ -166,12 +201,7 @@ export async function resolve(
           : `Resolving ${artistName}...`,
       })
 
-      try {
-        const mbArtist = await mb.lookupArtist(mbid)
-        enqueue(mbArtist, discoveries)
-      } catch {
-        // Drop unresolvable
-      }
+      await resolveById(mbid, discoveries)
     }
 
     // Search MB for artists without MBIDs
@@ -187,14 +217,16 @@ export async function resolve(
       })
       if (!firstName) continue
 
-      try {
-        const searchResult = await mb.searchArtist(firstName)
+      let searchResult: MBSearchResult | undefined
+      await attempt(async (retry) => {
+        searchResult ??= await mb.searchArtist(firstName)
         const discoveryGenres = discoveries.flatMap((d) => d.genres ?? [])
         const expectedName = normalizeExactName(firstName)
 
         let bestCandidate: MBArtist | null = null
         let bestOverlap = -Infinity
         let ambiguous = false
+        let transientFailure: unknown
 
         for (const hit of searchResult.artists.slice(0, 5)) {
           if (
@@ -203,43 +235,44 @@ export async function resolve(
             isSpecialPurposeArtist(hit.id)
           )
             continue
+          let mbArtist: MBArtist | null
           try {
-            const mbArtist = await mb.lookupArtist(hit.id)
+            mbArtist = await lookup(hit.id)
+          } catch (error) {
+            if (!isTransientMusicBrainzError(error)) throw error
+            transientFailure = error
+            continue
+          }
+          if (!mbArtist) continue
 
-            // Genre similarity cannot establish that a search hit is the requested artist.
-            const names = [mbArtist.name, ...(mbArtist.aliases ?? []).map((alias) => alias.name)]
-            if (!names.some((name) => normalizeExactName(name) === expectedName)) continue
-
-            const overlap = genreOverlapScore(discoveryGenres, mbArtist.tags ?? [])
-            if (overlap > bestOverlap) {
-              bestCandidate = mbArtist
-              bestOverlap = overlap
-              ambiguous = false
-            } else if (overlap === bestOverlap && bestCandidate?.id !== mbArtist.id) {
-              ambiguous = true
-            }
-          } catch {
-            // skip failed lookup, try next candidate
+          // Genre similarity cannot establish that a search hit is the requested artist.
+          const names = [mbArtist.name, ...(mbArtist.aliases ?? []).map((alias) => alias.name)]
+          if (!names.some((name) => normalizeExactName(name) === expectedName)) continue
+          const overlap = genreOverlapScore(discoveryGenres, mbArtist.tags ?? [])
+          if (overlap > bestOverlap) {
+            bestCandidate = mbArtist
+            bestOverlap = overlap
+            ambiguous = false
+          } else if (overlap === bestOverlap && bestCandidate?.id !== mbArtist.id) {
+            ambiguous = true
           }
         }
+
+        // Give every hit a chance before picking a winner from a partial result.
+        if (transientFailure && !retry) throw transientFailure
 
         // Skip when AI provided genres but the best MB candidate has zero overlap --
         // strong signal that the AI confused similarly-named artists (e.g. "Digital
         // Underground" vs "The Velvet Underground"). bestOverlap of -1 means MB had
         // no tags to compare, which is fine - many lesser-known artists lack tags.
-        if (discoveryGenres.length > 0 && bestOverlap === 0) continue
+        if (discoveryGenres.length > 0 && bestOverlap === 0) return
 
-        if (!bestCandidate || ambiguous || byMbid.has(bestCandidate.id)) continue
+        if (!bestCandidate || ambiguous || byMbid.has(bestCandidate.id)) return
         enqueue(bestCandidate, discoveries)
         byMbid.set(bestCandidate.id, discoveries)
-      } catch {
-        // Drop unresolvable
-      }
+      })
     }
 
-    // Resolve album-kind discoveries: one rec per release group, caching the artist
-    // MB lookup so N missing albums for one artist cost a single lookupArtist call.
-    const artistLookupCache = new Map<string, MBArtist>()
     for (const [, discoveries] of byReleaseGroup) {
       if (signal?.aborted) throw new PipelineCancelledError()
       current++
@@ -253,17 +286,19 @@ export async function resolve(
           ? t('pipeline.message.resolvingArtist', albumTitle)
           : `Resolving ${albumTitle}...`,
       })
-      if (!artistMbid) continue
-      try {
-        let mbArtist = artistLookupCache.get(artistMbid)
-        if (!mbArtist) {
-          mbArtist = await mb.lookupArtist(artistMbid)
-          artistLookupCache.set(artistMbid, mbArtist)
-        }
-        enqueue(mbArtist, discoveries)
-      } catch {
-        // Drop unresolvable
-      }
+      if (artistMbid) await resolveById(artistMbid, discoveries)
+    }
+
+    if (deferred.length) {
+      // Keep successful hits and permanent misses when re-evaluating a search or shared artist.
+      for (const mbid of transientMbids) lookups.delete(mbid)
+      const before = pending.length
+      for (const task of deferred) await attempt(task, true)
+      checkPipelineCancelled(signal)
+      const recovered = pending.length - before
+      console.warn(
+        `[resolve] MusicBrainz retry: ${recovered} recovered, ${deferred.length - recovered} failed`,
+      )
     }
   } finally {
     // Drain image work before cancellation returns to the caller.

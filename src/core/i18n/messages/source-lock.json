@@ -944,6 +944,7 @@
   "pipeline.message.scoring": "d9084f6479bb",
   "pipeline.message.searchingArtist": "0ec951025adf",
   "pipeline.message.startingResolution": "ab7d5f820d9e",
+  "pipeline.musicBrainzBusy": "ce0e75afe0ee",
   "pipeline.runningFirstScan": "5bda1eeef077",
   "pipeline.runningFor": "2958ac7c7c1b",
   "pipeline.stage.analyze": "0da59cf70e77",

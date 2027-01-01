@@ -347,6 +347,7 @@ export const getPipelineStatus = () =>
     message?: string
     queueLength?: number
     queuePosition?: number
+    musicBrainzThrottled?: boolean
     lastRun?: unknown
   }>('/pipeline/status')
 export const rescanArtists = () =>
@@ -738,7 +739,7 @@ export type LibraryAlbumOverrideInput = {
   note?: string
 }
 export const getLibrarySources = () =>
-  fetchApi<{ sources: LibrarySyncSourceRow[] }>('/library/sources')
+  fetchApi<{ sources: LibrarySyncSourceRow[]; musicBrainzThrottled?: boolean }>('/library/sources')
 // 202: the sync runs in the background; progress is read from getLibrarySources().
 export const triggerLibrarySync = (source?: string) =>
   fetchApi<{ source?: string; status: 'started' }>('/library/sync', {

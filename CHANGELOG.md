@@ -2,9 +2,17 @@
 
 All notable user-facing changes are documented here.
 
-Releases that have been promoted to the `:stable` Docker channel carry a `(stable)` marker after the version heading. Promotion happens after a release has been live for at least seven days with no follow-up patch.
+The `:stable` Docker channel follows the newest release once it has been live for at least seven days with no follow-up patch.
 
 ## Unreleased
+
+## v2.8.0 - 2026-12-31
+
+Spotify playlists can be picked from a list, Digarr runs as an experimental Home Assistant app, and scans cope better with long Claude replies and busy MusicBrainz servers.
+
+### Upgrade notes
+
+No database migrations. To list your Spotify playlists, disconnect and reconnect Spotify under Settings > Connections.
 
 ### Added
 
@@ -12,6 +20,8 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 - A Home Assistant app (add-on) that runs Digarr with its database included. With an API token, Home Assistant also offers Digarr's tools to your voice assistant. Experimental. See [Digarr for Home Assistant](deploy/home-assistant/DOCS.md) (#1379).
 
 ### Fixed
+
+- Repeated global MusicBrainz 503s slow down requests automatically. Library Sources and scan progress explain the delay, logs group retries, and discovery gives temporarily unavailable candidates one more pass before skipping them (#1412, #1413, #1414).
 
 - Rejecting an artist while auto-approve is still running keeps the rejection. Before, the artist could still be added and shown as approved (#1391).
 - The search page waits for a short pause in typing before it searches, and searches that time out or are abandoned no longer keep MusicBrainz busy. Artist search is limited to 60 requests per minute per user.

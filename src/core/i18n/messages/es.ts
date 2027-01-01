@@ -906,6 +906,7 @@ export const es = {
   'pipeline.firstScanDescription':
     'Digarr analiza tus gustos musicales y encuentra artistas que te puedan gustar. Esto suele tardar entre 2 y 5 minutos en la primera ejecución.',
   'pipeline.runningFor': 'Activo durante',
+  'pipeline.musicBrainzBusy': 'MusicBrainz está saturado. El análisis puede tardar más.',
   'pipeline.stalled': 'Esto está tardando más de lo habitual - espera un momento',
   'pipeline.stop': 'Detener escaneo',
   'pipeline.stopping': 'Deteniendo...',

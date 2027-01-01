@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
 import { RateLimitedError } from '@/core/clients/audiodb'
-import type { MBArtist } from '@/core/clients/musicbrainz'
+import { type MBArtist, MusicBrainzHttpError } from '@/core/clients/musicbrainz'
 import { PipelineCancelledError } from '@/core/pipeline/cancel'
 import { filter } from '@/core/pipeline/filter'
 import { fetchArtistImage, prefilterArtistCandidates, resolve } from '@/core/pipeline/resolve'
@@ -158,6 +158,94 @@ describe('resolve()', () => {
     const mb = makeMb(undefined, { artists: [] })
     if (failing === 'lookup') mb.lookupArtist.mockRejectedValue(new Error('Not found'))
     expect(await resolve([{ ...artist, similarityScore: 0.5, source: 'ai' }], mb)).toEqual([])
+  })
+
+  it('defers transient lookups until other candidates finish and retries each MBID once', async () => {
+    const mb = radioheadMb()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const unavailable = new MusicBrainzHttpError(503, '/artist')
+    mb.lookupArtist
+      .mockRejectedValueOnce(unavailable)
+      .mockRejectedValueOnce(new MusicBrainzHttpError(404, '/artist'))
+      .mockRejectedValueOnce(unavailable)
+      .mockResolvedValueOnce(makeMbArtist({ id: 'other' }))
+      .mockResolvedValueOnce(makeMbArtist({ id: 'mbid-rh' }))
+      .mockRejectedValueOnce(unavailable)
+    try {
+      const result = await resolve(
+        [
+          radiohead(),
+          radiohead({ source: 'lastfm' }),
+          radiohead({ mbid: 'missing' }),
+          radiohead({ mbid: 'down' }),
+          radiohead({ releaseGroupMbid: 'album-1' }),
+          radiohead({ releaseGroupMbid: 'album-2' }),
+          radiohead({ mbid: 'other', releaseGroupMbid: 'album-3' }),
+        ],
+        mb,
+      )
+      expect(mb.lookupArtist.mock.calls.flat()).toEqual([
+        'mbid-rh',
+        'missing',
+        'down',
+        'other',
+        'mbid-rh',
+        'down',
+      ])
+      expect(result.map((artist) => artist.releaseGroupMbid ?? artist.mbid)).toEqual([
+        'album-3',
+        'mbid-rh',
+        'album-1',
+        'album-2',
+      ])
+      expect(result[1]?.discoveries).toHaveLength(2)
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        '[resolve] MusicBrainz retry: 3 recovered, 1 failed',
+      )
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it.each(['search', 'hit'])(
+    'retries only the failed %s request when resolving by name',
+    async (failure) => {
+      const mb = radioheadMb()
+      mb.searchArtist.mockResolvedValue({
+        artists: [
+          { id: 'missing', name: 'Radiohead', score: 100 },
+          { id: 'mbid-rh', name: 'Radiohead', score: 95 },
+        ],
+      })
+      mb.lookupArtist.mockRejectedValueOnce(new MusicBrainzHttpError(404, '/artist'))
+      const error = new TypeError('fetch failed')
+      if (failure === 'search') mb.searchArtist.mockRejectedValueOnce(error)
+      else mb.lookupArtist.mockRejectedValueOnce(error)
+
+      const result = await resolve([radiohead({ mbid: undefined })], mb)
+      expect(result.map((artist) => artist.mbid)).toEqual(['mbid-rh'])
+      expect(mb.searchArtist).toHaveBeenCalledTimes(failure === 'search' ? 2 : 1)
+      expect(mb.lookupArtist.mock.calls.flat()).toEqual(
+        failure === 'search' ? ['missing', 'mbid-rh'] : ['missing', 'mbid-rh', 'mbid-rh'],
+      )
+    },
+  )
+
+  it('stops deferred lookups when the pipeline is cancelled during a retry', async () => {
+    const mb = radioheadMb()
+    const controller = new AbortController()
+    const unavailable = new MusicBrainzHttpError(503, '/artist')
+    mb.lookupArtist
+      .mockRejectedValueOnce(unavailable)
+      .mockRejectedValueOnce(unavailable)
+      .mockImplementationOnce(async () => {
+        controller.abort()
+        throw unavailable
+      })
+    await expect(
+      resolveWith([radiohead(), radiohead({ mbid: 'second' })], mb, { signal: controller.signal }),
+    ).rejects.toBeInstanceOf(PipelineCancelledError)
+    expect(mb.lookupArtist.mock.calls.flat()).toEqual(['mbid-rh', 'second', 'mbid-rh'])
   })
 
   it('deduplicates artists with the same MBID from multiple discoveries', async () => {
@@ -686,7 +774,7 @@ describe('resolution work sharing', () => {
       ['promoted', 'album'],
       ['known', 'album'],
     ])
-    expect([before.mb, after.mb, before.images, after.images]).toEqual([7, 3, 6, 3])
+    expect([before.mb, after.mb, before.images, after.images]).toEqual([6, 3, 6, 3])
   })
 
   it('overlaps MB with at most four image chains and shares images across ten albums', async () => {
