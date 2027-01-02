@@ -13,6 +13,7 @@ const TAB_LABELS: Record<Tab, MessageKey> = {
   auth: 'settings.tabs.authentication',
   users: 'settings.tabs.users',
   administration: 'settings.tabs.administration',
+  check: 'checkSetup.title',
   system: 'settings.tabs.system',
 }
 

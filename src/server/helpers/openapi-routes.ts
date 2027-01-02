@@ -1657,6 +1657,23 @@ const routeCatalog: RouteSpec[] = [
   },
   {
     method: 'get',
+    path: '/api/v1/admin/check-setup',
+    tag: 'Admin',
+    auth: 'admin',
+    summary: 'Check addresses, services and folders',
+    description:
+      'Contacts every configured service once, including the AI provider, and changes nothing. Returns `checks`, each with a group (access, services or folders), a status (ok, warning or error) and a message that says how to fix it.',
+    query: [
+      q(
+        'origin',
+        str,
+        'Address shown in the browser, such as https://digarr.example.com. Without it the access checks are left out.',
+      ),
+    ],
+    rateLimit: '6/min',
+  },
+  {
+    method: 'get',
     path: '/api/v1/admin/migrations/pending',
     tag: 'Admin',
     auth: 'admin',

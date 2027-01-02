@@ -1,4 +1,56 @@
 export const ja = {
+  'checkSetup.title': 'セットアップを確認',
+  'checkSetup.hint':
+    '使用中のアドレス、接続済みのサービス、必要なフォルダーを確認します。設定は変更されません。AI プロバイダーには短いテストリクエストを 1 回送信します。',
+  'checkSetup.run': '今すぐ確認',
+  'checkSetup.running': '確認中...',
+  'checkSetup.allGood': 'すべて正常です。',
+  'checkSetup.problems': '要対応: {0} 件',
+  'checkSetup.access': 'アドレスとサインイン',
+  'checkSetup.services': 'サービス',
+  'checkSetup.folders': 'フォルダー',
+  'checkSetup.openConnections': '接続を開く',
+  'checkSetup.openTargets': 'ターゲットを開く',
+  'checkSetup.addressOk': '想定どおりのアドレス {0} で Digarr を開いています。',
+  'checkSetup.addressMismatch':
+    'Digarr を {0} で開いていますが、ALLOWED_ORIGIN は {1} です。{1} を開くか、ALLOWED_ORIGIN を {0} に設定して Digarr を再起動してください。',
+  'checkSetup.addressUnset':
+    'Digarr は {0} を想定していないため、サインインや保存に失敗することがあります。ALLOWED_ORIGIN を {0} に設定して Digarr を再起動してください。',
+  'checkSetup.cookiesOk': 'このアドレスではブラウザーがサインイン状態を保持できます。',
+  'checkSetup.cookiesLocalOnly':
+    'サインインできるのはこのコンピューターだけです。他のデバイスでは HTTPS を使うか、http:// の ALLOWED_ORIGIN とともに DIGARR_ALLOW_INSECURE_COOKIES=true を設定して Digarr を再起動してください。',
+  'checkSetup.cookiesRejected':
+    '{0} は HTTPS ではないため、ブラウザーがサインイン用 Cookie を拒否します。HTTPS を使うか、DIGARR_ALLOW_INSECURE_COOKIES=true を設定し、ALLOWED_ORIGIN を {0} にして Digarr を再起動してください。',
+  'checkSetup.serviceOk': '接続しました。',
+  'checkSetup.urlInvalid':
+    '保存されたアドレスが無効です。http:// または https:// で始まる完全なアドレスを入力してください。',
+  'checkSetup.nameUnknown':
+    '{0} という名前が見つかりません。つづりを確認してください。コンテナー名を使うには、Digarr とアプリが同じ Docker ネットワークにある必要があります。',
+  'checkSetup.addressBlocked':
+    'Digarr は {0} への接続を許可されていません。アプリの LAN アドレスを使うか、DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true を設定して Digarr を再起動してください。',
+  'checkSetup.timeout':
+    '{0} が時間内に応答しませんでした。起動していること、ファイアウォールがポートをブロックしていないことを確認してください。',
+  'checkSetup.refused':
+    '{0} から応答がありません。アプリが起動していること、ポートが正しいことを確認してください。',
+  'checkSetup.refusedLocalhost':
+    '{0} から応答がありません。コンテナー内の localhost は Digarr コンテナー自身を指します。アプリのコンテナー名かサーバーの LAN アドレスを使ってください。',
+  'checkSetup.notHttps': '{0} は HTTPS で応答しません。同じアドレスを http:// で試してください。',
+  'checkSetup.certificate':
+    '{0} の証明書は信頼されていません。有効な証明書を導入するか、自分のネットワーク内で http:// を使うか、このアプリで「TLS検証をスキップする」を有効にしてください。',
+  'checkSetup.unreachable':
+    'Digarr は {0} に接続できません。アドレスと間のネットワークを確認してください。',
+  'checkSetup.credentials':
+    'アプリは応答しましたが、ログインを拒否しました。API キー、トークン、またはパスワードを入力し直してください。',
+  'checkSetup.serviceFailed':
+    'アプリは応答しましたが、想定外の内容でした。アドレス、ポート、ベースパス、アカウント情報を確認してください。',
+  'checkSetup.rootFolderOk': 'Lidarr はルートフォルダー {0} を使用できます。',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr はルートフォルダー {0} を使用できません。Lidarr コンテナーにマウントされ、Lidarr が書き込めることを確認してください。',
+  'checkSetup.rootFolderNone':
+    'Lidarr にルートフォルダーがないため、アーティストを追加できません。Lidarr の Settings > Media Management で追加してください。',
+  'checkSetup.backupFolderOk': 'Digarr はアップグレード前のバックアップを {0} に保存できます。',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr は {0} に書き込めないため、アップグレード前にバックアップを作成できません。書き込み可能なフォルダーをマウントするか、DIGARR_BACKUP_DIR を変更してください。',
   'audiomuse.seedSummary': '{queried} 件の起点アーティストを検索、{results} 件で結果あり',
   'audiomuse.invalid_url': 'AudioMuse-AI の URL が無効です。',
   'audiomuse.token_unreadable': 'AudioMuse-AI のトークンを読み取れません - 入力し直してください。',

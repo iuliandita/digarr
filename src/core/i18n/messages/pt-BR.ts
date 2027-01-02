@@ -1,4 +1,56 @@
 export const ptBR = {
+  'checkSetup.title': 'Verificar minha instalação',
+  'checkSetup.hint':
+    'Verifica o endereço que você usa, seus serviços conectados e as pastas necessárias. Nada é alterado. Um provedor de IA recebe uma breve solicitação de teste.',
+  'checkSetup.run': 'Verificar agora',
+  'checkSetup.running': 'Verificando...',
+  'checkSetup.allGood': 'Tudo funciona.',
+  'checkSetup.problems': '{0} para corrigir',
+  'checkSetup.access': 'Endereço e login',
+  'checkSetup.services': 'Serviços',
+  'checkSetup.folders': 'Pastas',
+  'checkSetup.openConnections': 'Abrir conexões',
+  'checkSetup.openTargets': 'Abrir destinos',
+  'checkSetup.addressOk': 'Você abriu o Digarr em {0}, o endereço esperado.',
+  'checkSetup.addressMismatch':
+    'Você abriu o Digarr em {0}, mas ALLOWED_ORIGIN é {1}. Abra {1}, ou defina ALLOWED_ORIGIN como {0} e reinicie o Digarr.',
+  'checkSetup.addressUnset':
+    'O Digarr não espera o endereço {0}, então entrar e salvar podem falhar. Defina ALLOWED_ORIGIN como {0} e reinicie o Digarr.',
+  'checkSetup.cookiesOk': 'Seu navegador pode manter sua sessão neste endereço.',
+  'checkSetup.cookiesLocalOnly':
+    'O login só funciona neste computador. Para outros dispositivos, use HTTPS, ou defina DIGARR_ALLOW_INSECURE_COOKIES=true com um endereço http:// em ALLOWED_ORIGIN e reinicie o Digarr.',
+  'checkSetup.cookiesRejected':
+    'Seu navegador rejeita o cookie de login em {0} porque o endereço não é HTTPS. Use HTTPS, ou defina DIGARR_ALLOW_INSECURE_COOKIES=true e ALLOWED_ORIGIN como {0} e reinicie o Digarr.',
+  'checkSetup.serviceOk': 'Conectado.',
+  'checkSetup.urlInvalid':
+    'O endereço salvo não é válido. Digite o endereço completo, começando com http:// ou https://.',
+  'checkSetup.nameUnknown':
+    'O nome {0} não foi encontrado. Confira a grafia. Para usar um nome de contêiner, o Digarr e o aplicativo precisam compartilhar uma rede Docker.',
+  'checkSetup.addressBlocked':
+    'O Digarr não tem permissão para acessar {0}. Use o endereço de rede local do aplicativo, ou defina DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true e reinicie o Digarr.',
+  'checkSetup.timeout':
+    '{0} não respondeu a tempo. Verifique se está em execução e se nenhum firewall bloqueia a porta.',
+  'checkSetup.refused':
+    'Nada responde em {0}. Verifique se o aplicativo está em execução e se a porta está certa.',
+  'checkSetup.refusedLocalhost':
+    'Nada responde em {0}. Em um contêiner, localhost é o próprio contêiner do Digarr. Use o nome do contêiner do aplicativo ou o endereço de rede local do seu servidor.',
+  'checkSetup.notHttps': '{0} não responde por HTTPS. Tente o mesmo endereço com http://.',
+  'checkSetup.certificate':
+    'O certificado de {0} não é confiável. Instale um certificado válido, use http:// na sua própria rede, ou ative "Ignorar verificação TLS" para este aplicativo.',
+  'checkSetup.unreachable':
+    'O Digarr não consegue acessar {0}. Verifique o endereço e a rede entre eles.',
+  'checkSetup.credentials':
+    'O aplicativo responde, mas recusou o login. Digite novamente a chave de API, o token ou a senha.',
+  'checkSetup.serviceFailed':
+    'O aplicativo responde, mas não como esperado. Verifique o endereço, a porta, o caminho base e os dados da conta.',
+  'checkSetup.rootFolderOk': 'O Lidarr pode usar a pasta raiz {0}.',
+  'checkSetup.rootFolderUnavailable':
+    'O Lidarr não pode usar a pasta raiz {0}. Verifique se ela está montada no contêiner do Lidarr e se o Lidarr pode gravar nela.',
+  'checkSetup.rootFolderNone':
+    'O Lidarr não tem pasta raiz, então não é possível adicionar artistas. Adicione uma no Lidarr em Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'O Digarr pode salvar backups de atualização em {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'O Digarr não consegue gravar em {0}, então não pode fazer backup antes de uma atualização. Monte ali uma pasta com permissão de gravação ou altere DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': '{queried} artistas iniciais consultados, {results} com resultados',
   'audiomuse.invalid_url': 'URL do AudioMuse-AI inválida.',
   'audiomuse.token_unreadable': 'Token do AudioMuse-AI ilegível - digite de novo.',

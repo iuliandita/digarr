@@ -20,6 +20,9 @@ const UserManagementPage = lazy(() =>
 )
 const AccountTab = lazy(() => import('./account-tab').then((m) => ({ default: m.AccountTab })))
 const AuthTab = lazy(() => import('./auth-tab').then((m) => ({ default: m.AuthTab })))
+const CheckSetupTab = lazy(() =>
+  import('./check-setup-tab').then((m) => ({ default: m.CheckSetupTab })),
+)
 const ConnectionsTab = lazy(() =>
   import('./connections-tab').then((m) => ({ default: m.ConnectionsTab })),
 )
@@ -142,6 +145,7 @@ export function SettingsPage() {
             {tab === 'auth' && <AuthTab settings={data} onSaved={refetch} />}
             {tab === 'users' && <UserManagementPage embedded />}
             {tab === 'administration' && <AdministrationTab />}
+            {tab === 'check' && <CheckSetupTab />}
             {tab === 'system' && <SystemTab />}
           </Suspense>
         </div>

@@ -1,5 +1,7 @@
 import {
+  accessSync,
   closeSync,
+  constants,
   existsSync,
   mkdirSync,
   openSync,
@@ -11,7 +13,7 @@ import {
   unlinkSync,
   writeSync,
 } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { writeBackupSnapshot } from './backup'
 import type { MigrationStatus, OpsDb, PreFlightResult } from './types'
@@ -79,6 +81,20 @@ export async function getPendingMigrations(db: OpsDb): Promise<MigrationStatus> 
 
 function getBackupDir(): string {
   return process.env.DIGARR_BACKUP_DIR ?? join(process.cwd(), 'backups')
+}
+
+/** Whether a pre-upgrade backup could be written; looks only, creates nothing. */
+export function inspectBackupDir(): { path: string; writable: boolean } {
+  const path = getBackupDir()
+  let existing = resolve(path)
+  // autoBackup creates missing folders, so the closest existing parent decides.
+  while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing)
+  try {
+    accessSync(existing, constants.W_OK | constants.X_OK)
+    return { path, writable: statSync(existing).isDirectory() }
+  } catch {
+    return { path, writable: false }
+  }
 }
 
 async function hasExistingAppTables(db: OpsDb): Promise<boolean> {

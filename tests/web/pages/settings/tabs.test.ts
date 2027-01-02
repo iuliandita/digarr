@@ -14,6 +14,8 @@ describe('resolveTab', () => {
     ['system-health', true, 'system'],
     ['system', true, 'system'],
     ['system', false, 'connections'],
+    ['check', true, 'check'],
+    ['check', false, 'connections'],
     ['blocked', false, 'recommendations'],
   ] as const)('%s (admin: %s) resolves to %s', (requested, isAdmin, expected) => {
     expect(resolveTab(requested, isAdmin)).toBe(expected)

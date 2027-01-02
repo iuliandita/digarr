@@ -1,4 +1,56 @@
 export const fr = {
+  'checkSetup.title': 'Vérifier mon installation',
+  'checkSetup.hint':
+    "Vérifie l'adresse que tu utilises, tes services connectés et les dossiers nécessaires. Rien n'est modifié. Un fournisseur d'IA reçoit une courte requête de test.",
+  'checkSetup.run': 'Vérifier maintenant',
+  'checkSetup.running': 'Vérification...',
+  'checkSetup.allGood': 'Tout fonctionne.',
+  'checkSetup.problems': '{0} à corriger',
+  'checkSetup.access': 'Adresse et connexion',
+  'checkSetup.services': 'Services',
+  'checkSetup.folders': 'Dossiers',
+  'checkSetup.openConnections': 'Ouvrir les connexions',
+  'checkSetup.openTargets': 'Ouvrir les cibles',
+  'checkSetup.addressOk': "Tu as ouvert Digarr à l'adresse {0}, celle qu'il attend.",
+  'checkSetup.addressMismatch':
+    "Tu as ouvert Digarr à l'adresse {0}, mais ALLOWED_ORIGIN vaut {1}. Ouvre plutôt {1}, ou règle ALLOWED_ORIGIN sur {0} et redémarre Digarr.",
+  'checkSetup.addressUnset':
+    "Digarr n'attend pas l'adresse {0}, donc la connexion et l'enregistrement peuvent échouer. Règle ALLOWED_ORIGIN sur {0} et redémarre Digarr.",
+  'checkSetup.cookiesOk': 'Ton navigateur peut te garder connecté à cette adresse.',
+  'checkSetup.cookiesLocalOnly':
+    'La connexion ne fonctionne que sur cet ordinateur. Pour les autres appareils, utilise HTTPS, ou règle DIGARR_ALLOW_INSECURE_COOKIES=true avec une adresse http:// dans ALLOWED_ORIGIN et redémarre Digarr.',
+  'checkSetup.cookiesRejected':
+    "Ton navigateur refuse le cookie de connexion à l'adresse {0}, car elle n'est pas en HTTPS. Utilise HTTPS, ou règle DIGARR_ALLOW_INSECURE_COOKIES=true et ALLOWED_ORIGIN sur {0}, puis redémarre Digarr.",
+  'checkSetup.serviceOk': 'Connecté.',
+  'checkSetup.urlInvalid':
+    "L'adresse enregistrée n'est pas valide. Saisis l'adresse complète, en commençant par http:// ou https://.",
+  'checkSetup.nameUnknown':
+    "Le nom {0} est introuvable. Vérifie l'orthographe. Pour utiliser un nom de conteneur, Digarr et l'application doivent partager un réseau Docker.",
+  'checkSetup.addressBlocked':
+    "Digarr n'a pas le droit de contacter {0}. Utilise l'adresse locale de l'application, ou règle DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true et redémarre Digarr.",
+  'checkSetup.timeout':
+    "{0} n'a pas répondu à temps. Vérifie que le service tourne et qu'aucun pare-feu ne bloque le port.",
+  'checkSetup.refused':
+    "Rien ne répond à l'adresse {0}. Vérifie que l'application tourne et que le port est correct.",
+  'checkSetup.refusedLocalhost':
+    "Rien ne répond à l'adresse {0}. Dans un conteneur, localhost désigne le conteneur Digarr lui-même. Utilise le nom de conteneur de l'application ou l'adresse locale de ton serveur.",
+  'checkSetup.notHttps': '{0} ne répond pas en HTTPS. Essaie la même adresse avec http://.',
+  'checkSetup.certificate':
+    'Le certificat de {0} n\'est pas reconnu. Installe un certificat valide, utilise http:// sur ton propre réseau, ou active "Ignorer la vérification TLS" pour cette application.',
+  'checkSetup.unreachable':
+    "Digarr ne peut pas joindre {0}. Vérifie l'adresse et le réseau entre les deux.",
+  'checkSetup.credentials':
+    "L'application répond mais a refusé la connexion. Saisis à nouveau la clé API, le jeton ou le mot de passe.",
+  'checkSetup.serviceFailed':
+    "L'application répond, mais pas comme prévu. Vérifie l'adresse, le port, le chemin de base et les informations du compte.",
+  'checkSetup.rootFolderOk': 'Lidarr peut utiliser le dossier racine {0}.',
+  'checkSetup.rootFolderUnavailable':
+    "Lidarr ne peut pas utiliser le dossier racine {0}. Vérifie qu'il est monté dans le conteneur Lidarr et que Lidarr peut y écrire.",
+  'checkSetup.rootFolderNone':
+    "Lidarr n'a pas de dossier racine, donc aucun artiste ne peut être ajouté. Ajoutes-en un dans Lidarr sous Settings > Media Management.",
+  'checkSetup.backupFolderOk': 'Digarr peut enregistrer les sauvegardes de mise à jour dans {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr ne peut pas écrire dans {0}, donc il ne peut pas faire de sauvegarde avant une mise à jour. Monte un dossier accessible en écriture à cet endroit ou change DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': '{queried} artistes de départ interrogés, {results} avec des résultats',
   'audiomuse.invalid_url': 'URL AudioMuse-AI invalide.',
   'audiomuse.token_unreadable': 'Token AudioMuse-AI illisible - saisis-le à nouveau.',

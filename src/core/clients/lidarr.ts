@@ -42,6 +42,7 @@ export type RootFolder = {
   id: number
   path: string
   freeSpace: number
+  accessible?: boolean
 }
 
 export type LidarrAlbum = {

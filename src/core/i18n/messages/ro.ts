@@ -1,4 +1,55 @@
 export const ro = {
+  'checkSetup.title': 'Verifică instalarea mea',
+  'checkSetup.hint':
+    'Verifică adresa pe care o folosești, serviciile conectate și dosarele necesare. Nu se modifică nimic. Un furnizor AI primește o scurtă cerere de test.',
+  'checkSetup.run': 'Verifică acum',
+  'checkSetup.running': 'Se verifică...',
+  'checkSetup.allGood': 'Totul funcționează.',
+  'checkSetup.problems': '{0} de rezolvat',
+  'checkSetup.access': 'Adresă și autentificare',
+  'checkSetup.services': 'Servicii',
+  'checkSetup.folders': 'Dosare',
+  'checkSetup.openConnections': 'Deschide conexiunile',
+  'checkSetup.openTargets': 'Deschide destinațiile',
+  'checkSetup.addressOk': 'Ai deschis Digarr la {0}, adresa așteptată.',
+  'checkSetup.addressMismatch':
+    'Ai deschis Digarr la {0}, dar ALLOWED_ORIGIN este {1}. Deschide {1} sau setează ALLOWED_ORIGIN la {0} și repornește Digarr.',
+  'checkSetup.addressUnset':
+    'Digarr nu așteaptă adresa {0}, așa că autentificarea și salvarea pot eșua. Setează ALLOWED_ORIGIN la {0} și repornește Digarr.',
+  'checkSetup.cookiesOk': 'Browserul te poate păstra autentificat la această adresă.',
+  'checkSetup.cookiesLocalOnly':
+    'Autentificarea funcționează doar pe acest computer. Pentru alte dispozitive, folosește HTTPS sau setează DIGARR_ALLOW_INSECURE_COOKIES=true cu o adresă http:// în ALLOWED_ORIGIN și repornește Digarr.',
+  'checkSetup.cookiesRejected':
+    'Browserul respinge cookie-ul de autentificare la {0} pentru că adresa nu este HTTPS. Folosește HTTPS sau setează DIGARR_ALLOW_INSECURE_COOKIES=true și ALLOWED_ORIGIN la {0}, apoi repornește Digarr.',
+  'checkSetup.serviceOk': 'Conectat.',
+  'checkSetup.urlInvalid':
+    'Adresa salvată nu este validă. Introdu adresa completă, care începe cu http:// sau https://.',
+  'checkSetup.nameUnknown':
+    'Numele {0} nu a fost găsit. Verifică scrierea. Pentru un nume de container, Digarr și aplicația trebuie să fie în aceeași rețea Docker.',
+  'checkSetup.addressBlocked':
+    'Digarr nu are voie să contacteze {0}. Folosește adresa LAN a aplicației sau setează DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true și repornește Digarr.',
+  'checkSetup.timeout':
+    '{0} nu a răspuns la timp. Verifică dacă rulează și dacă niciun firewall nu blochează portul.',
+  'checkSetup.refused':
+    'Nu răspunde nimic la {0}. Verifică dacă aplicația rulează și dacă portul este corect.',
+  'checkSetup.refusedLocalhost':
+    'Nu răspunde nimic la {0}. Într-un container, localhost este chiar containerul Digarr. Folosește numele containerului aplicației sau adresa LAN a serverului tău.',
+  'checkSetup.notHttps': '{0} nu răspunde prin HTTPS. Încearcă aceeași adresă cu http://.',
+  'checkSetup.certificate':
+    'Certificatul pentru {0} nu este de încredere. Instalează un certificat valid, folosește http:// în rețeaua ta sau activează "Omite verificarea TLS" pentru această aplicație.',
+  'checkSetup.unreachable': 'Digarr nu poate ajunge la {0}. Verifică adresa și rețeaua dintre ele.',
+  'checkSetup.credentials':
+    'Aplicația răspunde, dar a refuzat autentificarea. Introdu din nou cheia API, tokenul sau parola.',
+  'checkSetup.serviceFailed':
+    'Aplicația răspunde, dar nu cum era de așteptat. Verifică adresa, portul, calea de bază și datele contului.',
+  'checkSetup.rootFolderOk': 'Lidarr poate folosi dosarul rădăcină {0}.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr nu poate folosi dosarul rădăcină {0}. Verifică dacă este montat în containerul Lidarr și dacă Lidarr poate scrie în el.',
+  'checkSetup.rootFolderNone':
+    'Lidarr nu are un dosar rădăcină, așa că nu se pot adăuga artiști. Adaugă unul în Lidarr la Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'Digarr poate salva copiile de siguranță pentru actualizare în {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr nu poate scrie în {0}, așa că nu poate face o copie de siguranță înainte de actualizare. Montează acolo un dosar cu drept de scriere sau schimbă DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': '{queried} artiști de pornire căutați, {results} cu rezultate',
   'audiomuse.invalid_url': 'URL AudioMuse-AI nevalid.',
   'audiomuse.token_unreadable': 'Tokenul AudioMuse-AI nu poate fi citit - introdu-l din nou.',

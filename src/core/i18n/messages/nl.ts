@@ -1,4 +1,56 @@
 export const nl = {
+  'checkSetup.title': 'Mijn installatie controleren',
+  'checkSetup.hint':
+    'Controleert het adres dat je gebruikt, je gekoppelde diensten en de mappen die ze nodig hebben. Er wordt niets gewijzigd. Een AI-aanbieder krijgt één kort testverzoek.',
+  'checkSetup.run': 'Nu controleren',
+  'checkSetup.running': 'Controleren...',
+  'checkSetup.allGood': 'Alles werkt.',
+  'checkSetup.problems': '{0} op te lossen',
+  'checkSetup.access': 'Adres en aanmelden',
+  'checkSetup.services': 'Diensten',
+  'checkSetup.folders': 'Mappen',
+  'checkSetup.openConnections': 'Verbindingen openen',
+  'checkSetup.openTargets': 'Doelen openen',
+  'checkSetup.addressOk': 'Je hebt Digarr geopend op {0}, het verwachte adres.',
+  'checkSetup.addressMismatch':
+    'Je hebt Digarr geopend op {0}, maar ALLOWED_ORIGIN is {1}. Open {1}, of zet ALLOWED_ORIGIN op {0} en herstart Digarr.',
+  'checkSetup.addressUnset':
+    'Digarr verwacht het adres {0} niet, waardoor aanmelden en opslaan kunnen mislukken. Zet ALLOWED_ORIGIN op {0} en herstart Digarr.',
+  'checkSetup.cookiesOk': 'Je browser kan je op dit adres aangemeld houden.',
+  'checkSetup.cookiesLocalOnly':
+    'Aanmelden werkt alleen op deze computer. Gebruik voor andere apparaten HTTPS, of zet DIGARR_ALLOW_INSECURE_COOKIES=true met een http://-adres in ALLOWED_ORIGIN en herstart Digarr.',
+  'checkSetup.cookiesRejected':
+    'Je browser weigert de aanmeldcookie op {0} omdat het adres geen HTTPS gebruikt. Gebruik HTTPS, of zet DIGARR_ALLOW_INSECURE_COOKIES=true en ALLOWED_ORIGIN op {0} en herstart Digarr.',
+  'checkSetup.serviceOk': 'Verbonden.',
+  'checkSetup.urlInvalid':
+    'Het opgeslagen adres is ongeldig. Vul het volledige adres in, beginnend met http:// of https://.',
+  'checkSetup.nameUnknown':
+    'De naam {0} is niet gevonden. Controleer de spelling. Voor een containernaam moeten Digarr en de app een Docker-netwerk delen.',
+  'checkSetup.addressBlocked':
+    'Digarr mag geen contact maken met {0}. Gebruik het LAN-adres van de app, of zet DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true en herstart Digarr.',
+  'checkSetup.timeout':
+    '{0} antwoordde niet op tijd. Controleer of het draait en of geen firewall de poort blokkeert.',
+  'checkSetup.refused':
+    'Er antwoordt niets op {0}. Controleer of de app draait en of de poort klopt.',
+  'checkSetup.refusedLocalhost':
+    'Er antwoordt niets op {0}. In een container is localhost de Digarr-container zelf. Gebruik de containernaam van de app of het LAN-adres van je server.',
+  'checkSetup.notHttps': '{0} antwoordt niet via HTTPS. Probeer hetzelfde adres met http://.',
+  'checkSetup.certificate':
+    'Het certificaat van {0} wordt niet vertrouwd. Installeer een geldig certificaat, gebruik http:// op je eigen netwerk, of zet "Sla TLS-verificatie over" aan voor deze app.',
+  'checkSetup.unreachable':
+    'Digarr kan {0} niet bereiken. Controleer het adres en het netwerk ertussen.',
+  'checkSetup.credentials':
+    'De app antwoordt maar weigerde de aanmelding. Vul de API-sleutel, het token of het wachtwoord opnieuw in.',
+  'checkSetup.serviceFailed':
+    'De app antwoordt, maar niet zoals verwacht. Controleer het adres, de poort, het basispad en de accountgegevens.',
+  'checkSetup.rootFolderOk': 'Lidarr kan de hoofdmap {0} gebruiken.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr kan de hoofdmap {0} niet gebruiken. Controleer of die in de Lidarr-container is gekoppeld en of Lidarr erin kan schrijven.',
+  'checkSetup.rootFolderNone':
+    'Lidarr heeft geen hoofdmap, dus er kunnen geen artiesten worden toegevoegd. Voeg er een toe in Lidarr onder Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'Digarr kan upgradeback-ups opslaan in {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr kan niet schrijven naar {0} en kan dus geen back-up maken voor een upgrade. Koppel daar een beschrijfbare map of wijzig DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': '{queried} startartiesten opgevraagd, {results} met resultaten',
   'audiomuse.invalid_url': 'Ongeldige AudioMuse-AI-URL.',
   'audiomuse.token_unreadable': 'AudioMuse-AI-token onleesbaar - voer het opnieuw in.',

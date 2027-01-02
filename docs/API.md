@@ -1435,6 +1435,7 @@ Restore replaces included tables in one transaction. Unsafe partial backups retu
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
+| GET | `/api/v1/admin/check-setup` | Admin | Check the address, sign-in cookie, connected services and folders. Query: `?origin=https://digarr.example.com` (the address in your browser; without it, the address and cookie checks are left out). Returns `checks[]` with `group`, `status` (`ok`, `warning`, `error`) and `message`. Contacts each service once, including the AI provider. Limited to 6 per minute. |
 | GET | `/api/v1/admin/migrations/pending` | Admin | Pending migration status. |
 
 ### Database migration

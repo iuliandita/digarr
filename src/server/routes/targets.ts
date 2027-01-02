@@ -3,7 +3,7 @@ import {
   clearDefaultsOnInstanceChange,
   type LidarrServerSettings,
   normalizeLidarrTargetConfig,
-  resolveLidarrTargetConnection,
+  resolveLinkedLidarrConfig,
 } from '@/core/targets/lidarr-connection'
 import type { ServiceTestResult } from '@/core/types'
 import type { TargetInsert, TargetRow, TargetUpdate } from '@/db/queries/targets'
@@ -220,12 +220,8 @@ export function targetRoutes(deps: TargetDeps) {
     let linkedConfig: Record<string, unknown> | undefined
     if (target.type === 'slskd' && target.config.lidarrTargetId != null) {
       const linked = await deps.targetQueries.getTarget(Number(target.config.lidarrTargetId))
-      if (linked?.type === 'lidarr' && linked.enabled && linked.userId === target.userId) {
-        // A target linked to the server connection stores no url/apiKey of its own.
-        const settings = deps.getSettings ? await deps.getSettings() : null
-        const connection = resolveLidarrTargetConnection(linked.config, settings)
-        linkedConfig = connection ? { ...linked.config, ...connection } : linked.config
-      }
+      const settings = deps.getSettings ? await deps.getSettings() : null
+      linkedConfig = resolveLinkedLidarrConfig(target, linked, settings)
     }
     const result = linkedConfig
       ? await deps.testTargetConnection(target.type, target.config, linkedConfig)

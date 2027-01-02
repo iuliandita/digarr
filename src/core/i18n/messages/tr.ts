@@ -1,4 +1,55 @@
 export const tr = {
+  'checkSetup.title': 'Kurulumumu kontrol et',
+  'checkSetup.hint':
+    'Kullandığın adresi, bağlı hizmetlerini ve gereken klasörleri kontrol eder. Hiçbir şey değiştirilmez. Yapay zeka sağlayıcısına kısa bir test isteği gönderilir.',
+  'checkSetup.run': 'Şimdi kontrol et',
+  'checkSetup.running': 'Kontrol ediliyor...',
+  'checkSetup.allGood': 'Her şey çalışıyor.',
+  'checkSetup.problems': 'Düzeltilecek: {0}',
+  'checkSetup.access': 'Adres ve oturum açma',
+  'checkSetup.services': 'Hizmetler',
+  'checkSetup.folders': 'Klasörler',
+  'checkSetup.openConnections': 'Bağlantıları aç',
+  'checkSetup.openTargets': 'Hedefleri aç',
+  'checkSetup.addressOk': "Digarr'ı beklenen adreste, {0} adresinde açtın.",
+  'checkSetup.addressMismatch':
+    "Digarr'ı {0} adresinde açtın ama ALLOWED_ORIGIN {1}. Bunun yerine {1} adresini aç ya da ALLOWED_ORIGIN değerini {0} yapıp Digarr'ı yeniden başlat.",
+  'checkSetup.addressUnset':
+    "Digarr {0} adresini beklemiyor, bu yüzden oturum açma ve kaydetme başarısız olabilir. ALLOWED_ORIGIN değerini {0} yapıp Digarr'ı yeniden başlat.",
+  'checkSetup.cookiesOk': 'Tarayıcın bu adreste oturumunu açık tutabilir.',
+  'checkSetup.cookiesLocalOnly':
+    "Oturum açma yalnızca bu bilgisayarda çalışır. Diğer cihazlar için HTTPS kullan ya da ALLOWED_ORIGIN içinde bir http:// adresiyle DIGARR_ALLOW_INSECURE_COOKIES=true ayarla ve Digarr'ı yeniden başlat.",
+  'checkSetup.cookiesRejected':
+    "{0} adresi HTTPS olmadığı için tarayıcın oturum çerezini reddediyor. HTTPS kullan ya da DIGARR_ALLOW_INSECURE_COOKIES=true ve ALLOWED_ORIGIN değerini {0} olarak ayarla, sonra Digarr'ı yeniden başlat.",
+  'checkSetup.serviceOk': 'Bağlandı.',
+  'checkSetup.urlInvalid':
+    'Kayıtlı adres geçerli değil. http:// veya https:// ile başlayan tam adresi gir.',
+  'checkSetup.nameUnknown':
+    '{0} adı bulunamadı. Yazımı kontrol et. Kapsayıcı adı kullanmak için Digarr ve uygulama aynı Docker ağında olmalı.',
+  'checkSetup.addressBlocked':
+    "Digarr'ın {0} adresine bağlanmasına izin verilmiyor. Uygulamanın yerel ağ adresini kullan ya da DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true ayarla ve Digarr'ı yeniden başlat.",
+  'checkSetup.timeout':
+    '{0} zamanında yanıt vermedi. Çalıştığını ve bağlantı noktasını bir güvenlik duvarının engellemediğini kontrol et.',
+  'checkSetup.refused':
+    '{0} adresinde yanıt veren yok. Uygulamanın çalıştığını ve bağlantı noktasının doğru olduğunu kontrol et.',
+  'checkSetup.refusedLocalhost':
+    '{0} adresinde yanıt veren yok. Kapsayıcı içinde localhost, Digarr kapsayıcısının kendisidir. Uygulamanın kapsayıcı adını ya da sunucunun yerel ağ adresini kullan.',
+  'checkSetup.notHttps': '{0} HTTPS üzerinden yanıt vermiyor. Aynı adresi http:// ile dene.',
+  'checkSetup.certificate':
+    '{0} sertifikasına güvenilmiyor. Geçerli bir sertifika yükle, kendi ağında http:// kullan ya da bu uygulama için "TLS doğrulamasını atla" seçeneğini aç.',
+  'checkSetup.unreachable': 'Digarr {0} adresine ulaşamıyor. Adresi ve aradaki ağı kontrol et.',
+  'checkSetup.credentials':
+    'Uygulama yanıt veriyor ama girişi reddetti. API anahtarını, belirteci veya parolayı yeniden gir.',
+  'checkSetup.serviceFailed':
+    'Uygulama yanıt veriyor ama beklendiği gibi değil. Adresi, bağlantı noktasını, temel yolu ve hesap bilgilerini kontrol et.',
+  'checkSetup.rootFolderOk': 'Lidarr {0} kök klasörünü kullanabiliyor.',
+  'checkSetup.rootFolderUnavailable':
+    "Lidarr {0} kök klasörünü kullanamıyor. Lidarr kapsayıcısına bağlandığını ve Lidarr'ın içine yazabildiğini kontrol et.",
+  'checkSetup.rootFolderNone':
+    "Lidarr'da kök klasör yok, bu yüzden sanatçı eklenemez. Lidarr'da Settings > Media Management altından bir tane ekle.",
+  'checkSetup.backupFolderOk': 'Digarr yükseltme yedeklerini {0} içine kaydedebilir.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr {0} içine yazamıyor, bu yüzden yükseltmeden önce yedek alamaz. Oraya yazılabilir bir klasör bağla ya da DIGARR_BACKUP_DIR değerini değiştir.',
   'audiomuse.seedSummary':
     '{queried} başlangıç sanatçısı sorgulandı, {results} tanesinde sonuç var',
   'audiomuse.invalid_url': 'Geçersiz AudioMuse-AI URL adresi.',
