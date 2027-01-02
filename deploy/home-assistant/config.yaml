@@ -1,5 +1,5 @@
 name: Digarr
-version: "2.8.1"
+version: "2.8.2"
 slug: digarr
 description: Music discovery for Lidarr and your media servers
 url: https://github.com/iuliandita/digarr/blob/main/deploy/home-assistant/DOCS.md
