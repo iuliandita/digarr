@@ -399,7 +399,7 @@ removed in a future release. Its behavior is unchanged. Migrate scripts to [pers
 
 Digarr encrypts saved API keys, tokens and passwords in its database.
 
-- **Embedded database (PGlite):** if you set no key, Digarr creates one on first start and saves it as `digarr-encryption-key` in the data folder (`/app/data` in the container). Credentials saved without encryption by an earlier version are encrypted at the same time.
+- **Embedded database (PGlite):** from v2.9.0 on, if you set no key, Digarr creates one on first start and saves it as `digarr-encryption-key` in the data folder (`/app/data` in the container). Credentials saved without encryption by an earlier version are encrypted at the same time.
 - **PostgreSQL:** Digarr does not create a key, because it may have no folder that survives recreating the container. Set `DIGARR_ENCRYPTION_KEY`; without it, credentials are stored unencrypted and startup logs a warning.
 - **Your own key:** `DIGARR_ENCRYPTION_KEY` always wins over the created one. Values saved with the created key stay readable while its file exists. To stop depending on the file, set your key and follow the [rotation procedure](runbooks/encryption-key-rotation.md).
 
