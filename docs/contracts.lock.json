@@ -855,23 +855,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "a3e0f959a4e7b8861c9b36237ea2399c1146711fec842173b04201f5f07a300a",
+        "deploy/k8s/rendered.yaml": "fa0c94c9a7ec3228ac3cea9e9c5eaf6ef5f692c1b86243cb7dea7d51bf806585",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "26c58019444f536d523bbaab74f088431d08cc32918775be24a45314b59383fe",
+      "digest": "19a24f3d61b000195ce46f71bbc9616cadfc4fddeeaeeec2f69dc3618261b4f0",
       "review": {
-        "outcome": "docs-updated",
-        "docs": [
-          "deploy/docker/README.md",
-          "docs/guides/docker-desktop.md",
-          "docs/guides/synology.md",
-          "docs/guides/unraid.md"
-        ],
-        "note": "Quick start and platform guides no longer ask for a key with the embedded database; image ships the recovery script.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "Only the chart version labels in the rendered manifests move to 2.8.2; image pins follow in the digest sync after publishing.",
         "breaking": "none",
         "migration": "",
-        "digest": "26c58019444f536d523bbaab74f088431d08cc32918775be24a45314b59383fe"
+        "digest": "19a24f3d61b000195ce46f71bbc9616cadfc4fddeeaeeec2f69dc3618261b4f0"
       }
     },
     "release": {
@@ -891,17 +886,17 @@
         ".github/workflows/release.yml": "5e9cbf1cfb7f127810921deb429a7a91e007d161034093742f6c1051bd8c5d37",
         ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
-        "package.json": "db7d2b76490f69de355ff9ca1e4c56469c3b5647d43877e7017d6a9ca62e3823",
+        "package.json": "51c06e235a593b12901093c64fa41e43023f0419769873b910d4326aca2fdda4",
         "vite.config.ts": "ded50feb31042bccd1ab2cf9377eef166bf0e509ccaae8a30cc949f3e0a5a42d"
       },
-      "digest": "8d139238e1335d4f4cb87185f9056eaa6dc28d59daaa7b9161bf93d3a4ad3cdb",
+      "digest": "9610a39f2ab3e53697ce22d94173a95681031d2394c48c662e6b8e3d121d3e18",
       "review": {
         "outcome": "no-impact",
         "docs": [],
         "note": "The new workflow only reports what Compose changes expose, on pull requests. It builds and publishes nothing, so release and install steps stay the same.",
         "breaking": "none",
         "migration": "",
-        "digest": "8d139238e1335d4f4cb87185f9056eaa6dc28d59daaa7b9161bf93d3a4ad3cdb"
+        "digest": "9610a39f2ab3e53697ce22d94173a95681031d2394c48c662e6b8e3d121d3e18"
       }
     },
     "maintenance": {
