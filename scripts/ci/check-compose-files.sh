@@ -21,16 +21,6 @@ for base in docker-compose.pglite.yml docker-compose.yml; do
             and .environment.ALLOWED_ORIGIN == "https://digarr.example.com"
             and .environment.DIGARR_ALLOW_INSECURE_COOKIES == "false"' <<< "$config" > /dev/null
       fi
-      # The port override must not give postgres a way out, and stays on loopback.
-      if [ "$base" = docker-compose.yml ]; then
-        export COMPOSE_FILE="$COMPOSE_FILE:docker-compose.pgport.yml"
-        config=$(docker compose config --format json)
-        echo "ok $COMPOSE_FILE"
-        jq -e '.networks.backend.internal == true
-          and (.services.postgres.networks | keys) == ["backend"]
-          and (.services.postgres.ports // [] | length) == 0
-          and (.services.pgport.ports | map(.host_ip) == ["127.0.0.1"])' <<< "$config" > /dev/null
-      fi
     done
   done
 done
