@@ -146,6 +146,10 @@ Check [image signatures and SBOM coverage](deploy/docker/README.md#verifying-ima
 - [Changelog](CHANGELOG.md), [roadmap](docs/ROADMAP.md), and [screenshots](docs/SCREENSHOTS.md)
 - [Other self-hosted music projects](docs/COMPARISON.md)
 
+## Questions and help
+
+Ask in [Discussions](https://github.com/iuliandita/digarr/discussions/categories/q-a). Report bugs as [issues](https://github.com/iuliandita/digarr/issues).
+
 ## Contributing
 
 Bug reports, translations, documentation fixes, and code contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and checks. Report security problems through the [private reporting process](SECURITY.md).
