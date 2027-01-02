@@ -367,9 +367,13 @@ docker compose \
   -f deploy/docker/docker-compose.dev.yml up
 ```
 
-To reach the Postgres base's database from the host, add
-`-f deploy/docker/docker-compose.pgport.yml`, which republishes host port 5432
-only with the PostgreSQL base. Do not layer this override onto PGlite: it declares a `postgres` service that the PGlite base does not define.
+The Postgres base keeps its database on an internal network, so Docker publishes no port for it. Open a SQL prompt inside the container instead:
+
+```sh
+docker compose -f deploy/docker/docker-compose.yml exec postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
 Everything else (secrets, networks, healthchecks, resource limits) comes from
 the chosen base file.
 
