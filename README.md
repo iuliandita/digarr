@@ -65,6 +65,8 @@ Digarr encrypts saved service credentials. With the embedded database it [create
 
 ## Quick start
 
+> **Installing v2.8.2 (the current `:latest`)?** Use the [v2.8.2 quick start](https://github.com/iuliandita/digarr/blob/v2.8.2/README.md#quick-start). Digarr creates its own encryption key only from v2.9.0 on, which is not released yet. With v2.8.2, the command below stores your service credentials unencrypted.
+
 You need Docker. An AI provider or local model is optional; only mood search and AI suggestions need one. Digarr includes an embedded PostgreSQL database (PGlite), so this runs as one container. On Windows, run the command in a [WSL 2 shell](docs/guides/docker-desktop.md), not in PowerShell.
 
 ```sh
