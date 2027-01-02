@@ -6,6 +6,18 @@ The `:stable` Docker channel follows the newest release once it has been live fo
 
 ## Unreleased
 
+## v2.8.2 - 2027-01-02
+
+Playlist export to Jellyfin and Emby works again with their current versions.
+
+### Upgrade notes
+
+No database migrations and no new settings. If you export playlists to Jellyfin, some may be missing tracks after an earlier refresh. Run the export again after upgrading to fill them.
+
+### Fixed
+
+- Playlist export to Jellyfin and Emby works again with current server versions (checked with Jellyfin 12.4 and Emby 4.10). Digarr could not find your tracks, Jellyfin 12 refused the sign-in, a Jellyfin refresh removed tracks that should have stayed, and Emby refused new playlists. A Jellyfin username now works for playlist export too, not only the user ID (#1443).
+
 ## v2.8.1 - 2027-01-02
 
 Scans that use ListenBrainz finish faster, the web app loads with less data, and Last.fm errors say what is wrong.

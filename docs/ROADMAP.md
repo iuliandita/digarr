@@ -1,12 +1,12 @@
 # Roadmap
 
-> Updated: 2027-01-02 | Current: v2.8.1
+> Updated: 2027-01-02 | Current: v2.8.2
 >
 > Priorities change with feedback. This is current intent, not a promise.
 
 ## Current release
 
-v2.8.1 makes **scans with ListenBrainz** faster by skipping MusicBrainz lookups they do not need, sends the web app compressed, explains Last.fm's new Pro requirement, and repairs TIDAL search. There are no database migrations; see the [upgrade notes](../CHANGELOG.md#v281---2027-01-02). Coming from v2.7.x, read the [v2.8.0 upgrade notes](../CHANGELOG.md#v280---2026-12-31) too. Coming from v2.6.x or older, apply the [v2.7.0 upgrade notes](../CHANGELOG.md#v270---2026-12-23) too. Coming from v2.5.x, apply the [v2.6.0 upgrade notes](../CHANGELOG.md#v260---2026-12-23) too, from v2.4.x the [v2.5.0 upgrade notes](../CHANGELOG.md#v250---2026-12-17), from v2.3.x the [v2.4.0 upgrade notes](../CHANGELOG.md#v240---2026-11-29), and from v2.2.x the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
+v2.8.2 repairs **playlist export to Jellyfin and Emby** for their current versions. There are no database migrations; see the [upgrade notes](../CHANGELOG.md#v282---2027-01-02). Coming from v2.7.x, read the [v2.8.0 upgrade notes](../CHANGELOG.md#v280---2026-12-31) too. Coming from v2.6.x or older, apply the [v2.7.0 upgrade notes](../CHANGELOG.md#v270---2026-12-23) too. Coming from v2.5.x, apply the [v2.6.0 upgrade notes](../CHANGELOG.md#v260---2026-12-23) too, from v2.4.x the [v2.5.0 upgrade notes](../CHANGELOG.md#v250---2026-12-17), from v2.3.x the [v2.4.0 upgrade notes](../CHANGELOG.md#v240---2026-11-29), and from v2.2.x the [v2.3.0 upgrade notes](../CHANGELOG.md#v230---2026-11-14). From v1.19.0, follow the [upgrade procedure](OPERATIONS.md#upgrading-from-v1190-to-v200) first. Changes on `develop` that are not released yet are listed in the [CHANGELOG](../CHANGELOG.md#unreleased) and ship in the `:nightly` image.
 
 Known gaps and integration limitations are tracked in [OPERATIONS.md](OPERATIONS.md#known-limitations).
 

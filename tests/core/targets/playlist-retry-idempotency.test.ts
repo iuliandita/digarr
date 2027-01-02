@@ -79,7 +79,9 @@ function createRemote(fake: Fake, prefix: string, name: string, ids: string[]): 
 }
 
 function matchQuery(query: string | null, key: 'plex' | 'subsonic' | 'jellyfin') {
-  return LIBRARY.filter((track) => query === `${ARTIST} ${track.title}`).map((track) => ({
+  // Jellyfin and Emby match the term against the title only.
+  const term = (title: string) => (key === 'jellyfin' ? title : `${ARTIST} ${title}`)
+  return LIBRARY.filter((track) => query === term(track.title)).map((track) => ({
     id: track[key],
     title: track.title,
   }))
@@ -199,12 +201,16 @@ function subsonic(fake: Fake, url: URL): Response {
   return missing()
 }
 
-function jellyfin(fake: Fake, url: URL, init: RequestInit): Response {
+// As seen on Jellyfin 12.4 and Emby 4.10: Jellyfin entries are keyed by track ID, Emby creates from
+// the query string and reports no media type.
+function jellyfin(fake: Fake, url: URL, init: RequestInit, emby = false): Response {
+  const entryOf = (track: Entry) => (emby ? track.entry : track.id)
   const method = init.method ?? 'GET'
   const params = url.searchParams
   if (url.pathname === '/System/Info') return json({ Id: 'server-1' })
-  if (url.pathname === '/Users/user-1') return json({ Id: 'user-1' })
-  if (url.pathname === '/Users/user-1/Items') {
+  if (url.pathname === '/Users/0123456789abcdef0123456789abcdef')
+    return json({ Id: '0123456789abcdef0123456789abcdef' })
+  if (url.pathname === '/Users/0123456789abcdef0123456789abcdef/Items') {
     const Items = matchQuery(params.get('searchTerm'), 'jellyfin').map((track) => ({
       Id: track.id,
       Name: track.title,
@@ -214,11 +220,13 @@ function jellyfin(fake: Fake, url: URL, init: RequestInit): Response {
   }
   if (url.pathname === '/Playlists' && method === 'POST') {
     return mutate(fake, () => {
-      const body = JSON.parse(String(init.body))
+      const body = emby
+        ? { Name: params.get('Name') ?? '', Ids: params.get('Ids')?.split(',') ?? [] }
+        : JSON.parse(String(init.body))
       return json({ Id: createRemote(fake, 'jf', body.Name, body.Ids).id })
     })
   }
-  const item = /^\/Users\/user-1\/Items\/([^/]+)$/.exec(url.pathname)
+  const item = /^\/Users\/0123456789abcdef0123456789abcdef\/Items\/([^/]+)$/.exec(url.pathname)
   const listed = /^\/Playlists\/([^/]+)\/Items$/.exec(url.pathname)
   const playlist = fake.playlists.get((item ?? listed)?.[1] ?? '')
   if (!playlist) return new Response('not found', { status: 404 })
@@ -226,7 +234,7 @@ function jellyfin(fake: Fake, url: URL, init: RequestInit): Response {
     return json({
       Id: playlist.id,
       Type: 'Playlist',
-      MediaType: playlist.foreign ? 'Video' : 'Audio',
+      MediaType: playlist.foreign ? 'Video' : emby ? undefined : 'Audio',
       Name: playlist.name,
     })
   }
@@ -234,7 +242,7 @@ function jellyfin(fake: Fake, url: URL, init: RequestInit): Response {
     const start = Number(params.get('StartIndex'))
     const page = playlist.tracks.slice(start, start + Number(params.get('Limit')))
     return json({
-      Items: page.map((track) => ({ PlaylistItemId: track.entry })),
+      Items: page.map((track) => ({ Id: track.id, PlaylistItemId: entryOf(track) })),
       TotalRecordCount: playlist.tracks.length,
     })
   }
@@ -243,7 +251,7 @@ function jellyfin(fake: Fake, url: URL, init: RequestInit): Response {
       playlist.tracks.push(...entries(fake, params.get('Ids')?.split(',') ?? []))
     } else {
       const removed = new Set(params.get('EntryIds')?.split(','))
-      playlist.tracks = playlist.tracks.filter((track) => !removed.has(track.entry))
+      playlist.tracks = playlist.tracks.filter((track) => !removed.has(entryOf(track)))
     }
     return new Response('', { status: 200 })
   })
@@ -257,7 +265,7 @@ vi.stubGlobal(
     if (url.host === 'plex:32400') return plex(fakes.plex as Fake, url, init)
     if (url.host === 'navidrome:4533') return subsonic(fakes.navidrome as Fake, url)
     if (url.host === 'jellyfin:8096') return jellyfin(fakes.jellyfin as Fake, url, init)
-    if (url.host === 'emby:8096') return jellyfin(fakes.emby as Fake, url, init)
+    if (url.host === 'emby:8096') return jellyfin(fakes.emby as Fake, url, init, true)
     throw new Error(`Unexpected request ${url}`)
   }),
 )
@@ -307,7 +315,7 @@ const FLAVORS: Flavor[] = [
       createJellyfinPlaylistTarget(id, {
         url: 'http://jellyfin:8096',
         apiKey: 'jf-key',
-        userId: 'user-1',
+        userId: '0123456789abcdef0123456789abcdef',
       }),
     expected: LIBRARY.map((track) => track.jellyfin),
   },
@@ -318,7 +326,7 @@ const FLAVORS: Flavor[] = [
       createEmbyPlaylistTarget(id, {
         url: 'http://emby:8096',
         apiKey: 'emby-key',
-        userId: 'user-1',
+        userId: '0123456789abcdef0123456789abcdef',
       }),
     expected: LIBRARY.map((track) => track.jellyfin),
   },
@@ -368,6 +376,13 @@ function contents(fake: Fake): string[][] {
   return [...fake.playlists.values()].map((playlist) => playlist.tracks.map((track) => track.id))
 }
 
+// Jellyfin writes nothing when the playlist is already right, so a refresh needs a difference.
+function replaceLastTrack(fake: Fake) {
+  for (const playlist of fake.playlists.values()) {
+    playlist.tracks = [...playlist.tracks.slice(0, -1), ...entries(fake, ['stale'])]
+  }
+}
+
 beforeEach(() => {
   for (const flavor of FLAVORS) fakes[flavor.name] = newFake()
 })
@@ -407,6 +422,7 @@ describe.each(FLAVORS)('$name export retry after a lost write response', (flavor
       fakes[flavor.name] = newFake()
       const { store } = memoryStore()
       expect(await exportTo([flavor], store)).toBeNull()
+      replaceLastTrack(fake())
       const base = fake().mutations
       fake().failAt = base + failAt
       const error = await exportTo([flavor], store)
@@ -451,6 +467,7 @@ describe('multi-target export retry', () => {
     expect(await exportTo(FLAVORS, store)).toBeNull()
     for (const name of ['spotify', 'jellyfin']) {
       const fake = fakes[name] as Fake
+      replaceLastTrack(fake)
       fake.failAt = fake.mutations
     }
 
