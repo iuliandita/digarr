@@ -1,0 +1,26 @@
+# Publish Digarr through a Traefik you already run with the Docker provider.
+# Set DIGARR_DOMAIN in .env, and TRAEFIK_NETWORK, TRAEFIK_ENTRYPOINT and
+# TRAEFIK_CERTRESOLVER if your names differ from the defaults below.
+
+services:
+  app:
+    networks:
+      default:
+      traefik:
+    environment:
+      - ALLOWED_ORIGIN=https://${DIGARR_DOMAIN:?Set DIGARR_DOMAIN in .env}
+      - DIGARR_ALLOW_INSECURE_COOKIES=false
+    # Only Traefik can reach Digarr.
+    ports: !reset []
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.http.routers.digarr.rule=Host(`${DIGARR_DOMAIN:?Set DIGARR_DOMAIN in .env}`)
+      - traefik.http.routers.digarr.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.digarr.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.digarr.loadbalancer.server.port=3000
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}

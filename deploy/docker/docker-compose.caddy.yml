@@ -1,0 +1,36 @@
+# HTTPS for Digarr with Caddy, which gets and renews the certificate itself.
+# Set DIGARR_DOMAIN in .env. The domain must point to this server, and ports
+# 80 and 443 must be reachable from the internet.
+# For a name that only exists on your home network, add "--internal-certs" to
+# the command; your devices then have to trust Caddy's own certificate.
+
+services:
+  app:
+    networks:
+      default:
+    environment:
+      - ALLOWED_ORIGIN=https://${DIGARR_DOMAIN:?Set DIGARR_DOMAIN in .env}
+      - DIGARR_ALLOW_INSECURE_COOKIES=false
+    # Only Caddy can reach Digarr.
+    ports: !reset []
+
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    command: ["caddy", "reverse-proxy", "--from", "${DIGARR_DOMAIN:?Set DIGARR_DOMAIN in .env}", "--to", "app:3000"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

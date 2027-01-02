@@ -820,12 +820,16 @@
     },
     "deployment": {
       "files": {
-        "deploy/docker/.env.example": "d92597ae5ae660aebbcf98de33b63c004ea5772da706e1e57dd4daaaf2d85e12",
+        "deploy/docker/.env.example": "196f045fd18c5fff9c2b3481caa73d609dbe759f657dcf91f8b0205da445eb2c",
         "deploy/docker/Dockerfile": "18eacb14bffd7cc7ead0e66280b1ebb4ede8cc2a3011edd326e977a2d57e316c",
+        "deploy/docker/docker-compose.apps.yml": "0b0a80641bc049983672b375859fdb9df9f16b449938a6d10d8ba46ab35c51a8",
+        "deploy/docker/docker-compose.caddy.yml": "b599ffec5f2b0274b2f6b53bcc5c78132109595173e115c4dab0b094a53f266a",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
+        "deploy/docker/docker-compose.existing-network.yml": "4740f4cad82a32611edc237b7ea6a8efd28a4352643706c37f5d28e41200ec16",
         "deploy/docker/docker-compose.pglite.yml": "83e76e3512f45394aa3d292836be823320a45b36a2ed2ee89636e5b0c8534813",
         "deploy/docker/docker-compose.pgport.yml": "e6d731113776f1bfdffa5b5c42e9b2f55447798948c6d19d89fbeb2f17dc3930",
+        "deploy/docker/docker-compose.traefik.yml": "5977d7ec2ebf9cf6b3cb309cd2c05cba626e55589aa88c0e84ad7d4ad242245e",
         "deploy/docker/docker-compose.yml": "a92de9176160419e919f66629dd2a8bac53143c501ed05fb6f8aa4f72252ea40",
         "deploy/docker/healthcheck.sh": "1db32d2d089d637d2f33c9e34154da9882abb695abc23be4fee4b98a6e28fbf1",
         "deploy/helm/digarr/Chart.yaml": "ddc59d8186e486a85242433188a06e201d264e54e0742c624fd269f7867bf9e4",
@@ -859,21 +863,21 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "19a24f3d61b000195ce46f71bbc9616cadfc4fddeeaeeec2f69dc3618261b4f0",
+      "digest": "c69dee409c4f359963ce05be983990d7165e3d65e40d73f906ad12c42a44491a",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Only the chart version labels in the rendered manifests move to 2.8.2; image pins follow in the digest sync after publishing.",
+        "outcome": "docs-updated",
+        "docs": ["deploy/docker/README.md"],
+        "note": "New optional Compose files for music apps, an existing network, Caddy and Traefik; base files are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "19a24f3d61b000195ce46f71bbc9616cadfc4fddeeaeeec2f69dc3618261b4f0"
+        "digest": "c69dee409c4f359963ce05be983990d7165e3d65e40d73f906ad12c42a44491a"
       }
     },
     "release": {
       "files": {
         ".github/workflows/backmerge-develop.yml": "3e29df4f33496c4f8a6f22e04c31a3f4c604a5a20e5b6bd2db44af48dd6e502b",
         ".github/workflows/ci.yml": "cb7c91c62d653b8632a0114e378e2c1c8fe6a4450a2e62ca7942635c5ef380cd",
-        ".github/workflows/compatibility.yml": "36138c87310418ed3af1628282308519dc7d926fb031b76a0ffacf77e4cf9595",
+        ".github/workflows/compatibility.yml": "c8e0a3e5b2fe3e0d85ac97ed024b477c132f1e592b7578a3eb6fdefb0d1a9c10",
         ".github/workflows/dockerhub-description.yml": "7405da6b5868697047bd896c2c927202f44dd1e55595b4228b5082cb405e7199",
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
         ".github/workflows/evals.yml": "cb494b3787812b9c594eb73a2151840f44511b05b4144f0a93163f38b9cbedf4",
@@ -889,14 +893,14 @@
         "package.json": "51c06e235a593b12901093c64fa41e43023f0419769873b910d4326aca2fdda4",
         "vite.config.ts": "ded50feb31042bccd1ab2cf9377eef166bf0e509ccaae8a30cc949f3e0a5a42d"
       },
-      "digest": "9610a39f2ab3e53697ce22d94173a95681031d2394c48c662e6b8e3d121d3e18",
+      "digest": "2e305f090bad84dd641852294b42fc64c134568c65e2d77395ff1098c4d8a8c0",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "The new workflow only reports what Compose changes expose, on pull requests. It builds and publishes nothing, so release and install steps stay the same.",
+        "outcome": "docs-updated",
+        "docs": ["CHANGELOG.md"],
+        "note": "Compatibility workflow validates the optional Compose files and starts one stack.",
         "breaking": "none",
         "migration": "",
-        "digest": "9610a39f2ab3e53697ce22d94173a95681031d2394c48c662e6b8e3d121d3e18"
+        "digest": "2e305f090bad84dd641852294b42fc64c134568c65e2d77395ff1098c4d8a8c0"
       }
     },
     "maintenance": {
@@ -910,6 +914,7 @@
         "scripts/check-release-identity.ts": "00fb342ce3f44204688d57a328a414079210ee9caf41447c7a356c359d88c1ac",
         "scripts/check-unraid-companions.py": "4f1e106e256c111847958b6e04c4d3959c46f35f90628d7f5cba38812d06c7af",
         "scripts/check-version-drift.ts": "678cecf97563641a615a9715a420081c590e4076e1055eb841eb3bdd76dce476",
+        "scripts/ci/check-compose-files.sh": "8cf265a389cea87615d5384641cbab06b114b9db3066b42390a0b2a88e6a664c",
         "scripts/ci/compose-up-retry.sh": "3e14eef80e6506f9cf131a249c15ef3b23fab18e3bace10b49b53630bb3b1f20",
         "scripts/ci/wait-for-compose-health.sh": "a238f49a6c2b3e60c8a5dbeb326431523a1b45bb660a5029082c21e220e55857",
         "scripts/dev-setup.sh": "af0d85a4b2c6bd5e7527e204f3537fa4c0cca801160cb228ad420c83a8364d2c",
@@ -932,14 +937,14 @@
         "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731",
         "scripts/sync-dockerhub.ts": "3f84b393ca9e72b90f93a6e495e8a517825c09b750d5306f561b0a677c8f8496"
       },
-      "digest": "33f33be416e5f01453de5fc0877fc44ec4ef62bed12d9443c735062e8b333837",
+      "digest": "f381d965fb34547fd25c9fb697b2e0d8fb8d5abb393d9f57639e4ab1e50e961c",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Only removes translation exceptions for deleted setup labels.",
+        "note": "CI-only check that resolves the Compose file combinations; contributor steps are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "33f33be416e5f01453de5fc0877fc44ec4ef62bed12d9443c735062e8b333837"
+        "digest": "f381d965fb34547fd25c9fb697b2e0d8fb8d5abb393d9f57639e4ab1e50e961c"
       }
     }
   }
