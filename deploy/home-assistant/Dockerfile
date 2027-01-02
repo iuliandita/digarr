@@ -1,4 +1,4 @@
-FROM ghcr.io/iuliandita/digarr:2.8.1@sha256:bd6572282d42ce1e5ee1ee5c4aa4c68adf23e96e4b75898e91ed38f2e5fb4846
+FROM ghcr.io/iuliandita/digarr:2.8.2@sha256:4b458f9c70db942a9fbcb0e1822a0ffbe65b8052b656242a07afe2f505fc54a1
 
 # Home Assistant owns /data as root; run.sh prepares it and starts Digarr as bun.
 USER root

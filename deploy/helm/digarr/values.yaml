@@ -8,8 +8,8 @@ image:
   # the digest (image.digest: null in a values file, or --set image.digest=null; an empty
   # string fails schema validation) - :stable is promoted only after a release has been live
   # >= 7 days without a follow-up patch.
-  tag: "2.8.1"
-  digest: "sha256:bd6572282d42ce1e5ee1ee5c4aa4c68adf23e96e4b75898e91ed38f2e5fb4846"
+  tag: "2.8.2"
+  digest: "sha256:4b458f9c70db942a9fbcb0e1822a0ffbe65b8052b656242a07afe2f505fc54a1"
   pullPolicy: Always
 
 # uid 10001 deliberately differs from the image's bundled `bun` user (uid 1000):
