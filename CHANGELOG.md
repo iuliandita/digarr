@@ -20,6 +20,7 @@ If you use the embedded database and never set `DIGARR_ENCRYPTION_KEY`, this ver
 ### Fixed
 
 - A long scan that is still working is no longer marked as stuck after 10 minutes. It now only counts as stuck after 10 minutes without progress (#1433).
+- The `docker-compose.pgport.yml` override now really opens the database, on `127.0.0.1:5432`. Docker Engine before 28.0 lets hosts on the same network segment reach ports published that way.
 
 ## v2.8.2 - 2027-01-02
 
