@@ -825,10 +825,9 @@
         "deploy/docker/docker-compose.apps.yml": "0b0a80641bc049983672b375859fdb9df9f16b449938a6d10d8ba46ab35c51a8",
         "deploy/docker/docker-compose.caddy.yml": "b599ffec5f2b0274b2f6b53bcc5c78132109595173e115c4dab0b094a53f266a",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
-        "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
+        "deploy/docker/docker-compose.dev.yml": "fcd5358600f6dee9af485dc9784955a85009a38b59c0e05136efff64ffa420a6",
         "deploy/docker/docker-compose.existing-network.yml": "4740f4cad82a32611edc237b7ea6a8efd28a4352643706c37f5d28e41200ec16",
         "deploy/docker/docker-compose.pglite.yml": "83e76e3512f45394aa3d292836be823320a45b36a2ed2ee89636e5b0c8534813",
-        "deploy/docker/docker-compose.pgport.yml": "e6d731113776f1bfdffa5b5c42e9b2f55447798948c6d19d89fbeb2f17dc3930",
         "deploy/docker/docker-compose.traefik.yml": "5977d7ec2ebf9cf6b3cb309cd2c05cba626e55589aa88c0e84ad7d4ad242245e",
         "deploy/docker/docker-compose.yml": "a92de9176160419e919f66629dd2a8bac53143c501ed05fb6f8aa4f72252ea40",
         "deploy/docker/healthcheck.sh": "1db32d2d089d637d2f33c9e34154da9882abb695abc23be4fee4b98a6e28fbf1",
@@ -863,14 +862,14 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "c69dee409c4f359963ce05be983990d7165e3d65e40d73f906ad12c42a44491a",
+      "digest": "dd268cf828782a5b008977900115cb8feb2276e24e91264642a22faf472d27ad",
       "review": {
         "outcome": "docs-updated",
         "docs": ["deploy/docker/README.md"],
-        "note": "New optional Compose files for music apps, an existing network, Caddy and Traefik; base files are unchanged.",
+        "note": "pgport override removed because it never published a port; the guide now opens psql through compose exec",
         "breaking": "none",
         "migration": "",
-        "digest": "c69dee409c4f359963ce05be983990d7165e3d65e40d73f906ad12c42a44491a"
+        "digest": "dd268cf828782a5b008977900115cb8feb2276e24e91264642a22faf472d27ad"
       }
     },
     "release": {

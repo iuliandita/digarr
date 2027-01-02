@@ -21,6 +21,10 @@ If you use the embedded database and never set `DIGARR_ENCRYPTION_KEY`, this ver
 
 - A long scan that is still working is no longer marked as stuck after 10 minutes. It now only counts as stuck after 10 minutes without progress (#1433).
 
+### Removed
+
+- The `docker-compose.pgport.yml` override. It never opened the database port, because PostgreSQL runs on an internal network. Use [`docker compose exec`](deploy/docker/README.md#development-with-compose) to open a SQL prompt instead.
+
 ## v2.8.2 - 2027-01-02
 
 Playlist export to Jellyfin and Emby works again with their current versions.

@@ -6,8 +6,7 @@
 #
 # Prerequisites for the Postgres base (one-time):
 #   cp deploy/docker/secrets/postgres_password.example deploy/docker/secrets/postgres_password
-# To reach the Postgres base's DB from the host, add `-f docker-compose.pgport.yml`
-# (or `docker compose exec postgres psql -U digarr`).
+# To open the Postgres base's DB: `docker compose exec postgres psql -U digarr`.
 
 services:
   app:
