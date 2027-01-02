@@ -1,4 +1,56 @@
 export const it = {
+  'checkSetup.title': 'Controlla la configurazione',
+  'checkSetup.hint':
+    "Controlla l'indirizzo che usi, i servizi collegati e le cartelle necessarie. Non viene modificato nulla. Un provider IA riceve una breve richiesta di prova.",
+  'checkSetup.run': 'Controlla ora',
+  'checkSetup.running': 'Controllo in corso...',
+  'checkSetup.allGood': 'Funziona tutto.',
+  'checkSetup.problems': '{0} da correggere',
+  'checkSetup.access': 'Indirizzo e accesso',
+  'checkSetup.services': 'Servizi',
+  'checkSetup.folders': 'Cartelle',
+  'checkSetup.openConnections': 'Apri le connessioni',
+  'checkSetup.openTargets': 'Apri le destinazioni',
+  'checkSetup.addressOk': "Hai aperto Digarr su {0}, l'indirizzo previsto.",
+  'checkSetup.addressMismatch':
+    'Hai aperto Digarr su {0}, ma ALLOWED_ORIGIN è {1}. Apri invece {1}, oppure imposta ALLOWED_ORIGIN su {0} e riavvia Digarr.',
+  'checkSetup.addressUnset':
+    "Digarr non si aspetta l'indirizzo {0}, quindi accesso e salvataggio possono fallire. Imposta ALLOWED_ORIGIN su {0} e riavvia Digarr.",
+  'checkSetup.cookiesOk': 'Il browser può mantenere il tuo accesso a questo indirizzo.',
+  'checkSetup.cookiesLocalOnly':
+    "L'accesso funziona solo su questo computer. Per altri dispositivi usa HTTPS, oppure imposta DIGARR_ALLOW_INSECURE_COOKIES=true con un indirizzo http:// in ALLOWED_ORIGIN e riavvia Digarr.",
+  'checkSetup.cookiesRejected':
+    "Il browser rifiuta il cookie di accesso su {0} perché l'indirizzo non è HTTPS. Usa HTTPS, oppure imposta DIGARR_ALLOW_INSECURE_COOKIES=true e ALLOWED_ORIGIN su {0}, poi riavvia Digarr.",
+  'checkSetup.serviceOk': 'Connesso.',
+  'checkSetup.urlInvalid':
+    "L'indirizzo salvato non è valido. Inserisci l'indirizzo completo, che inizia con http:// o https://.",
+  'checkSetup.nameUnknown':
+    "Il nome {0} non è stato trovato. Controlla come è scritto. Per usare il nome di un container, Digarr e l'app devono condividere una rete Docker.",
+  'checkSetup.addressBlocked':
+    "Digarr non può contattare {0} per via delle sue regole. Usa l'indirizzo LAN dell'app, oppure imposta DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true e riavvia Digarr.",
+  'checkSetup.timeout':
+    '{0} non ha risposto in tempo. Controlla che sia in esecuzione e che nessun firewall blocchi la porta.',
+  'checkSetup.refused':
+    "Nessuna risposta da {0}. Controlla che l'app sia in esecuzione e che la porta sia giusta.",
+  'checkSetup.refusedLocalhost':
+    "Nessuna risposta da {0}. In un container, localhost è il container di Digarr stesso. Usa il nome del container dell'app o l'indirizzo LAN del tuo server.",
+  'checkSetup.notHttps': '{0} non risponde tramite HTTPS. Prova lo stesso indirizzo con http://.',
+  'checkSetup.certificate':
+    'Il certificato di {0} non è attendibile. Installa un certificato valido, usa http:// nella tua rete, oppure attiva "Salta la verifica TLS" per questa app.',
+  'checkSetup.unreachable':
+    "Digarr non riesce a raggiungere {0}. Controlla l'indirizzo e la rete tra i due.",
+  'checkSetup.credentials':
+    "L'app risponde ma ha rifiutato l'accesso. Inserisci di nuovo la chiave API, il token o la password.",
+  'checkSetup.serviceFailed':
+    "L'app risponde, ma non come previsto. Controlla indirizzo, porta, percorso di base e dati dell'account.",
+  'checkSetup.rootFolderOk': 'Lidarr può usare la cartella principale {0}.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr non può usare la cartella principale {0}. Controlla che sia montata nel container di Lidarr e che Lidarr possa scriverci.',
+  'checkSetup.rootFolderNone':
+    'Lidarr non ha una cartella principale, quindi non si possono aggiungere artisti. Aggiungine una in Lidarr in Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'Digarr può salvare i backup di aggiornamento in {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr non può scrivere in {0}, quindi non può fare un backup prima di un aggiornamento. Monta lì una cartella scrivibile o cambia DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': '{queried} artisti iniziali cercati, {results} con risultati',
   'audiomuse.invalid_url': 'URL AudioMuse-AI non valido.',
   'audiomuse.token_unreadable': 'Token AudioMuse-AI illeggibile - inseriscilo di nuovo.',

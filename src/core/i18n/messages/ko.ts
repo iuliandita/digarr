@@ -1,4 +1,56 @@
 export const ko = {
+  'checkSetup.title': '설정 점검',
+  'checkSetup.hint':
+    '사용 중인 주소, 연결된 서비스, 필요한 폴더를 점검합니다. 아무것도 변경하지 않습니다. AI 제공자에는 짧은 테스트 요청을 한 번 보냅니다.',
+  'checkSetup.run': '지금 점검',
+  'checkSetup.running': '점검 중...',
+  'checkSetup.allGood': '모두 정상입니다.',
+  'checkSetup.problems': '해결할 항목: {0}',
+  'checkSetup.access': '주소 및 로그인',
+  'checkSetup.services': '서비스',
+  'checkSetup.folders': '폴더',
+  'checkSetup.openConnections': '연결 열기',
+  'checkSetup.openTargets': '대상 열기',
+  'checkSetup.addressOk': '예상한 주소인 {0}에서 Digarr를 열었습니다.',
+  'checkSetup.addressMismatch':
+    'Digarr를 {0}에서 열었지만 ALLOWED_ORIGIN은 {1}입니다. {1}을 열거나 ALLOWED_ORIGIN을 {0}(으)로 설정하고 Digarr를 다시 시작하세요.',
+  'checkSetup.addressUnset':
+    'Digarr가 예상한 주소가 {0}이(가) 아니어서 로그인과 저장이 실패할 수 있습니다. ALLOWED_ORIGIN을 {0}(으)로 설정하고 Digarr를 다시 시작하세요.',
+  'checkSetup.cookiesOk': '이 주소에서는 브라우저가 로그인 상태를 유지할 수 있습니다.',
+  'checkSetup.cookiesLocalOnly':
+    '이 컴퓨터에서만 로그인할 수 있습니다. 다른 기기에서는 HTTPS를 사용하거나, http:// ALLOWED_ORIGIN과 함께 DIGARR_ALLOW_INSECURE_COOKIES=true를 설정하고 Digarr를 다시 시작하세요.',
+  'checkSetup.cookiesRejected':
+    '{0}은(는) HTTPS가 아니어서 브라우저가 로그인 쿠키를 거부합니다. HTTPS를 사용하거나 DIGARR_ALLOW_INSECURE_COOKIES=true를 설정하고 ALLOWED_ORIGIN을 {0}(으)로 지정한 뒤 Digarr를 다시 시작하세요.',
+  'checkSetup.serviceOk': '연결되었습니다.',
+  'checkSetup.urlInvalid':
+    '저장된 주소가 올바르지 않습니다. http:// 또는 https://로 시작하는 전체 주소를 입력하세요.',
+  'checkSetup.nameUnknown':
+    '{0} 이름을 찾을 수 없습니다. 철자를 확인하세요. 컨테이너 이름을 쓰려면 Digarr와 앱이 같은 Docker 네트워크에 있어야 합니다.',
+  'checkSetup.addressBlocked':
+    'Digarr는 {0}에 연결할 수 없도록 제한되어 있습니다. 앱의 LAN 주소를 사용하거나 DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true를 설정하고 Digarr를 다시 시작하세요.',
+  'checkSetup.timeout':
+    '{0}이(가) 제시간에 응답하지 않았습니다. 실행 중인지, 방화벽이 포트를 막고 있지 않은지 확인하세요.',
+  'checkSetup.refused': '{0}에서 응답이 없습니다. 앱이 실행 중인지, 포트가 맞는지 확인하세요.',
+  'checkSetup.refusedLocalhost':
+    '{0}에서 응답이 없습니다. 컨테이너 안에서 localhost는 Digarr 컨테이너 자신입니다. 앱의 컨테이너 이름이나 서버의 LAN 주소를 사용하세요.',
+  'checkSetup.notHttps':
+    '{0}이(가) HTTPS로 응답하지 않습니다. 같은 주소를 http://로 시도해 보세요.',
+  'checkSetup.certificate':
+    '{0}의 인증서를 신뢰할 수 없습니다. 유효한 인증서를 설치하거나, 자체 네트워크에서 http://를 사용하거나, 이 앱에서 "TLS 확인 건너뛰기"을(를) 켜세요.',
+  'checkSetup.unreachable':
+    'Digarr가 {0}에 연결할 수 없습니다. 주소와 둘 사이의 네트워크를 확인하세요.',
+  'checkSetup.credentials':
+    '앱이 응답했지만 로그인을 거부했습니다. API 키, 토큰 또는 비밀번호를 다시 입력하세요.',
+  'checkSetup.serviceFailed':
+    '앱이 응답했지만 예상과 다릅니다. 주소, 포트, 기본 경로, 계정 정보를 확인하세요.',
+  'checkSetup.rootFolderOk': 'Lidarr가 루트 폴더 {0}을(를) 사용할 수 있습니다.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr가 루트 폴더 {0}을(를) 사용할 수 없습니다. Lidarr 컨테이너에 마운트되어 있고 Lidarr가 쓸 수 있는지 확인하세요.',
+  'checkSetup.rootFolderNone':
+    'Lidarr에 루트 폴더가 없어 아티스트를 추가할 수 없습니다. Lidarr의 Settings > Media Management에서 추가하세요.',
+  'checkSetup.backupFolderOk': 'Digarr가 업그레이드 백업을 {0}에 저장할 수 있습니다.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr가 {0}에 쓸 수 없어 업그레이드 전에 백업할 수 없습니다. 쓰기 가능한 폴더를 마운트하거나 DIGARR_BACKUP_DIR을 변경하세요.',
   'audiomuse.seedSummary': '시작 아티스트 {queried}명 조회, {results}명 결과 있음',
   'audiomuse.invalid_url': 'AudioMuse-AI URL이 잘못됐어요.',
   'audiomuse.token_unreadable': 'AudioMuse-AI 토큰을 읽을 수 없어요 - 다시 입력해 주세요.',

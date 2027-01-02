@@ -1,4 +1,55 @@
 export const pl = {
+  'checkSetup.title': 'Sprawdź moją instalację',
+  'checkSetup.hint':
+    'Sprawdza adres, którego używasz, połączone usługi i potrzebne foldery. Niczego nie zmienia. Dostawca AI dostaje jedno krótkie zapytanie testowe.',
+  'checkSetup.run': 'Sprawdź teraz',
+  'checkSetup.running': 'Sprawdzanie...',
+  'checkSetup.allGood': 'Wszystko działa.',
+  'checkSetup.problems': 'Do naprawienia: {0}',
+  'checkSetup.access': 'Adres i logowanie',
+  'checkSetup.services': 'Usługi',
+  'checkSetup.folders': 'Foldery',
+  'checkSetup.openConnections': 'Otwórz połączenia',
+  'checkSetup.openTargets': 'Otwórz cele',
+  'checkSetup.addressOk': 'Digarr jest otwarty pod adresem {0}, czyli tym oczekiwanym.',
+  'checkSetup.addressMismatch':
+    'Digarr jest otwarty pod adresem {0}, ale ALLOWED_ORIGIN to {1}. Otwórz {1} albo ustaw ALLOWED_ORIGIN na {0} i uruchom Digarr ponownie.',
+  'checkSetup.addressUnset':
+    'Digarr nie oczekuje adresu {0}, więc logowanie i zapisywanie mogą się nie udać. Ustaw ALLOWED_ORIGIN na {0} i uruchom Digarr ponownie.',
+  'checkSetup.cookiesOk': 'Przeglądarka może utrzymać twoje logowanie pod tym adresem.',
+  'checkSetup.cookiesLocalOnly':
+    'Logowanie działa tylko na tym komputerze. Na innych urządzeniach użyj HTTPS albo ustaw DIGARR_ALLOW_INSECURE_COOKIES=true z adresem http:// w ALLOWED_ORIGIN i uruchom Digarr ponownie.',
+  'checkSetup.cookiesRejected':
+    'Przeglądarka odrzuca ciasteczko logowania pod adresem {0}, bo nie używa on HTTPS. Użyj HTTPS albo ustaw DIGARR_ALLOW_INSECURE_COOKIES=true i ALLOWED_ORIGIN na {0}, a potem uruchom Digarr ponownie.',
+  'checkSetup.serviceOk': 'Połączono.',
+  'checkSetup.urlInvalid':
+    'Zapisany adres jest nieprawidłowy. Wpisz pełny adres zaczynający się od http:// lub https://.',
+  'checkSetup.nameUnknown':
+    'Nie znaleziono nazwy {0}. Sprawdź pisownię. Aby użyć nazwy kontenera, Digarr i aplikacja muszą być w tej samej sieci Docker.',
+  'checkSetup.addressBlocked':
+    'Digarr nie może łączyć się z {0}. Użyj adresu LAN aplikacji albo ustaw DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true i uruchom Digarr ponownie.',
+  'checkSetup.timeout':
+    '{0} nie odpowiada na czas. Sprawdź, czy usługa działa i czy zapora nie blokuje portu.',
+  'checkSetup.refused':
+    'Nic nie odpowiada pod adresem {0}. Sprawdź, czy aplikacja działa i czy port jest właściwy.',
+  'checkSetup.refusedLocalhost':
+    'Nic nie odpowiada pod adresem {0}. W kontenerze localhost to sam kontener Digarr. Użyj nazwy kontenera aplikacji albo adresu LAN swojego serwera.',
+  'checkSetup.notHttps': '{0} nie odpowiada przez HTTPS. Spróbuj tego samego adresu z http://.',
+  'checkSetup.certificate':
+    'Certyfikat {0} nie jest zaufany. Zainstaluj ważny certyfikat, użyj http:// we własnej sieci albo włącz "Pomiń weryfikację TLS" dla tej aplikacji.',
+  'checkSetup.unreachable': 'Digarr nie ma połączenia z {0}. Sprawdź adres i połączenie sieciowe.',
+  'checkSetup.credentials':
+    'Aplikacja odpowiada, ale odrzuciła logowanie. Wpisz ponownie klucz API, token lub hasło.',
+  'checkSetup.serviceFailed':
+    'Aplikacja odpowiada, ale inaczej niż oczekiwano. Sprawdź adres, port, ścieżkę bazową i dane konta.',
+  'checkSetup.rootFolderOk': 'Lidarr może używać folderu głównego {0}.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr nie może używać folderu głównego {0}. Sprawdź, czy jest zamontowany w kontenerze Lidarr i czy Lidarr może w nim zapisywać.',
+  'checkSetup.rootFolderNone':
+    'Lidarr nie ma folderu głównego, więc nie można dodawać artystów. Dodaj go w Lidarr w Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'Digarr może zapisywać kopie zapasowe przed aktualizacją w {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr nie może zapisywać w {0}, więc nie zrobi kopii zapasowej przed aktualizacją. Zamontuj tam folder z prawem zapisu albo zmień DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': 'Sprawdzono {queried} artystów początkowych, {results} z wynikami',
   'audiomuse.invalid_url': 'Nieprawidłowy adres URL AudioMuse-AI.',
   'audiomuse.token_unreadable': 'Nie można odczytać tokenu AudioMuse-AI - wpisz go ponownie.',

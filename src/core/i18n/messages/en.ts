@@ -1,4 +1,56 @@
 export const en = {
+  'checkSetup.title': 'Check my setup',
+  'checkSetup.hint':
+    'Checks the address you use, your connected services and the folders they need. Nothing is changed. An AI provider gets one short test request.',
+  'checkSetup.run': 'Check now',
+  'checkSetup.running': 'Checking...',
+  'checkSetup.allGood': 'Everything works.',
+  'checkSetup.problems': '{0} to fix',
+  'checkSetup.access': 'Address and sign-in',
+  'checkSetup.services': 'Services',
+  'checkSetup.folders': 'Folders',
+  'checkSetup.openConnections': 'Open Connections',
+  'checkSetup.openTargets': 'Open Targets',
+  'checkSetup.addressOk': 'You opened Digarr at {0}, the address it expects.',
+  'checkSetup.addressMismatch':
+    'You opened Digarr at {0}, but ALLOWED_ORIGIN is {1}. Open {1} instead, or set ALLOWED_ORIGIN to {0} and restart Digarr.',
+  'checkSetup.addressUnset':
+    'Digarr does not expect the address {0}, so signing in and saving can fail. Set ALLOWED_ORIGIN to {0} and restart Digarr.',
+  'checkSetup.cookiesOk': 'Your browser can keep you signed in at this address.',
+  'checkSetup.cookiesLocalOnly':
+    'Signing in works only on this computer. For other devices, use HTTPS, or set DIGARR_ALLOW_INSECURE_COOKIES=true with an http:// ALLOWED_ORIGIN and restart Digarr.',
+  'checkSetup.cookiesRejected':
+    'Your browser rejects the sign-in cookie at {0} because the address is not HTTPS. Use HTTPS, or set DIGARR_ALLOW_INSECURE_COOKIES=true and ALLOWED_ORIGIN to {0}, then restart Digarr.',
+  'checkSetup.serviceOk': 'Connected.',
+  'checkSetup.urlInvalid':
+    'The saved address is not valid. Enter the full address, starting with http:// or https://.',
+  'checkSetup.nameUnknown':
+    'The name {0} was not found. Check the spelling. To use a container name, Digarr and the app must share a Docker network.',
+  'checkSetup.addressBlocked':
+    'Digarr is not allowed to contact {0}. Use the LAN address of the app, or set DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true and restart Digarr.',
+  'checkSetup.timeout':
+    '{0} did not answer in time. Check that it is running and that no firewall blocks the port.',
+  'checkSetup.refused':
+    'Nothing answers at {0}. Check that the app is running and that the port is right.',
+  'checkSetup.refusedLocalhost':
+    'Nothing answers at {0}. In a container, localhost is the Digarr container itself. Use the container name of the app or the LAN address of your server.',
+  'checkSetup.notHttps': '{0} does not answer over HTTPS. Try the same address with http://.',
+  'checkSetup.certificate':
+    'The certificate of {0} is not trusted. Install a valid certificate, use http:// on your own network, or turn on "Skip TLS verification" for this app.',
+  'checkSetup.unreachable':
+    'Digarr cannot reach {0}. Check the address and the network between them.',
+  'checkSetup.credentials':
+    'The app answers but refused the login. Enter the API key, token or password again.',
+  'checkSetup.serviceFailed':
+    'The app answers, but not as expected. Check the address, port, base path and account details.',
+  'checkSetup.rootFolderOk': 'Lidarr can use the root folder {0}.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr cannot use the root folder {0}. Check that it is mounted in the Lidarr container and that Lidarr can write to it.',
+  'checkSetup.rootFolderNone':
+    'Lidarr has no root folder, so artists cannot be added. Add one in Lidarr under Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'Digarr can save upgrade backups in {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr cannot write to {0}, so it cannot back up before an upgrade. Mount a writable folder there or change DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': '{queried} seeds queried, {results} with results',
   'audiomuse.invalid_url': 'Invalid AudioMuse-AI URL.',
   'audiomuse.token_unreadable': 'AudioMuse-AI token unreadable - re-enter it.',

@@ -1,4 +1,50 @@
 export const zhCN = {
+  'checkSetup.title': '检查我的配置',
+  'checkSetup.hint':
+    '检查您使用的地址、已连接的服务及其所需的文件夹。不会更改任何内容。AI 提供商会收到一次简短的测试请求。',
+  'checkSetup.run': '立即检查',
+  'checkSetup.running': '正在检查...',
+  'checkSetup.allGood': '一切正常。',
+  'checkSetup.problems': '{0} 项需要修复',
+  'checkSetup.access': '地址与登录',
+  'checkSetup.services': '服务',
+  'checkSetup.folders': '文件夹',
+  'checkSetup.openConnections': '打开连接',
+  'checkSetup.openTargets': '打开目标',
+  'checkSetup.addressOk': '您通过预期的地址 {0} 打开了 Digarr。',
+  'checkSetup.addressMismatch':
+    '您通过 {0} 打开了 Digarr，但 ALLOWED_ORIGIN 是 {1}。请改为打开 {1}，或将 ALLOWED_ORIGIN 设为 {0} 并重启 Digarr。',
+  'checkSetup.addressUnset':
+    '{0} 不是 Digarr 预期的地址，因此登录和保存可能会失败。请将 ALLOWED_ORIGIN 设为 {0} 并重启 Digarr。',
+  'checkSetup.cookiesOk': '浏览器可以在此地址保持您的登录状态。',
+  'checkSetup.cookiesLocalOnly':
+    '只能在这台电脑上登录。要在其他设备上使用，请使用 HTTPS，或设置 DIGARR_ALLOW_INSECURE_COOKIES=true 并使用 http:// 的 ALLOWED_ORIGIN，然后重启 Digarr。',
+  'checkSetup.cookiesRejected':
+    '{0} 不是 HTTPS 地址，因此浏览器拒绝登录 Cookie。请使用 HTTPS，或设置 DIGARR_ALLOW_INSECURE_COOKIES=true 并将 ALLOWED_ORIGIN 设为 {0}，然后重启 Digarr。',
+  'checkSetup.serviceOk': '已连接。',
+  'checkSetup.urlInvalid': '保存的地址无效。请输入以 http:// 或 https:// 开头的完整地址。',
+  'checkSetup.nameUnknown':
+    '找不到名称 {0}。请检查拼写。要使用容器名称，Digarr 和该应用必须位于同一个 Docker 网络。',
+  'checkSetup.addressBlocked':
+    'Digarr 不允许访问 {0}。请使用该应用的局域网地址，或设置 DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true 并重启 Digarr。',
+  'checkSetup.timeout': '{0} 未及时响应。请检查它是否正在运行，以及防火墙是否阻止了端口。',
+  'checkSetup.refused': '{0} 没有响应。请检查应用是否正在运行，以及端口是否正确。',
+  'checkSetup.refusedLocalhost':
+    '{0} 没有响应。在容器中，localhost 指的是 Digarr 容器本身。请使用该应用的容器名称或服务器的局域网地址。',
+  'checkSetup.notHttps': '{0} 不支持 HTTPS 响应。请用 http:// 尝试相同的地址。',
+  'checkSetup.certificate':
+    '{0} 的证书不受信任。请安装有效证书，在自己的网络中使用 http://，或为此应用开启“跳过 TLS 验证”。',
+  'checkSetup.unreachable': 'Digarr 无法访问 {0}。请检查地址以及两者之间的网络。',
+  'checkSetup.credentials': '应用有响应，但拒绝了登录。请重新输入 API 密钥、令牌或密码。',
+  'checkSetup.serviceFailed': '应用有响应，但与预期不符。请检查地址、端口、基础路径和账户信息。',
+  'checkSetup.rootFolderOk': 'Lidarr 可以使用根文件夹 {0}。',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr 无法使用根文件夹 {0}。请检查它是否已挂载到 Lidarr 容器，以及 Lidarr 是否有写入权限。',
+  'checkSetup.rootFolderNone':
+    'Lidarr 没有根文件夹，因此无法添加艺术家。请在 Lidarr 的 Settings > Media Management 中添加。',
+  'checkSetup.backupFolderOk': 'Digarr 可以将升级备份保存到 {0}。',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr 无法写入 {0}，因此无法在升级前备份。请在该位置挂载可写文件夹，或更改 DIGARR_BACKUP_DIR。',
   'audiomuse.seedSummary': '已查询 {queried} 位种子艺人，{results} 位有结果',
   'audiomuse.invalid_url': 'AudioMuse-AI URL 无效。',
   'audiomuse.token_unreadable': '无法读取 AudioMuse-AI 令牌 - 请重新输入。',

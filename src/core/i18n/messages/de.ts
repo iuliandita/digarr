@@ -1,4 +1,55 @@
 export const de = {
+  'checkSetup.title': 'Einrichtung prüfen',
+  'checkSetup.hint':
+    'Prüft die Adresse, die du nutzt, deine verbundenen Dienste und die nötigen Ordner. Es wird nichts geändert. Ein KI-Anbieter erhält eine kurze Testanfrage.',
+  'checkSetup.run': 'Jetzt prüfen',
+  'checkSetup.running': 'Wird geprüft...',
+  'checkSetup.allGood': 'Alles funktioniert.',
+  'checkSetup.problems': '{0} zu beheben',
+  'checkSetup.access': 'Adresse und Anmeldung',
+  'checkSetup.services': 'Dienste',
+  'checkSetup.folders': 'Ordner',
+  'checkSetup.openConnections': 'Verbindungen öffnen',
+  'checkSetup.openTargets': 'Ziele öffnen',
+  'checkSetup.addressOk': 'Du hast Digarr unter {0} geöffnet, der erwarteten Adresse.',
+  'checkSetup.addressMismatch':
+    'Du hast Digarr unter {0} geöffnet, aber ALLOWED_ORIGIN ist {1}. Öffne stattdessen {1} oder setze ALLOWED_ORIGIN auf {0} und starte Digarr neu.',
+  'checkSetup.addressUnset':
+    'Digarr erwartet die Adresse {0} nicht, deshalb können Anmelden und Speichern fehlschlagen. Setze ALLOWED_ORIGIN auf {0} und starte Digarr neu.',
+  'checkSetup.cookiesOk': 'Dein Browser kann dich unter dieser Adresse angemeldet halten.',
+  'checkSetup.cookiesLocalOnly':
+    'Die Anmeldung funktioniert nur auf diesem Computer. Nutze für andere Geräte HTTPS oder setze DIGARR_ALLOW_INSECURE_COOKIES=true mit einer http://-Adresse in ALLOWED_ORIGIN und starte Digarr neu.',
+  'checkSetup.cookiesRejected':
+    'Dein Browser lehnt das Anmelde-Cookie unter {0} ab, weil die Adresse kein HTTPS nutzt. Verwende HTTPS oder setze DIGARR_ALLOW_INSECURE_COOKIES=true und ALLOWED_ORIGIN auf {0} und starte Digarr neu.',
+  'checkSetup.serviceOk': 'Verbunden.',
+  'checkSetup.urlInvalid':
+    'Die gespeicherte Adresse ist ungültig. Gib die vollständige Adresse ein, beginnend mit http:// oder https://.',
+  'checkSetup.nameUnknown':
+    'Der Name {0} wurde nicht gefunden. Prüfe die Schreibweise. Für einen Containernamen müssen Digarr und die App im selben Docker-Netzwerk sein.',
+  'checkSetup.addressBlocked':
+    'Digarr darf {0} nicht kontaktieren. Nutze die LAN-Adresse der App oder setze DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true und starte Digarr neu.',
+  'checkSetup.timeout':
+    '{0} hat nicht rechtzeitig geantwortet. Prüfe, ob der Dienst läuft und keine Firewall den Port blockiert.',
+  'checkSetup.refused': 'Unter {0} antwortet nichts. Prüfe, ob die App läuft und der Port stimmt.',
+  'checkSetup.refusedLocalhost':
+    'Unter {0} antwortet nichts. In einem Container ist localhost der Digarr-Container selbst. Nutze den Containernamen der App oder die LAN-Adresse deines Servers.',
+  'checkSetup.notHttps': '{0} antwortet nicht über HTTPS. Versuche dieselbe Adresse mit http://.',
+  'checkSetup.certificate':
+    'Dem Zertifikat von {0} wird nicht vertraut. Installiere ein gültiges Zertifikat, nutze http:// in deinem eigenen Netzwerk oder aktiviere "TLS-Überprüfung überspringen" für diese App.',
+  'checkSetup.unreachable':
+    'Digarr kann {0} nicht erreichen. Prüfe die Adresse und das Netzwerk dazwischen.',
+  'checkSetup.credentials':
+    'Die App antwortet, hat die Anmeldung aber abgelehnt. Gib API-Schlüssel, Token oder Passwort erneut ein.',
+  'checkSetup.serviceFailed':
+    'Die App antwortet, aber nicht wie erwartet. Prüfe Adresse, Port, Basispfad und Kontodaten.',
+  'checkSetup.rootFolderOk': 'Lidarr kann den Stammordner {0} nutzen.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr kann den Stammordner {0} nicht nutzen. Prüfe, ob er im Lidarr-Container eingebunden ist und Lidarr dort schreiben kann.',
+  'checkSetup.rootFolderNone':
+    'Lidarr hat keinen Stammordner, deshalb können keine Künstler hinzugefügt werden. Lege in Lidarr unter Settings > Media Management einen an.',
+  'checkSetup.backupFolderOk': 'Digarr kann Upgrade-Backups in {0} speichern.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr kann nicht in {0} schreiben und daher vor einem Upgrade kein Backup anlegen. Binde dort einen beschreibbaren Ordner ein oder ändere DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': '{queried} Ausgangskünstler abgefragt, {results} mit Ergebnissen',
   'audiomuse.invalid_url': 'Ungültige AudioMuse-AI-URL.',
   'audiomuse.token_unreadable': 'AudioMuse-AI-Token nicht lesbar - gib es erneut ein.',

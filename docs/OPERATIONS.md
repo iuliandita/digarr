@@ -48,6 +48,16 @@ Removing a permanent artist block does not clear an earlier rejection cooldown, 
 
 The owner-scoping fix in #788 adds no schema migration or stored-row rewrite. After upgrading, artists suppressed only by another account's or an unowned rejection can become eligible again. Keep the normal database backup and matching encryption key before upgrade; this query change needs no additional backup format. Rolling back restores the shared cooldown behavior. Legacy unowned recommendations remain unowned.
 
+## Check my setup
+
+If something does not connect, go to Settings > Check my setup and select **Check now** (admins only). Every problem comes with its fix. Digarr checks:
+
+- **Address and sign-in:** whether the address in your browser matches `ALLOWED_ORIGIN`, and whether the browser keeps the sign-in cookie on other devices too.
+- **Services:** the server's Lidarr, AI provider and AudioMuse-AI, your own connections, and every enabled target. It tells a wrong name, a closed port, `localhost` inside a container, a certificate problem and a refused login apart. Spotify, Deezer and TIDAL are not checked.
+- **Folders:** Lidarr's root folders, the slskd download folder as Lidarr sees it, and whether Digarr can write its upgrade backups.
+
+The check changes nothing. It contacts each service once, and an AI provider gets one short test request. If you cannot sign in at all, the sign-in page names the cookie or address problem itself.
+
 ## Job History and stuck jobs
 
 Pipeline cancellation stops new storage units and automatic target work at safe checkpoints. It finishes operations already in flight, records their results, and retains successful writes and additions. An actual target or database failure remains a failure even when cancellation was requested. Interrupted storage marks its batch failed; the pipeline job is cancelled after successful cleanup. The running flag stays true until active work and awaited bookkeeping settle, with a terminal event afterward. Cleanup failures report an error and retain the original failure instead of reporting successful cancellation ([#790](https://github.com/iuliandita/digarr/issues/790), [#850](https://github.com/iuliandita/digarr/issues/850)).

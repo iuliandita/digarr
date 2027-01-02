@@ -150,6 +150,25 @@ export function withResolvedLidarrConnection<T extends { type: string; config: u
   return { ...row, config: resolved }
 }
 
+type LinkableTarget = {
+  type: string
+  enabled: boolean
+  userId: number | null
+  config: Record<string, unknown>
+}
+
+// The Lidarr an slskd target imports into, with server-connection references resolved.
+export function resolveLinkedLidarrConfig(
+  target: LinkableTarget,
+  linked: LinkableTarget | null | undefined,
+  settings: LidarrServerSettings | null | undefined,
+): Record<string, unknown> | undefined {
+  if (linked?.type !== 'lidarr' || !linked.enabled || linked.userId !== target.userId) return
+  // A target linked to the server connection stores no url/apiKey of its own.
+  const connection = resolveLidarrTargetConnection(linked.config, settings)
+  return connection ? { ...linked.config, ...connection } : linked.config
+}
+
 // Scheme and host are case-insensitive and URL parsing drops default ports;
 // path and query stay exact because Lidarr behind a reverse proxy can live at
 // case-sensitive paths.

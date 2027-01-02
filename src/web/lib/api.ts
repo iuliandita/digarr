@@ -1369,6 +1369,22 @@ export const getLastAutoBackup = () =>
     encryptionKeyFile: string | null
   }>('/admin/backup/last')
 
+// ── Admin: Check my setup ──────────────────────
+
+export type SetupCheck = {
+  id: string
+  group: 'access' | 'services' | 'folders'
+  name?: string
+  status: 'ok' | 'warning' | 'error'
+  messageKey: string
+  params: string[]
+  message: string
+  detail?: string
+}
+
+export const checkSetup = (origin: string) =>
+  fetchApi<{ checks: SetupCheck[] }>(`/admin/check-setup?${new URLSearchParams({ origin })}`)
+
 // ── Admin: Migrations ──────────────────────────
 
 export const getPendingMigrations = () =>

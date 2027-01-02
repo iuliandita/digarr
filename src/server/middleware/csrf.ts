@@ -28,7 +28,7 @@ function hasBrowserSignals(c: Context<HonoEnv>) {
   )
 }
 
-function expectedOrigin(requestUrl: string): string | null {
+export function expectedOrigin(requestUrl: string): string | null {
   try {
     const url = new URL(envConfig.allowedOrigin ?? requestUrl)
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null

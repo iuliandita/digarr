@@ -213,6 +213,7 @@ export interface TargetDeps {
   testTargetConnection: (
     type: string,
     config: Record<string, unknown>,
+    linkedLidarrConfig?: Record<string, unknown>,
   ) => Promise<ServiceTestResult>
   getEnabledTargetsForUser: (
     userId: number,

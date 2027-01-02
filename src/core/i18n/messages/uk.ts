@@ -1,4 +1,56 @@
 export const uk = {
+  'checkSetup.title': 'Перевірити налаштування',
+  'checkSetup.hint':
+    'Перевіряє адресу, яку ти використовуєш, підключені сервіси та потрібні їм папки. Нічого не змінюється. Постачальник ШІ отримує один короткий тестовий запит.',
+  'checkSetup.run': 'Перевірити зараз',
+  'checkSetup.running': 'Перевірка...',
+  'checkSetup.allGood': 'Усе працює.',
+  'checkSetup.problems': 'Потрібно виправити: {0}',
+  'checkSetup.access': 'Адреса та вхід',
+  'checkSetup.services': 'Сервіси',
+  'checkSetup.folders': 'Папки',
+  'checkSetup.openConnections': 'Відкрити підключення',
+  'checkSetup.openTargets': 'Відкрити цілі',
+  'checkSetup.addressOk': 'Digarr відкрито за адресою {0}, як і очікується.',
+  'checkSetup.addressMismatch':
+    'Digarr відкрито за адресою {0}, але ALLOWED_ORIGIN - це {1}. Відкрий {1} або задай для ALLOWED_ORIGIN значення {0} і перезапусти Digarr.',
+  'checkSetup.addressUnset':
+    'Digarr не очікує адресу {0}, тому вхід і збереження можуть не працювати. Задай для ALLOWED_ORIGIN значення {0} і перезапусти Digarr.',
+  'checkSetup.cookiesOk': 'Браузер може зберігати вхід за цією адресою.',
+  'checkSetup.cookiesLocalOnly':
+    "Вхід працює лише на цьому комп'ютері. Для інших пристроїв використовуй HTTPS або задай DIGARR_ALLOW_INSECURE_COOKIES=true з адресою http:// в ALLOWED_ORIGIN і перезапусти Digarr.",
+  'checkSetup.cookiesRejected':
+    'Браузер відхиляє cookie входу за адресою {0}, бо це не HTTPS. Використовуй HTTPS або задай DIGARR_ALLOW_INSECURE_COOKIES=true та ALLOWED_ORIGIN зі значенням {0}, потім перезапусти Digarr.',
+  'checkSetup.serviceOk': 'Підключено.',
+  'checkSetup.urlInvalid':
+    'Збережена адреса недійсна. Введи повну адресу, що починається з http:// або https://.',
+  'checkSetup.nameUnknown':
+    "Ім'я {0} не знайдено. Перевір написання. Щоб використовувати ім'я контейнера, Digarr і застосунок мають бути в одній мережі Docker.",
+  'checkSetup.addressBlocked':
+    'Digarr не дозволено звертатися до {0}. Використовуй локальну адресу застосунку або задай DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true і перезапусти Digarr.',
+  'checkSetup.timeout':
+    '{0} не відповідає вчасно. Перевір, що сервіс працює і порт не блокує брандмауер.',
+  'checkSetup.refused':
+    'За адресою {0} нічого не відповідає. Перевір, що застосунок працює і порт правильний.',
+  'checkSetup.refusedLocalhost':
+    "За адресою {0} нічого не відповідає. У контейнері localhost - це сам контейнер Digarr. Використовуй ім'я контейнера застосунку або локальну адресу свого сервера.",
+  'checkSetup.notHttps': '{0} не відповідає через HTTPS. Спробуй ту саму адресу з http://.',
+  'checkSetup.certificate':
+    'Сертифікат {0} не є довіреним. Встанови дійсний сертифікат, використовуй http:// у своїй мережі або увімкни "Пропустити перевірку TLS" для цього застосунку.',
+  'checkSetup.unreachable':
+    'Digarr не може підключитися до {0}. Перевір адресу та мережу між ними.',
+  'checkSetup.credentials':
+    'Застосунок відповідає, але відхилив вхід. Введи ключ API, токен або пароль ще раз.',
+  'checkSetup.serviceFailed':
+    'Застосунок відповідає, але не так, як очікувалося. Перевір адресу, порт, базовий шлях і дані облікового запису.',
+  'checkSetup.rootFolderOk': 'Lidarr може використовувати кореневу папку {0}.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr не може використовувати кореневу папку {0}. Перевір, що її підключено в контейнері Lidarr і що Lidarr може в неї писати.',
+  'checkSetup.rootFolderNone':
+    'У Lidarr немає кореневої папки, тому не можна додавати виконавців. Додай її в Lidarr у розділі Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'Digarr може зберігати резервні копії перед оновленням у {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr не може писати в {0}, тому не зробить резервну копію перед оновленням. Підключи туди папку з правом запису або зміни DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary':
     'Перевірено початкових виконавців: {queried}, із результатами: {results}',
   'audiomuse.invalid_url': 'Недійсна URL-адреса AudioMuse-AI.',

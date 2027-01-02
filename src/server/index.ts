@@ -31,6 +31,7 @@ import { artistBlocksRoutes } from './routes/artist-blocks'
 import { artistRoutes } from './routes/artists'
 import { authRoutes } from './routes/auth'
 import { batchRoutes } from './routes/batches'
+import { checkSetupRoutes } from './routes/check-setup'
 import { dashboardRoutes } from './routes/dashboard'
 import { discoveryModeRoutes } from './routes/discovery-modes'
 import { exportRoutes } from './routes/exports'
@@ -332,6 +333,12 @@ export function createApp(deps: AppDependencies) {
   app.route('/', approvalRequestRoutes(deps))
   app.route('/', batchRoutes(deps))
   app.use('/api/v1/admin/*', adminGuard(deps.getUserById))
+  // Every run contacts each configured service once, including the AI provider.
+  app.use(
+    '/api/v1/admin/check-setup',
+    rateLimiter({ windowMs: 60_000, max: 6, keyPrefix: 'check-setup' }),
+  )
+  app.route('/', checkSetupRoutes(deps))
   app.use('/api/v1/analytics/*', adminGuard(deps.getUserById))
 
   app.route(

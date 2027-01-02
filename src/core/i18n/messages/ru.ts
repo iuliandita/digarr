@@ -1,4 +1,55 @@
 export const ru = {
+  'checkSetup.title': 'Проверить настройку',
+  'checkSetup.hint':
+    'Проверяет адрес, который ты используешь, подключенные сервисы и нужные им папки. Ничего не меняется. Провайдер ИИ получает один короткий тестовый запрос.',
+  'checkSetup.run': 'Проверить сейчас',
+  'checkSetup.running': 'Проверка...',
+  'checkSetup.allGood': 'Все работает.',
+  'checkSetup.problems': 'Нужно исправить: {0}',
+  'checkSetup.access': 'Адрес и вход',
+  'checkSetup.services': 'Сервисы',
+  'checkSetup.folders': 'Папки',
+  'checkSetup.openConnections': 'Открыть подключения',
+  'checkSetup.openTargets': 'Открыть цели',
+  'checkSetup.addressOk': 'Digarr открыт по адресу {0}, как и ожидается.',
+  'checkSetup.addressMismatch':
+    'Digarr открыт по адресу {0}, но ALLOWED_ORIGIN - это {1}. Открой {1} или задай ALLOWED_ORIGIN значение {0} и перезапусти Digarr.',
+  'checkSetup.addressUnset':
+    'Digarr не ожидает адрес {0}, поэтому вход и сохранение могут не работать. Задай ALLOWED_ORIGIN значение {0} и перезапусти Digarr.',
+  'checkSetup.cookiesOk': 'Браузер может сохранять вход по этому адресу.',
+  'checkSetup.cookiesLocalOnly':
+    'Вход работает только на этом компьютере. Для других устройств используй HTTPS или задай DIGARR_ALLOW_INSECURE_COOKIES=true с адресом http:// в ALLOWED_ORIGIN и перезапусти Digarr.',
+  'checkSetup.cookiesRejected':
+    'Браузер отклоняет cookie входа по адресу {0}, потому что это не HTTPS. Используй HTTPS или задай DIGARR_ALLOW_INSECURE_COOKIES=true и ALLOWED_ORIGIN со значением {0}, затем перезапусти Digarr.',
+  'checkSetup.serviceOk': 'Подключено.',
+  'checkSetup.urlInvalid':
+    'Сохраненный адрес недействителен. Введи полный адрес, начиная с http:// или https://.',
+  'checkSetup.nameUnknown':
+    'Имя {0} не найдено. Проверь написание. Чтобы использовать имя контейнера, Digarr и приложение должны быть в одной сети Docker.',
+  'checkSetup.addressBlocked':
+    'Digarr нельзя обращаться к {0}. Используй локальный адрес приложения или задай DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true и перезапусти Digarr.',
+  'checkSetup.timeout':
+    '{0} не отвечает вовремя. Проверь, что сервис запущен и порт не блокирует брандмауэр.',
+  'checkSetup.refused':
+    'По адресу {0} ничего не отвечает. Проверь, что приложение запущено и порт указан верно.',
+  'checkSetup.refusedLocalhost':
+    'По адресу {0} ничего не отвечает. В контейнере localhost - это сам контейнер Digarr. Используй имя контейнера приложения или локальный адрес своего сервера.',
+  'checkSetup.notHttps': '{0} не отвечает по HTTPS. Попробуй тот же адрес с http://.',
+  'checkSetup.certificate':
+    'Сертификат {0} не является доверенным. Установи действительный сертификат, используй http:// в своей сети или включи "Пропустить проверку TLS" для этого приложения.',
+  'checkSetup.unreachable': 'Digarr не может подключиться к {0}. Проверь адрес и сеть между ними.',
+  'checkSetup.credentials':
+    'Приложение отвечает, но отклонило вход. Введи API-ключ, токен или пароль еще раз.',
+  'checkSetup.serviceFailed':
+    'Приложение отвечает, но не так, как ожидалось. Проверь адрес, порт, базовый путь и данные учетной записи.',
+  'checkSetup.rootFolderOk': 'Lidarr может использовать корневую папку {0}.',
+  'checkSetup.rootFolderUnavailable':
+    'Lidarr не может использовать корневую папку {0}. Проверь, что она подключена в контейнере Lidarr и что Lidarr может в нее писать.',
+  'checkSetup.rootFolderNone':
+    'В Lidarr нет корневой папки, поэтому нельзя добавлять исполнителей. Добавь ее в Lidarr в разделе Settings > Media Management.',
+  'checkSetup.backupFolderOk': 'Digarr может сохранять резервные копии перед обновлением в {0}.',
+  'checkSetup.backupFolderReadOnly':
+    'Digarr не может писать в {0}, поэтому не сделает резервную копию перед обновлением. Подключи туда папку с правом записи или измени DIGARR_BACKUP_DIR.',
   'audiomuse.seedSummary': 'Проверено исходных исполнителей: {queried}, с результатами: {results}',
   'audiomuse.invalid_url': 'Недопустимый URL AudioMuse-AI.',
   'audiomuse.token_unreadable': 'Не удалось прочитать токен AudioMuse-AI - введи его заново.',

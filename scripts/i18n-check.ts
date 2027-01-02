@@ -81,6 +81,7 @@ const UNIVERSAL_SAME_AS_SOURCE_VALUES = new Set([
 const LOCALE_KEY_SAME_AS_SOURCE_ALLOWLIST = new Set([
   'de:settings.tabs.system',
   'pl:settings.tabs.system',
+  'fr:checkSetup.services',
   'fr:app.themeMode',
   'fr:genres.genrePlural',
   'fr:genres.genreSingular',
