@@ -18,6 +18,7 @@ If you use the embedded database and never set `DIGARR_ENCRYPTION_KEY`, this ver
 
 ### Fixed
 
+- Playlist export to Jellyfin and Emby works again with current server versions (checked with Jellyfin 12.4 and Emby 4.10). Digarr could not find your tracks, Jellyfin 12 refused the sign-in, a Jellyfin refresh removed tracks that should have stayed, and Emby refused new playlists. A Jellyfin username now works for playlist export too, not only the user ID (#1443).
 - A long scan that is still working is no longer marked as stuck after 10 minutes. It now only counts as stuck after 10 minutes without progress (#1433).
 
 ## v2.8.1 - 2027-01-02
