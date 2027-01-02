@@ -1,4 +1,4 @@
-import { and, eq, lt, sql } from 'drizzle-orm'
+import { and, eq, lt, notInArray, sql } from 'drizzle-orm'
 import type { Database } from '@/db'
 import { jobRuns, recommendationBatches } from '@/db/schema'
 import { classifyFailure } from './failure-scope'
@@ -11,6 +11,7 @@ function sanitizeJobError(error: string): string {
   return /^Failed query:/i.test(error.trimStart()) ? DB_ERROR_MESSAGE : error
 }
 
+// Measured from the last reported progress, or from the start for jobs that report none.
 const STUCK_THRESHOLDS_MS: Record<string, number> = {
   pipeline: 10 * 60 * 1000,
   quick_discover: 5 * 60 * 1000,
@@ -50,6 +51,9 @@ export async function markInterruptedJobs(db: Database, bootedAt = new Date()): 
 }
 
 export function createJobRecorder(db: Database): JobRecorder {
+  // In memory because every job runs in this process.
+  const lastProgressAt = new Map<number, number>()
+
   return {
     async start(params: StartJobParams): Promise<number> {
       const rows = await db
@@ -67,7 +71,12 @@ export function createJobRecorder(db: Database): JobRecorder {
       return row.id
     },
 
+    recordProgress(jobId: number): void {
+      lastProgressAt.set(jobId, Date.now())
+    },
+
     async complete(jobId: number, params?: CompleteJobParams): Promise<void> {
+      lastProgressAt.delete(jobId)
       const now = new Date()
       await db
         .update(jobRuns)
@@ -89,6 +98,7 @@ export function createJobRecorder(db: Database): JobRecorder {
     },
 
     async fail(jobId: number, error: string): Promise<void> {
+      lastProgressAt.delete(jobId)
       const MAX_ERROR_LENGTH = 2048
       const safeError = sanitizeJobError(error)
       if (safeError !== error) console.error(`[jobs] job ${jobId} failed:`, error)
@@ -113,6 +123,7 @@ export function createJobRecorder(db: Database): JobRecorder {
     },
 
     async cancel(jobId: number): Promise<void> {
+      lastProgressAt.delete(jobId)
       const now = new Date()
       await db
         .update(jobRuns)
@@ -128,6 +139,9 @@ export function createJobRecorder(db: Database): JobRecorder {
       let totalMarked = 0
       for (const [type, thresholdMs] of Object.entries(STUCK_THRESHOLDS_MS)) {
         const cutoff = new Date(Date.now() - thresholdMs)
+        const active = [...lastProgressAt]
+          .filter(([, at]) => at >= cutoff.getTime())
+          .map(([id]) => id)
         try {
           const result = await db
             .update(jobRuns)
@@ -137,6 +151,7 @@ export function createJobRecorder(db: Database): JobRecorder {
                 eq(jobRuns.type, type),
                 eq(jobRuns.status, 'running'),
                 lt(jobRuns.startedAt, cutoff),
+                active.length > 0 ? notInArray(jobRuns.id, active) : undefined,
               ),
             )
             .returning({ id: jobRuns.id })

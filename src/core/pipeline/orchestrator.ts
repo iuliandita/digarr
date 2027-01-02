@@ -148,9 +148,11 @@ export class PipelineOrchestrator extends EventEmitter {
   private runId = 0
   private activeRunId: number | null = null
   private completionCommitted = false
+  private reportJobProgress: (() => void) | null = null
 
   override emit(eventName: string | symbol, ...args: unknown[]): boolean {
     if (eventName === 'progress') {
+      this.reportJobProgress?.()
       const progress = args[0] as { stage?: string; message?: string } | undefined
       if (progress?.stage) this.currentStage = progress.stage
       if (progress?.message) this.currentMessage = progress.message
@@ -196,6 +198,8 @@ export class PipelineOrchestrator extends EventEmitter {
             userId: deps.userId,
             metadata: { trigger: deps.trigger ?? 'manual' },
           })
+          const startedJobId = jobId
+          this.reportJobProgress = () => deps.jobRecorder?.recordProgress?.(startedJobId)
         } catch (err) {
           console.error('[pipeline] Failed to record job start:', err)
         }
@@ -890,6 +894,7 @@ export class PipelineOrchestrator extends EventEmitter {
         this.running = false
         this.abort = null
         this.activeRunId = null
+        this.reportJobProgress = null
         // Drop the userId so subsequent non-pipeline emits don't inherit a stale owner
         this._currentUserId = undefined
         this.completionCommitted = false

@@ -639,9 +639,9 @@
         "src/core/jobs/digest-notifier.ts": "3bd795c63490de42430e979b9e1bda682eb14d3ad03fb99dc9649a6725fcc129",
         "src/core/jobs/failure-scope.ts": "f327aa8a1c4024b9cbe222aaa87e193cbd9caae3f7ac7372c80475b7aaae0a4e",
         "src/core/jobs/record-failure-safely.ts": "c990c18f0b969001a691ea8daf8643463d9a153eeb89db5620332eb1e99111be",
-        "src/core/jobs/recorder.ts": "2f3b7d5447f6a9bc639633f31386551b7d3d44e3bd68ed3cb64d062a5faec163",
+        "src/core/jobs/recorder.ts": "a5758762ec731e1781dab3889638de3b9e3aee1992e451fcc4fb644825aea228",
         "src/core/jobs/stuck-detector.ts": "d6aa66ee6fc07f76aeb0b36daa4d99e4e9de7479838712fd51cea7e92f64c9d2",
-        "src/core/jobs/types.ts": "9bdfe7e06d6c8e60038632cd3e75889fc3fc04ef0a1ac7674341da59607f3bdc",
+        "src/core/jobs/types.ts": "ad456facdd6d2a7f0f2548dfe179b2862e0c2898ba1172500024cb652b63c5dd",
         "src/core/library/album-coverage.ts": "c616bad6cfba9de0f9742abca9b614fad4ec3d11e6f0e3c30d01017dc7e92360",
         "src/core/library/album-reconciler.ts": "3862980b3177704c66eda1b2938496f3fba7b55013ed55a2cc98353daa35e95c",
         "src/core/library/health-scheduler.ts": "af286aae6e92bc4e712b15d1b2c2081fb7d7d4e2bb6680eaf766354d793cc410",
@@ -686,7 +686,7 @@
         "src/core/pipeline/filter.ts": "593a7c3fc65f2f6e704a1e9701c53d38e8aa421bff232c86ffce26e243bf9ff9",
         "src/core/pipeline/genre-backfill.ts": "aa1dee05dfe3588e304070f80db1d31afc36cc851247f703732967b70e431230",
         "src/core/pipeline/image-clients.ts": "e7f8a7d63d094520b716cadb97082a37ab55097847fcca8ba91c9df8986432ea",
-        "src/core/pipeline/orchestrator.ts": "b3be8dd3db49bf3fb92445a0803753fbc571e0057cb5a1df0f6028b1eeb13df6",
+        "src/core/pipeline/orchestrator.ts": "cb0cdb318dc4bc0a65664c0630d5fa405fd9fe0950f40e0a7a8c576d0f9031bf",
         "src/core/pipeline/recently-played.ts": "1470f3b9f79ddb0539388c2f6670993f36c70e3eb169d9c6c649068e216ef6e5",
         "src/core/pipeline/resolve.ts": "5912b1b40f862719648c19f5943d9ea7ff85aae21d4c94bf808ed1a6b4e0a5e4",
         "src/core/pipeline/scheduled-run.ts": "8a6c933e8f86261184e0fdd656997f6f0e2e176165f14ed3991bfd485abd8f81",
@@ -802,14 +802,14 @@
         "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "5e849ed60dcf906f997c97a7597801e793f326bf8c9997b566d33a43313e7b1a",
+      "digest": "d6c9982ff68ddb0ee2b33142d844da7362b592ef3b4c223fffe26529e1c94e7b",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "ListenBrainz similar-artist lookups are paced at two per second and repeated once after a non-JSON reply; HTML error pages are shortened in Job History. No settings or setup steps change.",
+        "docs": ["docs/OPERATIONS.md"],
+        "note": "Operations guide now says the stuck limit for scans counts from the last progress; companions have no stuck-job text.",
         "breaking": "none",
         "migration": "",
-        "digest": "5e849ed60dcf906f997c97a7597801e793f326bf8c9997b566d33a43313e7b1a"
+        "digest": "d6c9982ff68ddb0ee2b33142d844da7362b592ef3b4c223fffe26529e1c94e7b"
       }
     },
     "deployment": {

@@ -56,17 +56,17 @@ Cancellation accepted by `cancelled: true` is still in progress. Once final succ
 
 v1.19.0 can continue writes and additions after its backstop clears the running indicator, and can still report completion. On every version, follow the [migration prerequisites](guides/switching-backends.md#prerequisites) and wait for all active jobs and writers; pipeline settlement alone does not establish whole-application quiescence. See [pipeline cancellation](API.md#pipeline) for the API behavior.
 
-Admins can inspect Job History for failures and partial results; the Failures only filter hides routine runs, and library sync rows name their source. After an outage, the Integrations list under Settings > System > Health shows each integration's last success and last error from the past 30 days of recorded jobs, so you can see what is still broken without reading runs one by one. It sends no probe traffic; an integration only updates when a job uses it ([API](API.md#jobs-admin)). The stuck detector checks at startup and every five minutes. It marks a running job `stuck` when its elapsed time exceeds these fixed limits:
+Admins can inspect Job History for failures and partial results; the Failures only filter hides routine runs, and library sync rows name their source. After an outage, the Integrations list under Settings > System > Health shows each integration's last success and last error from the past 30 days of recorded jobs, so you can see what is still broken without reading runs one by one. It sends no probe traffic; an integration only updates when a job uses it ([API](API.md#jobs-admin)). The stuck detector checks at startup and every five minutes. It marks a running job `stuck` when it exceeds these fixed limits. For a pipeline scan the limit counts from its last progress message, so a long scan that keeps working stays `running`; for every other job it counts from the start:
 
 | Job type | Time limit |
 |----------|------------|
-| Pipeline | 10 minutes |
+| Pipeline | 10 minutes without progress |
 | Quick discovery or subscription | 5 minutes |
 | Target | 2 minutes |
 | Playlist generation | 15 minutes |
 | Library sync | 90 minutes |
 
-This label does not stop the job or prove that it has stopped making progress. A slow, healthy run can cross the limit; check its progress before retrying.
+This label does not stop the job. A slow, healthy job other than a scan can still cross its limit, and so can a scan that waits on one service for more than 10 minutes; check before retrying.
 
 On startup, before that check, every job still `running` from before the boot is marked `failed` with the error `Interrupted by a server restart`, and any batch still `running` is marked `failed`, because all jobs run inside the app process and a restart ends them. This assumes a single app replica (see [Architecture](ARCHITECTURE.md)). The dashboard shows a scan whose process died as stopped instead of running.
 

@@ -45,6 +45,8 @@ export type CompleteJobParams = {
 
 export interface JobRecorder {
   start(params: StartJobParams): Promise<number>
+  /** Keeps a long but healthy run from being marked stuck. */
+  recordProgress?(jobId: number): void
   complete(jobId: number, params?: CompleteJobParams): Promise<void>
   fail(jobId: number, error: string): Promise<void>
   cancel(jobId: number): Promise<void>
