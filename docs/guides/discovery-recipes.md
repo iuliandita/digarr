@@ -15,7 +15,7 @@ Names in `code font` are exact setting keys or API fields; names in plain text a
 
 ## 1. Discovery only, to the first playable recommendation
 
-In the setup wizard, choose Discovery only ("Just discover"). The AI step has Skip for now. Nothing else is required; listening sources are connected per user in Settings after setup.
+In the setup wizard, choose Just discover. The AI step has Skip for now. Nothing else is required; listening sources are connected per user in Settings after setup.
 
 What each route needs:
 
@@ -52,15 +52,15 @@ If Last.fm refuses a similar-artist lookup and you have no ListenBrainz account 
 
 ## 2. Existing library to the first useful listen
 
-Pick the wizard mode that matches your library, or connect it afterwards.
+Pick your apps in the setup wizard, or connect them afterwards.
 
 | Library | How to connect | Library sync | Taste signal | Similar artists |
 |---------|---------------|--------------|--------------|-----------------|
-| Lidarr | Wizard mode Lidarr, or Settings > Connections | Yes | Library artists as seeds | No |
-| Emby | Wizard mode Emby (URL, API key, user ID), or Settings > Connections | Yes | Yes | No |
-| Plex | Settings > Connections > Add connection > Plex; select the music library and your Plex listener | Yes | Listening history, once a listener is selected | Yes, when Plex has metadata |
-| Jellyfin | Settings > Connections > Add connection | Yes | Yes | No |
-| Subsonic | Settings > Connections > Add connection | Yes | Yes | No |
+| Lidarr | Setup wizard, or Settings > Connections | Yes | Library artists as seeds | No |
+| Emby | Setup wizard (URL, API key, user ID), or Settings > Connections | Yes | Yes | No |
+| Plex | Setup wizard, or Settings > Connections > Add connection > Plex; select the music library and your Plex listener | Yes | Listening history, once a listener is selected | Yes, when Plex has metadata |
+| Jellyfin | Setup wizard, or Settings > Connections > Add connection | Yes | Yes | No |
+| Subsonic | Setup wizard, or Settings > Connections > Add connection | Yes | Yes | No |
 | Music Assistant | Settings > Connections > Add connection (server URL and API token) | Yes | No | No |
 
 Library services give Digarr seeds and tell it what you already own. Only some can answer "who sounds like this", so pair a media server or Lidarr with at least one of these: ListenBrainz, Last.fm, Plex metadata, or an AI provider. Without one, a scan has seeds and nothing to expand them with. Subsonic Starred and Spotify Followed Artists are separate discovery modes that read your own collection.

@@ -94,6 +94,54 @@ describe('atomic setup persistence', () => {
     }
   })
 
+  it('saves every chosen app for the owner and links slskd to Lidarr', async () => {
+    const jellyfin = { url: 'http://jellyfin:8096', apiKey: 'jf-key', userId: 'me' }
+    const subsonic = { url: 'http://navidrome:4533', username: 'me', password: 'pw' }
+    await completeSetupWithServices(db, config, {
+      userId: ownerId,
+      jellyfin,
+      subsonic,
+      plex: {
+        url: 'http://plex:32400',
+        token: 'plex-token',
+        sectionId: '3',
+        account: { plexAccountId: 1, plexAccountName: 'me', plexMachineIdentifier: 'machine' },
+      },
+      slskd: { url: 'http://slskd:5030', apiKey: 'sl-key', lidarrDownloadPath: '/downloads' },
+    })
+    expect(await getUserConnections(db, ownerId)).toEqual(
+      expect.objectContaining({
+        jellyfinApiKey: 'jf-key',
+        jellyfinUserId: 'me',
+        subsonicPassword: 'pw',
+        plexToken: 'plex-token',
+        plexSectionId: '3',
+        plexAccountId: 1,
+        plexMachineIdentifier: 'machine',
+      }),
+    )
+    const saved = await getTargetsByUser(db, ownerId)
+    const byType = Object.fromEntries(saved.map((target) => [target.type, target]))
+    expect(Object.keys(byType).sort()).toEqual([
+      'jellyfin-playlist',
+      'lidarr',
+      'navidrome-playlist',
+      'plex-playlist',
+      'slskd',
+    ])
+    expect(byType.slskd?.config).toEqual({
+      url: 'http://slskd:5030',
+      apiKey: 'sl-key',
+      skipTlsVerify: true,
+      lidarrTargetId: byType.lidarr?.id,
+      lidarrDownloadPath: '/downloads',
+    })
+    expect(byType['navidrome-playlist']?.config).toEqual(subsonic)
+    const raw = JSON.stringify([await db.select().from(users), await db.select().from(targets)])
+    for (const secret of ['jf-key', '"pw"', 'plex-token', 'sl-key'])
+      expect(raw).not.toContain(secret)
+  })
+
   it.each(['connection', 'target', 'completion'])(
     'rolls back every write on %s failure and allows a clean retry',
     async (boundary) => {

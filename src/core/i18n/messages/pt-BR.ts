@@ -293,46 +293,38 @@ export const ptBR = {
     'Sem um provedor de IA, o Digarr encontra artistas parecidos pelas fontes de audição que você conectar em Configurações.',
   'setup.skipAi': 'Pular por enquanto',
   'setup.aiProvider': 'Provedor de IA',
+  'setup.appsTitle': 'Quais aplicativos você usa?',
+  'setup.appsDescription':
+    'Escolha todos os que você usa. Você pode adicionar ou alterar aplicativos depois nas configurações.',
+  'setup.appFound': 'Encontrado em {0}',
+  'setup.connectApp': 'Conectar {0}',
+  'setup.addressHint':
+    'Use um endereço que o Digarr consiga acessar. No Docker, localhost é o próprio contêiner do Digarr, então use o nome do contêiner do aplicativo ou o endereço IP do seu servidor.',
+  'setup.apiKeyWhere': 'Você a encontra no {0}, em {1}.',
+  'setup.plexTokenHelp': 'Como encontrar seu token do Plex',
+  'setup.plexAccountHint': 'Escolha o seu usuário para que o Digarr aprenda com o que você ouve.',
+  'setup.slskdDescription': 'Busca e baixa no Soulseek as músicas aprovadas',
+  'setup.connected': '{0} está conectado.',
+  'setup.continueWithoutTest': 'Continuar sem testar',
   'setup.apiKey': 'Chave de API',
   'setup.back': 'Voltar',
   'setup.baseUrl': 'URL base',
-  'setup.connectEmby': 'Conectar Emby',
-  'setup.connectLidarr': 'Conectar Lidarr',
-  'setup.connectionTestsContinueEmby':
-    'Os testes de conexão ficam disponíveis em Configurações depois da instalação. Continue quando a URL, a chave de API e o ID do usuário estiverem corretos.',
-  'setup.connectionTestsContinueLidarr':
-    'Os testes de conexão ficam disponíveis em Configurações depois da instalação. Continue quando a URL e a chave de API estiverem corretas.',
   'setup.discoveryModeDescription':
     'Organize uma lista pessoal de recomendações. Exporte como JSON, CSV ou M3U.',
   'setup.discoveryOnly': 'Somente descoberta',
   'setup.discoveryOnlyLabel': 'Só descobrir',
-  'setup.embyApiKeyPlaceholder': 'Sua chave API Emby',
-  'setup.embyDescription':
-    'O Emby cuida da sincronização da biblioteca, do sinal de gosto e da exportação de playlists.',
-  'setup.embyModeDescription':
-    'Sincronize sua biblioteca do Emby, use o histórico de audição para entender seu gosto e envie playlists de volta.',
-  'setup.embyUserIdHelp':
-    'Encontrado em Emby Dashboard -> Usuários -> (selecione o usuário). A URL contém o ID do usuário.',
-  'setup.embyUserIdPlaceholder': 'ID de usuário do Emby',
-  'setup.embyUrl': 'URL do Emby',
   'setup.failed': 'Falha na configuração. Tente novamente.',
   'setup.getApiKey': 'Obter chave de API',
-  'setup.howManageMusic': 'Como você gerencia a música?',
   'setup.initialSetup': 'Configuração inicial',
-  'setup.lidarrApiKeyPlaceholder': 'Sua chave de API Lidarr',
-  'setup.lidarrDescription': 'Lidarr gerencia sua biblioteca de músicas e downloads.',
   'setup.lidarrModeDescription':
     'Artistas aprovados são adicionados ao Lidarr para download automático',
-  'setup.lidarrUrl': 'URL Lidarr',
-  'setup.listeningSourcesLater':
-    'Você conectará fontes de audição pessoais posteriormente em Configurações, após fazer login.',
   'setup.mode': 'Modo',
   'setup.model': 'Modelo',
   'setup.modelPlaceholder': 'nome do modelo',
   'setup.openAiCompatibleHint':
     'Funciona com Groq, OpenRouter, LiteLLM, LocalAI e qualquer endpoint compatível com OpenAI. A chave de API é opcional para serviços locais.',
   'setup.personalSourcesAfterSetup':
-    'As fontes pessoais de audição são conectadas por usuário em Configurações após a instalação.',
+    'Conecte o ListenBrainz e outros serviços de escuta nas configurações depois da instalação.',
   'setup.provider': 'Provedor',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -350,10 +342,6 @@ export const ptBR = {
   'setup.modelExample': 'ex.: {0}',
   'setup.stepOf': 'Etapa {0} de {1}',
   'setup.stepComplete': 'Etapa concluída',
-  'setup.subtitle': 'Isso determina como as recomendações aprovadas são tratadas.',
-  'setup.userId': 'ID do usuário',
-  'setup.verifyProviderLater':
-    'Você pode verificar o provedor em Configurações depois da instalação. Continue assim que os detalhes do provedor estiverem preenchidos.',
   'common.importing': 'Importando...',
   'common.language': 'Idioma',
   'common.loading': 'Carregando...',

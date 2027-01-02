@@ -288,14 +288,20 @@ Treat these as untrusted when rendering: the pass-through case is provider-contr
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/api/v1/setup/status` | No | Check if setup is complete |
+| GET | `/api/v1/setup/detect` | Admin | Look for apps under their usual container names. Returns `{ "apps": [{ "id": "plex", "url": "http://plex:32400" }] }` |
 | POST | `/api/v1/setup/complete` | Conditional | Complete initial setup; requires an admin after registration or when a legacy token is configured |
 
 Setup validation rules:
 - AI is optional: omit both `aiProvider` and `aiModel`, or send them together; one without the other returns `400`. Setup without an AI provider requires a signed-in admin (`401` without authentication, `403` without admin access), and discovery then relies on the listening sources connected later
 - Lidarr is optional, but `lidarrUrl` and `lidarrApiKey` must be provided together when used
-- In v2.0.0, Emby is optional, but any nonblank `embyUrl`, `embyApiKey`, or `embyUserId` requires the complete trio. Incomplete Lidarr/Emby groups return `400` before persistence.
-- Anonymous AI-only API bootstrap is allowed only when no users exist and `DIGARR_AUTH_TOKEN` is unset. Once a user exists or a legacy token is configured, setup requires an authenticated admin (`401` without authentication, `403` without admin access). Requested Lidarr/Emby services and setup without AI always require an authenticated admin who still exists. The browser creates or signs into an account before opening the wizard.
-- In v2.0.0, global setup settings, the requested Emby connection, and requested Lidarr/Emby targets commit in one database transaction. `204` means all requested writes succeeded. A persistence failure returns generic `500` problem details with `code: setup.failed`, rolls back the writes, and leaves setup retryable. Completion and caller authorization are rechecked under database locks that serialize user registration and setup completion; concurrent/repeated completion returns `409` rather than creating duplicate targets. External service reachability is not verified by this commit.
+- Every app is optional, but its fields must arrive together: `plexUrl` and `plexToken`; `jellyfinUrl`, `jellyfinApiKey` and `jellyfinUserId`; `embyUrl`, `embyApiKey` and `embyUserId`; `subsonicUrl`, `subsonicUsername` and `subsonicPassword`. `slskdApiKey` needs `slskdUrl`. Incomplete groups return `400` before anything is saved.
+- `plexSectionId` (optional) picks the music library. `plexAccountId` (optional, needs `plexSectionId`) picks the listener and is checked against the Plex server before saving.
+- `slskdLidarrDownloadPath` (optional) links slskd to the Lidarr target and needs both apps in the same request.
+- Media server URLs follow the same [address rules](OPERATIONS.md#media-server-addresses) as in Settings: loopback and tailnet addresses need `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`.
+- `GET /api/v1/setup/detect` only contacts `lidarr:8686`, `plex:32400`, `jellyfin:8096`, `emby:8096`, `navidrome:4533` and `slskd:5030`, and only when the name resolves to a private IPv4 address. It does not scan the network.
+- Signed-in callers can use `POST /api/v1/settings/test/:service` before setup is complete.
+- Anonymous AI-only API bootstrap is allowed only when no users exist and `DIGARR_AUTH_TOKEN` is unset. Once a user exists or a legacy token is configured, setup requires an authenticated admin (`401` without authentication, `403` without admin access). Requested app connections and setup without AI always require an authenticated admin who still exists. The browser creates or signs into an account before opening the wizard.
+- In v2.0.0, global setup settings, the requested app connections, and their targets commit in one database transaction. `204` means all requested writes succeeded. A persistence failure returns generic `500` problem details with `code: setup.failed`, rolls back the writes, and leaves setup retryable. Completion and caller authorization are rechecked under database locks that serialize user registration and setup completion; concurrent/repeated completion returns `409` rather than creating duplicate targets. External service reachability is not verified by this commit.
 - v1.19.0 can discard incomplete Emby fields and return `204` despite failed connection/target writes; register and sign in first, then verify saved connections and targets ([#783](https://github.com/iuliandita/digarr/issues/783)). Environment-based bootstrap is unchanged by this fix.
 - Completing setup does not create a user account. API clients using AI-only bootstrap before registration must still register or sign in before accessing protected routes.
 
@@ -309,6 +315,11 @@ Setup validation rules:
   "embyUrl": "http://emby:8096",
   "embyApiKey": "abc123",
   "embyUserId": "user-1",
+  "plexUrl": "http://plex:32400",
+  "plexToken": "abc123",
+  "slskdUrl": "http://slskd:5030",
+  "slskdApiKey": "abc123",
+  "slskdLidarrDownloadPath": "/downloads",
   "skipTlsVerify": false
 }
 ```

@@ -8,7 +8,7 @@ Restrict first-boot access until the intended admin exists and you have verified
 
 A configured initial admin is created after migrations and before HTTP opens. For an empty database, set both `DIGARR_INITIAL_USERNAME` and `DIGARR_INITIAL_PASSWORD` with a password of at least 12 characters, or leave both unset for manual registration. Partial credentials, a short password, or a bootstrap database failure stop startup without serving requests. Existing users make bootstrap a no-op: these variables do not create another admin, reset a password, or change roles. Keep one app instance per database; a competing first-user write causes this startup attempt to fail rather than silently skip the configured admin.
 
-The browser asks you to create the first account or sign in before opening the setup wizard. Requested Lidarr/Emby setup needs an existing authenticated owner; AI-only API bootstrap retains its existing first-run access rules. Environment-based service setup remains separate and does not delay or suppress initial-admin creation.
+The browser asks you to create the first account or sign in before opening the setup wizard. Connecting apps in the wizard, testing them and looking them up on the Docker network need a signed-in admin; AI-only API bootstrap retains its existing first-run access rules. Environment-based service setup remains separate and does not delay or suppress initial-admin creation.
 
 The first user becomes admin; admins can promote additional users in Settings > Users. Concurrent first-user signups cannot create multiple bootstrap admins. Upgrading does not restore roles removed by older versions; an admin can reassign them after review.
 

@@ -25,7 +25,7 @@ The Compose stacks publish port 3000 on all host interfaces. Restrict access unt
 
 Before starting either stack, copy `.env.example` to `.env`. Set `ALLOWED_ORIGIN` to the exact browser URL, with no trailing slash, and restrict access to this file. The PGlite stack [creates its own encryption key](../../docs/AUTHENTICATION.md#encryption-key). For the PostgreSQL stack, [generate one](../../docs/AUTHENTICATION.md#generate-a-new-encryption-key) and save it as `DIGARR_ENCRYPTION_KEY` in `.env` with a trusted editor. Keep a separate backup of the key. For deliberate plain-HTTP access, also set `DIGARR_ALLOW_INSECURE_COOKIES=true`; HTTPS deployments should leave it false. See [authentication](../../docs/AUTHENTICATION.md#public-origin-and-reverse-proxies).
 
-Open the WebUI and create the first account or sign in before completing the wizard. Requested Lidarr/Emby connections and targets save atomically with setup settings; if saving fails, correct the problem and retry. A successful save does not test external service reachability. Environment-based bootstrap remains separate.
+Open the WebUI and create the first account or sign in before completing the wizard. Pick the apps you run and use Test Connection on each one. Use addresses the container can reach, such as `http://plex:32400` for an app in the same Docker network or your server's IP address; `localhost` is the Digarr container itself. The wizard fills in the address when an app answers under its usual container name in the same network. All chosen apps save together with the setup settings; if saving fails, correct the problem and retry. Environment-based bootstrap remains separate.
 
 ### Embedded PGlite (single container)
 

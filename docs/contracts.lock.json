@@ -205,7 +205,7 @@
         "src/db/queries/recording-artist-cache.ts": "30f8ccf38d6084704bc809d6cd4c38821fcbaaeae11c95906fa057cef94aec31",
         "src/db/queries/sessions.ts": "ae5de14afbd4fe5a8d7315cb1232a785e59a3c0a569c27fc8ccc1de8b4b74ebd",
         "src/db/queries/settings.ts": "86660c18b1c95247e4c16141c77f631c82face72b6e40c31e36655fe7cd1eb26",
-        "src/db/queries/setup.ts": "3dfd9376b0020674c222e481d0546aa5d38cb77ca37a7ad46ab57e3a221785a5",
+        "src/db/queries/setup.ts": "8b86dbc6ab09f646c4985f97a94f8c4dae4817c6a2d72f95f28343a9e1386612",
         "src/db/queries/slskd-jobs.ts": "52944d8ec2333ca370f68c4791f89b628c2a2012804b4ab15da7b94e78738151",
         "src/db/queries/subscriptions.ts": "64f3bb457240921a82ba1de0ed12059a15bb65649e312686a3275ac53a1333f4",
         "src/db/queries/targets.ts": "9cdc79b2dc51f9ff3ce481f0f4b18ae33c3c356475b18f9b39b4b3639e1760dd",
@@ -213,18 +213,14 @@
         "src/db/schema.ts": "dc869f5f50adb65f7943f09a790cde6e068046984a52543f28821e96dadfe80e",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "da518981f3dad2547af2f16a47b9bd5cc0b91a37c2fc08f839c5b09717ff68bb",
+      "digest": "1672833785670532a5e16df865c6fb806da07df4a26c0eac565d9c8aae346f80",
       "review": {
-        "outcome": "docs-updated",
-        "docs": [
-          "docs/runbooks/encryption-key-rotation.md",
-          "docs/guides/switching-backends.md",
-          "docs/OPERATIONS.md"
-        ],
-        "note": "Created key, rotation with it, switching backends, restore on a new install and lost-key recovery are documented.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "First setup now saves the connections and targets of more apps through the same tables and encryption. Backup content, restore and key handling are unchanged.",
         "breaking": "none",
-        "migration": "Upgrade: the first start creates a key for an embedded database without one and encrypts stored credentials. Backup: copy the data volume first; application backups do not contain the key. Rollback: set DIGARR_ENCRYPTION_KEY to the key file content, because older versions do not read the file.",
-        "digest": "da518981f3dad2547af2f16a47b9bd5cc0b91a37c2fc08f839c5b09717ff68bb"
+        "migration": "No schema change. Upgrade needs no steps, a rollback keeps the saved connections and targets readable, and existing backups restore as before.",
+        "digest": "1672833785670532a5e16df865c6fb806da07df4a26c0eac565d9c8aae346f80"
       }
     },
     "configuration": {
@@ -265,29 +261,29 @@
         "src/server/middleware/proxy-auth.ts": "567d9b23a5d2a4caa6ffc5fa2542dd3b4b0127c40a7b33ce3213629292715a82",
         "src/server/middleware/rate-limit.ts": "29d8570e78fb502d52315a647014534cad937508030ddc3b36ebe83f8583235a",
         "src/server/middleware/session-cookie.ts": "19903a25c48e88c78296ffd63da7463f27ef57011dc69090ab3eaf50c13b6eca",
-        "src/server/middleware/setup-guard.ts": "01f0bada266b354aecbac172986940affee6d92d8769de03db20eec02bd9b4ba",
+        "src/server/middleware/setup-guard.ts": "38c49f2760359be02609c6501ec64214d2d51f2b8b92a8ad89ae50d088c6f08c",
         "src/server/routes/admin.ts": "9132cba01310cab3b04c4b75dc71f6900342a4f1020e9bc41b4903f98c3ff89b",
         "src/server/routes/auth.ts": "243c0cc405f066beceeafc2f5de1342c691f16210737b137a1ec9a18084a0910",
         "src/server/routes/oauth-callbacks.ts": "9afe6d6d34017118f84c679dfa82e2ce2ad529bd04a17833ab01aa0ba83ba4e9",
         "src/server/routes/oauth-providers.ts": "620b76597e2fa45306bbe7278eb6a2ffba98d3e1806f82d09aef700cdd2f651f",
         "src/server/routes/oauth.ts": "f368f95cb02d511985dc274c7b67b01de6ecd45e049e93fd02484ed9ec8df0fd",
         "src/server/routes/oidc.ts": "56574e482436139451590cbfe493e9af901ccde4f171d30836893be580ccdb92",
-        "src/server/routes/setup.ts": "f616a984ec22ace42ed0fd80f926458b4e9d19107815d6a9bfdab269e273cdca",
+        "src/server/routes/setup.ts": "36656f03baeb777d2db54ced27417c1977f762c21fcf0dc57cf99fb93cfa7464",
         "src/server/routes/users.ts": "25dafafeb0d2efeba34b0f6a527f2e8ae9958301caa1a3985ac269b1ca78d317",
         "src/server/schemas/admin.ts": "87088ce00c35ef1f6376a29c1d1bdd03b1ebcc938c977b1e54cb411b4d6614b6",
         "src/server/schemas/auth.ts": "6ce26bf22450f17036eaa0c3a9957184e361c76f1671017ac41997acc997e208",
         "src/server/schemas/oauth.ts": "c7d41cd8b3a78b2e5b4f93662e0aadc02820f92903ba2df008f8ca8834e236e5",
-        "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
+        "src/server/schemas/setup.ts": "53542d9f3f40b547b94ad5e28db3bbdc0da3f96d29103df0e8f3c98feb78087a",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "f66d1ade63f9a3a48e530eeb648da83cb186f9a9462a3a3d22875b1da9f1216c",
+      "digest": "a3a311e80e75ad34198e41179a607e196fe866055507cc700140458125919a01",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/AUTHENTICATION.md"],
-        "note": "New encryption key and lost key sections; the admin route only gains the key file path.",
+        "note": "Setup connection tests and app lookup need a signed-in admin before setup is complete; anonymous first runs stay AI-only.",
         "breaking": "none",
         "migration": "",
-        "digest": "f66d1ade63f9a3a48e530eeb648da83cb186f9a9462a3a3d22875b1da9f1216c"
+        "digest": "a3a311e80e75ad34198e41179a607e196fe866055507cc700140458125919a01"
       }
     },
     "api": {
@@ -296,12 +292,13 @@
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
         "src/server/helpers/openapi-doc.ts": "f52a037eb8844731eeff5e69436dba89af7f0f052e51e770cf143bde37bcb3c1",
-        "src/server/helpers/openapi-routes.ts": "3bd3f01a75c9dd5c045310e70d115f9bd327a3f808313ca3e9efd3129f45181e",
+        "src/server/helpers/openapi-routes.ts": "b24fce95bb4c734209e5b8e854c33c1e97efb6715c24611423d2c85daf5f4a86",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
+        "src/server/helpers/plex-account.ts": "8f237722cd5dcafb88287f4b2b499496b0e2865f1c48189abde36b8af0fc40b7",
         "src/server/helpers/preferences.ts": "2e693995349198c8a7d223105d63c78c281c08a163526957881e93bbd2b74510",
-        "src/server/helpers/problem.ts": "850d10b3ead7cfcb6a9dd8b0169bc0c7a6f754b52eb7a953d74d28e43d04e61c",
+        "src/server/helpers/problem.ts": "d202c332e66e29ec5a7cb47ce3fda1254f7bab13bae0a3f7cf7eda46edd29035",
         "src/server/helpers/require-user.ts": "d70b0dabfe1b55c745a00cbb977a7d90662c6d5e56e22ec8d84823d377ed8583",
         "src/server/index.ts": "6246d28322939eb162d7d361dc643b33623ea53f3e1ff470b43941d60ae56d7d",
         "src/server/locale.ts": "2e52932685cf6fc9d626849248ae7eb3364d10566f7c969e20e0edd8a51a755c",
@@ -329,7 +326,7 @@
         "src/server/routes/playlists.ts": "ec42d35f636cbc59ce550452306047fe79b9fd300cde47abd5693dfb0bea7025",
         "src/server/routes/recommendations.ts": "ca0bed1f64a888f9b745e0a4786ca4bd57aac3b6094ae43eea6ddf51f77e6710",
         "src/server/routes/search.ts": "4934618d01043c54769426776922d3472a79a6ddfdbc462b9b92aff5283898e6",
-        "src/server/routes/settings.ts": "b57c3c451a481dc2c9db983324d3ad9cfcd76281a5eecf93eacf9ec13dca3181",
+        "src/server/routes/settings.ts": "9e45f174bfd6cbd7fa2b4c7b2ca83bcc1d78dfbb7e2159d8a3c94acf1f3732d2",
         "src/server/routes/slskd.ts": "16b9650783850962225799dd25cf312f6e0fe36cf2880e80149bf5be9aa05e88",
         "src/server/routes/subscriptions.ts": "e561663707e2bc0112e38eb322a24f9d5fe23eca62eccf89e565082e0c0cf120",
         "src/server/routes/targets.ts": "b3682f7c1d2166ee234af764b65537100d1be73c66364cdec4b63c6ac4824c0d",
@@ -356,14 +353,14 @@
         "src/server/static.ts": "43e5cf2902ebb6cab0eebd8f0858c0248b490026a7ba1d9c59d6beb96562db95",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "e7a2abd7355482d10abc361d654e27529d81822a69d51e2e6b8787220d55bf30",
+      "digest": "3f0a77e8fa5535ee80f2e7ba668d694922ad0257c1b7bda75147b7de6310ccdc",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/API.md"],
-        "note": "backup/last now returns encryptionKeyFile.",
+        "note": "Documented GET /setup/detect, the new setup fields for Plex, Jellyfin, Subsonic and slskd, and connection tests before setup. Existing fields are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "e7a2abd7355482d10abc361d654e27529d81822a69d51e2e6b8787220d55bf30"
+        "digest": "3f0a77e8fa5535ee80f2e7ba668d694922ad0257c1b7bda75147b7de6310ccdc"
       }
     },
     "interface": {
@@ -374,28 +371,28 @@
         "public/theme-init.js": "3bfcc4d824b970658531580ecabe21007196f596a7e6b5b568c22e586767e8f0",
         "spotify-embed-bridge.html": "8b5dcf38aa1bea0cf155cc1a2d705776e9def3aa719424d8f8f0f61748ded443",
         "src/core/i18n/locales.ts": "897165c00a1ba9e1b95224f94453841e9194f4ddc5e0b6c83239f85f8a32a727",
-        "src/core/i18n/messages/de.ts": "d44048d3a7e4399f7d5440e334e178ce44206f7eb9783f2de8f78fc97254785b",
-        "src/core/i18n/messages/en.ts": "5a7b3f8d53c58accf3acde27999ef87ec5f7eb6b67e1acc07b0843e6c2045570",
-        "src/core/i18n/messages/es.ts": "5981c16d3fb10ef16349e0f6be7ec411cdfcba934afa494709ba1ca69bc3e03d",
-        "src/core/i18n/messages/fr.ts": "43cf8f51c7dada151f6b5fb1bf7988c0c14eaafbb8febf8d55db0443c09ea47b",
+        "src/core/i18n/messages/de.ts": "54aa4a9e435a5246c8a43eba3c5b7b3e1648200ca6e0729fd1faf1b4923437ac",
+        "src/core/i18n/messages/en.ts": "894fb4fe0d4e9bc8fa1381b4fd885b16eaea4aae1b7e8b157420581ff44821d4",
+        "src/core/i18n/messages/es.ts": "0d28242efd618796a75fca9b962cf0fc601e0a6a7dc96fa74e83f2bd41f905a6",
+        "src/core/i18n/messages/fr.ts": "458bdced1c98c6de3de1b6380bd8a3d3134a6a15d54b6f1458cfd00aab111682",
         "src/core/i18n/messages/index.ts": "5695f25bdf4e5ffeb5a37d37667a36a0b5517a9f721322856efd950738e6615f",
-        "src/core/i18n/messages/it.ts": "98debfa5cc47c1b46edc2ce99da8e045dcde6196dbc68f87523741bfcdac7298",
-        "src/core/i18n/messages/ja.ts": "7bd9406b468a3e9c285069c897bcd5fa4733f3b46b721258df42db765be05b6d",
-        "src/core/i18n/messages/ko.ts": "9481e59f94b8c62f8ad14c14e6dff067879d631046eeeba7226601e71b9ef7fb",
-        "src/core/i18n/messages/nl.ts": "a5d924d061abbf6e5643e862bca239847a275a881eb333524f98a61b5d36f6c0",
-        "src/core/i18n/messages/pl.ts": "96e09563c482eaef5987b926c6f9ccc712b5202518a04815a264f594214fa46f",
-        "src/core/i18n/messages/pt-BR.ts": "1ec7461498253a1f0439c045061d8e43acfded242a2531fa7220cbd3292e8361",
-        "src/core/i18n/messages/ro.ts": "3983254e32c249d977a11bd48a1bf5f9ba1b775bd9579fbbd84f41a909e557b8",
-        "src/core/i18n/messages/ru.ts": "f5edaf49d63ec1a917055ac82cb59925cdb55ef342b5b486c9f1dd753f2de609",
-        "src/core/i18n/messages/source-lock.json": "0351696ab0e8e273534927bfc2e1ec128c0223441572b6f4215655edf3302472",
-        "src/core/i18n/messages/tr.ts": "353db6ab5c879d1fe0b45c12a4b789d64f24d5d60aad10c9424d96a6fcd5f553",
+        "src/core/i18n/messages/it.ts": "61be7ec45a2c2f14280f5320c238ce65f9d8a92f4be0c8d5b1833533725e9b8a",
+        "src/core/i18n/messages/ja.ts": "27c28e40cabb984b3efc2bfd2822e6cfa7cac4334d60a37e9ca7272eca7bcef8",
+        "src/core/i18n/messages/ko.ts": "d313658918a13f89b12c43b17b0fae0ce2d6545541bafc4cdb7a60e04a57b35f",
+        "src/core/i18n/messages/nl.ts": "e0f5d899480aa05456a105abfd7ce01838ea9d50cfcf24ce8305ed59a5dff992",
+        "src/core/i18n/messages/pl.ts": "f15a052e264e97fdde0d708ef5be3bc62521a87b84759e11a615c50dc18c8820",
+        "src/core/i18n/messages/pt-BR.ts": "3b6704aafd15225ac0c376372d2eb9f328d620590efc6422d2b6e45e2bac9a0c",
+        "src/core/i18n/messages/ro.ts": "26c0a0d5cbfc8a217176ebc8a3cc5168e63e9e73ef9bb0d6bc081b8168f74c9c",
+        "src/core/i18n/messages/ru.ts": "2c8494bebaea3069f1661682959e4160391521e067c50ba02a88bd543babf1e3",
+        "src/core/i18n/messages/source-lock.json": "4254a43cbc6620592f24cf13dbfe76a7c2071f8630cd7cb4604977446c67ae69",
+        "src/core/i18n/messages/tr.ts": "88e388bac026afa6aaef6ff3b3426133bd4d7f6507afb98055aca96b7f8d4fe0",
         "src/core/i18n/messages/types.ts": "c718007b119a617d179556aae299d41aa2d2bccf49b99847d93ec24a68d71052",
-        "src/core/i18n/messages/uk.ts": "5eaef0c438d51fe57b004cb139f3536b96fc02db7b0cbc049e996950a36717e4",
-        "src/core/i18n/messages/zh-CN.ts": "97bd0241e43cd2d652c9dc41ce34eb1b39809dceeec98d5d554580e23b3a7fac",
+        "src/core/i18n/messages/uk.ts": "e8e9edf1e4091a316798f71ee4d439ec4807614c7deabc49a4c990a2ef0ce76d",
+        "src/core/i18n/messages/zh-CN.ts": "eb39714781982bb3901d0291808eefe02ddfd854ad34ab6cef49e1575961b9c4",
         "src/core/i18n/prompt-locale.ts": "9fb5643f128f2ee1a0f3c094704a40844b2d2d6e4912a9a501650daa522efe04",
         "src/core/i18n/protected-terms.ts": "c928060ab4cff4481d45da6a900194da8fedc1380efdfd9d4a22712393bbaf0a",
         "src/core/i18n/translator.ts": "37a576b6327c38d0c652d1504b574bc98ddfa2b4b774df4210a426dba330809f",
-        "src/web/App.tsx": "c2336d86de2f6f7242ff416c2e0ea22638407983b06030dae3a25f03fb5ace07",
+        "src/web/App.tsx": "620b3f15a1c83855579a6cb378a612b5e5f00de89b30e9b0b3129a74b17950e6",
         "src/web/components/admin/administration-tab.tsx": "6af6a3773aa3d669a89a520aa636eb185ec86d8bbabaafda66f6609e58092fa7",
         "src/web/components/admin/backup-section.tsx": "1a8291e3d3f08fd0a89f52a1ee4b8b1ce156750db302ca2591f608e9595617cd",
         "src/web/components/admin/hygiene-section.tsx": "a02f8318469d01b51202b9537a5d40f7694496824cedb1a42f9bd294e8fd9b28",
@@ -503,7 +500,7 @@
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
         "src/web/hooks/use-swipe.ts": "d17f0c75cd42e8d91e31585bcf7d3ed9e5fbe939093a030d25cf2ce41adef250",
         "src/web/index.css": "3a28e9600a1c4aad2cb61ac84d22e748eddc60d610b840ddddf36aa5e9bd607b",
-        "src/web/lib/api.ts": "4e7812adc7bf392d897ae17eb75bb7bfaf61f30c12363f4f67567027268caa1f",
+        "src/web/lib/api.ts": "4429ed45541bd554d047c72df50d9244ed7c6f0dfdf40e6156f19dfea48c2924",
         "src/web/lib/apple-music.ts": "95f57c9fdf0f3499cbdeaa55766e62e205147cf12c608fdaa2be527dd15a194d",
         "src/web/lib/approval.ts": "0c9308835f714b2815ccde73e6a0286037b6d0ea65dfd3778738e81736f04f14",
         "src/web/lib/constants.ts": "caf03680f9edcca8f43ae1c6201e34a73c4a7a9f4a8a74f3c291eb043d7ef928",
@@ -558,20 +555,21 @@
         "src/web/pages/settings/tabs.ts": "bea4ef7cb8d997b8d8cdc739cae8174d50ca6ebcf742dcb007d0b79eba723c71",
         "src/web/pages/settings/targets-tab.tsx": "c878e09e56a70367bfb4feff36eb0dbc3be224d0bfdb1287bf1da84438e98336",
         "src/web/pages/settings/types.ts": "6b07e12500059bc255a1a9e856eae24f21f230617d72beb0d5b9eae31599d5d7",
-        "src/web/pages/setup.tsx": "2519621c0ff72ad190e0124c51b1ed5509ec7cc5d458be88ad29790902d3c3d4",
+        "src/web/pages/setup-apps.tsx": "5e028c71050ec8f8de08f90427abee33d08f2593707957ebe1d22598e85f6227",
+        "src/web/pages/setup.tsx": "3d9da5ce197eac30128b077e8e7cb430b049c08528cbc5a0175f861408546455",
         "src/web/pages/subscriptions.tsx": "818e0f05d1e1c0700c87584e90b458be136302021a540811f3a02b1a5b513512",
         "src/web/pages/user-management.tsx": "719f863b2bedcf1c638a2878c820d756b56994af9aadbd83eb90134c5102d6d1",
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "b226e347f463a161ec05847bb993002855d303ce8bfd9fcadfe8e9faf25b3b53",
+      "digest": "e54ff9a6e2509acf61657951f8de0273319dfc7d1cccce34a4ae16a9362982d5",
       "review": {
         "outcome": "docs-updated",
         "docs": ["README.md"],
-        "note": "Backup section shows the key file path in all 15 locales; the README links the encryption key section.",
+        "note": "The wizard starts with the apps people run and tests each connection; the README describes the new steps.",
         "breaking": "none",
         "migration": "",
-        "digest": "b226e347f463a161ec05847bb993002855d303ce8bfd9fcadfe8e9faf25b3b53"
+        "digest": "e54ff9a6e2509acf61657951f8de0273319dfc7d1cccce34a4ae16a9362982d5"
       }
     },
     "features": {
@@ -619,6 +617,7 @@
         "src/core/csv/cell-safe.ts": "b34c618e51e5101fec2c3789e2178c85c893eef177a29571230750a87e416570",
         "src/core/dashboard-layout.ts": "e73ed9cf913a0cda8dcfd80610605fbe232026d9d1f04f82a8a09bfa024c6dd1",
         "src/core/db-errors.ts": "07b0d025afc00f8f39ab14ed46e133d49299eb6039016107cad01abbd61f1acc",
+        "src/core/detect-apps.ts": "5e2e39a6407a467935e2fb2c3c7855a1460b2d8e3509915dd96eacd0b48315ec",
         "src/core/discovery-modes/availability.ts": "7e78cee14367ae43dad6abc82cf9a7f977159144a0db2bb49d90bae8f6074ac1",
         "src/core/discovery-modes/candidates.ts": "c34f1f654fe8fc5ee655a427d01d5ed8a70454b1b2c766616d52dcc895d07dd9",
         "src/core/discovery-modes/executor.ts": "47b7ea82a4b32c3f44fc89d12e05292ee065b295a507e69ead899710633fe577",
@@ -809,14 +808,14 @@
         "src/index.ts": "51bef2782bc227f82f4a6fc9ed3ad9b42701d7b0d886d39f1c1e73625de68633",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "b687c82ad718d574b7df5da841a84cda9ac0489af21fbc3b3fc62da09378eb58",
+      "digest": "46a639d68043cb6899c3ac1d63cfd1ba1e676c8c67bc271edc32d0ef0b15ede4",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/ARCHITECTURE.md"],
-        "note": "Boot order now loads or creates the encryption key.",
+        "docs": ["docs/API.md"],
+        "note": "New lookup of apps under their usual container names; the API docs list exactly which names it contacts.",
         "breaking": "none",
         "migration": "",
-        "digest": "b687c82ad718d574b7df5da841a84cda9ac0489af21fbc3b3fc62da09378eb58"
+        "digest": "46a639d68043cb6899c3ac1d63cfd1ba1e676c8c67bc271edc32d0ef0b15ede4"
       }
     },
     "deployment": {
@@ -921,7 +920,7 @@
         "scripts/dev-teardown.sh": "fccd737572ab5cfd4564bf12402148a04cd5b867abcb84bfb7e919b54e991b44",
         "scripts/evals/assert-recommendations.ts": "4f83d638e1cd88601efd3e600cec703b5a47aed68606658e004888d2b9f3cd94",
         "scripts/evals/recommendation-quality.ts": "060eb060317709ef7dedbb24b62c0cb69df06c0bf9d2924da112e172fdaf4cdd",
-        "scripts/i18n-check.ts": "c0a0f88eb44bae1aa3fbb90b5855ad5ae899d99d3f4d55d6d7de36889ab0b468",
+        "scripts/i18n-check.ts": "df75afeb41c93f819797b9815fe605f51b8b39318b56f7534e771facc911b6ec",
         "scripts/i18n-machine-translate.ts": "fc2551b0deca5e789b2afb6cdb1864042789dae66869e582a7af992a8043f592",
         "scripts/i18n-source-lock.ts": "4c4e956bca944562784aee5bba959c0cc9c21537e85e42af9c1b99d7b6cb74c6",
         "scripts/i18n-spell.ts": "1477e836997708feebe0314ca48b57238f19b15552b394d50f053f08c9916037",
@@ -937,14 +936,14 @@
         "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731",
         "scripts/sync-dockerhub.ts": "3f84b393ca9e72b90f93a6e495e8a517825c09b750d5306f561b0a677c8f8496"
       },
-      "digest": "e0028b4bc2940aee8ccdcd56c4b7e103e4f479248ce848d85f81c7b6852fbafd",
+      "digest": "33f33be416e5f01453de5fc0877fc44ec4ef62bed12d9443c735062e8b333837",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Only adds the recovery script to the data-recovery domain.",
+        "note": "Only removes translation exceptions for deleted setup labels.",
         "breaking": "none",
         "migration": "",
-        "digest": "e0028b4bc2940aee8ccdcd56c4b7e103e4f479248ce848d85f81c7b6852fbafd"
+        "digest": "33f33be416e5f01453de5fc0877fc44ec4ef62bed12d9443c735062e8b333837"
       }
     }
   }

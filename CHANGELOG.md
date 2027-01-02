@@ -13,6 +13,7 @@ If you use the embedded database and never set `DIGARR_ENCRYPTION_KEY`, this ver
 ### Added
 
 - Digarr creates its own encryption key with the embedded database, so the quick start is now one `docker run` command without OpenSSL or an extra file. Settings > System shows where the key is saved, because backups do not include it.
+- The setup wizard now starts with the apps you run: Lidarr, Plex, Jellyfin, Emby, Navidrome or another Subsonic server, and slskd. Pick as many as you use, test each connection (and the AI provider) before you save, and Digarr sets up library sync, playlist export and downloads for all of them in one go. If an app runs in the same Docker network under its usual container name, the wizard fills in the address.
 - A recovery command for a [lost encryption key](docs/AUTHENTICATION.md#lost-encryption-key). It removes only the saved credentials that can no longer be read, so Digarr starts again with everything else in place.
 
 ### Fixed

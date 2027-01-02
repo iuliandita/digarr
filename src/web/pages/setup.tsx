@@ -1,36 +1,30 @@
-import { Compass, MonitorPlay } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Field } from '../components/field'
 import { LanguageSwitcher } from '../components/language-switcher'
 import { Logo } from '../components/logo'
 import { Button } from '../components/ui/button'
-import { Disclosure } from '../components/ui/disclosure'
 import { Input } from '../components/ui/input'
 import { Select } from '../components/ui/select'
-import { ApiError, completeSetup } from '../lib/api'
+import { ApiError, completeSetup, detectSetupApps, testService } from '../lib/api'
 import { useI18n } from '../lib/i18n'
+import {
+  type AppId,
+  type AppValues,
+  appConfig,
+  SETUP_APPS,
+  StepApp,
+  StepApps,
+  TestAndContinue,
+} from './setup-apps'
 
-type FormState = {
-  lidarr: { url: string; apiKey: string; skipTlsVerify: boolean }
-  emby: { url: string; apiKey: string; userId: string }
-  ai: { provider: string; model: string; apiKey: string; baseUrl: string }
-}
-
-type SetupMode = 'lidarr' | 'emby' | 'discover'
-
-function MissingFields({ labels }: { labels: string[] }) {
-  const { t } = useI18n()
-  if (labels.length === 0) return null
-  return (
-    <p className="text-xs text-muted" aria-live="polite">
-      {t('setup.continueRequires').replace('{0}', labels.join(', '))}
-    </p>
-  )
-}
+type AiForm = { provider: string; model: string; apiKey: string; baseUrl: string }
 
 function StepIndicator({ current, total }: { current: number; total: number }) {
   const { t } = useI18n()
+  // Up to nine steps have to fit on a phone.
+  const connectorWidth = total < 6 ? 'w-12' : 'w-1 sm:w-3'
   return (
     <div className="flex items-center justify-center gap-0 mb-8">
       {Array.from({ length: total }, (_, i) => {
@@ -71,211 +65,11 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
               )}
             </div>
             {i < total - 1 && (
-              <div className={['h-px w-12', done ? 'bg-approve' : 'bg-border'].join(' ')} />
+              <div className={`h-px ${connectorWidth} ${done ? 'bg-approve' : 'bg-border'}`} />
             )}
           </div>
         )
       })}
-    </div>
-  )
-}
-
-function StepMode({
-  mode,
-  onSelect,
-}: {
-  mode: SetupMode | null
-  onSelect: (m: SetupMode) => void
-}) {
-  const { t } = useI18n()
-  return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold text-text">{t('setup.howManageMusic')}</h2>
-        <p className="text-sm text-muted mt-1">{t('setup.subtitle')}</p>
-      </div>
-      <div className="space-y-3">
-        <button
-          type="button"
-          onClick={() => onSelect('lidarr')}
-          className={[
-            'w-full text-left rounded-lg border p-4 transition-colors',
-            mode === 'lidarr'
-              ? 'border-accent bg-accent/10'
-              : 'border-border bg-surface hover:border-accent/50',
-          ].join(' ')}
-        >
-          <div className="flex items-center gap-3">
-            <img src="/icons/lidarr.png" alt="" className="w-8 h-8" />
-            <div>
-              <span className="text-sm font-medium text-text">Lidarr</span>
-              <p className="text-xs text-muted mt-0.5">{t('setup.lidarrModeDescription')}</p>
-            </div>
-          </div>
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelect('emby')}
-          className={[
-            'w-full text-left rounded-lg border p-4 transition-colors',
-            mode === 'emby'
-              ? 'border-accent bg-accent/10'
-              : 'border-border bg-surface hover:border-accent/50',
-          ].join(' ')}
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
-              <MonitorPlay size={18} className="text-accent-text" />
-            </div>
-            <div>
-              <span className="text-sm font-medium text-text">Emby</span>
-              <p className="text-xs text-muted mt-0.5">{t('setup.embyModeDescription')}</p>
-            </div>
-          </div>
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelect('discover')}
-          className={[
-            'w-full text-left rounded-lg border p-4 transition-colors',
-            mode === 'discover'
-              ? 'border-accent bg-accent/10'
-              : 'border-border bg-surface hover:border-accent/50',
-          ].join(' ')}
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
-              <Compass size={18} className="text-accent-text" />
-            </div>
-            <div>
-              <span className="text-sm font-medium text-text">{t('setup.discoveryOnlyLabel')}</span>
-              <p className="text-xs text-muted mt-0.5">{t('setup.discoveryModeDescription')}</p>
-            </div>
-          </div>
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function StepLidarr({
-  form,
-  onFormChange,
-  onContinue,
-}: {
-  form: FormState['lidarr']
-  onFormChange: (v: FormState['lidarr']) => void
-  onContinue: () => void
-}) {
-  const { t } = useI18n()
-  return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold text-text">{t('setup.connectLidarr')}</h2>
-        <p className="text-sm text-muted mt-1">{t('setup.lidarrDescription')}</p>
-      </div>
-      <Field label={t('setup.lidarrUrl')} id="lidarr-url">
-        <Input
-          id="lidarr-url"
-          type="url"
-          placeholder="http://localhost:8686"
-          value={form.url}
-          onChange={(e) => onFormChange({ ...form, url: e.target.value })}
-        />
-      </Field>
-      <Field label={t('setup.apiKey')} id="lidarr-apikey">
-        <Input
-          id="lidarr-apikey"
-          type="password"
-          placeholder={t('setup.lidarrApiKeyPlaceholder')}
-          value={form.apiKey}
-          onChange={(e) => onFormChange({ ...form, apiKey: e.target.value })}
-        />
-      </Field>
-      <Disclosure title={t('settings.advancedSettings')} defaultOpen={form.skipTlsVerify}>
-        <label className="flex items-center gap-2 text-sm text-muted cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.skipTlsVerify}
-            onChange={(e) => onFormChange({ ...form, skipTlsVerify: e.target.checked })}
-            className="rounded border-border"
-          />
-          {t('setup.skipTlsVerification')}
-        </label>
-        <p className="mt-2 text-xs text-warning">{t('setup.skipTlsVerificationHint')}</p>
-      </Disclosure>
-      <p className="text-xs text-muted">{t('setup.connectionTestsContinueLidarr')}</p>
-      <Button onClick={onContinue} disabled={!form.url || !form.apiKey} className="w-full">
-        {t('common.continue')}
-      </Button>
-      <MissingFields
-        labels={[
-          ...(form.url ? [] : [t('setup.lidarrUrl')]),
-          ...(form.apiKey ? [] : [t('setup.apiKey')]),
-        ]}
-      />
-    </div>
-  )
-}
-
-function StepEmby({
-  form,
-  onFormChange,
-  onContinue,
-}: {
-  form: FormState['emby']
-  onFormChange: (v: FormState['emby']) => void
-  onContinue: () => void
-}) {
-  const { t } = useI18n()
-  return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold text-text">{t('setup.connectEmby')}</h2>
-        <p className="text-sm text-muted mt-1">{t('setup.embyDescription')}</p>
-      </div>
-      <Field label={t('setup.embyUrl')} id="emby-url">
-        <Input
-          id="emby-url"
-          type="url"
-          placeholder="http://localhost:8096"
-          value={form.url}
-          onChange={(e) => onFormChange({ ...form, url: e.target.value })}
-        />
-      </Field>
-      <Field label={t('setup.apiKey')} id="emby-apikey">
-        <Input
-          id="emby-apikey"
-          type="password"
-          placeholder={t('setup.embyApiKeyPlaceholder')}
-          value={form.apiKey}
-          onChange={(e) => onFormChange({ ...form, apiKey: e.target.value })}
-        />
-      </Field>
-      <Field label={t('setup.userId')} id="emby-userid">
-        <Input
-          id="emby-userid"
-          placeholder={t('setup.embyUserIdPlaceholder')}
-          value={form.userId}
-          onChange={(e) => onFormChange({ ...form, userId: e.target.value })}
-        />
-        <p className="text-xs text-muted mt-1">{t('setup.embyUserIdHelp')}</p>
-      </Field>
-      <p className="text-xs text-muted">{t('setup.connectionTestsContinueEmby')}</p>
-      <Button
-        onClick={onContinue}
-        disabled={!form.url || !form.apiKey || !form.userId}
-        className="w-full"
-      >
-        {t('common.continue')}
-      </Button>
-      <MissingFields
-        labels={[
-          ...(form.url ? [] : [t('setup.embyUrl')]),
-          ...(form.apiKey ? [] : [t('setup.apiKey')]),
-          ...(form.userId ? [] : [t('setup.userId')]),
-        ]}
-      />
     </div>
   )
 }
@@ -286,8 +80,8 @@ function StepAi({
   onContinue,
   onSkip,
 }: {
-  form: FormState['ai']
-  onFormChange: (v: FormState['ai']) => void
+  form: AiForm
+  onFormChange: (v: AiForm) => void
   onContinue: () => void
   onSkip: () => void
 }) {
@@ -333,7 +127,6 @@ function StepAi({
       <div>
         <h2 className="text-xl font-semibold text-text">{t('setup.aiProvider')}</h2>
         <p className="text-sm text-muted mt-1">{t('setup.aiDescription')}</p>
-        <p className="text-xs text-muted mt-2">{t('setup.listeningSourcesLater')}</p>
       </div>
       <Field label={t('setup.provider')} id="ai-provider">
         <Select
@@ -416,20 +209,23 @@ function StepAi({
           />
         </Field>
       )}
-      <p className="text-xs text-muted">{t('setup.verifyProviderLater')}</p>
-      <Button
-        onClick={onContinue}
-        disabled={!form.model || (needsApiKey && !form.apiKey) || (needsBaseUrl && !form.baseUrl)}
-        className="w-full"
-      >
-        {t('common.continue')}
-      </Button>
-      <MissingFields
-        labels={[
+      <TestAndContinue
+        name={providerLabel(form.provider, t)}
+        values={form}
+        missing={[
           ...(form.model ? [] : [t('setup.model')]),
           ...(needsApiKey && !form.apiKey ? [t('setup.apiKey')] : []),
           ...(needsBaseUrl && !form.baseUrl ? [t('setup.baseUrl')] : []),
         ]}
+        onTest={() =>
+          testService('ai', {
+            provider: form.provider,
+            model: form.model,
+            ...(needsApiKey || apiKeyOptional ? { apiKey: form.apiKey } : {}),
+            ...(needsBaseUrl ? { baseUrl: form.baseUrl } : {}),
+          })
+        }
+        onContinue={onContinue}
       />
       <Button variant="ghost" onClick={onSkip} className="w-full">
         {t('setup.skipAi')}
@@ -453,32 +249,31 @@ function providerLabel(provider: string, t: ReturnType<typeof useI18n>['t']): st
 }
 
 function StepDone({
-  form,
-  mode,
+  apps,
+  appValues,
+  ai,
   aiSkipped,
   onStart,
   starting,
 }: {
-  form: FormState
-  mode: SetupMode
+  apps: AppId[]
+  appValues: Partial<Record<AppId, AppValues>>
+  ai: AiForm
   aiSkipped: boolean
   onStart: () => void
   starting: boolean
 }) {
   const { t } = useI18n()
-  const rows: { label: string; value: string }[] = []
-  if (mode === 'lidarr') {
-    rows.push({ label: 'Lidarr', value: form.lidarr.url })
-  } else if (mode === 'emby') {
-    rows.push({ label: 'Emby', value: form.emby.url })
-  } else {
-    rows.push({ label: t('setup.mode'), value: t('setup.discoveryOnly') })
-  }
+  const rows = SETUP_APPS.filter((app) => apps.includes(app.id)).map((app) => ({
+    label: app.name,
+    value: appValues[app.id]?.url ?? '',
+  }))
+  if (rows.length === 0) rows.push({ label: t('setup.mode'), value: t('setup.discoveryOnly') })
   rows.push({
     label: t('setup.aiProvider'),
     value: aiSkipped
       ? t('setup.aiNotConfigured')
-      : `${providerLabel(form.ai.provider, t)}${form.ai.model ? ` / ${form.ai.model}` : ''}`,
+      : `${providerLabel(ai.provider, t)}${ai.model ? ` / ${ai.model}` : ''}`,
   })
 
   return (
@@ -490,9 +285,11 @@ function StepDone({
       </div>
       <div className="rounded-lg border border-border bg-surface divide-y divide-border">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between px-4 py-3">
+          <div key={row.label} className="flex items-center justify-between gap-4 px-4 py-3">
             <span className="text-sm text-muted">{row.label}</span>
-            <span className="text-sm text-text font-medium">{row.value}</span>
+            <span className="min-w-0 break-all text-right text-sm text-text font-medium">
+              {row.value}
+            </span>
           </div>
         ))}
       </div>
@@ -503,47 +300,61 @@ function StepDone({
   )
 }
 
-const DEFAULT_FORM: FormState = {
-  lidarr: { url: '', apiKey: '', skipTlsVerify: false },
-  emby: { url: '', apiKey: '', userId: '' },
-  ai: { provider: 'anthropic', model: '', apiKey: '', baseUrl: '' },
-}
-
 export function SetupWizard({ onComplete }: { onComplete: () => void }) {
   const { locale, setLocale, t } = useI18n()
   const [step, setStep] = useState(1)
-  const [mode, setMode] = useState<SetupMode | null>(null)
-  const [form, setForm] = useState<FormState>(DEFAULT_FORM)
+  const [selected, setSelected] = useState<AppId[]>([])
+  const [appValues, setAppValues] = useState<Partial<Record<AppId, AppValues>>>({})
+  const [skipTlsVerify, setSkipTlsVerify] = useState(false)
+  const [ai, setAi] = useState<AiForm>({
+    provider: 'anthropic',
+    model: '',
+    apiKey: '',
+    baseUrl: '',
+  })
   const [starting, setStarting] = useState(false)
   const [aiSkipped, setAiSkipped] = useState(false)
+  // Only prefills addresses, so a failed lookup needs no message.
+  const { data: detection } = useQuery({
+    queryKey: ['setup-detect'],
+    queryFn: detectSetupApps,
+    retry: false,
+    staleTime: Number.POSITIVE_INFINITY,
+  })
+  const detected: Partial<Record<AppId, string>> = Object.fromEntries(
+    (detection?.apps ?? []).map((app) => [app.id, app.url]),
+  )
 
-  const hasServiceStep = mode === 'lidarr' || mode === 'emby'
-  const totalSteps = hasServiceStep ? 4 : 3
-  const aiStep = hasServiceStep ? 3 : 2
-  const doneStep = hasServiceStep ? 4 : 3
+  // Steps follow the order of the list, not the order of the clicks.
+  const apps = SETUP_APPS.map((app) => app.id).filter((id) => selected.includes(id))
+  const aiStep = apps.length + 2
+  const doneStep = aiStep + 1
+  const currentApp = apps[step - 2]
+
+  function startApps() {
+    setAppValues((previous) => {
+      const next = { ...previous }
+      for (const id of apps) {
+        next[id] = { ...previous[id], url: previous[id]?.url || detected[id] || '' }
+      }
+      return next
+    })
+    setStep(2)
+  }
 
   async function handleStart() {
     setStarting(true)
     const config: Record<string, unknown> = aiSkipped
       ? {}
       : {
-          aiProvider: form.ai.provider,
-          aiModel: form.ai.model,
-          aiApiKey: form.ai.apiKey || null,
-          aiBaseUrl: form.ai.baseUrl || null,
+          aiProvider: ai.provider,
+          aiModel: ai.model,
+          aiApiKey: ai.apiKey || null,
+          aiBaseUrl: ai.baseUrl || null,
         }
-    // Only include Lidarr config if mode is lidarr
-    if (mode === 'lidarr') {
-      config.lidarrUrl = form.lidarr.url
-      config.lidarrApiKey = form.lidarr.apiKey
-      config.skipTlsVerify = form.lidarr.skipTlsVerify
-    }
-    // Only include Emby config if mode is emby
-    if (mode === 'emby') {
-      config.embyUrl = form.emby.url
-      config.embyApiKey = form.emby.apiKey
-      config.embyUserId = form.emby.userId
-    }
+    for (const id of apps) Object.assign(config, appConfig(id, appValues[id] ?? {}))
+    if (!apps.includes('lidarr')) delete config.slskdLidarrDownloadPath
+    if (apps.some((id) => id !== 'plex')) config.skipTlsVerify = skipTlsVerify
     try {
       await completeSetup(config)
       onComplete()
@@ -553,7 +364,9 @@ export function SetupWizard({ onComplete }: { onComplete: () => void }) {
       // the translated/server message; the missing-fields list adds detail.
       if (err instanceof ApiError) {
         const fields = (err.data as { fields?: string[] } | null)?.fields
-        toast.error(fields?.length ? `${err.message}: ${fields.join(', ')}` : err.message)
+        const detail = (err.data as { detail?: string } | null)?.detail
+        const reason = fields?.length ? fields.join(', ') : detail
+        toast.error(reason && reason !== err.message ? `${err.message}: ${reason}` : err.message)
       } else {
         toast.error(t('setup.failed'))
       }
@@ -570,36 +383,43 @@ export function SetupWizard({ onComplete }: { onComplete: () => void }) {
           <p className="text-muted text-sm mt-1">{t('setup.initialSetup')}</p>
         </div>
 
-        <StepIndicator current={step} total={totalSteps} />
+        <StepIndicator current={step} total={doneStep} />
 
         <div className="rounded-lg border border-border bg-surface p-6">
           {step === 1 && (
-            <StepMode
-              mode={mode}
-              onSelect={(m) => {
-                setMode(m)
+            <StepApps
+              selected={selected}
+              detected={detected}
+              onToggle={(id) =>
+                setSelected((ids) =>
+                  ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id],
+                )
+              }
+              onContinue={startApps}
+              onDiscoverOnly={() => {
+                setSelected([])
                 setStep(2)
               }}
             />
           )}
-          {step === 2 && mode === 'lidarr' && (
-            <StepLidarr
-              form={form.lidarr}
-              onFormChange={(v) => setForm((f) => ({ ...f, lidarr: v }))}
-              onContinue={() => setStep(aiStep)}
-            />
-          )}
-          {step === 2 && mode === 'emby' && (
-            <StepEmby
-              form={form.emby}
-              onFormChange={(v) => setForm((f) => ({ ...f, emby: v }))}
-              onContinue={() => setStep(aiStep)}
+          {step > 1 && currentApp && (
+            <StepApp
+              key={currentApp}
+              id={currentApp}
+              values={appValues[currentApp] ?? {}}
+              lidarr={apps.includes('lidarr') ? appValues.lidarr : undefined}
+              skipTlsVerify={skipTlsVerify}
+              onChange={(values) =>
+                setAppValues((previous) => ({ ...previous, [currentApp]: values }))
+              }
+              onSkipTlsVerifyChange={setSkipTlsVerify}
+              onContinue={() => setStep((s) => s + 1)}
             />
           )}
           {step === aiStep && (
             <StepAi
-              form={form.ai}
-              onFormChange={(v) => setForm((f) => ({ ...f, ai: v }))}
+              form={ai}
+              onFormChange={setAi}
               onContinue={() => {
                 setAiSkipped(false)
                 setStep(doneStep)
@@ -612,8 +432,9 @@ export function SetupWizard({ onComplete }: { onComplete: () => void }) {
           )}
           {step === doneStep && (
             <StepDone
-              form={form}
-              mode={mode ?? 'discover'}
+              apps={apps}
+              appValues={appValues}
+              ai={ai}
               aiSkipped={aiSkipped}
               onStart={handleStart}
               starting={starting}

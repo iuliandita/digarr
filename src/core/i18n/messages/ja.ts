@@ -288,45 +288,38 @@ export const ja = {
     'AIプロバイダーがない場合、Digarrは設定で接続したリスニングソースから似たアーティストを見つけます。',
   'setup.skipAi': '今はスキップ',
   'setup.aiProvider': 'AIプロバイダー',
+  'setup.appsTitle': 'どのアプリを使っていますか?',
+  'setup.appsDescription':
+    '使っているものをすべて選んでください。アプリは後から設定で追加や変更ができます。',
+  'setup.appFound': '{0} で見つかりました',
+  'setup.connectApp': '{0} に接続',
+  'setup.addressHint':
+    'Digarr から接続できるアドレスを使ってください。Docker では localhost は Digarr のコンテナ自身を指すため、アプリのコンテナ名かサーバーの IP アドレスを使ってください。',
+  'setup.apiKeyWhere': '{0} の {1} で確認できます。',
+  'setup.plexTokenHelp': 'Plex トークンの確認方法',
+  'setup.plexAccountHint': '自分のアカウントを選ぶと、Digarr が再生履歴から好みを学習できます。',
+  'setup.slskdDescription': '承認した音楽を Soulseek で検索してダウンロードします',
+  'setup.connected': '{0} に接続しました。',
+  'setup.continueWithoutTest': 'テストせずに続ける',
   'setup.apiKey': 'APIキー',
   'setup.back': '戻る',
   'setup.baseUrl': 'ベースURL',
-  'setup.connectEmby': 'Emby に接続',
-  'setup.connectLidarr': 'Lidarrに接続する',
-  'setup.connectionTestsContinueEmby':
-    '接続テストはセットアップ後に [設定] で実行できます。 URL、API キー、およびユーザー ID が正しいことを確認したら、続行します。',
-  'setup.connectionTestsContinueLidarr':
-    '接続テストはセットアップ後に [設定] で実行できます。 URL と API キーが正しいことを確認したら、続行します。',
   'setup.discoveryModeDescription':
     '個人的なおすすめリストを作成します。 JSON、CSV、または M3U としてエクスポートします。',
   'setup.discoveryOnly': '発見のみ',
   'setup.discoveryOnlyLabel': '発見のみ',
-  'setup.embyApiKeyPlaceholder': 'Emby API キー',
-  'setup.embyDescription':
-    'Emby はライブラリの同期、テイストシグナル、プレイリストのエクスポートを強化します。',
-  'setup.embyModeDescription':
-    'Emby ライブラリを同期し、視聴履歴を好みに使用し、プレイリストをプッシュバックします。',
-  'setup.embyUserIdHelp':
-    'Emby ダッシュボード -> ユーザー -> (ユーザーの選択) にあります。 URLにはユーザーIDが含まれています。',
-  'setup.embyUserIdPlaceholder': 'EmbyユーザーID',
-  'setup.embyUrl': 'Emby URL',
   'setup.failed': 'セットアップに失敗しました - もう一度お試しください',
   'setup.getApiKey': 'APIキーを取得する',
-  'setup.howManageMusic': '音楽はどのように管理していますか？',
   'setup.initialSetup': '初期設定',
-  'setup.lidarrApiKeyPlaceholder': 'Lidarr API キー',
-  'setup.lidarrDescription': 'Lidarr は音楽ライブラリとダウンロードを管理します。',
   'setup.lidarrModeDescription':
     '承認されたアーティストは自動ダウンロードのために Lidarr に追加されます',
-  'setup.lidarrUrl': 'Lidarr URL',
-  'setup.listeningSourcesLater': 'ログイン後の設定で個人用リスニング ソースに接続します。',
   'setup.mode': 'モード',
   'setup.model': 'モデル',
   'setup.modelPlaceholder': 'モデル名',
   'setup.openAiCompatibleHint':
     'Groq、OpenRouter、LiteLLM、LocalAI、および任意の OpenAI 互換エンドポイントで動作します。 API キーはローカル サービスの場合はオプションです。',
   'setup.personalSourcesAfterSetup':
-    'パーソナルリスニングソースは、セットアップ後に設定からユーザーごとに接続されます。',
+    'ListenBrainz などのリスニングサービスは、セットアップ後に設定で接続してください。',
   'setup.provider': 'プロバイダー',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -344,10 +337,6 @@ export const ja = {
   'setup.modelExample': '例: {0}',
   'setup.stepOf': 'ステップ {0} / {1}',
   'setup.stepComplete': 'ステップが完了しました',
-  'setup.subtitle': 'これにより、承認された推奨事項がどのように処理されるかが決まります。',
-  'setup.userId': 'ユーザーID',
-  'setup.verifyProviderLater':
-    'セットアップ後に [設定] からプロバイダーを確認できます。プロバイダーの詳細を入力したら、続行します。',
   'common.importing': 'インポート中...',
   'common.language': '言語',
   'common.loading': '読み込み中...',

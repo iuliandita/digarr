@@ -465,12 +465,20 @@ const routeCatalog: RouteSpec[] = [
     summary: 'Check whether setup is complete',
   },
   {
+    method: 'get',
+    path: '/api/v1/setup/detect',
+    tag: 'Setup',
+    auth: 'admin',
+    summary: 'Look for apps under their usual container names',
+  },
+  {
     method: 'post',
     path: '/api/v1/setup/complete',
     tag: 'Setup',
     auth: 'conditional',
     summary: 'Complete initial setup',
-    description: 'The options that need an owner are Lidarr and Emby services.',
+    description:
+      'Connecting any app needs a signed-in admin. Without apps, anonymous AI-only setup works until the first user exists.',
     ...body(setupCompleteSchema),
     ok: noContent('Setup completed.'),
     errors: { '409': 'Setup already complete or required state is missing.' },

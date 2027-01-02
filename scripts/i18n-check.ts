@@ -160,12 +160,6 @@ const LOCALE_KEY_SAME_AS_SOURCE_ALLOWLIST = new Set([
   'pl:discover.statusFilter',
   'pl:discoveryMode.field.region',
   'tr:discoveryMode.option.global',
-  'ja:setup.embyUrl',
-  'ja:setup.lidarrUrl',
-  'ko:setup.embyUrl',
-  'ko:setup.lidarrUrl',
-  'zh-CN:setup.embyUrl',
-  'zh-CN:setup.lidarrUrl',
 ])
 
 const UI_LITERAL_ALLOWLIST = new Set([

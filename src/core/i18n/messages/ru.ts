@@ -290,46 +290,38 @@ export const ru = {
     'Без ИИ-провайдера Digarr находит похожих исполнителей через источники прослушивания, которые ты подключишь в Настройках.',
   'setup.skipAi': 'Пропустить пока',
   'setup.aiProvider': 'Поставщик ИИ',
+  'setup.appsTitle': 'Какими приложениями ты пользуешься?',
+  'setup.appsDescription':
+    'Выбери все, что используешь. Приложения можно добавить или изменить позже в настройках.',
+  'setup.appFound': 'Найдено по адресу {0}',
+  'setup.connectApp': 'Подключить {0}',
+  'setup.addressHint':
+    'Укажи адрес, доступный для Digarr. В Docker localhost - это сам контейнер Digarr, поэтому используй имя контейнера приложения или IP-адрес своего сервера.',
+  'setup.apiKeyWhere': 'Ты найдешь его в {0}: {1}.',
+  'setup.plexTokenHelp': 'Как найти свой токен Plex',
+  'setup.plexAccountHint': 'Выбери себя, чтобы Digarr учитывал то, что ты слушаешь.',
+  'setup.slskdDescription': 'Ищет и скачивает одобренную музыку в Soulseek',
+  'setup.connected': '{0}: подключено.',
+  'setup.continueWithoutTest': 'Продолжить без проверки',
   'setup.apiKey': 'API-ключ',
   'setup.back': 'Назад',
   'setup.baseUrl': 'Базовый URL',
-  'setup.connectEmby': 'Подключить Emby',
-  'setup.connectLidarr': 'Подключить Lidarr',
-  'setup.connectionTestsContinueEmby':
-    'Тесты подключения доступны в настройках после установки. Продолжай, как только URL-адрес, ключ API и идентификатор пользователя будут выглядеть правильно.',
-  'setup.connectionTestsContinueLidarr':
-    'Тесты подключения доступны в настройках после установки. Продолжай, как только URL-адрес и ключ API будут выглядеть правильно.',
   'setup.discoveryModeDescription':
     'Составь личный список рекомендаций. Экспортируй в формате JSON, CSV или M3U.',
   'setup.discoveryOnly': 'Только обнаружение',
   'setup.discoveryOnlyLabel': 'Только подбор',
-  'setup.embyApiKeyPlaceholder': 'Твой API-ключ Emby',
-  'setup.embyDescription':
-    'Emby обеспечивает синхронизацию библиотеки, вкусовой сигнал и экспорт плейлистов.',
-  'setup.embyModeDescription':
-    'Синхронизируй свою библиотеку Emby, используй историю прослушивания по вкусу и возвращай плейлисты обратно.',
-  'setup.embyUserIdHelp':
-    'Находится в панели управления Emby -> Пользователи -> (выбери пользователя). URL-адрес содержит идентификатор пользователя.',
-  'setup.embyUserIdPlaceholder': 'Идентификатор пользователя Emby',
-  'setup.embyUrl': 'URL Emby',
   'setup.failed': 'Не удалось настроить. Повтори попытку.',
   'setup.getApiKey': 'Получить ключ API',
-  'setup.howManageMusic': 'Как ты управляешь музыкой?',
   'setup.initialSetup': 'Первоначальная настройка',
-  'setup.lidarrApiKeyPlaceholder': 'Твой ключ API Lidarr',
-  'setup.lidarrDescription': 'Lidarr управляет твоей музыкальной библиотекой и загрузками.',
   'setup.lidarrModeDescription':
     'Утвержденные артисты добавляются в Lidarr для автоматической загрузки.',
-  'setup.lidarrUrl': 'URL Lidarr',
-  'setup.listeningSourcesLater':
-    'Ты сможешь подключить персональные источники прослушивания позже в настройках после входа в систему.',
   'setup.mode': 'Режим',
   'setup.model': 'Модель',
   'setup.modelPlaceholder': 'название модели',
   'setup.openAiCompatibleHint':
     'Работает с Groq, OpenRouter, LiteLLM, LocalAI и любой конечной точкой, совместимой с OpenAI. Ключ API не является обязательным для локальных служб.',
   'setup.personalSourcesAfterSetup':
-    'Персональные источники прослушивания подключаются для каждого пользователя в настройках после настройки.',
+    'Подключи ListenBrainz и другие сервисы прослушивания в настройках после установки.',
   'setup.provider': 'Поставщик',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -347,10 +339,6 @@ export const ru = {
   'setup.modelExample': 'например, {0}',
   'setup.stepOf': 'Шаг {0} из {1}',
   'setup.stepComplete': 'Шаг завершен',
-  'setup.subtitle': 'Это определяет, как будут обрабатываться утвержденные рекомендации.',
-  'setup.userId': 'Идентификатор пользователя',
-  'setup.verifyProviderLater':
-    'Ты можешь проверить провайдера в настройках после установки. Продолжай, как только данные поставщика будут заполнены.',
   'common.importing': 'Импорт...',
   'common.language': 'Язык',
   'common.loading': 'Загрузка...',
