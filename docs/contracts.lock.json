@@ -8,10 +8,7 @@
       "digest": "75c82ad67f55084ff5d00187cc6db596bd581962cb6976fff80460a69831158d",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/guides/unraid.md",
-          "CHANGELOG.md"
-        ],
+        "docs": ["docs/guides/unraid.md", "CHANGELOG.md"],
         "note": "Added a Backups path mapping for /app/backups to the bundled template because the image declares that volume and container updates orphaned pre-migration backups. The Unraid guide says the bundled template maps both paths and how to add the backups path to store templates that lack it. Community copy needs the same path after its open PR lands.",
         "breaking": "none",
         "migration": "",
@@ -234,11 +231,7 @@
       "digest": "c41bcaeb9e6cf2baf59c272127d3e83fcbffb9f195fd1bc84270f0a914b0b7fb",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          ".env.example",
-          "deploy/docker/.env.example",
-          "docs/OPERATIONS.md"
-        ],
+        "docs": [".env.example", "deploy/docker/.env.example", "docs/OPERATIONS.md"],
         "note": "DIGARR_ENCRYPTION_KEY is now only needed with PostgreSQL; no new variables.",
         "breaking": "none",
         "migration": "",
@@ -286,9 +279,7 @@
       "digest": "a3a311e80e75ad34198e41179a607e196fe866055507cc700140458125919a01",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/AUTHENTICATION.md"
-        ],
+        "docs": ["docs/AUTHENTICATION.md"],
         "note": "Setup connection tests and app lookup need a signed-in admin before setup is complete; anonymous first runs stay AI-only.",
         "breaking": "none",
         "migration": "",
@@ -365,9 +356,7 @@
       "digest": "3f0a77e8fa5535ee80f2e7ba668d694922ad0257c1b7bda75147b7de6310ccdc",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/API.md"
-        ],
+        "docs": ["docs/API.md"],
         "note": "Documented GET /setup/detect, the new setup fields for Plex, Jellyfin, Subsonic and slskd, and connection tests before setup. Existing fields are unchanged.",
         "breaking": "none",
         "migration": "",
@@ -576,9 +565,7 @@
       "digest": "e54ff9a6e2509acf61657951f8de0273319dfc7d1cccce34a4ae16a9362982d5",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "README.md"
-        ],
+        "docs": ["README.md"],
         "note": "The wizard starts with the apps people run and tests each connection; the README describes the new steps.",
         "breaking": "none",
         "migration": "",
@@ -824,9 +811,7 @@
       "digest": "483eff1f2b7c3aa3e8aab455a49241fb0d1646e2d7f0bd3e9c53a5486e6db7d5",
       "review": {
         "outcome": "docs-updated",
-        "docs": [
-          "docs/OPERATIONS.md"
-        ],
+        "docs": ["docs/OPERATIONS.md"],
         "note": "playlist export to current Jellyfin and Emby: sign-in, title search, refresh keeps overlapping tracks, Emby create; order note added",
         "breaking": "none",
         "migration": "",
