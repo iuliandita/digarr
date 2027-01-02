@@ -8,7 +8,10 @@
       "digest": "75c82ad67f55084ff5d00187cc6db596bd581962cb6976fff80460a69831158d",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/guides/unraid.md", "CHANGELOG.md"],
+        "docs": [
+          "docs/guides/unraid.md",
+          "CHANGELOG.md"
+        ],
         "note": "Added a Backups path mapping for /app/backups to the bundled template because the image declares that volume and container updates orphaned pre-migration backups. The Unraid guide says the bundled template maps both paths and how to add the backups path to store templates that lack it. Community copy needs the same path after its open PR lands.",
         "breaking": "none",
         "migration": "",
@@ -231,7 +234,11 @@
       "digest": "c41bcaeb9e6cf2baf59c272127d3e83fcbffb9f195fd1bc84270f0a914b0b7fb",
       "review": {
         "outcome": "docs-updated",
-        "docs": [".env.example", "deploy/docker/.env.example", "docs/OPERATIONS.md"],
+        "docs": [
+          ".env.example",
+          "deploy/docker/.env.example",
+          "docs/OPERATIONS.md"
+        ],
         "note": "DIGARR_ENCRYPTION_KEY is now only needed with PostgreSQL; no new variables.",
         "breaking": "none",
         "migration": "",
@@ -279,7 +286,9 @@
       "digest": "a3a311e80e75ad34198e41179a607e196fe866055507cc700140458125919a01",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/AUTHENTICATION.md"],
+        "docs": [
+          "docs/AUTHENTICATION.md"
+        ],
         "note": "Setup connection tests and app lookup need a signed-in admin before setup is complete; anonymous first runs stay AI-only.",
         "breaking": "none",
         "migration": "",
@@ -356,7 +365,9 @@
       "digest": "3f0a77e8fa5535ee80f2e7ba668d694922ad0257c1b7bda75147b7de6310ccdc",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/API.md"],
+        "docs": [
+          "docs/API.md"
+        ],
         "note": "Documented GET /setup/detect, the new setup fields for Plex, Jellyfin, Subsonic and slskd, and connection tests before setup. Existing fields are unchanged.",
         "breaking": "none",
         "migration": "",
@@ -565,7 +576,9 @@
       "digest": "e54ff9a6e2509acf61657951f8de0273319dfc7d1cccce34a4ae16a9362982d5",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["README.md"],
+        "docs": [
+          "README.md"
+        ],
         "note": "The wizard starts with the apps people run and tests each connection; the README describes the new steps.",
         "breaking": "none",
         "migration": "",
@@ -811,7 +824,9 @@
       "digest": "483eff1f2b7c3aa3e8aab455a49241fb0d1646e2d7f0bd3e9c53a5486e6db7d5",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md"],
+        "docs": [
+          "docs/OPERATIONS.md"
+        ],
         "note": "playlist export to current Jellyfin and Emby: sign-in, title search, refresh keeps overlapping tracks, Emby create; order note added",
         "breaking": "none",
         "migration": "",
@@ -882,6 +897,7 @@
         ".github/workflows/dockerhub-description.yml": "7405da6b5868697047bd896c2c927202f44dd1e55595b4228b5082cb405e7199",
         ".github/workflows/docs-companions.yml": "84b80c80e953caebeffdd2b8d96eaed9dda084dd8b76b83d346a17e9f240ff1b",
         ".github/workflows/evals.yml": "cb494b3787812b9c594eb73a2151840f44511b05b4144f0a93163f38b9cbedf4",
+        ".github/workflows/exposure.yml": "6900651c95ed6c78b97bea493d2afbdb48fbea0e1e890f8b8dac4a5003699b8d",
         ".github/workflows/labeler.yml": "456947f3b1bfaf2d486a079cd349dc9f4a67bb1a95b66736b7dad962fefcf240",
         ".github/workflows/nightly.yml": "d6346121aaf90cef3282905d991754f73820aaf521f1a2bdc79e3ace2c8df4f0",
         ".github/workflows/promote-stable.yml": "72f3bbbf15813399b9d1a6ee39a0230c244ffa6a073e822861692ed18c5ac719",
@@ -893,14 +909,14 @@
         "package.json": "db7d2b76490f69de355ff9ca1e4c56469c3b5647d43877e7017d6a9ca62e3823",
         "vite.config.ts": "ded50feb31042bccd1ab2cf9377eef166bf0e509ccaae8a30cc949f3e0a5a42d"
       },
-      "digest": "613084b131cc887ae735ca1e0c94952e682dfcbd87aaf3c3eaeab958ddfa4490",
+      "digest": "8d139238e1335d4f4cb87185f9056eaa6dc28d59daaa7b9161bf93d3a4ad3cdb",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "Build script adds the recovery command; changelog has upgrade notes.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "The new workflow only reports what Compose changes expose, on pull requests. It builds and publishes nothing, so release and install steps stay the same.",
         "breaking": "none",
         "migration": "",
-        "digest": "613084b131cc887ae735ca1e0c94952e682dfcbd87aaf3c3eaeab958ddfa4490"
+        "digest": "8d139238e1335d4f4cb87185f9056eaa6dc28d59daaa7b9161bf93d3a4ad3cdb"
       }
     },
     "maintenance": {

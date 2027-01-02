@@ -1,0 +1,33 @@
+name: Exposure
+
+# Shows what a change to the Compose files exposes, in the step summary.
+# Findings never fail the job.
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - deploy/docker/docker-compose*.yml
+      - .github/workflows/exposure.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exposure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [docker-compose.yml, docker-compose.pglite.yml]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: iuliandita/exposuremap@0c905d7428fd9082aee7cc5fc377c348f95e6628 # v0.2.0
+        with:
+          compose-file: deploy/docker/${{ matrix.file }}
