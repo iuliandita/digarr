@@ -1,5 +1,6 @@
 import { STATUS_CODES } from 'node:http'
 import type { Context } from 'hono'
+import { errMsg } from '@/core/validation'
 
 // RFC 9457 "Problem Details for HTTP APIs" envelope. Used by the top-level
 // onError handler and any route that returns a structured error. Keeping
@@ -47,6 +48,16 @@ export function problem(
 
 export function notFoundProblem(c: Context, type: string, title: string, code: string) {
   return problem(c, type, title, 404, undefined, undefined, code)
+}
+
+export function invalidMediaServerUrl(c: Context, field: string, err: unknown) {
+  return problem(
+    c,
+    'invalid-media-server-url',
+    'Invalid media server URL',
+    400,
+    `${field}: ${errMsg(err)}. Loopback and tailnet (100.64.0.0/10) addresses need DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true on the server.`,
+  )
 }
 
 export function statusTitle(status: number): string {

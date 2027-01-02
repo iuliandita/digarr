@@ -220,7 +220,7 @@ Preference updates merge top-level keys only. A supplied `scoringWeights` object
 }
 ```
 
-ListenBrainz `configured` means the user has a saved token. Last.fm `configured` requires the user's API key, server `LASTFM_SHARED_SECRET`, and `DIGARR_ENCRYPTION_KEY`; `connected` additionally means a stored session matching those credentials; it does not verify whether Last.fm still accepts that session. Use Reconnect Last.fm in Account after revocation or authorization errors. No credentials or session keys are returned. `lastError` is the last recorded provider send error or `null`.
+ListenBrainz `configured` means the user has a saved token. Last.fm `configured` requires the user's API key, server `LASTFM_SHARED_SECRET`, and an [encryption key](AUTHENTICATION.md#encryption-key); `connected` additionally means a stored session matching those credentials; it does not verify whether Last.fm still accepts that session. Use Reconnect Last.fm in Account after revocation or authorization errors. No credentials or session keys are returned. `lastError` is the last recorded provider send error or `null`.
 
 `PATCH /api/v1/auth/me/preferences` accepts independent booleans `listenbrainzLoveEnabled`, `listenbrainzPlaylistEnabled`, and `lastfmLoveEnabled`, all false by default, plus `spotifyAutoloadDashboard` (false by default; loads the inline Spotify player on the dashboard's Today's Pick without a click), `applePreviews` (false by default; the preview button plays Apple Music clips looked up through `GET /api/v1/preview/apple`, inline players come from Apple, and the Spotify player is never loaded), and `appleAutoloadDashboard` (false by default; with `applePreviews`, loads the inline Apple Music player on Today's Pick without a click; independent of `spotifyAutoloadDashboard`). Omitted keys retain their values. Enabling Last.fm loves requires a current connected session; a callback never enables the preference automatically. Disabling stops future sends and does not undo remote writes. Exact-track approvals send a recording MBID to ListenBrainz or artist/title to Last.fm; artist-only approvals, rejects, and blocks remain local. Generated ListenBrainz playlists require their separate opt-in, are private, and are sent only on manual generation. Scheduled regenerations never send playlists. The send includes the playlist title, artist/track names, and known recording MBIDs; tracks without recording MBIDs are skipped, and no usable recordings produces a visible failure. See [setup and privacy](AUTHENTICATION.md#scrobbler-write-back).
 
@@ -288,14 +288,20 @@ Treat these as untrusted when rendering: the pass-through case is provider-contr
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/api/v1/setup/status` | No | Check if setup is complete |
+| GET | `/api/v1/setup/detect` | Admin | Look for apps under their usual container names. Returns `{ "apps": [{ "id": "plex", "url": "http://plex:32400" }] }` |
 | POST | `/api/v1/setup/complete` | Conditional | Complete initial setup; requires an admin after registration or when a legacy token is configured |
 
 Setup validation rules:
 - AI is optional: omit both `aiProvider` and `aiModel`, or send them together; one without the other returns `400`. Setup without an AI provider requires a signed-in admin (`401` without authentication, `403` without admin access), and discovery then relies on the listening sources connected later
 - Lidarr is optional, but `lidarrUrl` and `lidarrApiKey` must be provided together when used
-- In v2.0.0, Emby is optional, but any nonblank `embyUrl`, `embyApiKey`, or `embyUserId` requires the complete trio. Incomplete Lidarr/Emby groups return `400` before persistence.
-- Anonymous AI-only API bootstrap is allowed only when no users exist and `DIGARR_AUTH_TOKEN` is unset. Once a user exists or a legacy token is configured, setup requires an authenticated admin (`401` without authentication, `403` without admin access). Requested Lidarr/Emby services and setup without AI always require an authenticated admin who still exists. The browser creates or signs into an account before opening the wizard.
-- In v2.0.0, global setup settings, the requested Emby connection, and requested Lidarr/Emby targets commit in one database transaction. `204` means all requested writes succeeded. A persistence failure returns generic `500` problem details with `code: setup.failed`, rolls back the writes, and leaves setup retryable. Completion and caller authorization are rechecked under database locks that serialize user registration and setup completion; concurrent/repeated completion returns `409` rather than creating duplicate targets. External service reachability is not verified by this commit.
+- Every app is optional, but its fields must arrive together: `plexUrl` and `plexToken`; `jellyfinUrl`, `jellyfinApiKey` and `jellyfinUserId`; `embyUrl`, `embyApiKey` and `embyUserId`; `subsonicUrl`, `subsonicUsername` and `subsonicPassword`. `slskdApiKey` needs `slskdUrl`. Incomplete groups return `400` before anything is saved.
+- `plexSectionId` (optional) picks the music library. `plexAccountId` (optional, needs `plexSectionId`) picks the listener and is checked against the Plex server before saving.
+- `slskdLidarrDownloadPath` (optional) links slskd to the Lidarr target and needs both apps in the same request.
+- Media server URLs follow the same [address rules](OPERATIONS.md#media-server-addresses) as in Settings: loopback and tailnet addresses need `DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true`.
+- `GET /api/v1/setup/detect` only contacts `lidarr:8686`, `plex:32400`, `jellyfin:8096`, `emby:8096`, `navidrome:4533` and `slskd:5030`, and only when the name resolves to a private IPv4 address. It does not scan the network.
+- Signed-in callers can use `POST /api/v1/settings/test/:service` before setup is complete.
+- Anonymous AI-only API bootstrap is allowed only when no users exist and `DIGARR_AUTH_TOKEN` is unset. Once a user exists or a legacy token is configured, setup requires an authenticated admin (`401` without authentication, `403` without admin access). Requested app connections and setup without AI always require an authenticated admin who still exists. The browser creates or signs into an account before opening the wizard.
+- In v2.0.0, global setup settings, the requested app connections, and their targets commit in one database transaction. `204` means all requested writes succeeded. A persistence failure returns generic `500` problem details with `code: setup.failed`, rolls back the writes, and leaves setup retryable. Completion and caller authorization are rechecked under database locks that serialize user registration and setup completion; concurrent/repeated completion returns `409` rather than creating duplicate targets. External service reachability is not verified by this commit.
 - v1.19.0 can discard incomplete Emby fields and return `204` despite failed connection/target writes; register and sign in first, then verify saved connections and targets ([#783](https://github.com/iuliandita/digarr/issues/783)). Environment-based bootstrap is unchanged by this fix.
 - Completing setup does not create a user account. API clients using AI-only bootstrap before registration must still register or sign in before accessing protected routes.
 
@@ -309,6 +315,11 @@ Setup validation rules:
   "embyUrl": "http://emby:8096",
   "embyApiKey": "abc123",
   "embyUserId": "user-1",
+  "plexUrl": "http://plex:32400",
+  "plexToken": "abc123",
+  "slskdUrl": "http://slskd:5030",
+  "slskdApiKey": "abc123",
+  "slskdLidarrDownloadPath": "/downloads",
   "skipTlsVerify": false
 }
 ```
@@ -1336,7 +1347,7 @@ Notification channels:
   - `apprise` - `{ ..., endpoint, urls }` (`urls` newline-separated, fans out to 80+ services)
 - Channel secrets (`telegram.botToken`, `ntfy.token`, `webhook.signingSecret`, `apprise.urls`) are returned masked as `***`;
   sending `***` back on `PATCH` preserves the stored value instead of overwriting it. Sending `""` for an optional secret (`ntfy.token`, `webhook.signingSecret`) clears it; `telegram.botToken` and `apprise.urls` are required, so `""` is rejected with a validation error.
-  Webhook URLs are partially masked so their destination remains recognizable; submitting the unchanged masked URL preserves the saved value. Encryption at rest requires `DIGARR_ENCRYPTION_KEY`.
+  Webhook URLs are partially masked so their destination remains recognizable; submitting the unchanged masked URL preserves the saved value. Encryption at rest requires an [encryption key](AUTHENTICATION.md#encryption-key).
 - The `channels` array is stripped from `GET` responses for non-admins, and non-admin `PATCH` of it
   returns `403` (same rule as other global settings).
 - `allowPrivateTarget: true` relaxes only RFC1918 ranges (`10/8`, `172.16/12`, `192.168/16`) for
@@ -1404,7 +1415,7 @@ All `/api/v1/admin/*` endpoints require admin authentication.
 |--------|------|------|-------------|
 | POST | `/api/v1/admin/backup` | Admin | Download backup JSON. Query: `?includeCaches=true` |
 | POST | `/api/v1/admin/restore` | Admin | Replace data from a backup. Requires `?confirm=true`; add `&force=true` only to proceed despite an encryption-key mismatch (affected credentials need re-entry). Accepts multipart form (field: `file`) or raw JSON body. |
-| GET | `/api/v1/admin/backup/last` | Admin | Last auto-backup metadata. |
+| GET | `/api/v1/admin/backup/last` | Admin | Last auto-backup metadata, and `encryptionKeyFile`: the path of the key file Digarr created, or `null` when you set the key yourself or none is in use. |
 
 Backup files use a version-1 envelope. Current exports omit `data.oidcTokens`.
 The v1.19.0 web restore dialog omits `confirm=true` and cannot restore a backup, including through its forced path ([#784](https://github.com/iuliandita/digarr/issues/784)). Use the authenticated endpoint above, with a complete destination backup and the matching encryption key.

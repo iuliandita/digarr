@@ -68,6 +68,7 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/drizzle ./drizzle
 COPY deploy/docker/healthcheck.sh /app/healthcheck.sh
 RUN test -s /app/dist/scripts/rotate-encryption-key.js && \
+    test -s /app/dist/scripts/forget-unreadable-credentials.js && \
     test -s /app/dist/scripts/prepare-rollback-backup.js && \
     test -s /app/dist/scripts/recover-oidc-binding.js && \
     chmod +x /app/healthcheck.sh

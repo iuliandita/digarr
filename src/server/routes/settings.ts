@@ -22,12 +22,14 @@ import type { NotificationChannel, NotificationEvent } from '@/core/notification
 import { isConnectedToken } from '@/core/provider-auth'
 import { redactSecrets } from '@/core/providers/retry'
 import { usesServerConnection } from '@/core/targets/lidarr-connection'
+import { testTargetConnection } from '@/core/targets/test-connection'
 import { validateAiBaseUrl } from '@/core/url-safety'
 import { errMsg } from '@/core/validation'
 import { getUserConnections, type UserConnections, updateUserConnections } from '@/db/queries/users'
 import { mergePreferences, type Preferences } from '@/db/schema'
 import type { AppDependencies } from '@/server'
-import { problem } from '@/server/helpers/problem'
+import { verifyPlexAccount } from '@/server/helpers/plex-account'
+import { invalidMediaServerUrl, problem } from '@/server/helpers/problem'
 import { resolveRequestMessages } from '@/server/locale'
 import { resolveAdmin } from '@/server/middleware/admin-guard'
 import { notificationChannel, updateSettingsSchema } from '@/server/schemas/settings'
@@ -103,6 +105,9 @@ type ProbeBody = {
   sectionId?: unknown
   accountId?: unknown
   libraryId?: unknown
+  lidarrUrl?: string
+  lidarrApiKey?: string
+  lidarrDownloadPath?: string
 }
 
 type ProbeTestResult = {
@@ -458,13 +463,7 @@ export function settingsRoutes(deps: AppDependencies) {
       try {
         checkTargetUrl(url, mediaServerTargetPolicy())
       } catch (err) {
-        return problem(
-          c,
-          'invalid-media-server-url',
-          'Invalid media server URL',
-          400,
-          `${field}: ${errMsg(err)}. Loopback and tailnet (100.64.0.0/10) addresses need DIGARR_MEDIA_SERVER_ALLOW_LOCAL=true on the server.`,
-        )
+        return invalidMediaServerUrl(c, field, err)
       }
     }
 
@@ -525,55 +524,11 @@ export function settingsRoutes(deps: AppDependencies) {
         userUpdate.plexAccountName = null
         userUpdate.plexMachineIdentifier = null
       } else {
-        if (!sectionId) {
-          return problem(
-            c,
-            'invalid-plex-account',
-            'Invalid Plex account',
-            400,
-            'Select a Plex music library before selecting a listening account',
-          )
+        const verified = await verifyPlexAccount({ url, token, sectionId, accountId })
+        if (!verified.ok) {
+          return problem(c, 'invalid-plex-account', 'Invalid Plex account', 400, verified.detail)
         }
-        try {
-          const { createPlexClient } = await import('@/core/clients/plex')
-          const plex = createPlexClient(url, token, { sectionId })
-          const [identity, accounts, sections] = await Promise.all([
-            plex.getIdentity(),
-            plex.getAccounts(),
-            plex.getMusicSections(),
-          ])
-          const account = accounts.find((candidate) => candidate.id === accountId)
-          if (!account) {
-            return problem(
-              c,
-              'invalid-plex-account',
-              'Invalid Plex account',
-              400,
-              'The selected Plex account is not available on this server',
-            )
-          }
-          if (!sections.some((section) => section.key === sectionId)) {
-            return problem(
-              c,
-              'invalid-plex-account',
-              'Invalid Plex account',
-              400,
-              'The selected Plex music library is not available on this server',
-            )
-          }
-          userUpdate.plexAccountId = account.id
-          userUpdate.plexAccountName = account.name
-          userUpdate.plexMachineIdentifier = identity.machineIdentifier
-        } catch (error: unknown) {
-          const detail = redactSecrets(errMsg(error)).replace(/\s+/g, ' ').trim().slice(0, 300)
-          return problem(
-            c,
-            'invalid-plex-account',
-            'Invalid Plex account',
-            400,
-            detail || 'Could not verify the selected Plex account',
-          )
-        }
+        Object.assign(userUpdate, verified.fields)
       }
     }
 
@@ -903,6 +858,25 @@ export function settingsRoutes(deps: AppDependencies) {
         const skipTls = body.skipTlsVerify ?? (stored?.skipTlsVerify as boolean) ?? false
         const client = createSubsonicClient(url, user, password, { skipTlsVerify: skipTls })
         return runProbe(c, () => client.testConnection(), messages['common.unknownError'])
+      }
+      // Only the setup wizard uses this; saved slskd targets are tested through /targets.
+      case 'slskd': {
+        if (!body.url) return missingInput('Missing URL')
+        const skipTlsVerify = body.skipTlsVerify ?? false
+        const linked = Boolean(body.lidarrDownloadPath && body.lidarrUrl && body.lidarrApiKey)
+        const config = { url: body.url, apiKey: body.apiKey ?? '', skipTlsVerify }
+        return runProbe(
+          c,
+          () =>
+            linked
+              ? testTargetConnection(
+                  'slskd',
+                  { ...config, lidarrTargetId: 0, lidarrDownloadPath: body.lidarrDownloadPath },
+                  { url: body.lidarrUrl, apiKey: body.lidarrApiKey, skipTlsVerify },
+                )
+              : testTargetConnection('slskd', config),
+          messages['common.unknownError'],
+        )
       }
       case 'music-assistant': {
         const url = body.url || userConns?.musicAssistantUrl || ''

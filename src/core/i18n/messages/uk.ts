@@ -288,46 +288,38 @@ export const uk = {
     'Без ШІ-провайдера Digarr знаходить схожих виконавців через джерела прослуховування, які ти підключиш у Налаштуваннях.',
   'setup.skipAi': 'Пропустити поки',
   'setup.aiProvider': 'Постачальник AI',
+  'setup.appsTitle': 'Якими застосунками ти користуєшся?',
+  'setup.appsDescription':
+    'Вибери все, що використовуєш. Застосунки можна додати або змінити пізніше в налаштуваннях.',
+  'setup.appFound': 'Знайдено за адресою {0}',
+  'setup.connectApp': 'Підключити {0}',
+  'setup.addressHint':
+    "Вкажи адресу, доступну для Digarr. У Docker localhost - це сам контейнер Digarr, тому використовуй ім'я контейнера застосунку або IP-адресу свого сервера.",
+  'setup.apiKeyWhere': 'Ти знайдеш його в {0}: {1}.',
+  'setup.plexTokenHelp': 'Як знайти свій токен Plex',
+  'setup.plexAccountHint': 'Вибери себе, щоб Digarr враховував те, що ти слухаєш.',
+  'setup.slskdDescription': 'Шукає та завантажує схвалену музику в Soulseek',
+  'setup.connected': '{0}: підключено.',
+  'setup.continueWithoutTest': 'Продовжити без перевірки',
   'setup.apiKey': 'Ключ API',
   'setup.back': 'Назад',
   'setup.baseUrl': 'Базовий URL',
-  'setup.connectEmby': 'Підключи Emby',
-  'setup.connectLidarr': 'Підключити Lidarr',
-  'setup.connectionTestsContinueEmby':
-    'Тести підключення доступні в налаштуваннях після налаштування. Продовжуй, коли URL-адреса, ключ API та ідентифікатор користувача виглядатимуть правильно.',
-  'setup.connectionTestsContinueLidarr':
-    'Тести підключення доступні в налаштуваннях після налаштування. Продовжуй, коли URL-адреса та ключ API виглядатимуть правильно.',
   'setup.discoveryModeDescription':
     'Створи особистий список рекомендацій. Експортуй як JSON, CSV або M3U.',
   'setup.discoveryOnly': 'Лише відкриття',
   'setup.discoveryOnlyLabel': 'Лише відкривати',
-  'setup.embyApiKeyPlaceholder': 'Твій ключ Emby API',
-  'setup.embyDescription':
-    'Emby підтримує синхронізацію бібліотеки, сигнал смаку та експорт списку відтворення.',
-  'setup.embyModeDescription':
-    'Синхронізуй свою бібліотеку Emby, використовуй історію прослуховування на свій смак і повертай списки відтворення.',
-  'setup.embyUserIdHelp':
-    'Знайти в Emby Dashboard -> Users -> (вибери користувача). URL-адреса містить ідентифікатор користувача.',
-  'setup.embyUserIdPlaceholder': 'ID користувача Emby',
-  'setup.embyUrl': 'URL Emby',
   'setup.failed': 'Помилка налаштування - спробуй ще раз',
   'setup.getApiKey': 'Отримай ключ API',
-  'setup.howManageMusic': 'Як ти керуєш музикою?',
   'setup.initialSetup': 'Початкове налаштування',
-  'setup.lidarrApiKeyPlaceholder': 'Твій ключ Lidarr API',
-  'setup.lidarrDescription': 'Lidarr керує твоєю музичною бібліотекою та завантаженнями.',
   'setup.lidarrModeDescription':
     'Схвалені виконавці додаються до Lidarr для автоматичного завантаження',
-  'setup.lidarrUrl': 'URL-адреса Lidarr',
-  'setup.listeningSourcesLater':
-    'Ти підключиш персональні джерела прослуховування пізніше в налаштуваннях після входу.',
   'setup.mode': 'Режим',
   'setup.model': 'Модель',
   'setup.modelPlaceholder': 'назва моделі',
   'setup.openAiCompatibleHint':
     'Працює з Groq, OpenRouter, LiteLLM, LocalAI та будь-якою кінцевою точкою, сумісною з OpenAI. Ключ API необов’язковий для локальних служб.',
   'setup.personalSourcesAfterSetup':
-    'Особисті джерела прослуховування підключаються для кожного користувача з налаштувань після налаштування.',
+    'Підключи ListenBrainz та інші сервіси прослуховування в налаштуваннях після встановлення.',
   'setup.provider': 'Провайдер',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -345,10 +337,6 @@ export const uk = {
   'setup.modelExample': 'наприклад, {0}',
   'setup.stepOf': 'Крок {0} з {1}',
   'setup.stepComplete': 'Крок завершено',
-  'setup.subtitle': 'Це визначає спосіб обробки затверджених рекомендацій.',
-  'setup.userId': 'ID користувача',
-  'setup.verifyProviderLater':
-    'Ти можеш перевірити постачальника в налаштуваннях після налаштування. Продовжуй, коли дані постачальника будуть заповнені.',
   'common.importing': 'Імпорт...',
   'common.language': 'Мова',
   'common.loading': 'Завантаження...',
@@ -1712,6 +1700,8 @@ export const uk = {
   'admin.backupDownloaded': 'Копію завантажено',
   'admin.backupFailed': 'Не вдалося створити копію',
   'admin.restoreFailed': 'Не вдалося відновити',
+  'admin.encryptionKeyFileNote':
+    'Digarr створив власний ключ шифрування. Резервні копії його не містять, тому збережи також копію цього файлу зі свого сервера: {0}',
   'admin.encryptionMismatch': 'Невідповідність ключа шифрування',
   'admin.restoreAnyway': 'Відновити все одно',
   'admin.restoring': 'Відновлення...',

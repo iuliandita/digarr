@@ -755,7 +755,7 @@ function InnerApp() {
 
   if (!setupComplete) {
     return (
-      <>
+      <QueryClientProvider client={queryClient}>
         <Suspense fallback={null}>
           <SetupWizard onComplete={() => setSetupComplete(true)} />
         </Suspense>
@@ -764,7 +764,7 @@ function InnerApp() {
           offset={{ bottom: 'calc(var(--bottom-stack) + 1.5rem)' }}
           mobileOffset={{ bottom: 'calc(var(--bottom-stack) + 0.75rem)' }}
         />
-      </>
+      </QueryClientProvider>
     )
   }
 

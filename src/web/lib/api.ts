@@ -1,5 +1,6 @@
 import type { DeezerPreviewLookup } from '../../core/clients/deezer'
 import type { AppleSongLookup } from '../../core/clients/itunes'
+import type { DetectedApp } from '../../core/detect-apps'
 import type { DiscoveryAvailabilityResult } from '../../core/discovery-modes/availability'
 import type { DiscoveryConfigField } from '../../core/discovery-modes/types'
 import type { GenreInfo } from '../../core/genre/types'
@@ -297,6 +298,7 @@ export const logoutUser = () => fetchApi<void>('/auth/logout', { method: 'POST' 
 
 // Setup
 export const getSetupStatus = () => fetchApi<{ setupComplete: boolean }>('/setup/status')
+export const detectSetupApps = () => fetchApi<{ apps: DetectedApp[] }>('/setup/detect')
 export const completeSetup = (config: Record<string, unknown>) =>
   fetchApi('/setup/complete', { method: 'POST', body: JSON.stringify(config) })
 
@@ -1362,7 +1364,10 @@ export const restoreBackupApi = async (file: File, force = false) => {
 }
 
 export const getLastAutoBackup = () =>
-  fetchApi<{ lastAutoBackup: { filename: string; createdAt: string } | null }>('/admin/backup/last')
+  fetchApi<{
+    lastAutoBackup: { filename: string; createdAt: string } | null
+    encryptionKeyFile: string | null
+  }>('/admin/backup/last')
 
 // ── Admin: Migrations ──────────────────────────
 

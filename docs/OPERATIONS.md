@@ -56,17 +56,17 @@ Cancellation accepted by `cancelled: true` is still in progress. Once final succ
 
 v1.19.0 can continue writes and additions after its backstop clears the running indicator, and can still report completion. On every version, follow the [migration prerequisites](guides/switching-backends.md#prerequisites) and wait for all active jobs and writers; pipeline settlement alone does not establish whole-application quiescence. See [pipeline cancellation](API.md#pipeline) for the API behavior.
 
-Admins can inspect Job History for failures and partial results; the Failures only filter hides routine runs, and library sync rows name their source. After an outage, the Integrations list under Settings > System > Health shows each integration's last success and last error from the past 30 days of recorded jobs, so you can see what is still broken without reading runs one by one. It sends no probe traffic; an integration only updates when a job uses it ([API](API.md#jobs-admin)). The stuck detector checks at startup and every five minutes. It marks a running job `stuck` when its elapsed time exceeds these fixed limits:
+Admins can inspect Job History for failures and partial results; the Failures only filter hides routine runs, and library sync rows name their source. After an outage, the Integrations list under Settings > System > Health shows each integration's last success and last error from the past 30 days of recorded jobs, so you can see what is still broken without reading runs one by one. It sends no probe traffic; an integration only updates when a job uses it ([API](API.md#jobs-admin)). The stuck detector checks at startup and every five minutes. It marks a running job `stuck` when it exceeds these fixed limits. For a pipeline scan the limit counts from its last progress message, so a long scan that keeps working stays `running`; for every other job it counts from the start:
 
 | Job type | Time limit |
 |----------|------------|
-| Pipeline | 10 minutes |
+| Pipeline | 10 minutes without progress |
 | Quick discovery or subscription | 5 minutes |
 | Target | 2 minutes |
 | Playlist generation | 15 minutes |
 | Library sync | 90 minutes |
 
-This label does not stop the job or prove that it has stopped making progress. A slow, healthy run can cross the limit; check its progress before retrying.
+This label does not stop the job. A slow, healthy job other than a scan can still cross its limit, and so can a scan that waits on one service for more than 10 minutes; check before retrying.
 
 On startup, before that check, every job still `running` from before the boot is marked `failed` with the error `Interrupted by a server restart`, and any batch still `running` is marked `failed`, because all jobs run inside the app process and a restart ends them. This assumes a single app replica (see [Architecture](ARCHITECTURE.md)). The dashboard shows a scan whose process died as stopped instead of running.
 
@@ -111,7 +111,7 @@ The checked source files are `app_artist_similarity.py`, `tasks/artist_gmm_manag
 |----------|---------|
 | `LASTFM_SHARED_SECRET` | Optional server-side Last.fm app secret for per-user write authorization. Must match the API key users save. Read-only Last.fm does not need it. |
 | `LASTFM_SHARED_SECRET_FILE` | Alternative readable secret-file path; do not publish the file contents. |
-| `DIGARR_ENCRYPTION_KEY` | Required before connecting Last.fm write sessions; retain with backups. |
+| `DIGARR_ENCRYPTION_KEY` | Required with PostgreSQL before connecting Last.fm write sessions; the embedded database [creates its own](AUTHENTICATION.md#encryption-key). |
 | `ALLOWED_ORIGIN` | Public origin used for the Last.fm callback by the Account UI. |
 
 Restart after changing these settings. Users authorize their own sessions and enable sending separately in Connections; there is no global opt-in. Unraid operators can add these optional variables manually without changing the baseline template. See [scrobbler write-back](AUTHENTICATION.md#scrobbler-write-back) for data sent, failure reporting, backup, and rollback behavior.
@@ -373,7 +373,7 @@ Migration 0057 adds `api_tokens` without changing existing sessions or legacy cr
 
 **Restore:** `POST /api/v1/admin/restore?confirm=true` accepts backup JSON or a multipart `file` upload. It replaces included tables in a transaction; it does not merge a backup into existing account data. Before clearing data, it checks omitted dependent tables and artist references. An unsafe partial backup returns `422 partial_backup_conflict` with affected table names and leaves the destination unchanged, even with `force=true`. Legacy partial files remain usable when dependencies exist and omitted destination state is unaffected. Restore does not fetch missing artists. Sessions and pending authorizations are invalidated when their users are replaced.
 
-Take a complete destination backup first and prefer restoring into a fresh database. An encryption-key mismatch returns `409` without restoring. Restore with the original key, or explicitly add `&force=true` and re-enter the affected credentials afterward.
+Take a complete destination backup first and prefer restoring into a fresh database. An encryption-key mismatch returns `409` without restoring. A new installation with the embedded database has its own [created key](AUTHENTICATION.md#encryption-key), so set `DIGARR_ENCRYPTION_KEY` to the original key first, or explicitly add `&force=true` and re-enter the affected credentials afterward.
 
 **Legacy OIDC data:** Older backups may contain an obsolete `oidcTokens` table. An empty table is ignored; nonempty rows are skipped with a warning and are never restored.
 

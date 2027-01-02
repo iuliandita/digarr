@@ -14,26 +14,23 @@ The supplied Compose files require Docker Compose 2.24.0 or newer for `env_file.
 ## Install
 
 Digarr ships with an embedded database (PGlite), so the simplest path is a
-single container with no separate database setup. Before saving service credentials, configure and retain `DIGARR_ENCRYPTION_KEY`; without it they are stored unencrypted.
+single container with no separate database setup. Digarr creates the key that encrypts saved credentials on first start; [keep a copy of it](../AUTHENTICATION.md#encryption-key).
 
-On Windows, the embedded PGlite examples require a WSL 2 shell. Run the shell examples in WSL 2 or a macOS terminal with OpenSSL available. The native PowerShell example below is for bundled PostgreSQL only.
+On Windows, the embedded PGlite examples require a WSL 2 shell. Run the shell examples in WSL 2 or a macOS terminal. The native PowerShell example below is for bundled PostgreSQL only.
 
 The Compose examples expose port 3000 on all host interfaces. Restrict network access until the intended admin account exists and you have verified it, or bind the published port to `127.0.0.1:3000:3000` for local-only access. In v1.19.0, HTTP opens before environment-based bootstrap finishes ([#785](https://github.com/iuliandita/digarr/issues/785)). In v2.0.0, configured admin creation finishes before HTTP opens: set both `DIGARR_INITIAL_USERNAME` and `DIGARR_INITIAL_PASSWORD` (at least 12 characters) on a fresh database, or leave both unset for manual registration. Partial or short first-boot credentials stop startup; existing users ignore these settings. See [bootstrap recovery](../OPERATIONS.md#unattended-setup).
 
 ### Embedded PGlite (recommended)
 
 ```sh
-mkdir digarr && cd digarr &&
-(set -C; umask 077 && key=$(openssl rand -hex 32) && printf 'DIGARR_ENCRYPTION_KEY=%s\n' "$key" > digarr.env) &&
 docker run -d --name digarr --restart unless-stopped -p 127.0.0.1:3000:3000 \
-  --env-file ./digarr.env \
   -e ALLOWED_ORIGIN=http://127.0.0.1:3000 \
   -e DIGARR_ALLOW_INSECURE_COOKIES=true \
   -v digarr-data:/app/data -v digarr-backups:/app/backups \
   docker.io/iuliandita/digarr:latest
 ```
 
-This example is local to this computer and explicitly enables HTTP cookies. To open Digarr from your phone or another computer, [recreate the container with a different address](../../deploy/docker/README.md#open-digarr-from-other-devices). OpenSSL generates the encryption key in the protected `digarr.env` file. Keep that file, back it up separately, and reuse it when recreating the container.
+This example is local to this computer and explicitly enables HTTP cookies. To open Digarr from your phone or another computer, [recreate the container with a different address](../../deploy/docker/README.md#open-digarr-from-other-devices).
 
 Or with Compose:
 
@@ -44,7 +41,7 @@ test ! -e .env && curl -fL -o .env https://raw.githubusercontent.com/iuliandita/
 chmod 600 .env
 ```
 
-In WSL 2 or macOS, follow [protected key generation](../AUTHENTICATION.md#generate-a-new-encryption-key), then save the value as `DIGARR_ENCRYPTION_KEY` in `.env`. Set `ALLOWED_ORIGIN=http://127.0.0.1:3000` and `DIGARR_ALLOW_INSECURE_COOKIES=true` for this local HTTP setup. Keep a backup of the key. For HTTPS, use the public origin and leave insecure cookies disabled. These settings apply to the PGlite Compose option above and the PostgreSQL Compose options below. After saving `.env`, start the PGlite stack:
+In `.env`, set `ALLOWED_ORIGIN=http://127.0.0.1:3000` and `DIGARR_ALLOW_INSECURE_COOKIES=true` for this local HTTP setup. For the PostgreSQL options, also [generate a key](../AUTHENTICATION.md#generate-a-new-encryption-key) and save it as `DIGARR_ENCRYPTION_KEY` in `.env`; the PGlite option creates its own. Keep a backup of the key. For HTTPS, use the public origin and leave insecure cookies disabled. These settings apply to the PGlite Compose option above and the PostgreSQL Compose options below. After saving `.env`, start the PGlite stack:
 
 ```sh
 docker compose -f docker-compose.pglite.yml up -d

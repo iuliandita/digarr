@@ -4,7 +4,7 @@ import { getMessages } from '@/core/i18n/messages'
 import { ensureAdminToken, installAuthCookie, installBrowserLocale } from '../browser/auth'
 
 test.describe('Setup wizard a11y', () => {
-  test('mode-selection screen has no WCAG A/AA violations', async ({ page }) => {
+  test('app selection screen has no WCAG A/AA violations', async ({ page }) => {
     const token = await ensureAdminToken(page.request)
     expect(token).toBeTruthy()
     if (!token) return
@@ -23,7 +23,7 @@ test.describe('Setup wizard a11y', () => {
     // Wait for the wizard to render before running axe so the scan doesn't
     // catch a half-hydrated frame.
     await expect(
-      page.getByRole('heading', { name: getMessages('en')['setup.howManageMusic'] }),
+      page.getByRole('heading', { name: getMessages('en')['setup.appsTitle'] }),
     ).toBeVisible({
       timeout: 10_000,
     })

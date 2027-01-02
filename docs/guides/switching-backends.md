@@ -265,7 +265,11 @@ Migration runs in-process with the same `DIGARR_ENCRYPTION_KEY`. Encrypted
 column values transfer verbatim and remain decryptable on the new backend because
 the key has not changed.
 
-Both backends use the running process's encryption key during the copy. Keep that same key when restarting on the new backend. The key-mismatch guard belongs to JSON restore: it refuses a backup taken under a different key unless you force it and re-enter affected credentials.
+Both backends use the running process's encryption key during the copy. Keep that same key when restarting on the new backend.
+
+If you never set `DIGARR_ENCRYPTION_KEY`, Digarr uses the [key it created](../AUTHENTICATION.md#encryption-key) in the data folder. Before restarting on the new backend, set `DIGARR_ENCRYPTION_KEY` to the content of that file. If you move to PostgreSQL and forget, Digarr still uses the file while the old data folder stays mounted and `DB_PATH` is unchanged, and logs a reminder. If you move to another embedded data folder, Digarr does not start until the key is set or the file is copied there.
+
+The key-mismatch guard belongs to JSON restore: it refuses a backup taken under a different key unless you force it and re-enter affected credentials.
 
 ---
 

@@ -91,7 +91,7 @@ The bundled template exposes these fields (matching
 | Last.fm | `LASTFM_USERNAME`, `LASTFM_API_KEY` | No | Listening source (advanced); the API key's owner needs Last.fm Pro |
 | Allowed Origin | `ALLOWED_ORIGIN` | Set explicitly | Exact browser origin for direct HTTP or a reverse proxy, e.g. `http://<server-ip>:3000` or `https://digarr.example.com`; no path or trailing slash |
 | Allow Insecure Cookies | `DIGARR_ALLOW_INSECURE_COOKIES` | Direct HTTP only | Defaults to `false`. Set `true` only for an intentional direct-HTTP deployment; direct HTTP exposes the session cookie to interception |
-| Encryption Key | `DIGARR_ENCRYPTION_KEY` | Recommended | Random key (32+ characters recommended) for encrypting API keys, tokens, and connection passwords. If blank, those fields are stored unencrypted and the app logs a production warning; use [protected key generation](../AUTHENTICATION.md#generate-a-new-encryption-key) and copy the value into this field before entering secrets; retain the same key on upgrades |
+| Encryption Key | `DIGARR_ENCRYPTION_KEY` | PostgreSQL only | Encrypts API keys, tokens, and connection passwords. Leave blank with the built-in database: Digarr creates a key in the data folder, and you should [keep a copy of it](../AUTHENTICATION.md#encryption-key). With your own PostgreSQL, a blank key stores those fields unencrypted; use [protected key generation](../AUTHENTICATION.md#generate-a-new-encryption-key) and copy the value into this field before entering secrets; retain the same key on upgrades |
 | Disable Registration | `DIGARR_DISABLE_REGISTRATION` | No | Defaults to `true`; set `false` for local password sign-ups. OIDC account provisioning is controlled by the identity provider |
 | Skip TLS Verify | `SKIP_TLS_VERIFY` | No | First-run env auto-setup TLS setting; afterward use saved connection settings |
 | Webhook URL | `WEBHOOK_URL` | No | Optional bootstrap for a single webhook channel: a Discord HTTPS webhook (embed payload) or a public HTTPS endpoint that accepts Digarr's raw JSON payload. Applied only during first-run env auto-setup with `AI_PROVIDER` and `AI_MODEL` |
@@ -132,7 +132,7 @@ settings across updates. With external PostgreSQL, persist the Postgres database
 1. Click **Apply** to create and start the container.
 2. Open the **WebUI** link (or `http://<server-ip>:3000`).
 3. If `DIGARR_INITIAL_USERNAME` / `DIGARR_INITIAL_PASSWORD` are configured, sign in with those and complete any unfinished setup. Otherwise, create the first admin account before the wizard.
-4. Requested settings, Emby credentials and Lidarr/Emby targets save in one transaction; a failed save leaves setup retryable. Verify service reachability in Settings afterward.
+4. In the wizard, pick the apps you run and use Test Connection on each one. Use `http://YOUR-SERVER-IP:PORT`, because `localhost` is the Digarr container itself. Everything saves in one transaction; a failed save leaves setup retryable.
 5. Database migrations run automatically on every startup. With the embedded
    database this is self-contained; with external PostgreSQL, if Digarr starts
    before Postgres is ready it retries with backoff, so transient startup-order

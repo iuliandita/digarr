@@ -294,46 +294,39 @@ export const de = {
     'Ohne KI-Anbieter findet Digarr ähnliche Künstler über die Hörquellen, die du in den Einstellungen verbindest.',
   'setup.skipAi': 'Vorerst überspringen',
   'setup.aiProvider': 'KI-Anbieter',
+  'setup.appsTitle': 'Welche Apps nutzt du?',
+  'setup.appsDescription':
+    'Wähle alles aus, was du nutzt. Du kannst Apps später in den Einstellungen hinzufügen oder ändern.',
+  'setup.appFound': 'Gefunden unter {0}',
+  'setup.connectApp': '{0} verbinden',
+  'setup.addressHint':
+    'Nimm eine Adresse, die Digarr erreichen kann. In Docker ist localhost der Digarr-Container selbst, also nutze den Containernamen der App oder die IP-Adresse deines Servers.',
+  'setup.apiKeyWhere': 'Du findest ihn in {0} unter {1}.',
+  'setup.plexTokenHelp': 'So findest du dein Plex-Token',
+  'setup.plexAccountHint':
+    'Wähle dich selbst aus, damit Digarr aus deinen gehörten Titeln lernen kann.',
+  'setup.slskdDescription': 'Sucht und lädt genehmigte Musik über Soulseek',
+  'setup.connected': '{0} ist verbunden.',
+  'setup.continueWithoutTest': 'Ohne Test fortfahren',
   'setup.apiKey': 'API-Schlüssel',
   'setup.back': 'Zurück',
   'setup.baseUrl': 'Basis-URL',
-  'setup.connectEmby': 'Emby verbinden',
-  'setup.connectLidarr': 'Lidarr verbinden',
-  'setup.connectionTestsContinueEmby':
-    'Verbindungstests sind nach der Einrichtung in den Einstellungen verfügbar. Fahre fort, sobald URL, API-Schlüssel und Benutzer-ID richtig aussehen.',
-  'setup.connectionTestsContinueLidarr':
-    'Verbindungstests sind nach der Einrichtung in den Einstellungen verfügbar. Fahre fort, sobald die URL und der API-Schlüssel richtig aussehen.',
   'setup.discoveryModeDescription':
     'Erstelle eine persönliche Empfehlungsliste. Export als JSON, CSV oder M3U.',
   'setup.discoveryOnly': 'Nur Entdeckung',
   'setup.discoveryOnlyLabel': 'Nur entdecken',
-  'setup.embyApiKeyPlaceholder': 'Dein Emby-API-Schlüssel',
-  'setup.embyDescription':
-    'Emby ermöglicht die Synchronisierung der Bibliothek, das Geschmackssignal und den Export von Wiedergabelisten.',
-  'setup.embyModeDescription':
-    'Synchronisiere deine Emby-Bibliothek, nutze den Hörverlauf für den Geschmack und verschiebe Wiedergabelisten zurück.',
-  'setup.embyUserIdHelp':
-    'Gefunden unter Emby Dashboard -> Benutzer -> (Benutzer auswählen). Die URL enthält die Benutzer-ID.',
-  'setup.embyUserIdPlaceholder': 'Emby-Benutzer-ID',
-  'setup.embyUrl': 'Emby-URL',
   'setup.failed': 'Einrichtung fehlgeschlagen - bitte erneut versuchen',
   'setup.getApiKey': 'API-Schlüssel abrufen',
-  'setup.howManageMusic': 'Wie verwaltest du deine Musik?',
   'setup.initialSetup': 'Ersteinrichtung',
-  'setup.lidarrApiKeyPlaceholder': 'Dein Lidarr-API-Schlüssel',
-  'setup.lidarrDescription': 'Lidarr verwaltet deine Musikbibliothek und Downloads.',
   'setup.lidarrModeDescription':
     'Zugelassene Künstler werden zum automatischen Download zu Lidarr hinzugefügt',
-  'setup.lidarrUrl': 'Lidarr-URL',
-  'setup.listeningSourcesLater':
-    'Persönliche Hörquellen verbindest du später nach der Anmeldung in den Einstellungen.',
   'setup.mode': 'Modus',
   'setup.model': 'Modell',
   'setup.modelPlaceholder': 'Modellname',
   'setup.openAiCompatibleHint':
     'Funktioniert mit Groq, OpenRouter, LiteLLM, LocalAI und jedem OpenAI-kompatiblen Endpunkt. Der API-Schlüssel ist für lokale Dienste optional.',
   'setup.personalSourcesAfterSetup':
-    'Persönliche Hörquellen werden nach der Einrichtung pro Benutzer über die Einstellungen verbunden.',
+    'Verbinde ListenBrainz und andere Hördienste nach der Einrichtung in den Einstellungen.',
   'setup.provider': 'Anbieter',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -351,10 +344,6 @@ export const de = {
   'setup.modelExample': 'z. B. {0}',
   'setup.stepOf': 'Schritt {0} von {1}',
   'setup.stepComplete': 'Schritt abgeschlossen',
-  'setup.subtitle': 'Dies bestimmt, wie mit genehmigten Empfehlungen umgegangen wird.',
-  'setup.userId': 'Benutzer-ID',
-  'setup.verifyProviderLater':
-    'Du kannst den Anbieter nach der Einrichtung in den Einstellungen überprüfen. Fahre fort, sobald die Anbieterdetails ausgefüllt sind.',
   'common.importing': 'Import wird ausgeführt...',
   'common.language': 'Sprache',
   'common.loading': 'Lädt...',
@@ -1732,6 +1721,8 @@ export const de = {
   'admin.backupDownloaded': 'Backup heruntergeladen',
   'admin.backupFailed': 'Backup-Erstellung fehlgeschlagen',
   'admin.restoreFailed': 'Wiederherstellung fehlgeschlagen',
+  'admin.encryptionKeyFileNote':
+    'Digarr hat einen eigenen Verschlüsselungsschlüssel erstellt. Backups enthalten ihn nicht. Bewahre deshalb auch eine Kopie dieser Datei von deinem Server auf: {0}',
   'admin.encryptionMismatch': 'Verschlüsselungsschlüssel stimmt nicht überein',
   'admin.restoreAnyway': 'Trotzdem wiederherstellen',
   'admin.restoring': 'Wiederherstellen...',

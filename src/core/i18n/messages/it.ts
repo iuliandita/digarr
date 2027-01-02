@@ -293,46 +293,38 @@ export const it = {
     'Senza un provider IA, Digarr trova artisti simili tramite le fonti di ascolto che colleghi in Impostazioni.',
   'setup.skipAi': 'Salta per ora',
   'setup.aiProvider': 'Fornitore di intelligenza artificiale',
+  'setup.appsTitle': 'Quali app usi?',
+  'setup.appsDescription':
+    'Scegli tutte quelle che usi. Puoi aggiungere o modificare le app più tardi nelle impostazioni.',
+  'setup.appFound': 'Trovato su {0}',
+  'setup.connectApp': 'Connetti {0}',
+  'setup.addressHint':
+    "Usa un indirizzo che Digarr può raggiungere. In Docker, localhost è il container di Digarr stesso, quindi usa il nome del container dell'app o l'indirizzo IP del tuo server.",
+  'setup.apiKeyWhere': 'La trovi in {0}, sotto {1}.',
+  'setup.plexTokenHelp': 'Come trovare il tuo token Plex',
+  'setup.plexAccountHint': 'Scegli il tuo utente, così Digarr può imparare da ciò che ascolti.',
+  'setup.slskdDescription': 'Cerca e scarica la musica approvata su Soulseek',
+  'setup.connected': '{0} è connesso.',
+  'setup.continueWithoutTest': 'Continua senza test',
   'setup.apiKey': 'Chiave API',
   'setup.back': 'Indietro',
   'setup.baseUrl': 'URL di base',
-  'setup.connectEmby': 'Connetti Emby',
-  'setup.connectLidarr': 'Collega Lidarr',
-  'setup.connectionTestsContinueEmby':
-    "I test di connessione sono disponibili in Impostazioni dopo la configurazione. Continua quando l'URL, la chiave API e l'ID utente sembrano corretti.",
-  'setup.connectionTestsContinueLidarr':
-    "I test di connessione sono disponibili in Impostazioni dopo la configurazione. Continua quando l'URL e la chiave API sembrano corretti.",
   'setup.discoveryModeDescription':
     'Curare un elenco personale di raccomandazioni. Esporta come JSON, CSV o M3U.',
   'setup.discoveryOnly': 'Solo scoperta',
   'setup.discoveryOnlyLabel': 'Solo scoperta',
-  'setup.embyApiKeyPlaceholder': 'La tua chiave API Emby',
-  'setup.embyDescription':
-    "Emby consente la sincronizzazione della libreria, il segnale di gusto e l'esportazione della playlist.",
-  'setup.embyModeDescription':
-    'Sincronizza la tua libreria Emby, usa la cronologia di ascolto per gusto e ripristina le playlist.',
-  'setup.embyUserIdHelp':
-    "Trovato sotto Emby Dashboard -> Utenti -> (seleziona utente). L'URL contiene l'ID utente.",
-  'setup.embyUserIdPlaceholder': 'ID utente Emby',
-  'setup.embyUrl': 'URL di Emby',
   'setup.failed': 'Configurazione non riuscita: riprova',
   'setup.getApiKey': 'Ottieni la chiave API',
-  'setup.howManageMusic': 'Come gestisci la musica?',
   'setup.initialSetup': 'Configurazione iniziale',
-  'setup.lidarrApiKeyPlaceholder': 'La tua chiave API Lidarr',
-  'setup.lidarrDescription': 'Lidarr gestisce la tua libreria musicale e i tuoi download.',
   'setup.lidarrModeDescription':
     'Gli artisti approvati vengono aggiunti a Lidarr per il download automatico',
-  'setup.lidarrUrl': 'URL di Lidarr',
-  'setup.listeningSourcesLater':
-    "Collegherai le fonti di ascolto personali più tardi in Impostazioni dopo aver effettuato l'accesso.",
   'setup.mode': 'Modalità',
   'setup.model': 'Modello',
   'setup.modelPlaceholder': 'nome del modello',
   'setup.openAiCompatibleHint':
     'Funziona con Groq, OpenRouter, LiteLLM, LocalAI e qualsiasi endpoint compatibile con OpenAI. La chiave API è facoltativa per i servizi locali.',
   'setup.personalSourcesAfterSetup':
-    'Le fonti di ascolto personali vengono collegate per utente da Impostazioni dopo la configurazione.',
+    'Connetti ListenBrainz e altri servizi di ascolto nelle impostazioni dopo la configurazione.',
   'setup.provider': 'Fornitore',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -350,10 +342,6 @@ export const it = {
   'setup.modelExample': 'es. {0}',
   'setup.stepOf': 'Passaggio {0} di {1}',
   'setup.stepComplete': 'Passaggio completato',
-  'setup.subtitle': 'Ciò determina il modo in cui vengono gestite le raccomandazioni approvate.',
-  'setup.userId': 'ID utente',
-  'setup.verifyProviderLater':
-    'Puoi verificare il provider da Impostazioni dopo la configurazione. Continua una volta inseriti i dettagli del fornitore.',
   'common.importing': 'Importazione in corso...',
   'common.language': 'Lingua',
   'common.loading': 'Caricamento...',
@@ -1729,6 +1717,8 @@ export const it = {
   'admin.backupDownloaded': 'Backup scaricato',
   'admin.backupFailed': 'Creazione backup fallita',
   'admin.restoreFailed': 'Ripristino backup fallito',
+  'admin.encryptionKeyFileNote':
+    'Digarr ha creato una propria chiave di crittografia. I backup non la includono, quindi conserva anche una copia di questo file dal tuo server: {0}',
   'admin.encryptionMismatch': 'Chiave di crittografia diversa',
   'admin.restoreAnyway': 'Ripristina comunque',
   'admin.restoring': 'Ripristino...',

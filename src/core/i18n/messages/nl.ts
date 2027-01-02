@@ -293,46 +293,38 @@ export const nl = {
     'Zonder AI-provider vindt Digarr vergelijkbare artiesten via de luisterbronnen die je in Instellingen koppelt.',
   'setup.skipAi': 'Nu overslaan',
   'setup.aiProvider': 'AI-aanbieder',
+  'setup.appsTitle': 'Welke apps gebruik je?',
+  'setup.appsDescription':
+    'Kies alles wat je gebruikt. Je kunt later in de instellingen apps toevoegen of wijzigen.',
+  'setup.appFound': 'Gevonden op {0}',
+  'setup.connectApp': '{0} verbinden',
+  'setup.addressHint':
+    'Gebruik een adres dat Digarr kan bereiken. In Docker is localhost de Digarr-container zelf, dus gebruik de containernaam van de app of het IP-adres van je server.',
+  'setup.apiKeyWhere': 'Je vindt deze in {0} onder {1}.',
+  'setup.plexTokenHelp': 'Zo vind je je Plex-token',
+  'setup.plexAccountHint': 'Kies jezelf, zodat Digarr kan leren van wat je afspeelt.',
+  'setup.slskdDescription': 'Zoekt en downloadt goedgekeurde muziek via Soulseek',
+  'setup.connected': '{0} is verbonden.',
+  'setup.continueWithoutTest': 'Doorgaan zonder te testen',
   'setup.apiKey': 'API-sleutel',
   'setup.back': 'Terug',
   'setup.baseUrl': 'Basis-URL',
-  'setup.connectEmby': 'Sluit Emby aan',
-  'setup.connectLidarr': 'Sluit Lidarr aan',
-  'setup.connectionTestsContinueEmby':
-    'Verbindingstests zijn na de installatie beschikbaar in Instellingen. Ga verder zodra de URL, API-sleutel en gebruikers-ID er goed uitzien.',
-  'setup.connectionTestsContinueLidarr':
-    'Verbindingstests zijn na de installatie beschikbaar in Instellingen. Ga verder zodra de URL en API-sleutel er goed uitzien.',
   'setup.discoveryModeDescription':
     'Stel een persoonlijke lijst met aanbevelingen samen. Exporteer als JSON, CSV of M3U.',
   'setup.discoveryOnly': 'Alleen ontdekking',
   'setup.discoveryOnlyLabel': 'Alleen ontdekken',
-  'setup.embyApiKeyPlaceholder': 'Je Emby API-sleutel',
-  'setup.embyDescription':
-    'Emby zorgt voor bibliotheeksynchronisatie, smaaksignaal en export van afspeellijsten.',
-  'setup.embyModeDescription':
-    'Synchroniseer je Emby-bibliotheek, gebruik de luistergeschiedenis voor smaak en push afspeellijsten terug.',
-  'setup.embyUserIdHelp':
-    'Gevonden onder Emby Dashboard -> Gebruikers -> (selecteer gebruiker). De URL bevat de gebruikers-ID.',
-  'setup.embyUserIdPlaceholder': 'Emby-gebruikers-ID',
-  'setup.embyUrl': 'Emby-URL',
   'setup.failed': 'Installatie mislukt. Probeer het opnieuw',
   'setup.getApiKey': 'API-sleutel ophalen',
-  'setup.howManageMusic': 'Hoe regel je muziek?',
   'setup.initialSetup': 'Initiële installatie',
-  'setup.lidarrApiKeyPlaceholder': 'Je Lidarr API-sleutel',
-  'setup.lidarrDescription': 'Lidarr beheert je muziekbibliotheek en downloads.',
   'setup.lidarrModeDescription':
     'Goedgekeurde artiesten worden aan Lidarr toegevoegd voor automatisch downloaden',
-  'setup.lidarrUrl': 'Lidarr-URL',
-  'setup.listeningSourcesLater':
-    'Je koppelt persoonlijke luisterbronnen later in Instellingen nadat je bent ingelogd.',
   'setup.mode': 'Modus',
   'setup.model': 'Modelkeuze',
   'setup.modelPlaceholder': 'modelnaam',
   'setup.openAiCompatibleHint':
     'Werkt met Groq, OpenRouter, LiteLLM, LocalAI en elk OpenAI-compatibel eindpunt. API-sleutel is optioneel voor lokale services.',
   'setup.personalSourcesAfterSetup':
-    'Persoonlijke luisterbronnen worden na de configuratie per gebruiker aangesloten via Instellingen.',
+    'Verbind ListenBrainz en andere luisterdiensten na de installatie in de instellingen.',
   'setup.provider': 'Aanbieder',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -350,10 +342,6 @@ export const nl = {
   'setup.modelExample': 'bijv. {0}',
   'setup.stepOf': 'Stap {0} van {1}',
   'setup.stepComplete': 'Stap voltooid',
-  'setup.subtitle': 'Dit bepaalt hoe goedgekeurde aanbevelingen worden afgehandeld.',
-  'setup.userId': 'Gebruikers-ID',
-  'setup.verifyProviderLater':
-    'Na de configuratie kun je de provider verifiëren via Instellingen. Ga verder zodra de gegevens van de provider zijn ingevuld.',
   'common.importing': 'Importeren...',
   'common.language': 'Taal',
   'common.loading': 'Laden...',
@@ -1719,6 +1707,8 @@ export const nl = {
   'admin.backupDownloaded': 'Back-up gedownload',
   'admin.backupFailed': 'Back-up maken mislukt',
   'admin.restoreFailed': 'Herstellen mislukt',
+  'admin.encryptionKeyFileNote':
+    'Digarr heeft een eigen versleutelingssleutel gemaakt. Back-ups bevatten die niet, dus bewaar ook een kopie van dit bestand van je server: {0}',
   'admin.encryptionMismatch': 'Encryptiesleutel komt niet overeen',
   'admin.restoreAnyway': 'Toch herstellen',
   'admin.restoring': 'Herstellen...',

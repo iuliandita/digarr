@@ -354,6 +354,17 @@ describe('PipelineOrchestrator', () => {
     )
   })
 
+  it('reports scan progress to the job recorder until the scan ends', async () => {
+    const recordProgress = vi.fn()
+
+    await run({ jobRecorder: { ...makeJobRecorder(), recordProgress } })
+
+    expect(recordProgress).toHaveBeenCalledWith(7)
+    recordProgress.mockClear()
+    orchestrator.emit('progress', { stage: 'collect', message: 'unrelated' })
+    expect(recordProgress).not.toHaveBeenCalled()
+  })
+
   it('passes response and prompt locales from pipeline deps into AI discovery', async () => {
     await run({ responseLocale: 'fr', promptLocale: 'es' })
 

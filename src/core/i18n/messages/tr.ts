@@ -288,45 +288,37 @@ export const tr = {
     "Yapay zeka sağlayıcısı olmadan Digarr, Ayarlar'da bağladığın dinleme kaynakları üzerinden benzer sanatçılar bulur.",
   'setup.skipAi': 'Şimdilik atla',
   'setup.aiProvider': 'Yapay Zeka Sağlayıcı',
+  'setup.appsTitle': 'Hangi uygulamaları kullanıyorsun?',
+  'setup.appsDescription':
+    "Kullandığın her şeyi seç. Uygulamaları daha sonra Ayarlar'dan ekleyebilir veya değiştirebilirsin.",
+  'setup.appFound': '{0} adresinde bulundu',
+  'setup.connectApp': '{0} bağlantısını kur',
+  'setup.addressHint':
+    "Digarr'ın ulaşabileceği bir adres kullan. Docker'da localhost, Digarr konteynerinin kendisidir; bu yüzden uygulamanın konteyner adını veya sunucunun IP adresini kullan.",
+  'setup.apiKeyWhere': '{0} içinde şurada bulabilirsin: {1}.',
+  'setup.plexTokenHelp': 'Plex tokenini nasıl bulursun',
+  'setup.plexAccountHint': "Digarr'ın dinlediklerinden öğrenebilmesi için kendini seç.",
+  'setup.slskdDescription': "Onaylanan müzikleri Soulseek'te arar ve indirir",
+  'setup.connected': '{0} bağlandı.',
+  'setup.continueWithoutTest': 'Test etmeden devam et',
   'setup.apiKey': 'API Anahtarı',
   'setup.back': 'Geri',
   'setup.baseUrl': 'Temel URL',
-  'setup.connectEmby': "Emby'yi bağla",
-  'setup.connectLidarr': "Lidarr'ı bağla",
-  'setup.connectionTestsContinueEmby':
-    "Bağlantı testleri kurulumdan sonra Ayarlar'da mevcuttur. URL, API anahtarı ve kullanıcı kimliği doğru göründüğünde devam et.",
-  'setup.connectionTestsContinueLidarr':
-    "Bağlantı testleri kurulumdan sonra Ayarlar'da mevcuttur. URL ve API anahtarı doğru göründüğünde devam et.",
   'setup.discoveryModeDescription':
     'Kişisel bir öneri listesi oluştur. JSON, CSV veya M3U olarak dışa aktar.',
   'setup.discoveryOnly': 'Yalnızca keşif',
   'setup.discoveryOnlyLabel': 'Sadece keşfet',
-  'setup.embyApiKeyPlaceholder': 'Emby API anahtarın',
-  'setup.embyDescription':
-    'Emby, kitaplık senkronizasyonunu, tat sinyalini ve çalma listesi aktarımını destekler.',
-  'setup.embyModeDescription':
-    'Emby kitaplığını senkronize et, dinleme geçmişini zevk için kullan ve çalma listelerini geri it.',
-  'setup.embyUserIdHelp':
-    'Emby Dashboard -> Kullanıcılar -> (kullanıcı seç) altında bulunur. URL, kullanıcı kimliğini içerir.',
-  'setup.embyUserIdPlaceholder': 'Emby kullanıcı kimliği',
-  'setup.embyUrl': "Emby URL'si",
   'setup.failed': 'Kurulum başarısız oldu - lütfen tekrar dene',
   'setup.getApiKey': 'API anahtarını al',
-  'setup.howManageMusic': 'Müziği nasıl yönetiyorsun?',
   'setup.initialSetup': 'İlk kurulum',
-  'setup.lidarrApiKeyPlaceholder': 'Lidarr API anahtarın',
-  'setup.lidarrDescription': 'Lidarr müzik kitaplığını ve indirmelerini yönetir.',
   'setup.lidarrModeDescription': "Onaylanan sanatçılar otomatik indirme için Lidarr'a eklenir",
-  'setup.lidarrUrl': "Lidarr URL'si",
-  'setup.listeningSourcesLater':
-    "Kişisel dinleme kaynaklarına daha sonra oturum açtıktan sonra Ayarlar'dan bağlanacaksın.",
   'setup.mode': 'Mod',
   'setup.model': 'Model',
   'setup.modelPlaceholder': 'model adı',
   'setup.openAiCompatibleHint':
     'Groq, OpenRouter, LiteLLM, LocalAI ve OpenAI uyumlu tüm uç noktalarla çalışır. API anahtarı yerel hizmetler için isteğe bağlıdır.',
   'setup.personalSourcesAfterSetup':
-    "Kişisel dinleme kaynakları, kurulumdan sonra Ayarlar'dan kullanıcı başına bağlanır.",
+    "Kurulumdan sonra ListenBrainz ve diğer dinleme servislerini Ayarlar'dan bağla.",
   'setup.provider': 'sağlayıcı',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -344,10 +336,6 @@ export const tr = {
   'setup.modelExample': 'ör. {0}',
   'setup.stepOf': 'Adım {0} / {1}',
   'setup.stepComplete': 'Adım tamamlandı',
-  'setup.subtitle': 'Bu, onaylanan önerilerin nasıl ele alınacağını belirler.',
-  'setup.userId': 'Kullanıcı Kimliği',
-  'setup.verifyProviderLater':
-    "Kurulumdan sonra sağlayıcıyı Ayarlar'dan doğrulayabilirsin. Sağlayıcı ayrıntıları doldurulduktan sonra devam et.",
   'common.importing': 'İçe aktarılıyor...',
   'common.language': 'Dil',
   'common.loading': 'Yükleniyor...',
@@ -1695,6 +1683,8 @@ export const tr = {
   'admin.backupDownloaded': 'Yedek indirildi',
   'admin.backupFailed': 'Yedek oluşturma başarısız',
   'admin.restoreFailed': 'Geri yükleme başarısız',
+  'admin.encryptionKeyFileNote':
+    'Digarr kendi şifreleme anahtarını oluşturdu. Yedekler bu anahtarı içermez, bu yüzden sunucundaki şu dosyanın da bir kopyasını sakla: {0}',
   'admin.encryptionMismatch': 'Şifreleme anahtarı uyuşmuyor',
   'admin.restoreAnyway': 'Yine de geri yükle',
   'admin.restoring': 'Geri yükleniyor...',

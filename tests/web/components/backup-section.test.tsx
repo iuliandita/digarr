@@ -39,7 +39,7 @@ function setup() {
   if (!input) throw new Error('Missing backup file selector')
   const file = new File(['{}'], 'backup.json', { type: 'application/json' })
   const select = () => fireEvent.change(input, { target: { files: [file] } })
-  return { input, file, select }
+  return { input, file, select, unmount: view.unmount }
 }
 
 function confirmRestore() {
@@ -50,12 +50,29 @@ function confirmRestore() {
 describe('BackupSection restore confirmation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(getLastAutoBackup).mockResolvedValue({ lastAutoBackup: null })
+    vi.mocked(getLastAutoBackup).mockResolvedValue({
+      lastAutoBackup: null,
+      encryptionKeyFile: null,
+    })
     vi.mocked(restoreBackupApi).mockResolvedValue(restored)
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,
       value: { getItem: vi.fn(() => 'en'), setItem: vi.fn() },
     })
+  })
+
+  it('says where the generated encryption key is only when one is in use', async () => {
+    const { unmount } = setup()
+    await waitFor(() => expect(getLastAutoBackup).toHaveBeenCalled())
+    expect(screen.queryByText(/encryption key/)).not.toBeInTheDocument()
+    unmount()
+
+    vi.mocked(getLastAutoBackup).mockResolvedValue({
+      lastAutoBackup: null,
+      encryptionKeyFile: '/app/data/digarr-encryption-key',
+    })
+    setup()
+    expect(await screen.findByText(/\/app\/data\/digarr-encryption-key/)).toBeInTheDocument()
   })
 
   it.each(['cancel', 'Escape'])(
@@ -198,6 +215,7 @@ describe('BackupSection restore confirmation', () => {
     await loadMessages('fr')
     vi.mocked(getLastAutoBackup).mockResolvedValue({
       lastAutoBackup: { filename: 'auto.json', createdAt: '2025-12-31T14:05:00.000Z' },
+      encryptionKeyFile: null,
     })
 
     setup()

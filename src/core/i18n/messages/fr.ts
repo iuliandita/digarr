@@ -296,46 +296,38 @@ export const fr = {
     "Sans fournisseur IA, Digarr trouve des artistes similaires grâce aux sources d'écoute que tu connectes dans les Paramètres.",
   'setup.skipAi': "Passer pour l'instant",
   'setup.aiProvider': 'Fournisseur IA',
+  'setup.appsTitle': 'Quelles applications utilises-tu ?',
+  'setup.appsDescription':
+    'Choisis toutes celles que tu utilises. Tu pourras en ajouter ou les modifier plus tard dans les paramètres.',
+  'setup.appFound': "Trouvé à l'adresse {0}",
+  'setup.connectApp': 'Connecter {0}',
+  'setup.addressHint':
+    "Utilise une adresse que Digarr peut joindre. Dans Docker, localhost désigne le conteneur Digarr lui-même : utilise donc le nom du conteneur de l'application ou l'adresse IP de ton serveur.",
+  'setup.apiKeyWhere': 'Tu la trouveras dans {0}, sous {1}.',
+  'setup.plexTokenHelp': 'Comment trouver ton jeton Plex',
+  'setup.plexAccountHint': 'Choisis ton profil pour que Digarr apprenne de tes écoutes.',
+  'setup.slskdDescription': 'Recherche et télécharge la musique approuvée sur Soulseek',
+  'setup.connected': '{0} est connecté.',
+  'setup.continueWithoutTest': 'Continuer sans tester',
   'setup.apiKey': 'Clé API',
   'setup.back': 'Retour',
   'setup.baseUrl': 'URL de base',
-  'setup.connectEmby': 'Connecter Emby',
-  'setup.connectLidarr': 'Connecter Lidarr',
-  'setup.connectionTestsContinueEmby':
-    'Les tests de connexion sont disponibles dans les paramètres après la configuration. Continue quand l URL, la clé API et l identifiant utilisateur semblent corrects.',
-  'setup.connectionTestsContinueLidarr':
-    'Les tests de connexion sont disponibles dans les paramètres après la configuration. Continue quand l URL et la clé API semblent correctes.',
   'setup.discoveryModeDescription':
     'Constitue une liste personnelle de recommandations. Exporte en JSON, CSV ou M3U.',
   'setup.discoveryOnly': 'Découverte uniquement',
   'setup.discoveryOnlyLabel': 'Découverte uniquement',
-  'setup.embyApiKeyPlaceholder': 'Ta clé API Emby',
-  'setup.embyDescription':
-    'Emby gère la synchronisation de bibliothèque, le signal de goût et l export des playlists.',
-  'setup.embyModeDescription':
-    "Synchronise ta bibliothèque Emby, utilise l'historique d'écoute à ton goût et repousse les listes de lecture.",
-  'setup.embyUserIdHelp':
-    "Trouvé sous Emby Dashboard -> Utilisateurs -> (sélectionner l'utilisateur). L'URL contient l'ID utilisateur.",
-  'setup.embyUserIdPlaceholder': 'ID utilisateur Emby',
-  'setup.embyUrl': "URL d'Emby",
   'setup.failed': 'La configuration a échoué - réessaie',
   'setup.getApiKey': 'Obtenir la clé API',
-  'setup.howManageMusic': 'Comment gères-tu la musique ?',
   'setup.initialSetup': 'Configuration initiale',
-  'setup.lidarrApiKeyPlaceholder': 'Ta clé API Lidarr',
-  'setup.lidarrDescription': 'Lidarr gère ta bibliothèque musicale et tes téléchargements.',
   'setup.lidarrModeDescription':
     'Les artistes approuvés sont ajoutés à Lidarr pour un téléchargement automatique',
-  'setup.lidarrUrl': 'URL Lidarr',
-  'setup.listeningSourcesLater':
-    "Tu connecteras tes sources d'écoute personnelles plus tard dans les paramètres après connexion.",
   'setup.mode': 'Mode choisi',
   'setup.model': 'Modèle',
   'setup.modelPlaceholder': 'nom-du-modèle',
   'setup.openAiCompatibleHint':
     'Fonctionne avec Groq, OpenRouter, LiteLLM, LocalAI et tout endpoint compatible OpenAI. La clé API est facultative pour les services locaux.',
   'setup.personalSourcesAfterSetup':
-    "Les sources d'écoute personnelles se connectent par utilisateur depuis les paramètres après la configuration.",
+    "Connecte ListenBrainz et d'autres services d'écoute dans les paramètres après la configuration.",
   'setup.provider': 'Fournisseur',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -353,10 +345,6 @@ export const fr = {
   'setup.modelExample': 'ex. {0}',
   'setup.stepOf': 'Étape {0} sur {1}',
   'setup.stepComplete': 'Étape terminée',
-  'setup.subtitle': 'Cela détermine comment les recommandations approuvées sont gérées.',
-  'setup.userId': 'Identifiant utilisateur',
-  'setup.verifyProviderLater':
-    'Tu pourras vérifier le fournisseur dans les paramètres après la configuration. Continue une fois les détails renseignes.',
   'common.importing': 'Importation...',
   'common.language': 'Langue',
   'common.loading': 'Chargement...',
@@ -1729,6 +1717,8 @@ export const fr = {
   'admin.backupDownloaded': 'Sauvegarde telechargee',
   'admin.backupFailed': 'Échec de la sauvegarde',
   'admin.restoreFailed': 'Échec de la restauration',
+  'admin.encryptionKeyFileNote':
+    'Digarr a créé sa propre clé de chiffrement. Les sauvegardes ne la contiennent pas : garde aussi une copie de ce fichier de ton serveur : {0}',
   'admin.encryptionMismatch': 'Clé de chiffrement différente',
   'admin.restoreAnyway': 'Restaurer quand même',
   'admin.restoring': 'Restauration...',

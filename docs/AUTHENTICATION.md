@@ -8,7 +8,7 @@ Restrict first-boot access until the intended admin exists and you have verified
 
 A configured initial admin is created after migrations and before HTTP opens. For an empty database, set both `DIGARR_INITIAL_USERNAME` and `DIGARR_INITIAL_PASSWORD` with a password of at least 12 characters, or leave both unset for manual registration. Partial credentials, a short password, or a bootstrap database failure stop startup without serving requests. Existing users make bootstrap a no-op: these variables do not create another admin, reset a password, or change roles. Keep one app instance per database; a competing first-user write causes this startup attempt to fail rather than silently skip the configured admin.
 
-The browser asks you to create the first account or sign in before opening the setup wizard. Requested Lidarr/Emby setup needs an existing authenticated owner; AI-only API bootstrap retains its existing first-run access rules. Environment-based service setup remains separate and does not delay or suppress initial-admin creation.
+The browser asks you to create the first account or sign in before opening the setup wizard. Connecting apps in the wizard, testing them and looking them up on the Docker network need a signed-in admin; AI-only API bootstrap retains its existing first-run access rules. Environment-based service setup remains separate and does not delay or suppress initial-admin creation.
 
 The first user becomes admin; admins can promote additional users in Settings > Users. Concurrent first-user signups cannot create multiple bootstrap admins. Upgrading does not restore roles removed by older versions; an admin can reassign them after review.
 
@@ -395,9 +395,44 @@ Personal API tokens are not backed up or copied between backends. JSON exports o
 retained for backwards compatibility with older deployments and will be
 removed in a future release. Its behavior is unchanged. Migrate scripts to [personal API tokens](#personal-api-tokens); use browser sessions or OIDC for interactive access. Startup logs this deprecation once when the variable is configured.
 
+## Encryption key
+
+Digarr encrypts saved API keys, tokens and passwords in its database.
+
+- **Embedded database (PGlite):** if you set no key, Digarr creates one on first start and saves it as `digarr-encryption-key` in the data folder (`/app/data` in the container). Credentials saved without encryption by an earlier version are encrypted at the same time.
+- **PostgreSQL:** Digarr does not create a key, because it may have no folder that survives recreating the container. Set `DIGARR_ENCRYPTION_KEY`; without it, credentials are stored unencrypted and startup logs a warning.
+- **Your own key:** `DIGARR_ENCRYPTION_KEY` always wins over the created one. Values saved with the created key stay readable while its file exists. To stop depending on the file, set your key and follow the [rotation procedure](runbooks/encryption-key-rotation.md).
+
+Keep a copy of the created key somewhere safe:
+
+```sh
+docker cp digarr:/app/data/digarr-encryption-key ./digarr-encryption-key
+chmod 600 digarr-encryption-key
+```
+
+Backups you download and automatic pre-migration backups contain the encrypted values but not the key. To restore one on a new installation, set `DIGARR_ENCRYPTION_KEY` to the content of the old key file first. The key sits next to the database, so it protects those backups and database exports, not a copy of the whole data folder.
+
+If the key file is missing while the database has encrypted credentials, Digarr stops at startup instead of creating a new key. Restore the file, or set `DIGARR_ENCRYPTION_KEY` to its content.
+
+### Lost encryption key
+
+If no copy of the key exists, the saved credentials cannot be recovered. Everything else in the database can: remove the unreadable credentials, start Digarr and enter them again. This works for both databases. First take a [backup](../deploy/docker/README.md#back-up-and-update) of the database, in case the key turns up later.
+
+For the quick-start container, list what cannot be read. This changes nothing:
+
+```sh
+docker stop digarr
+docker run --rm --volumes-from digarr docker.io/iuliandita/digarr:latest \
+  bun dist/scripts/forget-unreadable-credentials.js
+```
+
+Then run the same command with `--confirm` at the end, and start Digarr with `docker start digarr`. With Compose, stop the app and use `docker compose run --rm --no-deps app bun dist/scripts/forget-unreadable-credentials.js`, adding `-f docker-compose.pglite.yml` after `docker compose` for the PGlite stack.
+
+Notification channels and targets that lose a credential are turned off until you enter it again. Spotify, Deezer, TIDAL and Last.fm connections that cannot be read are removed, so connect them again.
+
 ## Generate a new encryption key
 
-For a first installation, generate a key into a protected file instead of terminal output. Use a shell with OpenSSL available:
+With the embedded database you only need this if you want to manage the key yourself. For a first installation with PostgreSQL, generate a key into a protected file instead of terminal output. Use a shell with OpenSSL available:
 
 ```sh
 (set -C; umask 077;

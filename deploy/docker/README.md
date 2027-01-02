@@ -23,9 +23,9 @@ guidance for the complete release batch.
 
 The Compose stacks publish port 3000 on all host interfaces. Restrict access until the intended admin account exists and you have verified it. Configured admin creation finishes before HTTP opens; with no users, set both `DIGARR_INITIAL_USERNAME` and `DIGARR_INITIAL_PASSWORD` (at least 12 characters), or leave both unset for manual registration. Partial or short first-boot credentials stop startup, and existing users make these variables a no-op. For access only from this computer, change the published port to `127.0.0.1:3000:3000`. See [bootstrap recovery](../../docs/OPERATIONS.md#unattended-setup).
 
-Before starting either stack, copy `.env.example` to `.env`. Set `ALLOWED_ORIGIN` to the exact browser URL, with no trailing slash, and save a generated `DIGARR_ENCRYPTION_KEY` there. Use the [protected key-generation procedure](../../docs/AUTHENTICATION.md#generate-a-new-encryption-key), then copy the value into `.env` with a trusted editor. Restrict access to this file and keep a separate backup of the key. For deliberate plain-HTTP access, also set `DIGARR_ALLOW_INSECURE_COOKIES=true`; HTTPS deployments should leave it false. See [authentication](../../docs/AUTHENTICATION.md#public-origin-and-reverse-proxies).
+Before starting either stack, copy `.env.example` to `.env`. Set `ALLOWED_ORIGIN` to the exact browser URL, with no trailing slash, and restrict access to this file. The PGlite stack [creates its own encryption key](../../docs/AUTHENTICATION.md#encryption-key). For the PostgreSQL stack, [generate one](../../docs/AUTHENTICATION.md#generate-a-new-encryption-key) and save it as `DIGARR_ENCRYPTION_KEY` in `.env` with a trusted editor. Keep a separate backup of the key. For deliberate plain-HTTP access, also set `DIGARR_ALLOW_INSECURE_COOKIES=true`; HTTPS deployments should leave it false. See [authentication](../../docs/AUTHENTICATION.md#public-origin-and-reverse-proxies).
 
-Open the WebUI and create the first account or sign in before completing the wizard. Requested Lidarr/Emby connections and targets save atomically with setup settings; if saving fails, correct the problem and retry. A successful save does not test external service reachability. Environment-based bootstrap remains separate.
+Open the WebUI and create the first account or sign in before completing the wizard. Pick the apps you run and use Test Connection on each one. Use addresses the container can reach, such as `http://plex:32400` for an app in the same Docker network or your server's IP address; `localhost` is the Digarr container itself. The wizard fills in the address when an app answers under its usual container name in the same network. All chosen apps save together with the setup settings; if saving fails, correct the problem and retry. Environment-based bootstrap remains separate.
 
 ### Embedded PGlite (single container)
 
@@ -207,19 +207,19 @@ volumes:
     external: true
 ```
 
-Keep the matching key in `.env`, ensure no PostgreSQL connection variables select another backend, and start only the restored app:
+The archive includes the key file Digarr created. If you set `DIGARR_ENCRYPTION_KEY` yourself, keep that key in `.env`. Ensure no PostgreSQL connection variables select another backend, and start only the restored app:
 
 ```sh
 docker compose -f docker-compose.pglite.yml -f recovery.override.yml up -d --no-deps app
 ```
 
-Retain this override in every later Compose command, including backups and updates. It replaces only the `/app/data` mount; the original volume is preserved. For the named-volume `docker run` installation below, use the same extraction procedure with the saved image ID and archive, then recreate the app using `-v digarr-recovery-data:/app/data` and the original protected `digarr.env`.
+Retain this override in every later Compose command, including backups and updates. It replaces only the `/app/data` mount; the original volume is preserved. For the named-volume `docker run` installation below, use the same extraction procedure with the saved image ID and archive, then recreate the app using `-v digarr-recovery-data:/app/data` and, if you have one, the original protected `digarr.env`.
 
 For either backend, check `/health`, sign in, and confirm expected users, recommendations, and settings before reopening access. Retain the original backup and database until recovery is verified. The dump/restore and PGlite archive mechanics were checked with synthetic data; this is not a claim of live provider, NAS, or full application recovery validation.
 
 ### Named-volume `docker run` backup
 
-For the README's named-volume `docker run` example, stop the app before archiving its PGlite files. Run these commands from the directory containing `digarr.env`:
+For the README's named-volume `docker run` example, stop the app before archiving its PGlite files. Installations made before v2.9.0 also have a `digarr.env` file with the encryption key:
 
 ```sh
 (
@@ -239,15 +239,14 @@ printf 'Verified backup listing: %s\nImage ID saved in: %s.image-id\n' "$backup_
 )
 ```
 
-Check that the archive command succeeds and the listing contains your database files. If it fails, keep the app stopped while resolving the backup failure before updating. Copy the archive, its `.image-id` sidecar, and a separate protected copy of `digarr.env` off the host. The image ID identifies the local image used for recovery; retain that image locally or record an available compatible release tag too. Test recovery into a separate volume before relying on the backup.
+Check that the archive command succeeds and the listing contains your database files. If it fails, keep the app stopped while resolving the backup failure before updating. Copy the archive, its `.image-id` sidecar, and, if you have it, a separate protected copy of `digarr.env` off the host. The archive holds both the database and the key file Digarr created, so anyone who has it can read your saved credentials; store it protected. The image ID identifies the local image used for recovery; retain that image locally or record an available compatible release tag too. Test recovery into a separate volume before relying on the backup.
 
-Then recreate the container with the same volumes and key:
+Then recreate the container with the same volumes. If you have a `digarr.env` file from an earlier quick start, run this in its folder and add `--env-file ./digarr.env` to `docker run`; without it, Digarr stops with a message about the missing key:
 
 ```sh
 docker pull docker.io/iuliandita/digarr:latest
 docker rm digarr
 docker run -d --name digarr --restart unless-stopped -p 127.0.0.1:3000:3000 \
-  --env-file ./digarr.env \
   -e ALLOWED_ORIGIN=http://127.0.0.1:3000 \
   -e DIGARR_ALLOW_INSECURE_COOKIES=true \
   -v digarr-data:/app/data -v digarr-backups:/app/backups \
@@ -261,7 +260,7 @@ docker logs --tail 100 digarr
 
 The README quick start publishes port 3000 on `127.0.0.1`, so only the computer running Docker can reach it. To open Digarr from a phone or another computer, recreate the container with a new port binding and a matching `ALLOWED_ORIGIN`. Create your admin account first, because the first account becomes admin.
 
-Run these commands in the folder that holds `digarr.env`. Your data stays in the two named volumes.
+Your data and the encryption key stay in the two named volumes. If you have a `digarr.env` file from an earlier quick start, run the command in its folder and add `--env-file ./digarr.env` to `docker run`.
 
 ### With HTTPS (recommended)
 
@@ -270,7 +269,6 @@ Use this when a reverse proxy such as Caddy, Traefik, or Nginx runs directly on 
 ```sh
 docker stop digarr && docker rm digarr
 docker run -d --name digarr --restart unless-stopped -p 127.0.0.1:3000:3000 \
-  --env-file ./digarr.env \
   -e ALLOWED_ORIGIN=https://digarr.example.com \
   -v digarr-data:/app/data -v digarr-backups:/app/backups \
   docker.io/iuliandita/digarr:latest
@@ -285,7 +283,6 @@ Replace `192.168.1.50` with the address of the computer running Docker:
 ```sh
 docker stop digarr && docker rm digarr
 docker run -d --name digarr --restart unless-stopped -p 3000:3000 \
-  --env-file ./digarr.env \
   -e ALLOWED_ORIGIN=http://192.168.1.50:3000 \
   -e DIGARR_ALLOW_INSECURE_COOKIES=true \
   -v digarr-data:/app/data -v digarr-backups:/app/backups \
@@ -321,7 +318,7 @@ the chosen base file.
 
 ## Secrets
 
-The PGlite base needs no database-password secret. Both backends need `DIGARR_ENCRYPTION_KEY` to encrypt saved service credentials. The rest of this section applies only to the
+The PGlite base needs no database-password secret. The PGlite base creates its own encryption key; the Postgres base needs `DIGARR_ENCRYPTION_KEY` to encrypt saved service credentials. The rest of this section applies only to the
 Postgres base (`docker-compose.yml`).
 
 The Postgres base compose file uses the `_FILE` env convention with a single secret.

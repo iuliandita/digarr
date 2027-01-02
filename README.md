@@ -61,24 +61,21 @@ In **Settings > Connections**, on the ListenBrainz and Last.fm cards, you can op
 
 Your database runs on your server. Connected services still receive requests: hosted AI providers receive discovery prompts, metadata services receive lookups, and embedded previews contact their providers. A local AI model keeps AI requests local, but does not make all of Digarr offline.
 
-Set and retain `DIGARR_ENCRYPTION_KEY` before saving service credentials. Without it, sensitive database fields are stored unencrypted. Back up the key separately from the database; losing it means re-entering encrypted credentials. Application exports preserve persistent state; a native consistent database backup is still required for exact schema rollback. Required automatic-backup failures stop migrations. See the [key rotation guide](docs/runbooks/encryption-key-rotation.md) before changing an existing key.
+Digarr encrypts saved service credentials. With the embedded database it [creates the key itself](docs/AUTHENTICATION.md#encryption-key); with PostgreSQL, set `DIGARR_ENCRYPTION_KEY` before saving credentials, or they are stored unencrypted. Keep a copy of the key apart from your backups; if you lose it, you have to [remove and enter those credentials again](docs/AUTHENTICATION.md#lost-encryption-key). Application exports preserve persistent state; a native consistent database backup is still required for exact schema rollback. Required automatic-backup failures stop migrations. See the [key rotation guide](docs/runbooks/encryption-key-rotation.md) before changing an existing key.
 
 ## Quick start
 
-You need Docker and OpenSSL. An AI provider or local model is optional; only mood search and AI suggestions need one. Digarr includes an embedded PostgreSQL database (PGlite), so this runs as one container. On Windows, run the command in a [WSL 2 shell](docs/guides/docker-desktop.md), not in PowerShell.
+You need Docker. An AI provider or local model is optional; only mood search and AI suggestions need one. Digarr includes an embedded PostgreSQL database (PGlite), so this runs as one container. On Windows, run the command in a [WSL 2 shell](docs/guides/docker-desktop.md), not in PowerShell.
 
 ```sh
-mkdir digarr && cd digarr &&
-(set -C; umask 077 && key=$(openssl rand -hex 32) && printf 'DIGARR_ENCRYPTION_KEY=%s\n' "$key" > digarr.env) &&
 docker run -d --name digarr --restart unless-stopped -p 127.0.0.1:3000:3000 \
-  --env-file ./digarr.env \
   -e ALLOWED_ORIGIN=http://127.0.0.1:3000 \
   -e DIGARR_ALLOW_INSECURE_COOKIES=true \
   -v digarr-data:/app/data -v digarr-backups:/app/backups \
   docker.io/iuliandita/digarr:latest
 ```
 
-Only this computer can open Digarr with this command, because it publishes the port on `127.0.0.1`. To use it from your phone or another computer, [recreate the container with a different address](deploy/docker/README.md#open-digarr-from-other-devices). The command saves the encryption key in the protected file `digarr.env`. Retain that file for container recreation and recovery. The cookie override is needed for plain HTTP.
+Only this computer can open Digarr with this command, because it publishes the port on `127.0.0.1`. To use it from your phone or another computer, [recreate the container with a different address](deploy/docker/README.md#open-digarr-from-other-devices). On first start, Digarr creates a key that encrypts your saved credentials and stores it in the `digarr-data` volume; [keep a copy of it](docs/AUTHENTICATION.md#encryption-key). The cookie override is needed for plain HTTP.
 
 Open `http://127.0.0.1:3000` and complete setup. Use that address rather than `localhost`: it must match `ALLOWED_ORIGIN`, and Spotify does not accept `localhost`. Create the first account or sign in before the wizard. Passwords need 12 characters. The first account becomes admin; further local self-registration is closed by default. OIDC can still create accounts, so restrict access at your identity provider.
 
@@ -90,7 +87,7 @@ For Compose, backend selection, and updates, follow the [Docker guide](deploy/do
 
 ## Your first recommendations
 
-1. Sign in, then choose Lidarr, Emby, or discovery-only in the setup wizard and configure an AI provider, or skip it and rely on the listening sources you connect later. With no AI and no listening history, run [Artist Relationships](docs/guides/discovery-recipes.md) with an artist you like. Requested settings, connections, and targets save together; a failed save leaves setup retryable.
+1. Sign in, then pick the apps you run in the setup wizard (Lidarr, Plex, Jellyfin, Emby, Navidrome or another Subsonic server, slskd), or choose Just discover if you use none of them. Test each connection as you go. Configure an AI provider, or skip it and rely on the listening sources you connect later. With no AI and no listening history, run [Artist Relationships](docs/guides/discovery-recipes.md) with an artist you like. Requested settings, connections, and targets save together; a failed save leaves setup retryable.
 2. Open Settings > Connections > Add connection, then search for a listening or library service. Saved connections appear under Your connections; add export targets under Targets when needed.
 3. Run a scan from Dashboard or Discover.
 4. Preview, approve, or reject suggestions. Adjust genre priorities in **Settings > Recommendations** if needed. Personal saves work for non-admins. Image-source keys and switches live under Settings > Connections > Artist images; server rows are read-only for non-admins. Use Release Radar or Library Gap-Fill for albums. The net-new album toggle defaults to off and persists when saved.
