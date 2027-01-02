@@ -17,8 +17,8 @@ open its live data directory.
 Rotation touches these columns:
 
 - `settings.lidarr_api_key`, `settings.ai_api_key`, `settings.audiodb_api_key`, `settings.oidc_client_secret`, `settings.tidal_client_secret`
-- `settings.preferences.fanartApiKey` and `users.preferences.fanartApiKey` (nested in jsonb)
-- Encrypted fields in `settings.preferences.channels` and personal `users.preferences.channels`, including webhook URLs, Telegram bot tokens, ntfy tokens, and Apprise URLs
+- `fanartApiKey` and `audiomuseToken` in `settings.preferences` and `users.preferences` (nested in jsonb)
+- Encrypted fields in `settings.preferences.channels` and personal `users.preferences.channels`, including webhook URLs and signing secrets, Telegram bot tokens, ntfy tokens, and Apprise URLs
 - `users.listenbrainz_token`, `users.lastfm_api_key`, `users.plex_token`, `users.jellyfin_api_key`, `users.emby_api_key`, `users.discogs_token`, `users.subsonic_password`, `users.music_assistant_token`
 - `oauth_tokens.access_token`, `oauth_tokens.refresh_token`, `oauth_tokens.client_secret`
 - `targets.config` (any `enc:v1:`-prefixed string values)
@@ -27,7 +27,7 @@ Rotation touches these columns:
 
 OIDC provider tokens are not retained and therefore have no rotation site.
 
-Pending Spotify, Deezer, and TIDAL transactions store encrypted payloads and client secrets in `oauth_pending_auths`. The rotation script and application JSON backups omit this table. Complete unfinished connects before the maintenance window or let their 10-minute lifetime expire, then restart unfinished attempts after rotation. Do not retire the fallback while a pending transaction still needs it.
+Pending Spotify, Deezer, TIDAL, and Last.fm transactions store encrypted payloads and client secrets in `oauth_pending_auths`. The rotation script and application JSON backups omit this table. Complete unfinished connects before the maintenance window or let their 10-minute lifetime expire, then restart unfinished attempts after rotation. Do not retire the fallback while a pending transaction still needs it.
 
 The Compose examples require `docker compose run --help` to list `--env-from-file`. Check support before the maintenance window; upgrade Compose if the option is absent.
 

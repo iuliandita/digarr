@@ -89,7 +89,7 @@ paginated reconciliation lists and summary job metadata described in
 - **Rolling back**: if you want to return to embedded PGlite after running on
   a PostgreSQL server, the same tool runs in reverse.
 
-The migration tool is for backend changes only. For selected application-data exports, use Backup & Restore (Settings > Administration). For complete disaster recovery, take a consistent database backup as described below. The copy reads the running database, which has already applied migration 0057, so copied playlists keep the schedules that migration cleared on disabled playlists.
+The migration tool is for backend changes only. For selected application-data exports, use Backup & Restore (Settings > Administration). For complete disaster recovery, take a consistent database backup as described below. The copy reads the running database, which has already applied migration 0058, so copied playlists keep the schedules that migration cleared on disabled playlists.
 
 ---
 
@@ -252,7 +252,8 @@ The copy follows the application restore registry, not every database table. The
 |----------|--------|
 | `sessions` | All users are logged out and must log in again after the restart. |
 | Rate-limit counters | Login and register rate limits reset. |
-| `oauth_pending_auths` | Unfinished Spotify, Deezer, and TIDAL connect attempts must be restarted. |
+| `oauth_pending_auths` | Unfinished Spotify, Deezer, TIDAL, and Last.fm connect attempts must be restarted. |
+| `api_tokens` | Personal API tokens stop working; create them again. |
 | `musicbrainz_cache` | The first scans on the new backend fetch MusicBrainz again and refill the cache. |
 
 The registry includes users, artists, recommendations, targets, saved connections, settings, preferences, jobs, playlists and their remote export bindings, artist/album blocks, and library state. It does not preserve unfinished provider authorization transactions.
