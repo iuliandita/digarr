@@ -254,7 +254,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: digarr
-          image: "ghcr.io/iuliandita/digarr@sha256:bd6572282d42ce1e5ee1ee5c4aa4c68adf23e96e4b75898e91ed38f2e5fb4846"
+          image: "ghcr.io/iuliandita/digarr@sha256:4b458f9c70db942a9fbcb0e1822a0ffbe65b8052b656242a07afe2f505fc54a1"
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
