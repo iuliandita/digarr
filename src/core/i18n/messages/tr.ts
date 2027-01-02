@@ -1695,6 +1695,8 @@ export const tr = {
   'admin.backupDownloaded': 'Yedek indirildi',
   'admin.backupFailed': 'Yedek oluşturma başarısız',
   'admin.restoreFailed': 'Geri yükleme başarısız',
+  'admin.encryptionKeyFileNote':
+    'Digarr kendi şifreleme anahtarını oluşturdu. Yedekler bu anahtarı içermez, bu yüzden sunucundaki şu dosyanın da bir kopyasını sakla: {0}',
   'admin.encryptionMismatch': 'Şifreleme anahtarı uyuşmuyor',
   'admin.restoreAnyway': 'Yine de geri yükle',
   'admin.restoring': 'Geri yükleniyor...',

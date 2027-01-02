@@ -6,6 +6,15 @@ The `:stable` Docker channel follows the newest release once it has been live fo
 
 ## Unreleased
 
+### Upgrade notes
+
+If you use the embedded database and never set `DIGARR_ENCRYPTION_KEY`, this version creates a key on first start and encrypts your saved credentials with it. Back up the `/app/data` volume before you upgrade. Afterward, [keep a copy of the key](docs/AUTHENTICATION.md#encryption-key). To go back to an older version, set `DIGARR_ENCRYPTION_KEY` to the content of the key file, because older versions do not read that file. If you already set a key, keep it; nothing changes. If you removed your key earlier and the database still has encrypted credentials, Digarr now stops at startup and says how to fix it. No database migrations and no new settings.
+
+### Added
+
+- Digarr creates its own encryption key with the embedded database, so the quick start is now one `docker run` command without OpenSSL or an extra file. Settings > System shows where the key is saved, because backups do not include it.
+- A recovery command for a [lost encryption key](docs/AUTHENTICATION.md#lost-encryption-key). It removes only the saved credentials that can no longer be read, so Digarr starts again with everything else in place.
+
 ### Fixed
 
 - A long scan that is still working is no longer marked as stuck after 10 minutes. It now only counts as stuck after 10 minutes without progress (#1433).

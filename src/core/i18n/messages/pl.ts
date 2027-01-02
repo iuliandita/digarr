@@ -1713,6 +1713,8 @@ export const pl = {
   'admin.backupDownloaded': 'Kopia pobrana',
   'admin.backupFailed': 'Tworzenie kopii nie powiodło się',
   'admin.restoreFailed': 'Przywracanie nie powiodło się',
+  'admin.encryptionKeyFileNote':
+    'Digarr utworzył własny klucz szyfrowania. Kopie zapasowe go nie zawierają, więc zachowaj też kopię tego pliku z serwera: {0}',
   'admin.encryptionMismatch': 'Niezgodność klucza szyfrowania',
   'admin.restoreAnyway': 'Przywróć mimo to',
   'admin.restoring': 'Przywracanie...',

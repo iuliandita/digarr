@@ -1722,6 +1722,8 @@ export const ptBR = {
   'admin.backupDownloaded': 'Backup baixado',
   'admin.backupFailed': 'Falha ao criar backup',
   'admin.restoreFailed': 'Falha ao restaurar backup',
+  'admin.encryptionKeyFileNote':
+    'O Digarr criou a própria chave de criptografia. Os backups não a incluem, então guarde também uma cópia deste arquivo do seu servidor: {0}',
   'admin.encryptionMismatch': 'Chave de criptografia diferente',
   'admin.restoreAnyway': 'Restaurar mesmo assim',
   'admin.restoring': 'Restaurando...',

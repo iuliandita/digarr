@@ -111,7 +111,7 @@ The checked source files are `app_artist_similarity.py`, `tasks/artist_gmm_manag
 |----------|---------|
 | `LASTFM_SHARED_SECRET` | Optional server-side Last.fm app secret for per-user write authorization. Must match the API key users save. Read-only Last.fm does not need it. |
 | `LASTFM_SHARED_SECRET_FILE` | Alternative readable secret-file path; do not publish the file contents. |
-| `DIGARR_ENCRYPTION_KEY` | Required before connecting Last.fm write sessions; retain with backups. |
+| `DIGARR_ENCRYPTION_KEY` | Required with PostgreSQL before connecting Last.fm write sessions; the embedded database [creates its own](AUTHENTICATION.md#encryption-key). |
 | `ALLOWED_ORIGIN` | Public origin used for the Last.fm callback by the Account UI. |
 
 Restart after changing these settings. Users authorize their own sessions and enable sending separately in Connections; there is no global opt-in. Unraid operators can add these optional variables manually without changing the baseline template. See [scrobbler write-back](AUTHENTICATION.md#scrobbler-write-back) for data sent, failure reporting, backup, and rollback behavior.
@@ -373,7 +373,7 @@ Migration 0057 adds `api_tokens` without changing existing sessions or legacy cr
 
 **Restore:** `POST /api/v1/admin/restore?confirm=true` accepts backup JSON or a multipart `file` upload. It replaces included tables in a transaction; it does not merge a backup into existing account data. Before clearing data, it checks omitted dependent tables and artist references. An unsafe partial backup returns `422 partial_backup_conflict` with affected table names and leaves the destination unchanged, even with `force=true`. Legacy partial files remain usable when dependencies exist and omitted destination state is unaffected. Restore does not fetch missing artists. Sessions and pending authorizations are invalidated when their users are replaced.
 
-Take a complete destination backup first and prefer restoring into a fresh database. An encryption-key mismatch returns `409` without restoring. Restore with the original key, or explicitly add `&force=true` and re-enter the affected credentials afterward.
+Take a complete destination backup first and prefer restoring into a fresh database. An encryption-key mismatch returns `409` without restoring. A new installation with the embedded database has its own [created key](AUTHENTICATION.md#encryption-key), so set `DIGARR_ENCRYPTION_KEY` to the original key first, or explicitly add `&force=true` and re-enter the affected credentials afterward.
 
 **Legacy OIDC data:** Older backups may contain an obsolete `oidcTokens` table. An empty table is ignored; nonempty rows are skipped with a warning and are never restored.
 

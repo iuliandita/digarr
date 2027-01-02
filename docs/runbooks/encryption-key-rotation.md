@@ -41,6 +41,10 @@ The single-line environment-file examples below assume both keys are single-line
 
 Back up the database and record the key before you add it: once the key is set, every startup encrypts credentials that were saved as plaintext, right after migrations. This covers the settings and per-user connection columns, OAuth tokens, `fanartApiKey` preferences, notification channel secrets, and target `apiKey`/`password`/`token`/`secret` values. Values that are already encrypted and empty values are left alone, so later startups change nothing; the log reports how many values were encrypted. Credentials do not need to be re-entered. After that first startup, removing the key leaves those values unreadable, so keep the key with your backups. To undo the encryption, restore the backup taken before you added the key. The rotation script only rewrites `enc:v1:` values; startup handles plaintext.
 
+## When Digarr created the key
+
+With the embedded database and no `DIGARR_ENCRYPTION_KEY`, the current key is the content of `digarr-encryption-key` in the data folder ([details](../AUTHENTICATION.md#encryption-key)). Use that value as `<old>` below. Afterward `DIGARR_ENCRYPTION_KEY` holds the new key and Digarr no longer writes with the file's key. It still reads values with that key as long as the file is there, so move the file out of the data folder, to a safe place, before the new-key-only check in step 7.
+
 ## Procedure
 
 1. **Generate a new key.**

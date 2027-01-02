@@ -12,6 +12,7 @@
   "admin.dedupeRepair": "f6704dc6908b",
   "admin.dedupeRepairDesc": "94bd918ada4a",
   "admin.downloadBackup": "3bfb114e6643",
+  "admin.encryptionKeyFileNote": "5c39365bfcca",
   "admin.encryptionMismatch": "0fe01e9a09ae",
   "admin.encryptionMismatchAffected": "187932011eaa",
   "admin.encryptionMismatchFallback": "2004c48c933d",

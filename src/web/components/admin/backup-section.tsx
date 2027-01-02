@@ -94,6 +94,7 @@ export function BackupSection() {
   }
 
   const lastAuto = lastBackup?.lastAutoBackup
+  const keyFile = lastBackup?.encryptionKeyFile
 
   return (
     <div className="space-y-4">
@@ -120,6 +121,12 @@ export function BackupSection() {
       {lastAuto && (
         <p className="text-xs text-muted">
           {t('admin.lastAutoBackup')} {new Date(lastAuto.createdAt).toLocaleString(locale)}
+        </p>
+      )}
+
+      {keyFile && (
+        <p className="text-sm text-muted">
+          {t('admin.encryptionKeyFileNote').replace('{0}', keyFile)}
         </p>
       )}
 

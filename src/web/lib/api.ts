@@ -1362,7 +1362,10 @@ export const restoreBackupApi = async (file: File, force = false) => {
 }
 
 export const getLastAutoBackup = () =>
-  fetchApi<{ lastAutoBackup: { filename: string; createdAt: string } | null }>('/admin/backup/last')
+  fetchApi<{
+    lastAutoBackup: { filename: string; createdAt: string } | null
+    encryptionKeyFile: string | null
+  }>('/admin/backup/last')
 
 // ── Admin: Migrations ──────────────────────────
 

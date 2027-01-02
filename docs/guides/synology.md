@@ -17,7 +17,7 @@ remains available for anyone who wants it.
 
 Before starting the container or Compose project, set `ALLOWED_ORIGIN` to the URL you will open. For direct HTTP, such as `http://<nas-ip>:3000`, also set `DIGARR_ALLOW_INSECURE_COOKIES=true`. For HTTPS through a reverse proxy, use its public HTTPS origin and leave insecure cookies disabled. Neither origin configuration nor this cookie override is a web UI setting.
 
-Generate a key into a [protected file](../AUTHENTICATION.md#generate-a-new-encryption-key) on a computer with OpenSSL. Set and retain that exact `DIGARR_ENCRYPTION_KEY` before entering service credentials. For Compose, put these settings in a protected `.env` in the project folder; for the Launch wizard, add them under Environment. Back up the key separately. See [authentication](../AUTHENTICATION.md#public-origin-and-reverse-proxies).
+With the embedded database, Digarr [creates its own encryption key](../AUTHENTICATION.md#encryption-key) in the data folder. With PostgreSQL, generate a key into a [protected file](../AUTHENTICATION.md#generate-a-new-encryption-key) on a computer with OpenSSL, and set and retain that exact `DIGARR_ENCRYPTION_KEY` before entering service credentials. For Compose, put these settings in a protected `.env` in the project folder; for the Launch wizard, add them under Environment. Back up the key separately. See [authentication](../AUTHENTICATION.md#public-origin-and-reverse-proxies).
 
 The first account becomes admin. Restrict access to the published port until the intended admin account exists and you have verified it. In v1.19.0, HTTP opens before environment-based bootstrap finishes ([#785](https://github.com/iuliandita/digarr/issues/785)). In v2.0.0, configured admin creation finishes before HTTP opens: on an empty database set both `DIGARR_INITIAL_USERNAME` and `DIGARR_INITIAL_PASSWORD` (at least 12 characters), or leave both unset for manual registration. Partial or short first-boot credentials stop startup; existing accounts ignore these settings. The Compose and Launch wizard examples expose the service on host interfaces unless you restrict the binding or firewall. See [bootstrap recovery](../OPERATIONS.md#unattended-setup).
 
@@ -38,7 +38,7 @@ GUI:
 2. Set the project name to `digarr`
 3. Set the path to a shared folder (e.g., `/volume1/docker/digarr`)
 4. Paste the contents of the [docker-compose.pglite.yml](https://raw.githubusercontent.com/iuliandita/digarr/main/deploy/docker/docker-compose.pglite.yml)
-5. For a first installation, create a protected `.env` in the project folder with `ALLOWED_ORIGIN`, `DIGARR_ALLOW_INSECURE_COOKIES` for direct HTTP, and `DIGARR_ENCRYPTION_KEY`, as described above. On upgrades, reuse the existing `.env` and encryption key.
+5. For a first installation, create a protected `.env` in the project folder with `ALLOWED_ORIGIN` and `DIGARR_ALLOW_INSECURE_COOKIES` for direct HTTP, as described above. On upgrades, reuse the existing `.env`.
 6. Click **Done**
 
 There is no database-password file to create. The app stores its data in the project's `data`
@@ -122,7 +122,6 @@ and no database startup dependency.
 7. Still in **Advanced Settings** > **Environment** - add:
    - `ALLOWED_ORIGIN` = `http://<nas-ip>:3000` for direct HTTP
    - `DIGARR_ALLOW_INSECURE_COOKIES` = `true` for direct HTTP (leave false for HTTPS)
-   - `DIGARR_ENCRYPTION_KEY` = a generated, saved secret
    - `DIGARR_INITIAL_USERNAME` = optional admin username
    - `DIGARR_INITIAL_PASSWORD` = optional initial password (min 12 chars)
 8. Click **Next** / **Apply** to create and start the container

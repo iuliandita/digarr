@@ -16,7 +16,7 @@ import { tryConsume } from './core/clients/rate-limiter'
 import { createSlskdClient } from './core/clients/slskd'
 import { createSubsonicClient } from './core/clients/subsonic'
 import { createTidalClient } from './core/clients/tidal'
-import { decryptChannelSecrets, initEncryption, isEncryptionEnabled } from './core/crypto'
+import { decryptChannelSecrets, isEncryptionEnabled } from './core/crypto'
 import { createDefaultDiscoveryModeRegistry } from './core/discovery-modes/registry'
 import { runDiscoveryMode } from './core/discovery-modes/run'
 import { GenreService } from './core/genre/service'
@@ -41,6 +41,7 @@ import { createSyncOrchestrator, type SyncOrchestrator } from './core/library/sy
 import { markShuttingDown } from './core/lifecycle'
 import { dispatch } from './core/notifications'
 import { encryptLegacyPlaintext } from './core/ops/encrypt-legacy'
+import { ensureEncryptionKey, loadEncryptionKey } from './core/ops/encryption-key'
 import { bootstrapInitialAdmin } from './core/ops/initial-admin'
 import { migrateLegacyListeningConnections } from './core/ops/legacy-listening-connections'
 import { isMaintenance, setMaintenance } from './core/ops/maintenance'
@@ -114,7 +115,8 @@ import { createSpotifyPlaylistTarget } from './core/targets/spotify-playlist'
 import { createTargetConnectionTester } from './core/targets/test-connection'
 import type { DestinationTarget } from './core/targets/types'
 import { errMsg } from './core/validation'
-import { closeDb, db, pool } from './db'
+import { closeDb, db, dbBackend, pool } from './db'
+import { getPgliteDataDir } from './db/backend'
 import { runMigrations } from './db/migrate'
 import {
   getBlockedAlbumKeys,
@@ -251,20 +253,13 @@ import { resolveUserPreferences } from './server/helpers/preferences'
 let jobRecorder: import('./core/jobs/types').JobRecorder
 
 // Initialize encryption before any DB operations.
-initEncryption(envConfig.encryptionKey, envConfig.encryptionKeyNext)
-if (isEncryptionEnabled()) {
-  if (envConfig.encryptionKeyNext) {
-    console.log('Field-level encryption enabled (dual-key rotation mode)')
-  } else {
-    console.log('Field-level encryption enabled')
-  }
-} else if (process.env.NODE_ENV === 'production') {
-  console.warn(
-    'WARNING: DIGARR_ENCRYPTION_KEY is not set - API keys and tokens are stored as plaintext in the database. Set this variable for production security.',
-  )
-} else {
-  console.log('Field-level encryption disabled (set DIGARR_ENCRYPTION_KEY to enable)')
+const encryptionKeyOptions = {
+  backend: dbBackend,
+  dataDir: getPgliteDataDir(),
+  key: envConfig.encryptionKey,
+  nextKey: envConfig.encryptionKeyNext,
 }
+loadEncryptionKey(encryptionKeyOptions)
 
 // Wait for Postgres to accept connections before any DB operation. A
 // slow-starting Postgres (still in recovery) rejects with SQLSTATE 57P03;
@@ -280,6 +275,30 @@ await runPreFlightCheck(db)
 // Idempotent; selects the migrator matching the active backend.
 await runMigrations()
 console.log('Database migrations applied')
+
+try {
+  await ensureEncryptionKey(db, encryptionKeyOptions)
+} catch (error) {
+  console.error(`Encryption key check failed: ${errMsg(error)}`)
+  try {
+    await closeDb()
+  } finally {
+    process.exit(1)
+  }
+}
+if (isEncryptionEnabled()) {
+  console.log(
+    envConfig.encryptionKeyNext
+      ? 'Field-level encryption enabled (dual-key rotation mode)'
+      : 'Field-level encryption enabled',
+  )
+} else if (process.env.NODE_ENV === 'production') {
+  console.warn(
+    'WARNING: DIGARR_ENCRYPTION_KEY is not set - API keys and tokens are stored as plaintext in the database. Set this variable for production security.',
+  )
+} else {
+  console.log('Field-level encryption disabled (set DIGARR_ENCRYPTION_KEY to enable)')
+}
 setMusicBrainzCacheStore(createMusicBrainzCacheStore(db))
 await initializeExperimentalIntegrations(db)
 

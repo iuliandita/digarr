@@ -1670,6 +1670,8 @@ export const ko = {
   'admin.backupDownloaded': '백업 다운로드 완료',
   'admin.backupFailed': '백업 생성 실패',
   'admin.restoreFailed': '복원 실패',
+  'admin.encryptionKeyFileNote':
+    'Digarr가 자체 암호화 키를 만들었습니다. 백업에는 포함되지 않으므로 서버에 있는 다음 파일의 사본도 보관하세요: {0}',
   'admin.encryptionMismatch': '암호화 키 불일치',
   'admin.restoreAnyway': '그래도 복원',
   'admin.restoring': '복원 중...',
