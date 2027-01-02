@@ -38,7 +38,7 @@ Fastest path with no accounts:
 
 Another no-account start: open Search, look up an artist (MusicBrainz is always available), and choose Add to discovery queue.
 
-Artist Relationships returns people and bands connected to your seeds in MusicBrainz, such as collaborators and side projects. It is not a sound-alike list. For sound-alikes you need a similarity source: ListenBrainz, Last.fm, Plex (when the library metadata has it), AudioMuse-AI (experimental), or an AI provider.
+Artist Relationships returns people and bands connected to your seeds in MusicBrainz, such as collaborators and side projects. It is not a sound-alike list. For sound-alikes you need a similarity source: ListenBrainz, Last.fm, Plex (when the library metadata has it), AudioMuse-AI (experimental), Music Assistant, or an AI provider.
 
 To add a source later, use Settings > Connections > Add connection. For unattended setups the server-wide AI provider can be set with `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` and `AI_BASE_URL`; see [Operations](../OPERATIONS.md#unattended-setup).
 
@@ -61,9 +61,9 @@ Pick your apps in the setup wizard, or connect them afterwards.
 | Plex | Setup wizard, or Settings > Connections > Add connection > Plex; select the music library and your Plex listener | Yes | Listening history, once a listener is selected | Yes, when Plex has metadata |
 | Jellyfin | Setup wizard, or Settings > Connections > Add connection | Yes | Yes | No |
 | Subsonic | Setup wizard, or Settings > Connections > Add connection | Yes | Yes | No |
-| Music Assistant | Settings > Connections > Add connection (server URL and API token) | Yes | No | No |
+| Music Assistant | Settings > Connections > Add connection (server URL and API token) | Yes | Favorites | Yes, from its streaming providers |
 
-Library services give Digarr seeds and tell it what you already own. Only some can answer "who sounds like this", so pair a media server or Lidarr with at least one of these: ListenBrainz, Last.fm, Plex metadata, or an AI provider. Without one, a scan has seeds and nothing to expand them with. Subsonic Starred and Spotify Followed Artists are separate discovery modes that read your own collection.
+Library services give Digarr seeds and tell it what you already own. Only some can answer "who sounds like this", so pair a media server or Lidarr with at least one of these: ListenBrainz, Last.fm, Plex metadata, Music Assistant, or an AI provider. Without one, a scan has seeds and nothing to expand them with. Subsonic Starred and Spotify Followed Artists are separate discovery modes that read your own collection.
 
 Steps:
 

@@ -445,4 +445,4 @@ cosign verify-attestation \
 
 For Docker Hub, use `docker.io/iuliandita/digarr@sha256:<digest>`. Alpine and Debian have different digests; select the one for your variant. Inspect the verified attestation payload's subject digest and SPDX inventory to confirm the intended image, OS packages, and amd64 scope. Keep the tag's exact workflow identity and issuer checks; do not relax them to make a failed verification pass. See [cosign verification](https://docs.sigstore.dev/cosign/verifying/verify/) for the verification contract.
 
-A successful verify identifies this repository's publishing workflow and the supplied digest. It does not guarantee that the software is free of vulnerabilities. Registry publication and signed attestations for this change still need verification during the first release containing it.
+A successful verify identifies this repository's publishing workflow and the supplied digest. It does not guarantee that the software is free of vulnerabilities.
