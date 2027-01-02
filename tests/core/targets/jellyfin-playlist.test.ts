@@ -12,7 +12,11 @@ vi.stubGlobal('fetch', mockFetch)
 
 const { createJellyfinPlaylistTarget } = await import('@/core/targets/jellyfin-playlist')
 
-const CONFIG = { url: 'http://jellyfin:8096', apiKey: 'jf-api-key', userId: 'user-uuid-1' }
+const CONFIG = {
+  url: 'http://jellyfin:8096',
+  apiKey: 'jf-api-key',
+  userId: '0123456789abcdef0123456789abcdef',
+}
 
 function ok<T>(body: T): Response {
   return new Response(JSON.stringify(body))
@@ -39,14 +43,15 @@ describe('createJellyfinPlaylistTarget()', () => {
       expect(result.message).toContain('10.9.0')
     })
 
-    it('sends X-Emby-Token header', async () => {
+    it('signs in with the Authorization header Jellyfin 12 requires', async () => {
       mockFetch.mockResolvedValueOnce(ok({ ServerName: 'Test', Version: '10.9.0' }))
 
       const target = createJellyfinPlaylistTarget(7, CONFIG)
       await target.testConnection()
 
       const opts = mockFetch.mock.calls[0]?.[1] as RequestInit
-      expect(new Headers(opts.headers).get('X-Emby-Token')).toBe('jf-api-key')
+      expect(new Headers(opts.headers).get('Authorization')).toBe('MediaBrowser Token="jf-api-key"')
+      expect(new Headers(opts.headers).has('X-Emby-Token')).toBe(false)
     })
 
     it('passes Bun TLS skip options when configured', async () => {
@@ -88,8 +93,9 @@ describe('createJellyfinPlaylistTarget()', () => {
       mockFetch.mockImplementation(async (url: string | URL | Request) => {
         const { pathname } = new URL(String(url))
         if (pathname === '/System/Info') return ok({ Id: 'jf-server' })
-        if (pathname === '/Users/user-uuid-1') return ok({ Id: 'user-uuid-1' })
-        if (pathname === '/Users/user-uuid-1/Items') {
+        if (pathname === '/Users/0123456789abcdef0123456789abcdef')
+          return ok({ Id: '0123456789abcdef0123456789abcdef' })
+        if (pathname === '/Users/0123456789abcdef0123456789abcdef/Items') {
           return ok({ Items: [{ Id: 'item-1', Name: 'Creep', AlbumArtist: 'Radiohead' }] })
         }
         if (pathname === '/Playlists') return create()
@@ -158,12 +164,13 @@ function exportFetch(
   return vi.fn().mockImplementation(async (url: string, init: RequestInit) => {
     const request = new URL(url)
     if (request.pathname === '/System/Info') return ok(options.identity ?? { Id: 'server-1' })
-    if (request.pathname === '/Users/user-uuid-1')
+    if (request.pathname === '/Users') return ok([{ Id: CONFIG.userId, Name: 'Listener' }])
+    if (request.pathname === '/Users/0123456789abcdef0123456789abcdef')
       return ok(options.user ?? { Id: CONFIG.userId, ServerId: 'server-1' })
-    if (request.pathname === '/Users/user-uuid-1/Items') {
+    if (request.pathname === '/Users/0123456789abcdef0123456789abcdef/Items') {
       return ok({ Items: [{ Id: 'track-1', Name: 'Creep', Artists: ['Radiohead'] }] })
     }
-    if (request.pathname === '/Users/user-uuid-1/Items/playlist-1') {
+    if (request.pathname === '/Users/0123456789abcdef0123456789abcdef/Items/playlist-1') {
       return ok(
         options.metadata ?? {
           Id: 'playlist-1',
@@ -193,6 +200,22 @@ function mutations(fetchMock: ReturnType<typeof vi.fn>) {
 }
 
 describe('Jellyfin scheduled playlist session', () => {
+  it('resolves a username to the same playlist owner as its user ID', async () => {
+    const fetchMock = exportFetch()
+    mockFetch.mockImplementation(fetchMock)
+    const open = (userId: string) =>
+      createJellyfinPlaylistTarget(7, { ...CONFIG, userId }).openPlaylistExportSession?.(
+        EXPORT_ITEMS,
+      )
+    const byName = await open('listener')
+    const byId = await open(CONFIG.userId)
+    expect(byName?.scope).toBe(byId?.scope)
+    await byName?.createPlaylist('Picks', async () => {})
+    const [, init] = mutations(fetchMock).at(-1) ?? []
+    expect(JSON.parse(String(init.body)).UserId).toBe(CONFIG.userId)
+    await expect(open('nobody')).rejects.toThrow('Jellyfin user "nobody" not found')
+  })
+
   it('checkpoints creation immediately and retains the known ID when persistence fails', async () => {
     const fetchMock = exportFetch()
     mockFetch.mockImplementation(fetchMock)
@@ -252,6 +275,23 @@ describe('Jellyfin scheduled playlist session', () => {
     expect(writes.every(([url]) => new URL(url).pathname === '/Playlists/playlist-1/Items')).toBe(
       true,
     )
+  })
+
+  it('keeps tracks that stay when the entry ID is the track ID', async () => {
+    const fetchMock = exportFetch({
+      entries: {
+        Items: ['track-1', 'old-track'].map((id) => ({ Id: id, PlaylistItemId: id })),
+        TotalRecordCount: 2,
+      },
+    })
+    mockFetch.mockImplementation(fetchMock)
+    const session = await createJellyfinPlaylistTarget(7, CONFIG).openPlaylistExportSession?.(
+      EXPORT_ITEMS,
+    )
+    expect((await session?.replacePlaylist('playlist-1', 'Picks'))?.success).toBe(true)
+    const writes = mutations(fetchMock)
+    expect(writes.map(([, init]) => init.method)).toEqual(['DELETE'])
+    expect(new URL(writes[0]?.[0]).searchParams.get('EntryIds')).toBe('old-track')
   })
 
   it('collects every page before changing anything and removes old entries in chunks', async () => {
@@ -358,7 +398,7 @@ describe('Jellyfin scheduled playlist session', () => {
     async (status) => {
       const fetchMock = exportFetch()
       mockFetch.mockImplementation((url: string, init: RequestInit) =>
-        new URL(url).pathname === '/Users/user-uuid-1/Items/playlist-1'
+        new URL(url).pathname === '/Users/0123456789abcdef0123456789abcdef/Items/playlist-1'
           ? Promise.resolve(new Response('unavailable', { status }))
           : fetchMock(url, init),
       )
@@ -387,6 +427,8 @@ describe('Jellyfin scheduled playlist session', () => {
     expect(first?.scope).not.toContain(CONFIG.apiKey)
     await first?.createPlaylist('Picks', async () => {})
     const [, init] = mutations(fetchMock).at(-1) ?? []
-    expect(new Headers(init.headers).get('X-Emby-Token')).toBe(CONFIG.apiKey)
+    expect(new Headers(init.headers).get('Authorization')).toBe(
+      `MediaBrowser Token="${CONFIG.apiKey}"`,
+    )
   })
 })

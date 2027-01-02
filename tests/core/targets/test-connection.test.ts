@@ -41,12 +41,14 @@ describe('testTargetConnection', () => {
       testTargetConnection('jellyfin-playlist', {
         url: 'https://jellyfin.test',
         apiKey: 'jellyfin-key',
-        userId: 'user-1',
+        userId: '0123456789abcdef0123456789abcdef',
         skipTlsVerify: true,
       }),
     ).resolves.toMatchObject({ success: true })
     const jellyfinInit = fetchMock.mock.calls[1]?.[1] as RequestInit
-    expect(new Headers(jellyfinInit.headers).get('X-Emby-Token')).toBe('jellyfin-key')
+    expect(new Headers(jellyfinInit.headers).get('Authorization')).toBe(
+      'MediaBrowser Token="jellyfin-key"',
+    )
     expect(jellyfinInit).toMatchObject({ tls: { rejectUnauthorized: false } })
 
     fetchMock.mockResolvedValueOnce(

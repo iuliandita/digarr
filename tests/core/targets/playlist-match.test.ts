@@ -46,12 +46,12 @@ describe('exact playlist track matching', () => {
     createJellyfinPlaylistTarget(2, {
       url: 'http://jellyfin:8096',
       apiKey: 'key',
-      userId: 'user-1',
+      userId: '0123456789abcdef0123456789abcdef',
     }),
     createEmbyPlaylistTarget(3, {
       url: 'http://emby:8096',
       apiKey: 'key',
-      userId: 'user-1',
+      userId: '0123456789abcdef0123456789abcdef',
     }),
     createPlexPlaylistTarget(4, { url: 'http://plex:32400', token: 'token' }),
   ]
@@ -78,8 +78,8 @@ describe('exact playlist track matching', () => {
           body = { user: { username: 'admin' } }
         } else if (parsed.pathname === '/System/Info') {
           body = { Id: 'server-1' }
-        } else if (parsed.pathname === '/Users/user-1') {
-          body = { Id: 'user-1' }
+        } else if (parsed.pathname === '/Users/0123456789abcdef0123456789abcdef') {
+          body = { Id: '0123456789abcdef0123456789abcdef' }
         } else if (parsed.pathname === '/rest/search3') {
           body = { searchResult3: { song: candidates } }
         } else if (parsed.pathname.endsWith('/Items')) {
@@ -118,7 +118,10 @@ describe('exact playlist track matching', () => {
           body = {}
         } else if (parsed.pathname === '/Playlists') {
           created += 1
-          addedIds.push(...(JSON.parse(init?.body as string) as { Ids: string[] }).Ids)
+          const ids = parsed.searchParams.get('Ids')
+          addedIds.push(
+            ...(ids?.split(',') ?? (JSON.parse(init?.body as string) as { Ids: string[] }).Ids),
+          )
           body = { Id: 'playlist-1' }
         } else if (parsed.pathname === '/playlists') {
           created += 1

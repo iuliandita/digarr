@@ -775,7 +775,7 @@
         "src/core/targets/export-json.ts": "f418e541febdc4771b1c11a920688e187f46126b3a622a61fe0048f940ce5b6a",
         "src/core/targets/export-m3u.ts": "0cb4d7c7b9cc92b088f4bd043a5c93dd503853790db3586b1720498f729e821b",
         "src/core/targets/export-xspf.ts": "4d99d929eca55e8c80d38ef765e8ff54be5623cb33bf1056044f2753c4e5493e",
-        "src/core/targets/jellyfin-family-playlist.ts": "eef4599ae6158ecce12e638bf13429fbae98c424be3ddc277fec1721c1be8c95",
+        "src/core/targets/jellyfin-family-playlist.ts": "0e41289650b3187166b0d537b56e3d8eece9a74ae2c4bf56a8cdcec454bd3244",
         "src/core/targets/jellyfin-playlist.ts": "868d57801694792e8cc0c0260ebe85d39d57a9665429e38134d06be85dbb9c5f",
         "src/core/targets/lidarr-connection.ts": "9243fb0f0d858cd67b00878bb22d6e308d1078040e9cb42ff315e0ebb06d997a",
         "src/core/targets/lidarr-metadata-profile.ts": "29ad747d5a4e47e36ebc7820478d8dc3f46ce5bcf91d34cce910a74cce06910e",
@@ -802,14 +802,14 @@
         "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "5e849ed60dcf906f997c97a7597801e793f326bf8c9997b566d33a43313e7b1a",
+      "digest": "fcdf31eb66ce5f4e63ee2121c37996eb2c4e3db51db4d4da265767a8b10ab3a6",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md"],
-        "note": "ListenBrainz similar-artist lookups are paced at two per second and repeated once after a non-JSON reply; HTML error pages are shortened in Job History. No settings or setup steps change.",
+        "docs": ["docs/OPERATIONS.md"],
+        "note": "playlist export to current Jellyfin and Emby: sign-in, title search, refresh keeps overlapping tracks, Emby create; order note added",
         "breaking": "none",
         "migration": "",
-        "digest": "5e849ed60dcf906f997c97a7597801e793f326bf8c9997b566d33a43313e7b1a"
+        "digest": "fcdf31eb66ce5f4e63ee2121c37996eb2c4e3db51db4d4da265767a8b10ab3a6"
       }
     },
     "deployment": {
@@ -849,18 +849,18 @@
         "deploy/k8s/namespace.yaml": "2fd1e21e38de3c11c972b51400af1000fa473949f36124444e1edccea17b98d7",
         "deploy/k8s/networkpolicy.yaml": "0f214331c3e2d941351f974a106f3b1f1983b04683ec1974e0ec77777fc12cc8",
         "deploy/k8s/poddisruptionbudget.yaml": "8aac8eca6bf9c96d743bb0f1e1f5eacbafa6da1ab899a187d581e4da8404019d",
-        "deploy/k8s/rendered.yaml": "a3e0f959a4e7b8861c9b36237ea2399c1146711fec842173b04201f5f07a300a",
+        "deploy/k8s/rendered.yaml": "fa0c94c9a7ec3228ac3cea9e9c5eaf6ef5f692c1b86243cb7dea7d51bf806585",
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "26c89af2ef2c361be1bf91be26875c3095109108d8fba5ccb1b5f1768e4d0b3e",
+      "digest": "7b4f7d55f2f2caa84f7afea9e449cc511519d855941634f1b13893a76bf3ed1c",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Only the chart version labels in the rendered manifests move to 2.8.1; image pins follow in the digest sync after publishing.",
+        "note": "Only the chart version labels in the rendered manifests move to 2.8.2; image pins follow in the digest sync after publishing.",
         "breaking": "none",
         "migration": "",
-        "digest": "26c89af2ef2c361be1bf91be26875c3095109108d8fba5ccb1b5f1768e4d0b3e"
+        "digest": "7b4f7d55f2f2caa84f7afea9e449cc511519d855941634f1b13893a76bf3ed1c"
       }
     },
     "release": {
@@ -879,17 +879,17 @@
         ".github/workflows/release.yml": "5e9cbf1cfb7f127810921deb429a7a91e007d161034093742f6c1051bd8c5d37",
         ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
-        "package.json": "70902af2f0a8b138daa5dea492adbad2635b586cb3c393648cd52b597d274c78",
+        "package.json": "5ca10aa4367427b71cc9d2143b3e6a4b4954ef94e53d1c891c3373e4c33a650d",
         "vite.config.ts": "ded50feb31042bccd1ab2cf9377eef166bf0e509ccaae8a30cc949f3e0a5a42d"
       },
-      "digest": "dcbf41371e19d8a87d18d0ce2dbfcfea24f9d7f17174972c1d8c80a613337c93",
+      "digest": "95d4a4e99cecc53345073f4a497401d8e9dc52e0d1532f6658fc020dcbe02000",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
-        "note": "Bump to v2.8.1 with the changelog section, upgrade notes, README banner and roadmap release paragraph.",
+        "docs": ["CHANGELOG.md"],
+        "note": "v2.8.2 patch release: Jellyfin and Emby playlist export",
         "breaking": "none",
         "migration": "",
-        "digest": "dcbf41371e19d8a87d18d0ce2dbfcfea24f9d7f17174972c1d8c80a613337c93"
+        "digest": "95d4a4e99cecc53345073f4a497401d8e9dc52e0d1532f6658fc020dcbe02000"
       }
     },
     "maintenance": {
