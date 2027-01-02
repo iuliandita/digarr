@@ -87,7 +87,7 @@ For Compose, backend selection, and updates, follow the [Docker guide](deploy/do
 
 ## Your first recommendations
 
-1. Sign in, then choose Lidarr, Emby, or discovery-only in the setup wizard and configure an AI provider, or skip it and rely on the listening sources you connect later. With no AI and no listening history, run [Artist Relationships](docs/guides/discovery-recipes.md) with an artist you like. Requested settings, connections, and targets save together; a failed save leaves setup retryable.
+1. Sign in, then pick the apps you run in the setup wizard (Lidarr, Plex, Jellyfin, Emby, Navidrome or another Subsonic server, slskd), or choose Just discover if you use none of them. Test each connection as you go. Configure an AI provider, or skip it and rely on the listening sources you connect later. With no AI and no listening history, run [Artist Relationships](docs/guides/discovery-recipes.md) with an artist you like. Requested settings, connections, and targets save together; a failed save leaves setup retryable.
 2. Open Settings > Connections > Add connection, then search for a listening or library service. Saved connections appear under Your connections; add export targets under Targets when needed.
 3. Run a scan from Dashboard or Discover.
 4. Preview, approve, or reject suggestions. Adjust genre priorities in **Settings > Recommendations** if needed. Personal saves work for non-admins. Image-source keys and switches live under Settings > Connections > Artist images; server rows are read-only for non-admins. Use Release Radar or Library Gap-Fill for albums. The net-new album toggle defaults to off and persists when saved.

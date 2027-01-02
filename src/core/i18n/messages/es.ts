@@ -296,46 +296,38 @@ export const es = {
     'Sin un proveedor de IA, Digarr encuentra artistas similares a través de las fuentes de escucha que conectes en Ajustes.',
   'setup.skipAi': 'Omitir por ahora',
   'setup.aiProvider': 'Proveedor de IA',
+  'setup.appsTitle': '¿Qué aplicaciones usas?',
+  'setup.appsDescription':
+    'Elige todas las que uses. Puedes añadir o cambiar aplicaciones más tarde en Ajustes.',
+  'setup.appFound': 'Encontrado en {0}',
+  'setup.connectApp': 'Conectar {0}',
+  'setup.addressHint':
+    'Usa una dirección a la que Digarr pueda llegar. En Docker, localhost es el propio contenedor de Digarr, así que usa el nombre del contenedor de la aplicación o la dirección IP de tu servidor.',
+  'setup.apiKeyWhere': 'La encontrarás en {0}, en {1}.',
+  'setup.plexTokenHelp': 'Cómo encontrar tu token de Plex',
+  'setup.plexAccountHint': 'Elige tu usuario para que Digarr aprenda de lo que escuchas.',
+  'setup.slskdDescription': 'Busca y descarga la música aprobada en Soulseek',
+  'setup.connected': '{0} está conectado.',
+  'setup.continueWithoutTest': 'Continuar sin probar',
   'setup.apiKey': 'Clave API',
   'setup.back': 'Atrás',
   'setup.baseUrl': 'URL base',
-  'setup.connectEmby': 'Conectar Emby',
-  'setup.connectLidarr': 'Conectar Lidarr',
-  'setup.connectionTestsContinueEmby':
-    'Las pruebas de conexión están disponibles en Configuración después de la configuración. Continúa una vez que la URL, la clave API y la ID de usuario se vean correctas.',
-  'setup.connectionTestsContinueLidarr':
-    'Las pruebas de conexión están disponibles en Configuración después de la configuración. Continúa una vez que la URL y la clave API se vean correctas.',
   'setup.discoveryModeDescription':
     'Crea una lista personal de recomendaciones. Exporta como JSON, CSV o M3U.',
   'setup.discoveryOnly': 'Sólo descubrimiento',
   'setup.discoveryOnlyLabel': 'Solo descubrir',
-  'setup.embyApiKeyPlaceholder': 'Tu clave API de Emby',
-  'setup.embyDescription':
-    'Emby potencia la sincronización de bibliotecas, la señal de sabor y la exportación de listas de reproducción.',
-  'setup.embyModeDescription':
-    'Sincroniza tu biblioteca de Emby, usa el historial de escucha para tu gusto y retrocede las listas de reproducción.',
-  'setup.embyUserIdHelp':
-    'Se encuentra en Emby Dashboard -> Usuarios -> (selecciona usuario). La URL contiene la identificación del usuario.',
-  'setup.embyUserIdPlaceholder': 'ID de usuario de Emby',
-  'setup.embyUrl': 'URL de Emby',
   'setup.failed': 'La configuración falló. Inténtalo de nuevo.',
   'setup.getApiKey': 'Obtener clave API',
-  'setup.howManageMusic': '¿Cómo manejas la música?',
   'setup.initialSetup': 'Configuración inicial',
-  'setup.lidarrApiKeyPlaceholder': 'Tu clave API de Lidarr',
-  'setup.lidarrDescription': 'Lidarr gestiona tu biblioteca de música y tus descargas.',
   'setup.lidarrModeDescription':
     'Los artistas aprobados se agregan a Lidarr para su descarga automática.',
-  'setup.lidarrUrl': 'URL de Lidarr',
-  'setup.listeningSourcesLater':
-    'Conectarás fuentes de escucha personales más adelante en Ajustes después de iniciar sesión.',
   'setup.mode': 'Modo',
   'setup.model': 'modelo',
   'setup.modelPlaceholder': 'nombre-modelo',
   'setup.openAiCompatibleHint':
     'Funciona con Groq, OpenRouter, LiteLLM, LocalAI y cualquier punto final compatible con OpenAI. La clave API es opcional para los servicios locales.',
   'setup.personalSourcesAfterSetup':
-    'Las fuentes de escucha personales se conectan por usuario desde Ajustes después de la configuración.',
+    'Conecta ListenBrainz y otros servicios de escucha en Ajustes después de la configuración.',
   'setup.provider': 'Proveedor',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -353,10 +345,6 @@ export const es = {
   'setup.modelExample': 'p. ej. {0}',
   'setup.stepOf': 'Paso {0} de {1}',
   'setup.stepComplete': 'Paso completo',
-  'setup.subtitle': 'Esto determina cómo se manejan las recomendaciones aprobadas.',
-  'setup.userId': 'ID de usuario',
-  'setup.verifyProviderLater':
-    'Puedes verificar el proveedor desde Configuración después de la configuración. Continúa una vez que se hayan completado los datos del proveedor.',
   'common.importing': 'Importando...',
   'common.language': 'Idioma',
   'common.loading': 'Cargando...',

@@ -132,7 +132,7 @@ settings across updates. With external PostgreSQL, persist the Postgres database
 1. Click **Apply** to create and start the container.
 2. Open the **WebUI** link (or `http://<server-ip>:3000`).
 3. If `DIGARR_INITIAL_USERNAME` / `DIGARR_INITIAL_PASSWORD` are configured, sign in with those and complete any unfinished setup. Otherwise, create the first admin account before the wizard.
-4. Requested settings, Emby credentials and Lidarr/Emby targets save in one transaction; a failed save leaves setup retryable. Verify service reachability in Settings afterward.
+4. In the wizard, pick the apps you run and use Test Connection on each one. Use `http://YOUR-SERVER-IP:PORT`, because `localhost` is the Digarr container itself. Everything saves in one transaction; a failed save leaves setup retryable.
 5. Database migrations run automatically on every startup. With the embedded
    database this is self-contained; with external PostgreSQL, if Digarr starts
    before Postgres is ready it retries with backoff, so transient startup-order

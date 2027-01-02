@@ -290,46 +290,38 @@ export const ro = {
     'Fără un furnizor AI, Digarr găsește artiști similari prin sursele de ascultare pe care le conectezi din Setări.',
   'setup.skipAi': 'Sari peste deocamdată',
   'setup.aiProvider': 'Furnizor AI',
+  'setup.appsTitle': 'Ce aplicații folosești?',
+  'setup.appsDescription':
+    'Alege tot ce folosești. Poți adăuga sau modifica aplicații mai târziu în Setări.',
+  'setup.appFound': 'Găsit la {0}',
+  'setup.connectApp': 'Conectează {0}',
+  'setup.addressHint':
+    'Folosește o adresă la care Digarr poate ajunge. În Docker, localhost este chiar containerul Digarr, așa că folosește numele containerului aplicației sau adresa IP a serverului tău.',
+  'setup.apiKeyWhere': 'O găsești în {0}, la {1}.',
+  'setup.plexTokenHelp': 'Cum îți găsești tokenul Plex',
+  'setup.plexAccountHint': 'Alege-ți contul, ca Digarr să poată învăța din ce asculți.',
+  'setup.slskdDescription': 'Caută și descarcă muzica aprobată de pe Soulseek',
+  'setup.connected': '{0} este conectat.',
+  'setup.continueWithoutTest': 'Continuă fără testare',
   'setup.apiKey': 'Cheia API',
   'setup.back': 'Înapoi',
   'setup.baseUrl': 'Adresa URL de bază',
-  'setup.connectEmby': 'Conectează Emby',
-  'setup.connectLidarr': 'Conectează Lidarr',
-  'setup.connectionTestsContinueEmby':
-    'Testele de conectare sunt disponibile în Setări după configurare. Continuă după ce adresa URL, cheia API și ID-ul utilizatorului arată corect.',
-  'setup.connectionTestsContinueLidarr':
-    'Testele de conectare sunt disponibile în Setări după configurare. Continuă după ce URL-ul și cheia API arată corect.',
   'setup.discoveryModeDescription':
     'Creează o listă personală de recomandări. Exportează ca JSON, CSV sau M3U.',
   'setup.discoveryOnly': 'Doar descoperire',
   'setup.discoveryOnlyLabel': 'Doar descoperire',
-  'setup.embyApiKeyPlaceholder': 'Cheia ta API Emby',
-  'setup.embyDescription':
-    'Emby activează sincronizarea bibliotecii, semnalul de gust și exportul listelor de redare.',
-  'setup.embyModeDescription':
-    'Sincronizează biblioteca Emby, folosește istoricul de ascultare pentru preferințe și trimite listele de redare înapoi.',
-  'setup.embyUserIdHelp':
-    'Găsit sub Emby Dashboard -> Users -> (selectează utilizator). URL-ul conține ID-ul utilizatorului.',
-  'setup.embyUserIdPlaceholder': 'ID utilizator Emby',
-  'setup.embyUrl': 'URL Emby',
   'setup.failed': 'Configurarea a eșuat - încearcă din nou',
   'setup.getApiKey': 'Obține cheia API',
-  'setup.howManageMusic': 'Cum gestionezi muzica?',
   'setup.initialSetup': 'Configurare inițială',
-  'setup.lidarrApiKeyPlaceholder': 'Cheia ta API Lidarr',
-  'setup.lidarrDescription': 'Lidarr îți gestionează biblioteca muzicală și descărcările.',
   'setup.lidarrModeDescription':
     'Artiștii aprobați sunt adăugați la Lidarr pentru descărcare automată',
-  'setup.lidarrUrl': 'URL Lidarr',
-  'setup.listeningSourcesLater':
-    'Vei conecta sursele de ascultare personale mai târziu în Setări, după ce te conectezi.',
   'setup.mode': 'Modul',
   'setup.model': 'Model AI',
   'setup.modelPlaceholder': 'nume-model',
   'setup.openAiCompatibleHint':
     'Funcționează cu Groq, OpenRouter, LiteLLM, LocalAI și orice punct final compatibil cu OpenAI. Cheia API este opțională pentru serviciile locale.',
   'setup.personalSourcesAfterSetup':
-    'Sursele de ascultare personale sunt conectate pentru fiecare utilizator din Setări după configurare.',
+    'Conectează ListenBrainz și alte servicii de ascultare din Setări după configurare.',
   'setup.provider': 'Furnizor',
   'setup.providerAnthropic': 'Anthropic',
   'setup.providerGemini': 'Google Gemini',
@@ -347,10 +339,6 @@ export const ro = {
   'setup.modelExample': 'ex. {0}',
   'setup.stepOf': 'Pasul {0} din {1}',
   'setup.stepComplete': 'Pasul finalizat',
-  'setup.subtitle': 'Aceasta determină modul în care sunt gestionate recomandările aprobate.',
-  'setup.userId': 'ID utilizator',
-  'setup.verifyProviderLater':
-    'Poți verifica furnizorul din Setări după configurare. Continuă odată ce detaliile furnizorului sunt completate.',
   'common.importing': 'Importare...',
   'common.language': 'Limbă',
   'common.loading': 'Se încarcă...',

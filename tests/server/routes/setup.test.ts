@@ -43,6 +43,13 @@ function makeDeps(overrides: Partial<AppDependencies> = {}): AppDependencies {
   })
 }
 
+const { detectApps } = vi.hoisted(() => ({ detectApps: vi.fn() }))
+vi.mock('@/core/detect-apps', () => ({ detectApps }))
+vi.mock('@/db/queries/users', async (original) => ({
+  ...(await original<typeof import('@/db/queries/users')>()),
+  getUserConnections: vi.fn(async () => null),
+}))
+
 describe('GET /api/v1/setup/status', () => {
   it('returns setupComplete: false when setup is not done', async () => {
     const app = createApp(makeDeps())
@@ -273,6 +280,8 @@ describe('POST /api/v1/setup/complete', () => {
   it.each([
     { lidarrUrl: 'http://lidarr:8686', lidarrApiKey: 'key' },
     { embyUrl: 'http://emby:8096', embyApiKey: 'key', embyUserId: 'user-1' },
+    { plexUrl: 'http://plex:32400', plexToken: 'token' },
+    { slskdUrl: 'http://slskd:5030' },
   ])('requires an owner for requested services before writes: %o', async (service) => {
     const deps = makeDeps()
     const res = await createApp(deps).request('/api/v1/setup/complete', {
@@ -304,5 +313,57 @@ describe('POST /api/v1/setup/complete', () => {
     const response = await res.json()
     if (status === 500) expect(response).toEqual(expect.objectContaining({ code: 'setup.failed' }))
     expect(JSON.stringify(response)).not.toContain(secret)
+  })
+
+  it.each([
+    { embyUrl: 'http://127.0.0.1:8096', embyApiKey: 'key', embyUserId: 'user-1' },
+    { plexUrl: 'http://169.254.169.254', plexToken: 'token' },
+    { slskdUrl: 'file:///etc/passwd' },
+    { plexUrl: 'http://plex:32400' },
+    { slskdUrl: 'http://slskd:5030', slskdLidarrDownloadPath: '/downloads' },
+  ])('rejects app details that could not work: %o', async (fields) => {
+    const deps = makeDeps()
+    const res = await createApp(deps).request('/api/v1/setup/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-session-token' },
+      body: JSON.stringify(fields),
+    })
+    expect(res.status).toBe(400)
+    expect(deps.completeSetup).not.toHaveBeenCalled()
+  })
+})
+
+describe('connection checks before setup is complete', () => {
+  const signedIn = { Authorization: 'Bearer test-session-token' }
+
+  it.each([
+    { name: 'anonymous first run', users: 0, isAdmin: true, headers: {}, probe: 403, detect: 401 },
+    {
+      name: 'signed-in admin',
+      users: 1,
+      isAdmin: true,
+      headers: signedIn,
+      probe: 400,
+      detect: 200,
+    },
+    { name: 'non-admin', users: 1, isAdmin: false, headers: signedIn, probe: 403, detect: 403 },
+  ])('$name', async ({ users, isAdmin, headers, probe, detect }) => {
+    detectApps.mockResolvedValue([{ id: 'plex', url: 'http://plex:32400' }])
+    const app = createApp(
+      makeDeps({
+        getUserCount: vi.fn(async () => users),
+        getUserById: vi.fn(async () => ({ id: 42, isAdmin }) as never),
+      }),
+    )
+    // 400 is the probe's own "missing URL" answer, so the request got past both guards.
+    const probeRes = await app.request('/api/v1/settings/test/slskd', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: '{}',
+    })
+    expect(probeRes.status).toBe(probe)
+    const detectRes = await app.request('/api/v1/setup/detect', { headers })
+    expect(detectRes.status).toBe(detect)
+    expect(detectApps).toHaveBeenCalledTimes(detect === 200 ? 1 : 0)
   })
 })
