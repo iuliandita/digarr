@@ -74,6 +74,63 @@ set `DIGARR_ALLOW_INSECURE_COOKIES=true` with a matching `http://`
 `ALLOWED_ORIGIN`; otherwise the browser rejects the `Secure` session cookie.
 Direct HTTP exposes the session cookie to network interception.
 
+## Add your music apps or HTTPS
+
+Four optional files build on either base. Pick what you need in `.env`, then run `docker compose up -d`. You need the base file, the optional files you use, and `.env` in one folder.
+
+| File | Use it to |
+| --- | --- |
+| `docker-compose.apps.yml` | Run Lidarr, slskd, Navidrome, Jellyfin, Emby or Plex next to Digarr |
+| `docker-compose.existing-network.yml` | Connect Digarr to apps you already run in Docker |
+| `docker-compose.caddy.yml` | Get HTTPS with an included Caddy |
+| `docker-compose.traefik.yml` | Get HTTPS through a Traefik you already run |
+
+If you already have a Digarr installation, keep the same folder, base file, and `.env`, so it keeps its data. List the files in `COMPOSE_FILE` with the base first. Use that setting for backups and updates too: in the commands below, leave out the `-f` options.
+
+### Start the apps with Digarr
+
+Create the music and downloads folders first, owned by the user in `PUID` and `PGID`. For a stack with Lidarr and Navidrome, add this to `.env`:
+
+```sh
+COMPOSE_FILE=docker-compose.pglite.yml:docker-compose.apps.yml
+COMPOSE_PROFILES=lidarr,navidrome
+MUSIC_DIR=/srv/music
+DOWNLOADS_DIR=/srv/downloads
+```
+
+The setup wizard finds these apps and fills in their addresses. Open each app once to finish its own setup and get its API key or login. Use `/music` as the music folder in every app.
+
+- **Other devices:** the apps are only reachable from this computer. Set `APPS_BIND` to the server's LAN address to open them from your phone or another computer, after you set a login in each app.
+- **slskd:** set `SLSKD_PASSWORD`, `SLSKD_API_KEY` (at least 16 characters) and your Soulseek account in `.env` before the first start. Without a password, slskd uses its default login `slskd` / `slskd`. It shares your music folder on Soulseek and opens port 50300 for that. In Digarr, use `/downloads` as the download folder that Lidarr sees.
+- **Jellyfin and Emby:** Emby uses port 8097 on your computer, so both can run together. Digarr reaches either one on port 8096.
+- **Updates:** the apps use their `latest` images. Back them up with their own tools; the Digarr backup does not include them.
+
+### Connect to apps you already run
+
+Find the network your apps use with `docker network ls`, then add:
+
+```sh
+COMPOSE_FILE=docker-compose.pglite.yml:docker-compose.existing-network.yml
+APPS_NETWORK=media_default
+```
+
+Digarr then reaches your apps by container name, such as `http://lidarr:8686`. A reverse proxy in that network can forward to `http://digarr:3000`; set `ALLOWED_ORIGIN` to its HTTPS address.
+
+### HTTPS with Caddy or Traefik
+
+Both files close the direct port 3000 and set `ALLOWED_ORIGIN` from `DIGARR_DOMAIN`, so Digarr only opens at `https://` and that name. Create your admin account before the address is reachable from the internet, or set the [initial admin](../../docs/OPERATIONS.md#unattended-setup) in `.env`.
+
+With Caddy, point the domain to your server and open ports 80 and 443. Caddy gets the certificate itself:
+
+```sh
+COMPOSE_FILE=docker-compose.pglite.yml:docker-compose.caddy.yml
+DIGARR_DOMAIN=digarr.example.com
+```
+
+With Traefik, use `docker-compose.traefik.yml` instead. It expects a network named `traefik`, an entry point named `websecure` and a certificate resolver named `letsencrypt`; change them with `TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT` and `TRAEFIK_CERTRESOLVER`.
+
+You can combine the files, for example `docker-compose.pglite.yml:docker-compose.apps.yml:docker-compose.caddy.yml`. The proxies publish only Digarr, not the other apps.
+
 ## Back up and update
 
 Application JSON exports preserve persistent application state, with optional artist metadata caches; they exclude sessions, pending authorizations, and schema history. For exact rollback, back up the database consistently and keep the matching encryption key separately. Required automatic-backup failures stop migrations; see the recovery guide for the explicit native-backup procedure when an older schema cannot be read. See [backup boundaries](../../docs/guides/switching-backends.md#backup-boundaries-and-recovery). Keep the same Compose project directory and volume names when recreating services; do not use `docker compose down -v` unless you intend to delete the data.

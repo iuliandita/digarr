@@ -1,0 +1,16 @@
+# Connect Digarr to the Docker network your apps already use, so it can reach
+# them by container name (for example http://lidarr:8686).
+# Set APPS_NETWORK in .env; "docker network ls" lists the names.
+# Other containers in that network reach Digarr at http://digarr:3000.
+
+services:
+  app:
+    networks:
+      default:
+      apps:
+        aliases: [digarr]
+
+networks:
+  apps:
+    external: true
+    name: ${APPS_NETWORK:?Set APPS_NETWORK in .env}

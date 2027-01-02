@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "deploy/docker/**"
+      - "scripts/ci/check-compose-files.sh"
       - ".github/workflows/compatibility.yml"
   schedule:
     - cron: "0 6 * * 1"
@@ -132,6 +133,49 @@ jobs:
         run: |
           podman-compose -f docker-compose.yml -f docker-compose.compat.yml down -v || true
           podman-compose -f docker-compose.pglite.yml -f docker-compose.compat.yml down -v || true
+
+  compose-files:
+    name: Compose files
+    runs-on: ubuntu-26.04
+    # Scheduled runs are for upstream; forks keep push and pull_request runs.
+    if: github.event_name != 'schedule' || github.repository == 'iuliandita/digarr'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Resolve all combinations
+        run: scripts/ci/check-compose-files.sh
+
+      # Uses published images, so the weekly run also notices upstream changes.
+      - name: Start Digarr with apps behind Caddy
+        working-directory: deploy/docker
+        run: |
+          mkdir -p "$RUNNER_TEMP/music" "$RUNNER_TEMP/downloads"
+          {
+            echo 'COMPOSE_FILE=docker-compose.pglite.yml:docker-compose.apps.yml:docker-compose.caddy.yml'
+            echo 'COMPOSE_PROFILES=lidarr,slskd,navidrome'
+            echo "MUSIC_DIR=$RUNNER_TEMP/music"
+            echo "DOWNLOADS_DIR=$RUNNER_TEMP/downloads"
+            echo "PUID=$(id -u)"
+            echo "PGID=$(id -g)"
+            echo 'DIGARR_DOMAIN=digarr.localhost'
+          } > .env
+          docker compose up -d
+          curl -fsSk --retry 30 --retry-delay 2 --retry-all-errors \
+            --resolve digarr.localhost:443:127.0.0.1 https://digarr.localhost/health
+          for url in http://lidarr:8686 http://slskd:5030 http://navidrome:4533; do
+            for i in $(seq 1 30); do
+              docker compose exec -T app wget -q -T 5 -O /dev/null "$url" && continue 2
+              sleep 2
+            done
+            echo "Digarr cannot reach $url" >&2
+            exit 1
+          done
+
+      - name: Dump logs on failure
+        if: failure()
+        working-directory: deploy/docker
+        run: docker compose ps -a && docker compose logs --tail 50
 
   docker-debian:
     name: Debian image build

@@ -1,0 +1,128 @@
+# Music apps to run next to Digarr. Choose them with COMPOSE_PROFILES in .env.
+# Layer this onto docker-compose.pglite.yml or docker-compose.yml; see README.md.
+# The service names match the addresses the setup wizard looks for.
+#
+# Podman + SELinux enforcing: add :z to the music and downloads mounts.
+
+services:
+  app:
+    networks:
+      default:
+
+  lidarr:
+    profiles: [lidarr]
+    image: lscr.io/linuxserver/lidarr:latest
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+    ports:
+      - "${APPS_BIND:-127.0.0.1}:8686:8686"
+    volumes:
+      - lidarr-config:/config
+      - ${MUSIC_DIR:?Set MUSIC_DIR in .env}:/music
+      - ${DOWNLOADS_DIR:-./downloads}:/downloads
+    restart: unless-stopped
+
+  # New volumes belong to root, and slskd refuses to start without write access.
+  slskd-permissions:
+    profiles: [slskd]
+    image: docker.io/slskd/slskd:latest
+    user: "0:0"
+    network_mode: none
+    entrypoint: ["chown", "${PUID:-1000}:${PGID:-1000}", "/app"]
+    volumes:
+      - slskd-data:/app
+    restart: "no"
+
+  slskd:
+    profiles: [slskd]
+    image: docker.io/slskd/slskd:latest
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      # Same path as in Lidarr, so Lidarr can import what slskd downloads.
+      - SLSKD_DOWNLOADS_DIR=/downloads
+      - SLSKD_SHARED_DIR=/music
+      - SLSKD_USERNAME=${SLSKD_USERNAME:-slskd}
+      - SLSKD_PASSWORD=${SLSKD_PASSWORD:-slskd}
+      - SLSKD_API_KEY=${SLSKD_API_KEY:-}
+      - SLSKD_SLSK_USERNAME=${SOULSEEK_USERNAME:-}
+      - SLSKD_SLSK_PASSWORD=${SOULSEEK_PASSWORD:-}
+    ports:
+      - "${APPS_BIND:-127.0.0.1}:5030:5030"
+      - "50300:50300"
+    volumes:
+      - slskd-data:/app
+      - ${MUSIC_DIR:?Set MUSIC_DIR in .env}:/music:ro
+      - ${DOWNLOADS_DIR:-./downloads}:/downloads
+    depends_on:
+      slskd-permissions:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  navidrome:
+    profiles: [navidrome]
+    image: docker.io/deluan/navidrome:latest
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+    ports:
+      - "${APPS_BIND:-127.0.0.1}:4533:4533"
+    volumes:
+      - navidrome-data:/data
+      - ${MUSIC_DIR:?Set MUSIC_DIR in .env}:/music:ro
+    restart: unless-stopped
+
+  jellyfin:
+    profiles: [jellyfin]
+    image: docker.io/jellyfin/jellyfin:latest
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+    ports:
+      - "${APPS_BIND:-127.0.0.1}:${JELLYFIN_PORT:-8096}:8096"
+    volumes:
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+      - ${MUSIC_DIR:?Set MUSIC_DIR in .env}:/music:ro
+    restart: unless-stopped
+
+  emby:
+    profiles: [emby]
+    image: docker.io/emby/embyserver:latest
+    environment:
+      - UID=${PUID:-1000}
+      - GID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+    ports:
+      # Not 8096, so Jellyfin and Emby can run side by side.
+      - "${APPS_BIND:-127.0.0.1}:${EMBY_PORT:-8097}:8096"
+    volumes:
+      - emby-config:/config
+      - ${MUSIC_DIR:?Set MUSIC_DIR in .env}:/music:ro
+    restart: unless-stopped
+
+  plex:
+    profiles: [plex]
+    image: lscr.io/linuxserver/plex:latest
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+      - VERSION=docker
+      # One-time code from https://plex.tv/claim, valid for 4 minutes.
+      - PLEX_CLAIM=${PLEX_CLAIM:-}
+    ports:
+      - "${APPS_BIND:-127.0.0.1}:32400:32400"
+    volumes:
+      - plex-config:/config
+      - ${MUSIC_DIR:?Set MUSIC_DIR in .env}:/music:ro
+    restart: unless-stopped
+
+volumes:
+  lidarr-config:
+  slskd-data:
+  navidrome-data:
+  jellyfin-config:
+  jellyfin-cache:
+  emby-config:
+  plex-config:
