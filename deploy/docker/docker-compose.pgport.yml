@@ -1,13 +1,45 @@
-# Optional override: expose the Postgres base's database on host port 5432.
+# Optional override: expose the Postgres base's database on 127.0.0.1:5432.
 # Layer it on the Postgres base for host-side tooling (psql, GUI clients):
 #   docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.pgport.yml up
 # Not for the PGlite base (it has no postgres service).
+# Docker Engine before 28.0 lets hosts on the same network segment reach ports
+# published on 127.0.0.1.
 
+# postgres stays on the internal backend, which keeps it without outbound access
+# but also means Docker publishes no ports for it. This forwarder does that
+# instead, on its own bridge without NAT to the outside.
 services:
-  postgres:
-    # backend is internal, and Docker publishes no ports from internal networks.
+  pgport:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    entrypoint: ["nc", "-lk", "-p", "5432", "-e", "nc", "postgres", "5432"]
+    user: "65534:65534"
+    init: true
     networks:
       - backend
-      - frontend
+      - pgport
     ports:
       - "127.0.0.1:5432:5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+          cpus: "0.5"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+networks:
+  pgport:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

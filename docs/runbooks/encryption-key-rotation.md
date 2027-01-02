@@ -27,7 +27,7 @@ Rotation touches these columns:
 
 OIDC provider tokens are not retained and therefore have no rotation site.
 
-Pending Spotify, Deezer, TIDAL, and Last.fm transactions store encrypted payloads and client secrets in `oauth_pending_auths`. The rotation script and application JSON backups omit this table. Complete unfinished connects before the maintenance window or let their 10-minute lifetime expire, then restart unfinished attempts after rotation. Do not retire the fallback while a pending transaction still needs it.
+Pending Spotify, Deezer, TIDAL, and Last.fm transactions store encrypted payloads, and client secrets where applicable, in `oauth_pending_auths`. The rotation script and application JSON backups omit this table. Complete unfinished connects before the maintenance window or let their 10-minute lifetime expire, then restart unfinished attempts after rotation. Do not retire the fallback while a pending transaction still needs it.
 
 The Compose examples require `docker compose run --help` to list `--env-from-file`. Check support before the maintenance window; upgrade Compose if the option is absent.
 
