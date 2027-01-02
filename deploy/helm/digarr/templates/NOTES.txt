@@ -31,8 +31,9 @@ future pod specs that weaken the securityContext are rejected at admission:
   echo "Local health endpoint: http://localhost:3000/health"
 {{- end }}
 
-Configure ALLOWED_ORIGIN to the exact public origin and set DIGARR_ENCRYPTION_KEY
-before saving credentials. Sign in through that public origin; a different
+Configure ALLOWED_ORIGIN to the exact public origin. With PostgreSQL, set
+DIGARR_ENCRYPTION_KEY before saving credentials; PGlite creates its own key in
+the data volume, so keep a copy of it. Sign in through that public origin; a different
 port-forward origin may be rejected. For deliberate local HTTP access through
 the port-forward, set ALLOWED_ORIGIN=http://localhost:3000 and
 DIGARR_ALLOW_INSECURE_COOKIES=true, then restart the app. Keep insecure cookies

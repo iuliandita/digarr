@@ -1721,6 +1721,8 @@ export const ru = {
   'admin.backupDownloaded': 'Копия скачана',
   'admin.backupFailed': 'Не удалось создать копию',
   'admin.restoreFailed': 'Не удалось восстановить',
+  'admin.encryptionKeyFileNote':
+    'Digarr создал собственный ключ шифрования. В резервные копии он не входит, поэтому сохрани и копию этого файла с твоего сервера: {0}',
   'admin.encryptionMismatch': 'Несовпадение ключа шифрования',
   'admin.restoreAnyway': 'Восстановить все равно',
   'admin.restoring': 'Восстановление...',

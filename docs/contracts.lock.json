@@ -160,13 +160,16 @@
         "drizzle/meta/0064_snapshot.json": "55c7bb7f6b429a4d4e8fad24212f69231df22632d050abe93cd4e03fe98ccbb2",
         "drizzle/meta/0065_snapshot.json": "c1aa802cd0300578cc63b784d8b72e0cd14580b7639fcb40805ffe65bd29e68d",
         "drizzle/meta/_journal.json": "25e64781b12182f6490937eb263ab01aa9f2c10f536d3a2dca52f97ecf768e97",
+        "scripts/forget-unreadable-credentials.ts": "5ab6eb0570f3d50487266df91e4cece66284d6144a28b0c33e9634519627e39b",
         "scripts/prepare-rollback-backup.ts": "16f86f11d35ca8d4f20cda207fafb2c60323b301f1d9e3befe1e583981529a36",
         "scripts/rotate-encryption-key.ts": "45e964db2a6d7b623df8151d6ea256c83d6e0d6eb2984fd5c2409acdf1868980",
         "scripts/rotation-sites.ts": "6b25ef3f836cdc7a333fd493a09ae4bd770bded277ba164f01decbd3bf68d882",
         "src/core/ops/backup.ts": "a8993fd0d394c22c8704026857cf949afea84ffce5826547a527fcb2399f6011",
         "src/core/ops/cron-scheduler.ts": "62757dc647de6281604bafee4a1683908d2733d2e0ef98641fc8ecf0bb29a4c6",
         "src/core/ops/encrypt-legacy.ts": "52f10ac41cc3fe2e9a86d163c4ac43168bf8c6d730edfe8bb1a25d735bb461e0",
+        "src/core/ops/encryption-key.ts": "cf04c8c55c3b89d116e2d6198042bab2fc0d804c929b1831670bc7f66a0b06a9",
         "src/core/ops/encryption-sites.ts": "7ac3926596fd13bc8d5e82d4900235b420166936bb98f2091efe056c96b04c19",
+        "src/core/ops/forget-unreadable.ts": "c344ffcc6cc5cbed13195101e7d2d2a49f817f86039dcb48ea40ba8c5cb8d0eb",
         "src/core/ops/hygiene.ts": "dbfd1fbbb9db88ceb9c044d0fc37b678025a81855b1bfd618bc5bc95cb90e1f2",
         "src/core/ops/initial-admin.ts": "f9e930634acdc8f062cbe5e38ec830ccaacf4947195c8fd7f2b067efc736c722",
         "src/core/ops/legacy-listening-connections.ts": "0556c226322ec7e5fe543f2760a7452cbeca263ee5b5ac4d1cf7a2f0a1dd6b01",
@@ -210,29 +213,33 @@
         "src/db/schema.ts": "dc869f5f50adb65f7943f09a790cde6e068046984a52543f28821e96dadfe80e",
         "src/db/wait.ts": "f4fccab8242a627d2be30ce263e7190860d2789f80ae52d602e7e734e253561b"
       },
-      "digest": "bb3024d361693324e1a1b4ba3949c539d723a26cd43b50524e757f41e625bf5a",
+      "digest": "da518981f3dad2547af2f16a47b9bd5cc0b91a37c2fc08f839c5b09717ff68bb",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "status update gains an optional pending-only condition; no schema, backup or restore change",
+        "outcome": "docs-updated",
+        "docs": [
+          "docs/runbooks/encryption-key-rotation.md",
+          "docs/guides/switching-backends.md",
+          "docs/OPERATIONS.md"
+        ],
+        "note": "Created key, rotation with it, switching backends, restore on a new install and lost-key recovery are documented.",
         "breaking": "none",
-        "migration": "none; no migration, rollback and backups are unaffected",
-        "digest": "bb3024d361693324e1a1b4ba3949c539d723a26cd43b50524e757f41e625bf5a"
+        "migration": "Upgrade: the first start creates a key for an embedded database without one and encrypts stored credentials. Backup: copy the data volume first; application backups do not contain the key. Rollback: set DIGARR_ENCRYPTION_KEY to the key file content, because older versions do not read the file.",
+        "digest": "da518981f3dad2547af2f16a47b9bd5cc0b91a37c2fc08f839c5b09717ff68bb"
       }
     },
     "configuration": {
       "files": {
-        ".env.example": "9054205a884576dbabb18d81d1417903f1be1ff08310b8aa5ad08bd8fda7282d",
+        ".env.example": "327648b2c751ff5b2e33d00f254bb9406938f4c01bd5ecd6467704c5562fc166",
         "src/config/env.ts": "9f4aefba529e65f8e5583b3fece0808a047fb476ca02a7ae6ec9a90d6d65298c"
       },
-      "digest": "7ec9e4b698dd3231607bc8b26ce85d3e65764e101c5419219576637f43d8aa71",
+      "digest": "c41bcaeb9e6cf2baf59c272127d3e83fcbffb9f195fd1bc84270f0a914b0b7fb",
       "review": {
         "outcome": "docs-updated",
         "docs": [".env.example", "deploy/docker/.env.example", "docs/OPERATIONS.md"],
-        "note": "Comments only: the media server address setting names Music Assistant connections too, matching OPERATIONS",
+        "note": "DIGARR_ENCRYPTION_KEY is now only needed with PostgreSQL; no new variables.",
         "breaking": "none",
         "migration": "",
-        "digest": "7ec9e4b698dd3231607bc8b26ce85d3e65764e101c5419219576637f43d8aa71"
+        "digest": "c41bcaeb9e6cf2baf59c272127d3e83fcbffb9f195fd1bc84270f0a914b0b7fb"
       }
     },
     "authentication": {
@@ -259,7 +266,7 @@
         "src/server/middleware/rate-limit.ts": "29d8570e78fb502d52315a647014534cad937508030ddc3b36ebe83f8583235a",
         "src/server/middleware/session-cookie.ts": "19903a25c48e88c78296ffd63da7463f27ef57011dc69090ab3eaf50c13b6eca",
         "src/server/middleware/setup-guard.ts": "01f0bada266b354aecbac172986940affee6d92d8769de03db20eec02bd9b4ba",
-        "src/server/routes/admin.ts": "5d3e55ca4d5c1cf7e849aef4c7d50788490095a090b189c869f223dd6626954d",
+        "src/server/routes/admin.ts": "9132cba01310cab3b04c4b75dc71f6900342a4f1020e9bc41b4903f98c3ff89b",
         "src/server/routes/auth.ts": "243c0cc405f066beceeafc2f5de1342c691f16210737b137a1ec9a18084a0910",
         "src/server/routes/oauth-callbacks.ts": "9afe6d6d34017118f84c679dfa82e2ce2ad529bd04a17833ab01aa0ba83ba4e9",
         "src/server/routes/oauth-providers.ts": "620b76597e2fa45306bbe7278eb6a2ffba98d3e1806f82d09aef700cdd2f651f",
@@ -273,14 +280,14 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "eb54657972c94222696a15f2f5419359c027c62a35cca661d946e8b6f3dce989",
+      "digest": "f66d1ade63f9a3a48e530eeb648da83cb186f9a9462a3a3d22875b1da9f1216c",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/AUTHENTICATION.md", "CHANGELOG.md"],
-        "note": "Spotify sign-in also requests playlist-read-private and playlist-read-collaborative; the setup guide says existing connections need one reconnect.",
+        "docs": ["docs/AUTHENTICATION.md"],
+        "note": "New encryption key and lost key sections; the admin route only gains the key file path.",
         "breaking": "none",
         "migration": "",
-        "digest": "eb54657972c94222696a15f2f5419359c027c62a35cca661d946e8b6f3dce989"
+        "digest": "f66d1ade63f9a3a48e530eeb648da83cb186f9a9462a3a3d22875b1da9f1216c"
       }
     },
     "api": {
@@ -289,7 +296,7 @@
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
         "src/server/helpers/openapi-doc.ts": "f52a037eb8844731eeff5e69436dba89af7f0f052e51e770cf143bde37bcb3c1",
-        "src/server/helpers/openapi-routes.ts": "38d11c601eb7ad432197f26f5082cb7cd6cf0ddfabb7763ca3cb728a69d2e0c6",
+        "src/server/helpers/openapi-routes.ts": "3bd3f01a75c9dd5c045310e70d115f9bd327a3f808313ca3e9efd3129f45181e",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
@@ -349,14 +356,14 @@
         "src/server/static.ts": "43e5cf2902ebb6cab0eebd8f0858c0248b490026a7ba1d9c59d6beb96562db95",
         "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
       },
-      "digest": "c7e9a2cf6412adaa5ad0d456602208c42216b51574c9810a9435e623aecc0fc7",
+      "digest": "e7a2abd7355482d10abc361d654e27529d81822a69d51e2e6b8787220d55bf30",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Static web files are now served from precompressed copies; API routes, request shapes and responses are unchanged.",
+        "outcome": "docs-updated",
+        "docs": ["docs/API.md"],
+        "note": "backup/last now returns encryptionKeyFile.",
         "breaking": "none",
         "migration": "",
-        "digest": "c7e9a2cf6412adaa5ad0d456602208c42216b51574c9810a9435e623aecc0fc7"
+        "digest": "e7a2abd7355482d10abc361d654e27529d81822a69d51e2e6b8787220d55bf30"
       }
     },
     "interface": {
@@ -367,30 +374,30 @@
         "public/theme-init.js": "3bfcc4d824b970658531580ecabe21007196f596a7e6b5b568c22e586767e8f0",
         "spotify-embed-bridge.html": "8b5dcf38aa1bea0cf155cc1a2d705776e9def3aa719424d8f8f0f61748ded443",
         "src/core/i18n/locales.ts": "897165c00a1ba9e1b95224f94453841e9194f4ddc5e0b6c83239f85f8a32a727",
-        "src/core/i18n/messages/de.ts": "df2f62df19ceb565921076e67380ab6772b913631ba5b9846be16ef0c0ce32c7",
-        "src/core/i18n/messages/en.ts": "4a394de907fb19e3bdc5e666c68a9111dedd6ba50883feaf412e5036aed880b9",
-        "src/core/i18n/messages/es.ts": "ee08359c082d5361d327e51e10fb06a2b3a7cc1e94b4e14d9c571b0c96159ace",
-        "src/core/i18n/messages/fr.ts": "77928fd5cd63db91caac430db1066873e31723f595d0d747d3f5ce1324643008",
+        "src/core/i18n/messages/de.ts": "d44048d3a7e4399f7d5440e334e178ce44206f7eb9783f2de8f78fc97254785b",
+        "src/core/i18n/messages/en.ts": "5a7b3f8d53c58accf3acde27999ef87ec5f7eb6b67e1acc07b0843e6c2045570",
+        "src/core/i18n/messages/es.ts": "5981c16d3fb10ef16349e0f6be7ec411cdfcba934afa494709ba1ca69bc3e03d",
+        "src/core/i18n/messages/fr.ts": "43cf8f51c7dada151f6b5fb1bf7988c0c14eaafbb8febf8d55db0443c09ea47b",
         "src/core/i18n/messages/index.ts": "5695f25bdf4e5ffeb5a37d37667a36a0b5517a9f721322856efd950738e6615f",
-        "src/core/i18n/messages/it.ts": "49d6ab0473081eff37f4f68e271def160c5bbc0b29a8b8bb0be1ef3668db712b",
-        "src/core/i18n/messages/ja.ts": "2c30501bd5d0e815d0ecd1948d740936a3d6b27659e0334acbb5412def5b9b95",
-        "src/core/i18n/messages/ko.ts": "f4aab784bb7d6efd505d5aa51c565e05f1eb1832ffbedf18565d507e833a33f6",
-        "src/core/i18n/messages/nl.ts": "b0268fc5f5c16268dcaa206af4a0209986f59a112ab35740b340b6c2c7e7c941",
-        "src/core/i18n/messages/pl.ts": "62dd6e7ef54e1d2552dd60f8eb6e5c6ee67df9be7a1e7659b2ef862d9505422d",
-        "src/core/i18n/messages/pt-BR.ts": "2c2f214e55cdfe1cd4d7882bc8918aec3efc0d6d37a44f760748a02cea719ba3",
-        "src/core/i18n/messages/ro.ts": "395e4d79a86e1918d6b9835e121aa94f64da4645e795827d8ac615784b1e8861",
-        "src/core/i18n/messages/ru.ts": "742b473d0f08c9c453c4469577e52b3bdb9c57731e740018236efa304c15c572",
-        "src/core/i18n/messages/source-lock.json": "4311dba38ddf6ddd47f9f9f438a0317629e8abd3fb9a8b46fd50b26c326ccc54",
-        "src/core/i18n/messages/tr.ts": "c252a2e61f4463e44a076c35920c0d0e7a0e9e2500c580d14b7d7be3171d3e1d",
+        "src/core/i18n/messages/it.ts": "98debfa5cc47c1b46edc2ce99da8e045dcde6196dbc68f87523741bfcdac7298",
+        "src/core/i18n/messages/ja.ts": "7bd9406b468a3e9c285069c897bcd5fa4733f3b46b721258df42db765be05b6d",
+        "src/core/i18n/messages/ko.ts": "9481e59f94b8c62f8ad14c14e6dff067879d631046eeeba7226601e71b9ef7fb",
+        "src/core/i18n/messages/nl.ts": "a5d924d061abbf6e5643e862bca239847a275a881eb333524f98a61b5d36f6c0",
+        "src/core/i18n/messages/pl.ts": "96e09563c482eaef5987b926c6f9ccc712b5202518a04815a264f594214fa46f",
+        "src/core/i18n/messages/pt-BR.ts": "1ec7461498253a1f0439c045061d8e43acfded242a2531fa7220cbd3292e8361",
+        "src/core/i18n/messages/ro.ts": "3983254e32c249d977a11bd48a1bf5f9ba1b775bd9579fbbd84f41a909e557b8",
+        "src/core/i18n/messages/ru.ts": "f5edaf49d63ec1a917055ac82cb59925cdb55ef342b5b486c9f1dd753f2de609",
+        "src/core/i18n/messages/source-lock.json": "0351696ab0e8e273534927bfc2e1ec128c0223441572b6f4215655edf3302472",
+        "src/core/i18n/messages/tr.ts": "353db6ab5c879d1fe0b45c12a4b789d64f24d5d60aad10c9424d96a6fcd5f553",
         "src/core/i18n/messages/types.ts": "c718007b119a617d179556aae299d41aa2d2bccf49b99847d93ec24a68d71052",
-        "src/core/i18n/messages/uk.ts": "36c86bbec51885fba7df0653330089fadd82a0bd8f3739fc42b9e2c38d9bceba",
-        "src/core/i18n/messages/zh-CN.ts": "5fc2258240bfd7fe437ee418cef39de6227a470b7f851b2f7d9eeac0a68460e3",
+        "src/core/i18n/messages/uk.ts": "5eaef0c438d51fe57b004cb139f3536b96fc02db7b0cbc049e996950a36717e4",
+        "src/core/i18n/messages/zh-CN.ts": "97bd0241e43cd2d652c9dc41ce34eb1b39809dceeec98d5d554580e23b3a7fac",
         "src/core/i18n/prompt-locale.ts": "9fb5643f128f2ee1a0f3c094704a40844b2d2d6e4912a9a501650daa522efe04",
         "src/core/i18n/protected-terms.ts": "c928060ab4cff4481d45da6a900194da8fedc1380efdfd9d4a22712393bbaf0a",
         "src/core/i18n/translator.ts": "37a576b6327c38d0c652d1504b574bc98ddfa2b4b774df4210a426dba330809f",
         "src/web/App.tsx": "c2336d86de2f6f7242ff416c2e0ea22638407983b06030dae3a25f03fb5ace07",
         "src/web/components/admin/administration-tab.tsx": "6af6a3773aa3d669a89a520aa636eb185ec86d8bbabaafda66f6609e58092fa7",
-        "src/web/components/admin/backup-section.tsx": "aac1e33dbc5c1e98e79e519560c50d253823c00c2bca497b4f9b7e8675374ee6",
+        "src/web/components/admin/backup-section.tsx": "1a8291e3d3f08fd0a89f52a1ee4b8b1ce156750db302ca2591f608e9595617cd",
         "src/web/components/admin/hygiene-section.tsx": "a02f8318469d01b51202b9537a5d40f7694496824cedb1a42f9bd294e8fd9b28",
         "src/web/components/admin/migrate-backend-section.tsx": "9637d8aedfbfa477d2ea16240b24dfd0a8d578b9290d0132859a1bee4d79cb0d",
         "src/web/components/admin/upgrade-section.tsx": "2049164a728dd676a56f61038f1688b27c47eed18617662e81e3e7e01f229056",
@@ -496,7 +503,7 @@
         "src/web/hooks/use-spotify-embed.ts": "7327425789266250fb45694f5755c76bac371eda96676190a56f8df3263391c0",
         "src/web/hooks/use-swipe.ts": "d17f0c75cd42e8d91e31585bcf7d3ed9e5fbe939093a030d25cf2ce41adef250",
         "src/web/index.css": "3a28e9600a1c4aad2cb61ac84d22e748eddc60d610b840ddddf36aa5e9bd607b",
-        "src/web/lib/api.ts": "d68370d21cd457601ca11bc267fab4b3fd77c884a8fca4da8fa4e42b691390fa",
+        "src/web/lib/api.ts": "4e7812adc7bf392d897ae17eb75bb7bfaf61f30c12363f4f67567027268caa1f",
         "src/web/lib/apple-music.ts": "95f57c9fdf0f3499cbdeaa55766e62e205147cf12c608fdaa2be527dd15a194d",
         "src/web/lib/approval.ts": "0c9308835f714b2815ccde73e6a0286037b6d0ea65dfd3778738e81736f04f14",
         "src/web/lib/constants.ts": "caf03680f9edcca8f43ae1c6201e34a73c4a7a9f4a8a74f3c291eb043d7ef928",
@@ -557,14 +564,14 @@
         "src/web/spotify-embed-bridge.ts": "10e28d14cd6990afed56ac3fb5693546de6c0d4662fc338ff30ef356d37f3410",
         "src/web/vite-env.d.ts": "9c47195150631180578868a67de22d5f75a8373b8dbc89de0ce445d535b4de72"
       },
-      "digest": "0c003a35cb9dc0472531c20f54812e8206c455bea7c34c69b36ba11a579f86f0",
+      "digest": "b226e347f463a161ec05847bb993002855d303ce8bfd9fcadfe8e9faf25b3b53",
       "review": {
         "outcome": "docs-updated",
         "docs": ["README.md"],
-        "note": "The Last.fm card now says the API key's owner needs Last.fm Pro and names ListenBrainz as the free option; the README says the same.",
+        "note": "Backup section shows the key file path in all 15 locales; the README links the encryption key section.",
         "breaking": "none",
         "migration": "",
-        "digest": "0c003a35cb9dc0472531c20f54812e8206c455bea7c34c69b36ba11a579f86f0"
+        "digest": "b226e347f463a161ec05847bb993002855d303ce8bfd9fcadfe8e9faf25b3b53"
       }
     },
     "features": {
@@ -799,23 +806,23 @@
         "src/core/types.ts": "50824fe3e91ee6f647d49b3eae0feb2adbf63d6782e9256375b2dff7ed65ff17",
         "src/core/url-safety.ts": "b7e00702468a04821fe62905eef32e23ac228337e31c3a7e6527ee4dc73cffaf",
         "src/core/validation.ts": "c67443ddbaa236bfbe3d31c29668531e20fce1c7cb53b206c2e392ac419d8af1",
-        "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
+        "src/index.ts": "51bef2782bc227f82f4a6fc9ed3ad9b42701d7b0d886d39f1c1e73625de68633",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "d6c9982ff68ddb0ee2b33142d844da7362b592ef3b4c223fffe26529e1c94e7b",
+      "digest": "b687c82ad718d574b7df5da841a84cda9ac0489af21fbc3b3fc62da09378eb58",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/OPERATIONS.md"],
-        "note": "Operations guide now says the stuck limit for scans counts from the last progress; companions have no stuck-job text.",
+        "docs": ["docs/ARCHITECTURE.md"],
+        "note": "Boot order now loads or creates the encryption key.",
         "breaking": "none",
         "migration": "",
-        "digest": "d6c9982ff68ddb0ee2b33142d844da7362b592ef3b4c223fffe26529e1c94e7b"
+        "digest": "b687c82ad718d574b7df5da841a84cda9ac0489af21fbc3b3fc62da09378eb58"
       }
     },
     "deployment": {
       "files": {
-        "deploy/docker/.env.example": "d7cb78cdc240cc2d7a88b53defa6e445dc7879957d3c9731a83d91b6e906b5c5",
-        "deploy/docker/Dockerfile": "7616f655852e02267c235544f4b94e071eb65ca59a1eeea7f71d2412041beab2",
+        "deploy/docker/.env.example": "d92597ae5ae660aebbcf98de33b63c004ea5772da706e1e57dd4daaaf2d85e12",
+        "deploy/docker/Dockerfile": "18eacb14bffd7cc7ead0e66280b1ebb4ede8cc2a3011edd326e977a2d57e316c",
         "deploy/docker/docker-compose.compat.yml": "06b099db7f06429695028ddf1562104fe6c5964c735d42eccaf9dd7222bc368f",
         "deploy/docker/docker-compose.dev.yml": "a9beba5c81b5d2e5602063645780785e8569c9da66d7a7cc90ce2da5a892da3a",
         "deploy/docker/docker-compose.pglite.yml": "83e76e3512f45394aa3d292836be823320a45b36a2ed2ee89636e5b0c8534813",
@@ -823,7 +830,7 @@
         "deploy/docker/docker-compose.yml": "a92de9176160419e919f66629dd2a8bac53143c501ed05fb6f8aa4f72252ea40",
         "deploy/docker/healthcheck.sh": "1db32d2d089d637d2f33c9e34154da9882abb695abc23be4fee4b98a6e28fbf1",
         "deploy/helm/digarr/Chart.yaml": "ddc59d8186e486a85242433188a06e201d264e54e0742c624fd269f7867bf9e4",
-        "deploy/helm/digarr/templates/NOTES.txt": "3c56eebb9f2f6a1da5ecaed21d6bf1cc5ed1dfae0e2048a2c0883ac389e8fb64",
+        "deploy/helm/digarr/templates/NOTES.txt": "712d6ed93c2678c787813533d59879388f8b9256db744db54f06a73ff986fccd",
         "deploy/helm/digarr/templates/_helpers.tpl": "dce53e7156b2d4842a49869f1d7e7fd983af1899f9fb1fea166948df36b968cb",
         "deploy/helm/digarr/templates/configmap.yaml": "69609d4e83aa95d316c9aeeb6a4bb51c551d17d2d4ad307c346c1634f8754a82",
         "deploy/helm/digarr/templates/deployment.yaml": "36efbb633c4a0adb49c42b046b6057dade32dc4f52cd044f64f850c667503cca",
@@ -853,14 +860,19 @@
         "deploy/k8s/service.yaml": "c249f4a6056f586b7c34d9ade0dc1472078db8dd9a11a5c9c395ba981694d99c",
         "deploy/k8s/serviceaccount.yaml": "8a28cec502a939570c9b339f6c05a7027e6a209f38885d2ffeca2c7eac348809"
       },
-      "digest": "26c89af2ef2c361be1bf91be26875c3095109108d8fba5ccb1b5f1768e4d0b3e",
+      "digest": "26c58019444f536d523bbaab74f088431d08cc32918775be24a45314b59383fe",
       "review": {
-        "outcome": "no-impact",
-        "docs": [],
-        "note": "Only the chart version labels in the rendered manifests move to 2.8.1; image pins follow in the digest sync after publishing.",
+        "outcome": "docs-updated",
+        "docs": [
+          "deploy/docker/README.md",
+          "docs/guides/docker-desktop.md",
+          "docs/guides/synology.md",
+          "docs/guides/unraid.md"
+        ],
+        "note": "Quick start and platform guides no longer ask for a key with the embedded database; image ships the recovery script.",
         "breaking": "none",
         "migration": "",
-        "digest": "26c89af2ef2c361be1bf91be26875c3095109108d8fba5ccb1b5f1768e4d0b3e"
+        "digest": "26c58019444f536d523bbaab74f088431d08cc32918775be24a45314b59383fe"
       }
     },
     "release": {
@@ -879,17 +891,17 @@
         ".github/workflows/release.yml": "5e9cbf1cfb7f127810921deb429a7a91e007d161034093742f6c1051bd8c5d37",
         ".github/workflows/security.yml": "f340086ab10a804410a9821076eb523f9c586a844e874a1509e67523df607c7e",
         ".github/workflows/stale.yml": "f7e524b9510acff212448651bb2789637a86d69b7e7dfc6dcc76650f6b8af449",
-        "package.json": "70902af2f0a8b138daa5dea492adbad2635b586cb3c393648cd52b597d274c78",
+        "package.json": "db7d2b76490f69de355ff9ca1e4c56469c3b5647d43877e7017d6a9ca62e3823",
         "vite.config.ts": "ded50feb31042bccd1ab2cf9377eef166bf0e509ccaae8a30cc949f3e0a5a42d"
       },
-      "digest": "dcbf41371e19d8a87d18d0ce2dbfcfea24f9d7f17174972c1d8c80a613337c93",
+      "digest": "613084b131cc887ae735ca1e0c94952e682dfcbd87aaf3c3eaeab958ddfa4490",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["CHANGELOG.md", "README.md", "docs/ROADMAP.md"],
-        "note": "Bump to v2.8.1 with the changelog section, upgrade notes, README banner and roadmap release paragraph.",
+        "docs": ["CHANGELOG.md"],
+        "note": "Build script adds the recovery command; changelog has upgrade notes.",
         "breaking": "none",
         "migration": "",
-        "digest": "dcbf41371e19d8a87d18d0ce2dbfcfea24f9d7f17174972c1d8c80a613337c93"
+        "digest": "613084b131cc887ae735ca1e0c94952e682dfcbd87aaf3c3eaeab958ddfa4490"
       }
     },
     "maintenance": {
@@ -916,7 +928,7 @@
         "scripts/i18n-stamp.ts": "3e96ef4b7381d15262fa555c93a523505a2defff92b84c13acfcfc2baa665ecf",
         "scripts/import-artist-metadata.ts": "0ce7cb594ea6311ff59ac8a655d35007538b46611154c94d61e3c5c81ddb41c9",
         "scripts/k8s-sync.sh": "0927212719ded7e714726e86955096f56036c5c35195dac891474351bb4c78d7",
-        "scripts/lib/docs-contracts.ts": "4e06a395ebaca190aca483509eb08a934c48ffef3121217d908922320937ff07",
+        "scripts/lib/docs-contracts.ts": "83feb3cb9ba4fb0330c7e3b2a4b40b08e8b5732c28acef36a39e04e239efec74",
         "scripts/recommendation-quality.ts": "c1916747ce26ba33a5baa3076ac02df4d754489e56b465d9c88924dc7d82b555",
         "scripts/recover-oidc-binding.ts": "f71b07c52a0c0d463d81a815e49cec7d19b88fe8bb6c7e5c13ca9d34280aca8f",
         "scripts/release-notes.ts": "764239218e18e56a60bba6afd8a6956e10f8d97676543f4785d722567fec4943",
@@ -925,14 +937,14 @@
         "scripts/sync-deploy-digests.ts": "887dd9d1b1fa4184544feeaa4062a76a52761fcfe476616598371b0fb55ef731",
         "scripts/sync-dockerhub.ts": "3f84b393ca9e72b90f93a6e495e8a517825c09b750d5306f561b0a677c8f8496"
       },
-      "digest": "298a19dee3d5464e0d537d095e43848f7637d156336def4e89cf7cd714588ce0",
+      "digest": "e0028b4bc2940aee8ccdcd56c4b7e103e4f479248ce848d85f81c7b6852fbafd",
       "review": {
         "outcome": "no-impact",
         "docs": [],
-        "note": "Release notes find their changelog section by comparing tags instead of building a pattern; usage and output are unchanged.",
+        "note": "Only adds the recovery script to the data-recovery domain.",
         "breaking": "none",
         "migration": "",
-        "digest": "298a19dee3d5464e0d537d095e43848f7637d156336def4e89cf7cd714588ce0"
+        "digest": "e0028b4bc2940aee8ccdcd56c4b7e103e4f479248ce848d85f81c7b6852fbafd"
       }
     }
   }

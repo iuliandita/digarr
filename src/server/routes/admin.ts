@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { createBackupSnapshot, PartialBackupConflictError, restoreBackup } from '@/core/ops/backup'
+import { getEncryptionKeyFileInUse } from '@/core/ops/encryption-key'
 import {
   aiReasoningAudit,
   clearImageFailures,
@@ -142,10 +143,13 @@ export function adminRoutes(deps: AdminDeps) {
     return c.json(result)
   })
 
-  // GET /api/v1/admin/backup/last - last auto-backup metadata
+  // GET /api/v1/admin/backup/last - last auto-backup metadata and the key file backups leave out
   router.get('/api/v1/admin/backup/last', async (c) => {
     const status = await getPendingMigrations(deps.db)
-    return c.json({ lastAutoBackup: status.lastAutoBackup })
+    return c.json({
+      lastAutoBackup: status.lastAutoBackup,
+      encryptionKeyFile: getEncryptionKeyFileInUse(),
+    })
   })
 
   // GET /api/v1/admin/migrations/pending - pending migration status

@@ -1729,6 +1729,8 @@ export const it = {
   'admin.backupDownloaded': 'Backup scaricato',
   'admin.backupFailed': 'Creazione backup fallita',
   'admin.restoreFailed': 'Ripristino backup fallito',
+  'admin.encryptionKeyFileNote':
+    'Digarr ha creato una propria chiave di crittografia. I backup non la includono, quindi conserva anche una copia di questo file dal tuo server: {0}',
   'admin.encryptionMismatch': 'Chiave di crittografia diversa',
   'admin.restoreAnyway': 'Ripristina comunque',
   'admin.restoring': 'Ripristino...',

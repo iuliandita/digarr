@@ -1714,6 +1714,8 @@ export const en = {
   'admin.backupDownloaded': 'Backup downloaded',
   'admin.backupFailed': 'Failed to create backup',
   'admin.restoreFailed': 'Failed to restore backup',
+  'admin.encryptionKeyFileNote':
+    'Digarr created its own encryption key. Backups do not include it, so also keep a copy of this file from your server: {0}',
   'admin.encryptionMismatch': 'Encryption key mismatch',
   'admin.restoreAnyway': 'Restore Anyway',
   'admin.restoring': 'Restoring...',

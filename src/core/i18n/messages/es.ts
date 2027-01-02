@@ -1729,6 +1729,8 @@ export const es = {
   'admin.backupDownloaded': 'Copia descargada',
   'admin.backupFailed': 'Error al crear la copia',
   'admin.restoreFailed': 'Error al restaurar la copia',
+  'admin.encryptionKeyFileNote':
+    'Digarr ha creado su propia clave de cifrado. Las copias de seguridad no la incluyen, así que guarda también una copia de este archivo de tu servidor: {0}',
   'admin.encryptionMismatch': 'Clave de cifrado diferente',
   'admin.restoreAnyway': 'Restaurar de todos modos',
   'admin.restoring': 'Restaurando...',

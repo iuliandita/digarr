@@ -146,7 +146,9 @@ export function domainForPath(path: string): Domain | null {
   if (path === 'deploy/unraid/digarr.xml') return 'companions'
   if (
     /^(src\/core\/ops\/|src\/db\/|drizzle\/)/.test(path) ||
-    /^scripts\/(rotate-encryption-key|rotation-sites|prepare-rollback-backup)\.ts$/.test(path)
+    /^scripts\/(rotate-encryption-key|rotation-sites|forget-unreadable-credentials|prepare-rollback-backup)\.ts$/.test(
+      path,
+    )
   )
     return 'data-recovery'
   if (path.startsWith('src/config/') || path === '.env.example') return 'configuration'
@@ -392,7 +394,9 @@ function recoveryChanged(before: Snapshot, after: Snapshot): boolean {
       (path) =>
         path === 'src/db/schema.ts' ||
         path.startsWith('src/core/ops/') ||
-        /^scripts\/(rotate-encryption-key|rotation-sites|prepare-rollback-backup)\.ts$/.test(path),
+        /^scripts\/(rotate-encryption-key|rotation-sites|forget-unreadable-credentials|prepare-rollback-backup)\.ts$/.test(
+          path,
+        ),
     ) || migrationChanged(before, after)
   )
 }

@@ -1645,7 +1645,7 @@ const routeCatalog: RouteSpec[] = [
     path: '/api/v1/admin/backup/last',
     tag: 'Admin',
     auth: 'admin',
-    summary: 'Last auto-backup metadata',
+    summary: 'Last auto-backup metadata and generated encryption key file path',
   },
   {
     method: 'get',

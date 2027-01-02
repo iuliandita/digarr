@@ -1719,6 +1719,8 @@ export const nl = {
   'admin.backupDownloaded': 'Back-up gedownload',
   'admin.backupFailed': 'Back-up maken mislukt',
   'admin.restoreFailed': 'Herstellen mislukt',
+  'admin.encryptionKeyFileNote':
+    'Digarr heeft een eigen versleutelingssleutel gemaakt. Back-ups bevatten die niet, dus bewaar ook een kopie van dit bestand van je server: {0}',
   'admin.encryptionMismatch': 'Encryptiesleutel komt niet overeen',
   'admin.restoreAnyway': 'Toch herstellen',
   'admin.restoring': 'Herstellen...',

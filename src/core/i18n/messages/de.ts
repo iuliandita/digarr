@@ -1732,6 +1732,8 @@ export const de = {
   'admin.backupDownloaded': 'Backup heruntergeladen',
   'admin.backupFailed': 'Backup-Erstellung fehlgeschlagen',
   'admin.restoreFailed': 'Wiederherstellung fehlgeschlagen',
+  'admin.encryptionKeyFileNote':
+    'Digarr hat einen eigenen Verschlüsselungsschlüssel erstellt. Backups enthalten ihn nicht. Bewahre deshalb auch eine Kopie dieser Datei von deinem Server auf: {0}',
   'admin.encryptionMismatch': 'Verschlüsselungsschlüssel stimmt nicht überein',
   'admin.restoreAnyway': 'Trotzdem wiederherstellen',
   'admin.restoring': 'Wiederherstellen...',

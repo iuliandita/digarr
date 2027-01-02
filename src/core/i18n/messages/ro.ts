@@ -1718,6 +1718,8 @@ export const ro = {
   'admin.backupDownloaded': 'Backup descărcat',
   'admin.backupFailed': 'Crearea backup-ului a eșuat',
   'admin.restoreFailed': 'Restaurarea a eșuat',
+  'admin.encryptionKeyFileNote':
+    'Digarr și-a creat propria cheie de criptare. Copiile de siguranță nu o includ, așa că păstrează și o copie a acestui fișier de pe serverul tău: {0}',
   'admin.encryptionMismatch': 'Cheie de criptare diferită',
   'admin.restoreAnyway': 'Restaurează oricum',
   'admin.restoring': 'Restaurare...',

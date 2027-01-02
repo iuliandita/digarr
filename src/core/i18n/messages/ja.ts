@@ -1696,6 +1696,8 @@ export const ja = {
   'admin.backupDownloaded': 'バックアップをダウンロードしました',
   'admin.backupFailed': 'バックアップの作成に失敗',
   'admin.restoreFailed': '復元に失敗',
+  'admin.encryptionKeyFileNote':
+    'Digarr が独自の暗号化キーを作成しました。バックアップには含まれないため、サーバー上の次のファイルのコピーも保管してください: {0}',
   'admin.encryptionMismatch': '暗号化キーが一致しません',
   'admin.restoreAnyway': 'それでも復元',
   'admin.restoring': '復元中...',

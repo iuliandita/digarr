@@ -1574,6 +1574,8 @@ export const zhCN = {
   'admin.backupDownloaded': '备份已下载',
   'admin.backupFailed': '创建备份失败',
   'admin.restoreFailed': '恢复失败',
+  'admin.encryptionKeyFileNote':
+    'Digarr 已创建自己的加密密钥。备份不包含该密钥，因此请同时保存服务器上此文件的副本：{0}',
   'admin.encryptionMismatch': '加密密钥不匹配',
   'admin.restoreAnyway': '仍然恢复',
   'admin.restoring': '恢复中...',

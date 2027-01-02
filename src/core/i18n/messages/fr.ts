@@ -1729,6 +1729,8 @@ export const fr = {
   'admin.backupDownloaded': 'Sauvegarde telechargee',
   'admin.backupFailed': 'Échec de la sauvegarde',
   'admin.restoreFailed': 'Échec de la restauration',
+  'admin.encryptionKeyFileNote':
+    'Digarr a créé sa propre clé de chiffrement. Les sauvegardes ne la contiennent pas : garde aussi une copie de ce fichier de ton serveur : {0}',
   'admin.encryptionMismatch': 'Clé de chiffrement différente',
   'admin.restoreAnyway': 'Restaurer quand même',
   'admin.restoring': 'Restauration...',

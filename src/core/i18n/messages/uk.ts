@@ -1712,6 +1712,8 @@ export const uk = {
   'admin.backupDownloaded': 'Копію завантажено',
   'admin.backupFailed': 'Не вдалося створити копію',
   'admin.restoreFailed': 'Не вдалося відновити',
+  'admin.encryptionKeyFileNote':
+    'Digarr створив власний ключ шифрування. Резервні копії його не містять, тому збережи також копію цього файлу зі свого сервера: {0}',
   'admin.encryptionMismatch': 'Невідповідність ключа шифрування',
   'admin.restoreAnyway': 'Відновити все одно',
   'admin.restoring': 'Відновлення...',
