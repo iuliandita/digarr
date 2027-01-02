@@ -47,15 +47,15 @@ const jellyfin: Flavor = {
     createJellyfinPlaylistTarget(7, {
       url: 'http://jellyfin:8096',
       apiKey: 'jf-api-key',
-      userId: 'user-uuid-1',
+      userId: '0123456789abcdef0123456789abcdef',
     }),
   serve: (songs, remotePlaylistId) => {
     mockFetch.mockImplementation(async (url: string | URL | Request, init?: RequestInit) => {
       const urlStr = String(url)
       const { pathname } = new URL(urlStr)
       if (pathname === '/System/Info') return new Response(JSON.stringify({ Id: 'jf-server' }))
-      if (pathname === '/Users/user-uuid-1') {
-        return new Response(JSON.stringify({ Id: 'user-uuid-1' }))
+      if (pathname === '/Users/0123456789abcdef0123456789abcdef') {
+        return new Response(JSON.stringify({ Id: '0123456789abcdef0123456789abcdef' }))
       }
       if (urlStr.includes('/Items') && (!init?.method || init.method === 'GET')) {
         return new Response(

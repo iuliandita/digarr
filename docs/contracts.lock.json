@@ -781,7 +781,7 @@
         "src/core/targets/export-json.ts": "f418e541febdc4771b1c11a920688e187f46126b3a622a61fe0048f940ce5b6a",
         "src/core/targets/export-m3u.ts": "0cb4d7c7b9cc92b088f4bd043a5c93dd503853790db3586b1720498f729e821b",
         "src/core/targets/export-xspf.ts": "4d99d929eca55e8c80d38ef765e8ff54be5623cb33bf1056044f2753c4e5493e",
-        "src/core/targets/jellyfin-family-playlist.ts": "eef4599ae6158ecce12e638bf13429fbae98c424be3ddc277fec1721c1be8c95",
+        "src/core/targets/jellyfin-family-playlist.ts": "0e41289650b3187166b0d537b56e3d8eece9a74ae2c4bf56a8cdcec454bd3244",
         "src/core/targets/jellyfin-playlist.ts": "868d57801694792e8cc0c0260ebe85d39d57a9665429e38134d06be85dbb9c5f",
         "src/core/targets/lidarr-connection.ts": "9243fb0f0d858cd67b00878bb22d6e308d1078040e9cb42ff315e0ebb06d997a",
         "src/core/targets/lidarr-metadata-profile.ts": "29ad747d5a4e47e36ebc7820478d8dc3f46ce5bcf91d34cce910a74cce06910e",
@@ -808,14 +808,14 @@
         "src/index.ts": "51bef2782bc227f82f4a6fc9ed3ad9b42701d7b0d886d39f1c1e73625de68633",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "46a639d68043cb6899c3ac1d63cfd1ba1e676c8c67bc271edc32d0ef0b15ede4",
+      "digest": "483eff1f2b7c3aa3e8aab455a49241fb0d1646e2d7f0bd3e9c53a5486e6db7d5",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["docs/API.md"],
-        "note": "New lookup of apps under their usual container names; the API docs list exactly which names it contacts.",
+        "docs": ["docs/OPERATIONS.md"],
+        "note": "playlist export to current Jellyfin and Emby: sign-in, title search, refresh keeps overlapping tracks, Emby create; order note added",
         "breaking": "none",
         "migration": "",
-        "digest": "46a639d68043cb6899c3ac1d63cfd1ba1e676c8c67bc271edc32d0ef0b15ede4"
+        "digest": "483eff1f2b7c3aa3e8aab455a49241fb0d1646e2d7f0bd3e9c53a5486e6db7d5"
       }
     },
     "deployment": {

@@ -76,10 +76,38 @@ describe('createEmbyPlaylistTarget', () => {
 
     const result = await createViaSession()
 
-    const [, postInit] = playlistPosts(fetchMock)[0] as [string, RequestInit]
-    const body = JSON.parse(postInit.body as string) as { Ids: string[] }
-    expect(body.Ids).toEqual(['exact'])
+    const [postUrl] = playlistPosts(fetchMock)[0] as [string]
+    expect(new URL(postUrl).searchParams.get('Ids')).toBe('exact')
     expect(result).toMatchObject({ success: true, itemsAdded: 1 })
+  })
+
+  it('creates with the first 100 tracks and adds the rest', async () => {
+    const base = embyFetch()
+    const fetchMock = vi.fn(async (url: string) => {
+      const { pathname, searchParams } = new URL(url)
+      if (pathname === '/Playlists/playlist-1/Items') return new Response(null, { status: 204 })
+      const title = searchParams.get('searchTerm')
+      if (title) return ok({ Items: [{ Id: `id-${title}`, Name: title, AlbumArtist: 'Artist' }] })
+      return base(url)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const items = Array.from({ length: 101 }, (_, i) => ({
+      ...ITEM,
+      artistName: 'Artist',
+      trackName: `t${i}`,
+    }))
+
+    const session = await createEmbyPlaylistTarget(9, CONFIG).openPlaylistExportSession?.(items)
+    const result = await session?.createPlaylist('Long', async () => {})
+
+    const sent = (path: string) =>
+      fetchMock.mock.calls
+        .map(([url]) => new URL(url))
+        .filter((url) => url.pathname === path)
+        .map((url) => url.searchParams.get('Ids')?.split(',').length)
+    expect(sent('/Playlists')).toEqual([100])
+    expect(sent('/Playlists/playlist-1/Items')).toEqual([1])
+    expect(result).toMatchObject({ success: true, itemsAdded: 101 })
   })
 
   it('passes Bun TLS skip options when configured', async () => {

@@ -7,6 +7,7 @@ import { createPlaylistScope, playlistEndpoint } from './playlist-scope'
 import type { DestinationTarget, PlaylistItem, PlaylistResult, TargetType } from './types'
 
 const PLAYLIST_WRITE_CHUNK = 100
+const GUID_RE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i
 
 export type JellyfinFamilyPlaylistConfig = {
   url: string
@@ -25,11 +26,16 @@ export function createJellyfinFamilyPlaylistTarget(
   config: JellyfinFamilyPlaylistConfig,
   { type, serviceName }: JellyfinFamilyPlaylistOptions,
 ): DestinationTarget {
-  const { url, apiKey, userId, skipTlsVerify } = config
+  const { url, apiKey, skipTlsVerify } = config
+  let userId = config.userId
   const client = createHttpClient({
     baseUrl: url.replace(/\/+$/, ''),
     targetPolicy: mediaServerTargetPolicy(),
-    headers: { 'X-Emby-Token': apiKey },
+    // Jellyfin 12 rejects X-Emby-Token.
+    headers:
+      type === 'jellyfin-playlist'
+        ? { Authorization: `MediaBrowser Token="${apiKey}"` }
+        : { 'X-Emby-Token': apiKey },
     timeout: 10_000,
     skipTlsVerify,
   })
@@ -43,9 +49,7 @@ export function createJellyfinFamilyPlaylistTarget(
   }
 
   function identity(value: string): string {
-    return /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i.test(value)
-      ? value.replaceAll('-', '').toLowerCase()
-      : value
+    return GUID_RE.test(value) ? value.replaceAll('-', '').toLowerCase() : value
   }
 
   function rethrowProviderError(error: unknown): never {
@@ -63,6 +67,15 @@ export function createJellyfinFamilyPlaylistTarget(
     }
   }
 
+  // Jellyfin connections may hold a username, which its item and playlist routes reject.
+  async function resolveUserId(): Promise<void> {
+    if (type !== 'jellyfin-playlist' || GUID_RE.test(userId)) return
+    const users = await get<Array<{ Id: string; Name: string }>>('/Users')
+    const match = users.find((user) => user.Name.toLowerCase() === userId.toLowerCase())
+    if (!match) throw new Error(`Jellyfin user "${userId}" not found`)
+    userId = match.Id
+  }
+
   async function postOnce<T>(path: string, body: unknown): Promise<T> {
     try {
       return await client.post<T>(path, body, { retries: 0 })
@@ -71,12 +84,42 @@ export function createJellyfinFamilyPlaylistTarget(
     }
   }
 
+  // Chunked because long ID lists exceed server query-length limits.
+  async function addItems(playlistId: string, itemIds: string[]): Promise<void> {
+    for (let i = 0; i < itemIds.length; i += PLAYLIST_WRITE_CHUNK) {
+      const params = new URLSearchParams({
+        Ids: itemIds.slice(i, i + PLAYLIST_WRITE_CHUNK).join(','),
+        UserId: userId,
+      })
+      try {
+        await client.postVoid(
+          `/Playlists/${encodeURIComponent(playlistId)}/Items?${params}`,
+          undefined,
+          { retries: 0 },
+        )
+      } catch (error) {
+        rethrowProviderError(error)
+      }
+    }
+  }
+
+  function createRemotePlaylist(name: string, itemIds: string[]): Promise<{ Id?: string }> {
+    const playlist = { Name: name, UserId: userId, MediaType: 'Audio' }
+    if (type === 'jellyfin-playlist') return postOnce('/Playlists', { ...playlist, Ids: itemIds })
+    // Emby only reads these from the query string.
+    return postOnce(
+      `/Playlists?${new URLSearchParams({ ...playlist, Ids: itemIds.join(',') })}`,
+      {},
+    )
+  }
+
   async function searchTrack(artistName: string, trackName: string): Promise<string | null> {
     const params = new URLSearchParams({
-      searchTerm: `${artistName} ${trackName}`,
+      // Matches track names only, so adding the artist finds nothing.
+      searchTerm: trackName,
       IncludeItemTypes: 'Audio',
       Recursive: 'true',
-      Limit: '5',
+      Limit: '200',
       Fields: 'Name,AlbumArtist,Artists',
     })
     const response = await get<{
@@ -125,6 +168,7 @@ export function createJellyfinFamilyPlaylistTarget(
         if (items.length === 0) throw new Error('No playlist tracks were provided')
         const info = await get<{ Id?: string }>('/System/Info')
         if (!validId(info.Id)) throw new Error(`${serviceName} did not return a server ID`)
+        await resolveUserId()
         const user = await get<{ Id?: string; ServerId?: string }>(
           `/Users/${encodeURIComponent(userId)}`,
         )
@@ -153,16 +197,14 @@ export function createJellyfinFamilyPlaylistTarget(
           async createPlaylist(name, onCreated) {
             let playlistId: string | undefined
             try {
-              const playlist = await postOnce<{ Id?: string }>('/Playlists', {
-                Name: name,
-                UserId: userId,
-                MediaType: 'Audio',
-                Ids: itemIds,
-              })
+              const firstBatch =
+                type === 'emby-playlist' ? itemIds.slice(0, PLAYLIST_WRITE_CHUNK) : itemIds
+              const playlist = await createRemotePlaylist(name, firstBatch)
               if (!validId(playlist.Id))
                 throw new Error(`${serviceName} did not return a playlist ID`)
               playlistId = playlist.Id
               await onCreated(playlistId)
+              await addItems(playlistId, itemIds.slice(firstBatch.length))
               return success(playlistId, name)
             } catch (error) {
               return failure(error, playlistId)
@@ -181,22 +223,27 @@ export function createJellyfinFamilyPlaylistTarget(
               if (
                 playlist.Id !== playlistId ||
                 playlist.Type !== 'Playlist' ||
-                playlist.MediaType !== 'Audio'
+                // Emby leaves the media type out.
+                (playlist.MediaType !== 'Audio' &&
+                  !(type === 'emby-playlist' && playlist.MediaType === undefined))
               ) {
                 throw new Error(`${serviceName} destination is not the expected audio playlist`)
               }
-              const entryIds: string[] = []
+              const wanted = new Set(itemIds.map(identity))
+              const kept = new Set<string>()
+              const staleEntryIds: string[] = []
               const seen = new Set<string>()
+              let read = 0
               let total: number | undefined
               // Bound the read before any removal so oversized playlists stay untouched.
               for (let page = 0; page < 100; page++) {
                 const params = new URLSearchParams({
                   UserId: userId,
-                  StartIndex: String(entryIds.length),
+                  StartIndex: String(read),
                   Limit: '200',
                 })
                 const result = await get<{
-                  Items?: Array<{ PlaylistItemId?: string }>
+                  Items?: Array<{ Id?: string; PlaylistItemId?: string }>
                   TotalRecordCount?: number
                 }>(`/Playlists/${encodedId}/Items?${params}`)
                 if (
@@ -210,31 +257,34 @@ export function createJellyfinFamilyPlaylistTarget(
                 }
                 total = result.TotalRecordCount
                 for (const entry of result.Items) {
-                  if (!validId(entry.PlaylistItemId) || seen.has(entry.PlaylistItemId)) {
+                  const entryId = entry.PlaylistItemId
+                  // Newer Jellyfin reuses the track ID as the entry ID, and removing it drops
+                  // every copy of that track. So tracks that stay must not be added and removed.
+                  const keyedByTrack =
+                    validId(entryId) &&
+                    validId(entry.Id) &&
+                    identity(entry.Id) === identity(entryId)
+                  if (!validId(entryId) || (seen.has(entryId) && !keyedByTrack)) {
                     throw new Error(`${serviceName} returned invalid or repeated playlist entries`)
                   }
-                  seen.add(entry.PlaylistItemId)
-                  entryIds.push(entry.PlaylistItemId)
+                  if (keyedByTrack && wanted.has(identity(entryId))) kept.add(identity(entryId))
+                  else if (!seen.has(entryId)) staleEntryIds.push(entryId)
+                  seen.add(entryId)
                 }
-                if (entryIds.length === total) break
-                if (entryIds.length > (total ?? 0) || result.Items.length === 0 || page === 99) {
+                read += result.Items.length
+                if (read === total) break
+                if (read > (total ?? 0) || result.Items.length === 0 || page === 99) {
                   throw new Error(`${serviceName} returned incomplete playlist entries`)
                 }
               }
-              // Add before removing so a failed add leaves the old entries in place, and
-              // chunk both so long playlists stay under server query-length limits.
-              for (let i = 0; i < itemIds.length; i += PLAYLIST_WRITE_CHUNK) {
+              // Add before removing so a failed add leaves the old entries in place.
+              await addItems(
+                playlistId,
+                itemIds.filter((id) => !kept.has(identity(id))),
+              )
+              for (let i = 0; i < staleEntryIds.length; i += PLAYLIST_WRITE_CHUNK) {
                 const params = new URLSearchParams({
-                  Ids: itemIds.slice(i, i + PLAYLIST_WRITE_CHUNK).join(','),
-                  UserId: userId,
-                })
-                await client.postVoid(`/Playlists/${encodedId}/Items?${params}`, undefined, {
-                  retries: 0,
-                })
-              }
-              for (let i = 0; i < entryIds.length; i += PLAYLIST_WRITE_CHUNK) {
-                const params = new URLSearchParams({
-                  EntryIds: entryIds.slice(i, i + PLAYLIST_WRITE_CHUNK).join(','),
+                  EntryIds: staleEntryIds.slice(i, i + PLAYLIST_WRITE_CHUNK).join(','),
                 })
                 await client.delete(`/Playlists/${encodedId}/Items?${params}`, { retries: 0 })
               }
@@ -268,6 +318,7 @@ export function createJellyfinFamilyPlaylistTarget(
     async testConnection(): Promise<ServiceTestResult> {
       try {
         const info = await get<{ ServerName: string; Version: string }>('/System/Info')
+        await resolveUserId()
         return {
           success: true,
           message: `Connected to ${serviceName} "${info.ServerName}" v${info.Version}`,
